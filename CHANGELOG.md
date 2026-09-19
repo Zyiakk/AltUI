@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.2 – 2026-09-19
+
+`AltUI.pak` and the hook file (`AltUI_Hook_P.pak`): **unchanged** – this release only replaces `bodypak.pyz`.
+
+* Body-mod converter: no bundled native code any more. 1.3.1 shipped the Oodle decoder as a Windows DLL (plus a Linux `.so`) inside `bodypak.pyz`; unsigned, cross-compiled and unpacked to the temp folder at runtime, it was flagged as a trojan by Windows Defender's heuristics and the file could not be downloaded. The decoder is now a pure-Python port of the same open-source project ([ooz](https://github.com/powzix/ooz), GPL-3) – `bodypak.pyz` is a small script again with nothing in it to flag. The conversion itself is unchanged – bodies converted with 1.3.1 stay as they are, no re-convert needed.
+* `bodypak.pyz` is licensed GPL-3 (it contains the ported decoder); the paks and the rest of AltUI stay MIT.
+
 ## 1.3.1 – 2026-09-19
 
 `AltUI.pak` and the hook file (`AltUI_Hook_P.pak`): **unchanged** – this release only replaces `bodypak.pyz`.
