@@ -43,7 +43,7 @@ python3 bodypak.pyz <Original.pak> [--name Body_<Name>] [--title "Display name"]
 python3 bodypak.pyz SomeBodyReplacer.pak --name Body_Some --title "Some body"
 ```
 
-`--name` must match `Body_[A-Za-z0-9_]+` (default: derived from the file name); `--title` is the chip text. Copy the resulting `Body_<Name>.pak` to `TheKillingAntidote/Mods/` and remove the original replacer from `Mods/` or `~mods/` (or keep it in `~mods/` – it then becomes the "Standard" chip). Only the mesh is taken, byte for byte; skin textures shipped in the same pak are left out. Pak versions 3–11, uncompressed / zlib / Oodle.
+`--name` must match `Body_[A-Za-z0-9_]+` (default: derived from the file name); `--title` is the chip text. Copy the resulting `Body_<Name>.pak` to `TheKillingAntidote/Mods/` and remove the original replacer from `Mods/` or `~mods/` (or keep it in `~mods/` – it then becomes the "Standard" chip). The mesh is taken byte for byte, together with the assets it uses from the same pak – some bodies get their shape from their own animation blueprint (bone scaling) rather than from the mesh, and without it the converted body would look like the standard one. Skin textures and other files the mesh does not use are left out; the converter lists them. Pak versions 3–11, uncompressed / zlib / Oodle (Windows and Linux; the Oodle decoder [ooz](https://github.com/powzix/ooz), GPL-3, is bundled).
 
 ## Building from source
 
@@ -60,7 +60,7 @@ Everything in the paks is generated – no game assets are included.
 * Copy `bpgen/` to `<sample project>/Plugins/TKA_BPGen` and build the project once. Copy `config.example.sh` to `config.sh` and set the paths.
 * `./build.sh` – runs the generators (`assets/gen/*.py` → `assets/*.json`), the BPGen commandlet (adds the missing function stubs to the sample project's game classes and creates the widgets and the manager blueprint), cook, pak, verify, deploy (`--no-deploy` to skip).
 * Tests: `python3 -m unittest discover -s tests/unit`, editor tests `scripts/edtest.sh $PWD/tests/editor/test_<name>.py`.
-* `scripts/bodypak_dist.sh` builds `bodypak.pyz`. `tools/fetch_ooz.sh` fetches and builds [ooz](https://github.com/powzix/ooz) (GPL-3), needed only to read Oodle-compressed paks in the body-pak tests.
+* `scripts/bodypak_dist.sh` builds `bodypak.pyz`. `tools/fetch_ooz.sh` fetches [ooz](https://github.com/powzix/ooz) (GPL-3, open-source Oodle decoder) and builds `libooz.so` and – with [zig](https://ziglang.org/) as cross-compiler (`pip install ziglang`) – `ooz.dll`; both go into `bodypak.pyz`, which needs them to read the mesh of Oodle-compressed body paks.
 
 ## Screenshots
 
