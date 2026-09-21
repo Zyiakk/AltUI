@@ -21,18 +21,19 @@ Uninstall: delete the two files. The mod's own saves may go too: `Saved/SaveGame
 
 | Tab | Content |
 |---|---|
-| **Clothes** | Every item the game and your mods know, grouped by slot, sub-tabs per mod (collapsible), search, "owned only" / "favourites only" / "vanilla only" filters, favourites, colour via the game's palette, colour reset, backpack in/out, hide items. |
+| **Clothes** | Every item the game and your mods know, grouped by slot, sub-tabs per mod (collapsible), search (also by mod and group name), "owned only" / "favourites only" / "vanilla only" filters, favourites, colour via the game's palette, colour reset, backpack in/out, hide items; right-click: only this group, view mod content. |
 | **Outfits** | The game's outfit presets, with names (right-click → rename). |
 | **Looks** | A complete look – clothes with colours, hairstyle and colour, makeup, eyes, skin, body sliders, body mod – saved with an in-game full-body photo. Apply, update, rename, delete. |
 | **Backpack** | What Jodi wears and carries: wear, remove, repair, back to wardrobe, clean up. |
-| **Coiffure** | All hairstyles, hair colour, factory reset. |
+| **Coiffure** | All hairstyles, hair colour, 14 natural hair colour presets, factory reset. |
 | **Appearance** | Skin, every makeup type, eyes, appearance presets with icons. |
-| **Body Shape** | Breast / waist sliders and a switcher for installed body mods (below). |
-| **Options** | Panel key, language, scroll speed, tile size, length of group names and height of the group row, screen share kept free for Jodi, camera FOV / distance / pan, colour scheme and opacity, "underwear may be taken off". |
+| **Body Shape** | Breast / waist sliders, a switcher for installed body mods (below) and – for converted bodies – bone-scale sliders: scale, bust, waist extra, glutes/hips, thighs, calves, arms, hands, feet, saved per body. |
+| **Options** | Panel key, language, scroll speed, tile size, length of group names and height of the group row, screen share kept free for Jodi, camera FOV / distance / pan, colour scheme and opacity, "underwear may be taken off", not-owned items locked / greyed / like owned, slot conflicts (free the game's bra-vs-shirt-style pairs), merge groups / mods with the same name, tooltip options. |
+| **Manage** | Your own display names for mods, groups (mod and vanilla), clothes, hairstyles, skins and make-up – used everywhere in the panel and by the search; "only mods" filter, search, revert per row. Exportable/importable as JSON with `altui_names.pyz` (see below). |
 
 Undo / redo (5 steps) in the status bar; tooltips show which mod an item comes from. Languages: English, German, Chinese, Russian, Spanish (auto-detected, switchable).
 
-**Controls:** **B** opens / closes (changeable in Options), **Esc** closes. Left click selects / wears / applies, right click opens the context menu, mouse wheel scrolls. While the panel is open Jodi cannot walk; drag on the background to turn the camera, +/− changes the distance.
+**Controls:** **B** opens / closes (changeable in Options), **Esc** closes. Left click selects / wears / applies, right click opens the context menu, mouse wheel scrolls. While the panel is open Jodi cannot walk; drag on the background to turn the camera, +/− changes the distance. The two round buttons above +/− open a free camera (mouse turns, W A S D / Q E move, Shift faster, wheel = speed, within 6 m of Jodi, stops at walls; Esc back) and the game's photo mode (Esc back).
 
 ## Body mods
 
@@ -44,6 +45,10 @@ python3 bodypak.pyz SomeBodyReplacer.pak --name Body_Some --title "Some body"
 ```
 
 `--name` must match `Body_[A-Za-z0-9_]+` (default: derived from the file name); `--title` is the chip text. Copy the resulting `Body_<Name>.pak` to `TheKillingAntidote/Mods/` and remove the original replacer from `Mods/` or `~mods/` (or keep it in `~mods/` – it then becomes the "Standard" chip). The mesh is taken byte for byte, together with the assets it uses from the same pak – some bodies get their shape from their own animation blueprint (bone scaling) rather than from the mesh, and without it the converted body would look like the standard one. Skin textures and other files the mesh does not use are left out; the converter lists them. Pak versions 3–11, uncompressed / zlib / Oodle (Kraken); the Oodle decoder is pure Python, ported from [ooz](https://github.com/powzix/ooz) (GPL-3).
+
+## Custom names
+
+Mod packs often ship cryptic identifiers. The Manage tab lets you give any mod, group, piece, hairstyle, skin or make-up your own display name; the name is used everywhere in the panel and found by the search (the identifier stays searchable too, and the tooltip shows both). Names are stored in `Saved/SaveGames/AltUI_Names.sav`. To edit them as text, close the game and run `python3 altui_names.pyz export` (writes `names.json`), edit the file, then `python3 altui_names.pyz import names.json`; the previous save is kept as `AltUI_Names.sav.bak`. Without a path the tool looks in the game's save folder (Windows `%LOCALAPPDATA%\TheKillingAntidote\Saved\SaveGames`, Linux/Proton the Steam compatdata prefix).
 
 ## Building from source
 
@@ -66,11 +71,12 @@ Everything in the paks is generated – no game assets are included.
 
 | | |
 |---|---|
-| **Clothes** – one list per slot, group chips, search, filters ![Clothes](versions/1.3.0/screenshots/clothes-open.jpg) | **Outfits** – the game's presets with names ![Outfits](versions/1.3.0/screenshots/outfits.jpg) |
-| **Looks** – complete looks with photo ![Looks](versions/1.3.0/screenshots/looks.jpg) | **Backpack** – worn and carried items ![Backpack](versions/1.3.0/screenshots/backpack.jpg) |
-| **Coiffure** – hairstyles and hair colour ![Coiffure](versions/1.3.0/screenshots/coiffure.jpg) | **Appearance** – skin, makeup, eyes, presets ![Appearance](versions/1.3.0/screenshots/appearance.jpg) |
-| **Body Shape** – sliders and body switcher ![Body Shape](versions/1.3.0/screenshots/body-shape.jpg) | **Options** – key, language, camera, colours ![Options](versions/1.3.0/screenshots/options.jpg) |
-| **Clothes** with the group chips collapsed ("…") ![Clothes, chips collapsed](versions/1.3.0/screenshots/clothes-closed.jpg) | |
+| **Clothes** – one list per slot, group chips, search, filters ![Clothes](versions/1.4.0/screenshots/clothes-open.jpg) | **Clothes** with the group chips collapsed ("…") ![Clothes, chips collapsed](versions/1.4.0/screenshots/clothes-closed.jpg) |
+| **Outfits** – the game's presets with names ![Outfits](versions/1.4.0/screenshots/outfits.jpg) | **Looks** – complete looks with photo ![Looks](versions/1.4.0/screenshots/looks.jpg) |
+| **Backpack** – worn and carried items, context menu ![Backpack](versions/1.4.0/screenshots/backpack-menu-show-in-tab.jpg) | **Coiffure** – hairstyles, natural hair colours ![Coiffure](versions/1.4.0/screenshots/coiffure-natural-colours.jpg) |
+| **Appearance** – skin, makeup, eyes, mod chips, search ![Appearance](versions/1.4.0/screenshots/appearance-eyes.jpg) | **Body Shape** – body switcher and bone-scale sliders ![Body Shape](versions/1.4.0/screenshots/body-shape.jpg) |
+| **Manage** – your own display names ![Manage](versions/1.4.0/screenshots/manage-mods.jpg) | **Options** – key, language, camera, not-owned items, colours ![Options](versions/1.4.0/screenshots/options.jpg) |
+| **Options** – slot conflicts ![Slot conflicts](versions/1.4.0/screenshots/options-slot-conflicts.jpg) | **Free camera** – a close-up from the Jodi view ![Free camera](versions/1.4.0/screenshots/free-cam.jpg) |
 
 ## License
 
