@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.5.1 – 2026-09-27
+
+`AltUI_Hook_P.pak` (the hook file): unchanged since 1.5.0. Coming from 1.5.0, replace only `AltUI.pak`. Coming from an
+older version, the hook change of 1.5.0 still applies: replace the hook together with `AltUI.pak`, or delete it from
+`~mods/` if you start AltUI with the Blueprint Loader. The converters in the archive are the same as in 1.5.0.
+
+Mostly colour fixes, and the content views learned to put things on.
+
+* **Colours are back as soon as a level has loaded.** The colours AltUI keeps of its own - one per material slot of a piece,
+  the eye colours and the make-up tints - only went back on Jodi once the panel had been opened; until then she wore the
+  game's colours. They are now put on two seconds after the level starts, without opening the panel.
+* **A colour chosen in the palette is kept however the palette closes.** Closing the panel, or switching to free camera or
+  photo mode, while the palette was still open left the new colour on Jodi but did not store it: the palette opened with
+  the old colour next time, and the next time the panel opened the old colour went back on. This applied to clothes,
+  eye and hair colours alike.
+* **Content views put things on.** In the content of a mod, an outfit, a look or a preset, a click on a piece now puts it
+  on or takes it off, and a click on a hairstyle, skin, make-up, body or pose applies it - as on its own tab. The right-click
+  menu starts with the same action ("Wear", "Take off" or "Apply"). Before, the tiles there only showed what was inside,
+  and "Show in tab" was the way to use one.
+* **An outfit comes back in its own colours.** Wearing an outfit left every piece in the colour AltUI had given it since
+  the outfit was saved - an outfit only knows the game's one colour per piece, and AltUI's colours were painted over it.
+  AltUI now remembers the colours of each material slot when an outfit is saved and puts exactly those back when it is
+  worn. A piece without remembered colours - every piece of an outfit saved before this version - shows the outfit's
+  own colour, or the factory colour, instead of the one it wore last.
+
 ## 1.5.0 – 2026-09-27
 
 `AltUI_Hook_P.pak` (the hook file): **changed** – replace it together with `AltUI.pak`. Whoever starts AltUI with the
