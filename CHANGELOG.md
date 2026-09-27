@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.6.0 – 2026-09-27
+
+`AltUI_Hook_P.pak` (the hook file): unchanged since 1.5.0. Coming from 1.5.x, replace only `AltUI.pak`. Coming from an
+older version, the hook change of 1.5.0 still applies: replace the hook together with `AltUI.pak`, or delete it from
+`~mods/` if you start AltUI with the Blueprint Loader. The converters in the archive are the same as in 1.5.0.
+
+A place in the panel for other mods, a panel that opens where it was left, and one more outfit colour fix.
+
+* **Mods tab: other mods can put their settings into AltUI.** A mod that the player controls in the game - a lamp,
+  say - no longer needs keys of its own: it registers entries and their fields in two data tables in its own folder,
+  and AltUI shows them in a new **Mods** tab - toggles, sliders, numbers, choices, colours (with AltUI's
+  palette), text fields, info lines and buttons - in its own style and colours. The mod's actor holds the values;
+  AltUI reads them while the tab is open and sends every change at once, so a change the mod makes itself shows in the
+  panel too. The tab only appears when such a mod is installed. `MOD_UI.md` describes it for mod authors, `uassets/`
+  has the two row structures and the interface, and `examples/AltUIMod_Example/` is a finished mod to install and to
+  rebuild.
+* **The panel opens where it was left.** The tab and the choice inside it - clothes slot, appearance category, pose
+  category, weapon, Mods entry - are kept, also across level loads and game restarts. A kept Mods tab without any such
+  mod installed opens on the clothes page.
+* **An outfit's colours land on the first try.** A piece that an outfit put on in place of another one sometimes kept
+  the wrong colour and only took the outfit's colour when the outfit was worn a second time. For exactly those pieces
+  the colour step asked AltUI's own list of worn pieces, which is only brought up to date once the whole outfit is on,
+  and skipped them as not worn. It now asks the game.
+* **Building from source is faster:** the blueprint generator builds only what changed since the last run, and a full
+  run takes about half the time. `./build.sh --full` builds everything from scratch as before.
+
 ## 1.5.1 – 2026-09-27
 
 `AltUI_Hook_P.pak` (the hook file): unchanged since 1.5.0. Coming from 1.5.0, replace only `AltUI.pak`. Coming from an
