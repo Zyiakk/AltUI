@@ -1,5 +1,157 @@
 # Changelog
 
+## 1.5.0 – 2026-09-27
+
+`AltUI_Hook_P.pak` (the hook file): **changed** – replace it together with `AltUI.pak`. Whoever starts AltUI with the
+Blueprint Loader instead deletes the old hook from `~mods/`: it claims the camera manager class for itself, and one from
+before 1.5.0 does not start the loader. New in the archive: `weaponpak.pyz`, the converter for weapon mods.
+Bodies converted before keep working; convert them again where the old converter dropped numbered materials, or to get the
+new `BodyAltUI_` name.
+
+### Weapons
+
+* New tab **Weapons**, with `weaponpak.pyz` to feed it. Weapon mods replace the same files of the game and used to exclude
+  each other; the converter turns such a pak into its own `WeaponAltUI_<Name>.pak`, so any number of them can be installed
+  side by side. Each weapon of the game gets an entry, and for it a **model** and a **skin** are chosen separately and
+  remembered - so a modded model can wear any skin, and the game's own gun paints are listed there too, without the spray
+  can. Magazine, optics, suppressor and grip come along with a model.
+
+  Every tile carries a rendered picture of that weapon with that model and that skin; **"Take pictures again"** in the
+  status bar renders the ones of the weapon you are looking at. A model mod that brings a picture of its own can show that
+  one instead - right-click the tile.
+
+  A skin works by overwriting three texture parameters, and a mod's own materials often do not have them, so a skin can do
+  nothing on a modded model. Tiles that cannot do anything are dimmed, and a model's tile menu can **force the game's own
+  weapon material** onto the whole weapon, which makes skins work on it - at the price of the mod's own material setup, and
+  with the skin's texture following a UV layout it was not painted for. Off by default, per model, reversible, and single
+  pieces of equipment can be left out of it.
+
+### Poses
+
+* New tab **Poses**: every action animation of the game and of installed pose mods - the same list the phone offers - as
+  tiles with chips per mod, search, favourites and hiding; click plays, click again or "Stop pose" stops; the panel stays
+  open. "Measure all" sorts them by how Jodi ends up standing, sitting or lying; both it and "Stop pose" sit in the status
+  bar.
+
+### Colour
+
+* **Make-up can be tinted**, each entry on its own - lipstick, eyeshadow, blush, eyeliner, brows, nails and tattoos:
+  right-click a tile, "Tint…", pick a colour, and "Reset tint (default)" brings that one entry back to the game's own look.
+  The colour multiplies the entry's own drawing, so a pale or neutral one takes it almost fully while a dark one can only be
+  shifted or darkened - and white means "unchanged". Nothing else on the face is touched: the game draws everything as it
+  always does, only the tinted entries are left out of its pass and drawn by AltUI afterwards.
+
+* **Jewellery and everything else takes a colour**, and a piece with several materials takes **one colour per material
+  slot**. The game's own slider is switched on by a flag in its clothes table, and that flag is off on almost all jewellery -
+  no necklace, no pair of glasses could be coloured, although every clothes shader carries the parameter for it. AltUI now
+  measures instead of reading the flag: it asks each material of a piece whether it knows the colour parameter, and the
+  colour-wheel on a tile says what came out. The context menu of a worn piece lists one "Colour…" row per material slot that
+  answers, named after the slot when there is more than one, so a dress can wear one colour on the fabric and another on the
+  trim. Material slots the game leaves alone (their name carries `FixedColor`) stay untouched. Pieces that cannot take a
+  colour are not greyed out - they are ordinary clothes, they just have no colour-wheel.
+
+* Appearance: **iris and eyelashes get a colour of their own** - right-click a contact lens or a pair of lashes. The colour
+  belongs to that lens (or those lashes), the way the game keeps a hair colour per hairstyle: another lens keeps its own.
+  The game writes a colour from its eye table onto the same material parameters whenever it rebuilds the eyes, and these sit
+  on top of that; "Reset colours (default)" on the tile brings the table colour back. Make-up is a different matter: it is
+  drawn into a texture, and neither its table nor the skin shader carries a colour at all - there is no parameter to turn.
+  That is why make-up is **tinted** instead, by AltUI drawing the tinted entries itself (above).
+
+* **Where the colours are and are not.** AltUI puts them on Jodi while you are in a level, which is where it runs. The main
+  menu is not one: the Jodi shown there wears the game's factory colours, whatever you picked. The same holds for anything
+  else that looks at her without AltUI running.
+
+* A saved **look carries all of it** - the slot colours of its pieces, the eye colours and the make-up tints. A look from an
+  earlier version loads unchanged and means "factory colour".
+
+### Filters and search
+
+* New filter **"only worn"** on the clothes page and on the appearance page. On the clothes page it leaves the pieces Jodi
+  has on, on the appearance page the entry that is applied in each category - skin, every make-up type, lenses, lashes - and
+  where several entries of one type are on, all of them. It combines with the other filters, a group chip and the search,
+  and it is remembered like they are.
+
+* A **search of its own above the chip row**, on the clothes page and on the appearance page: it filters the group and mod
+  chips by display name and identifier and leaves the list of tiles alone. "All", "...", "Vanilla", "Hidden" and the
+  selected chip always stay, so the row is never empty; while there is text in the field the chips show even when "..." has
+  collapsed them, and clearing it collapses them again. Where there is nothing to choose the row is gone. Switched off in
+  Options ("Show chip search"), on by default.
+
+* **Every search box follows the colour scheme.** Only the one on the clothes page did, so after a theme change the boxes on
+  the appearance and manage pages sat visibly beside it.
+
+### Jodi view
+
+* The **mouse wheel over Jodi** changes the camera distance in 4 % steps (wheel up = closer); +/− stay at 5 %.
+
+* **Click on Jodi and drag** – sideways turns her, up and down moves the camera along her, so you can look at her from
+  higher or lower. She turns back when the panel closes; the camera height is kept and also sits in Options as a slider
+  ("Camera height"), and it applies only while the panel is open. Anyone who wants the left button for turning alone can
+  move the height to the right mouse button in Options.
+
+* The camera **no longer backs into a wall**. Opening the panel moves the camera back to fit Jodi beside it, which in a
+  narrow room used to put it behind the wall; it now stops in front of whatever is in the way and shows Jodi from closer
+  instead. Turn the view and the set distance is back.
+
+* The **mouse wheel over the panel no longer moves the Jodi view**. Over plain panel background, and in a list that has
+  scrolled to its end, nothing consumed the notch, so it reached the camera and the view drifted while one was scrolling.
+
+### Body Shape and converted bodies
+
+* The **bust slider** lets the breast stand out, not just spread. It scaled the bone across but never along the axis the
+  breast projects in, so turning it up only made her wider. It now takes that axis in the same proportion the game's own
+  breast morph uses (0.2 against 0.35), which is why the shape no longer changes character where the game's slider ends at
+  100 % and the bone slider takes over. A saved look with the bust above 100 % therefore looks a little fuller than before.
+  The hips / glutes slider grows evenly in all directions now; it carried the setting meant for limbs, where only thickness
+  should change.
+
+* **A converted body can show parts of itself through tight clothes**, and that is the body, not the conversion. The game
+  presses those parts flat with morph targets that sit on the body mesh; Jodi's own carries 23 of them. A body mod whose
+  mesh brings none has nothing to press with, and no mod and no setting can add them afterwards. `bodypak.pyz` does not lose
+  them - where the original has them the converted body has them too, and where the original has none, there is nothing to
+  keep. If you see it, try another body or ask its author.
+
+* Switching the **body mod while playing** no longer leaves body parts standing out under tight clothes. Replacing the mesh
+  drops every morph the game had set on it - the ones that press such parts flat under clothing among them - and nothing
+  brought them back until the next time something was put on or taken off. AltUI now asks the game to redo its body mask
+  right after the swap, which restores those morphs and the mask; the breast and hip physics come back with it, instead of
+  staying dead until the height slider was touched.
+
+* `bodypak.pyz` lost a body's own materials and textures whenever the mod numbered them (`MI_Skin_1`, `MI_Skin_2`). Unreal
+  keeps such a trailing number apart from the name - `MI_Skin_1` is stored as the name `MI_Skin` with the number 2 - and the
+  converter compared the name alone, so a numbered package never matched and stayed behind. Convert affected bodies again
+  with this release's converter.
+
+* Converted bodies are named **`BodyAltUI_<Name>`**: the prefix says what the pak is built for, where a plain `Body_` is a
+  name any body mod might pick for itself. Bodies converted before keep working - `Body_` is still read, and where one body
+  is installed under both names the `BodyAltUI_` one is listed and the other ignored.
+
+### Starting AltUI
+
+* AltUI can be started by the **Blueprint Loader** instead of by its own hook pak: `AltUI.pak` carries a loader table
+  (`TKA_BlueprintLoader`) and an entry actor, so the loader starts the panel. Installed that way AltUI replaces no file of
+  the game at all, and the hook pak becomes optional – it stays in the release for anyone who does not want a second mod,
+  and both installed together still work: only one of the two paks wins the replaced class, and whichever it is, AltUI
+  starts - through the loader's table, or through the hook, which then starts the loader itself so that mods built for it
+  keep running.
+
+* The camera framing beside the open panel no longer needs a replaced class. It lives in a camera modifier that attaches to
+  whichever `PlayerCameraManager` the level has, so the framing works on the game's own class as well. **The hook file
+  changed with it and has to be replaced.** With the one from 1.4.0 the panel still opens, but nothing shifts the view any
+  more: Jodi sits behind the panel instead of beside it. So replace `AltUI_Hook_P.pak` along with `AltUI.pak`. Whoever
+  switches to the Blueprint Loader instead takes the old hook out of `~mods/`: it claims the camera manager class for
+  itself, and one from 1.4.0 does not start the loader, so the mods built for it stay dead.
+
+* AltUI now lists itself in the game's own mod list. Its mod table shipped without an entry, so the game mounted the pak but
+  knew nothing about the mod – which also made AltUI invisible to anything that goes by that list.
+
+### Language
+
+* **Polish** as a sixth panel language, next to English, German, Chinese, Russian and Spanish: picked up automatically when
+  the game runs in Polish, or chosen in Options → Language. The terms follow the game's own Polish text wherever it has one
+  (Plecak, Szafa, Wygląd, Talia, Brwi, Cienie do powiek, Obuwie, Fryzura, Zestaw do szycia), so the panel reads like the
+  rest of the game.
+
 ## 1.4.0 – 2026-09-21
 
 `AltUI_Hook_P.pak` (the hook file): **unchanged since 1.1.0** – only `AltUI.pak` needs replacing. Bodies converted with an older `bodypak.pyz` keep working but have no bone-scale sliders; re-convert them with the 1.4.0 converter to get them. New in the archive: `altui_names.pyz` (export / import of your display names).
