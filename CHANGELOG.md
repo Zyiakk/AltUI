@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.7.0 – 2026-09-28
+
+`AltUI_Hook_P.pak` (the hook file): unchanged since 1.5.0. Coming from 1.5.x or 1.6.0, replace only `AltUI.pak`. Coming
+from an older version, the hook change of 1.5.0 still applies: replace the hook together with `AltUI.pak`, or delete it
+from `~mods/` if you start AltUI with the Blueprint Loader. The converters in the archive are the same as in 1.5.0.
+
+Jodi's face as a tab of its own, photos from the front or as you see her, and a key field for other mods.
+
+* **Face tab: Jodi's facial expression, set by you.** A new **Face** tab mixes her face from the expressions the game
+  has (relaxed, focused, smile, pain, fright, tired, two kinds of suffering), the direction of her gaze and seven
+  mouth shapes, each with a slider. A ticked entry keeps its value, also in poses and while dancing; an unticked one is
+  left to the game's animation as before. "Fix all" makes the whole face your own, "All to the game" gives it back.
+  Every expression is a whole face and opens the mouth a little, so two of them at full strength would add up to a
+  wide open mouth: by default the expressions are blended - together at most 100 % - and a link switches to adding
+  them up. A "Close mouth" slider counters an opening you don't want. Faces can be saved with a photo, renamed,
+  overwritten and applied again. A body mod without the game's face morphs is not affected, the tab says so. No game
+  file is replaced.
+* **Looks keep the face.** A look saved from now on brings back its face, blending included; a look saved before brings
+  back the game's own face. "View content" of a look lists the face, and the body values there are now a table.
+* **Photos from the front, or as you see her.** The tile that saves a look, a make-up preset or a face is split in two.
+  The upper half takes the photo from the front - also when Jodi has been turned round by dragging, which used to give
+  a photo of her back; for a preset or a face "front" follows her face, also when a pose turns her head. The lower half
+  takes it just as the camera next to the panel sees her, from the side or from above. "Update" on a saved look, face
+  or make-up preset offers both as well.
+* **Make-up presets can be updated.** Right click on a preset: "Update" puts the current appearance into it and takes a
+  new photo; the preset keeps its place.
+* **Make-up presets keep your own eye and make-up colours.** The game's preset has no room for them, so AltUI keeps them
+  beside it; applying the preset brings them back. A preset saved before brings the factory colours, like an old look.
+* **"View content" shows your own colours** of make-up, lenses and lashes as a swatch on the tile, for looks and presets.
+* **The panel leaves a third of the screen to Jodi by default.** Options → layout starts at "one third" instead of "no
+  space for Jodi". Settings from an earlier version that still hold "no space" are switched to "one third" once; choose
+  "no space" again in Options if you want it, and it stays.
+* **Tiles only as tall as their content.** The space around a tile's picture is the same on all four sides; a tile with a
+  long name grows, and the others in its row with it.
+* **Mods tab: a key field.** A mod can let the player choose a key for it: a click on the field, then the key - Esc
+  or a click cancels, a right click clears it. The mod gets the key through a fourth pair in `BPI_AltUIMod`; mods built
+  with the older interface keep working as they are. The example lamp has one, the key that switches it on and off.
+* **Mods tab: buttons answer the mouse.** Buttons, the key field, the arrows of a choice and - / + of a number light up
+  under the mouse, stay dark while pressed and act when the mouse button is released over them.
+
+Fixes:
+
+* **Own eye and make-up colours survive a restart again.** Since 1.6.0 they were only kept until the game was closed.
+* **A front photo is no longer white when something stands in the way.** With a wall or furniture 2 m in front of Jodi
+  the camera sat behind it; now it stops in front and widens its angle, so the frame stays the same.
+* **The Mods tab example's height works.** The lamp's light was not movable, so it could neither follow Jodi nor change
+  its height.
+
 ## 1.6.0 – 2026-09-27
 
 `AltUI_Hook_P.pak` (the hook file): unchanged since 1.5.0. Coming from 1.5.x, replace only `AltUI.pak`. Coming from an

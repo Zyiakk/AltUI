@@ -44,7 +44,7 @@ The camera framing beside the open panel does not depend on the hook any more. I
 
 If you use the hook, it rarely changes: it only starts the panel, everything else is in `AltUI.pak`. A mod update therefore normally does not need a new hook file – each changelog entry says whether it does. A new hook is only needed when the changelog says so or when a game update replaces the player camera manager. An old hook file must not simply stay behind: it is the one that claims the camera manager class, so it decides what happens – with an outdated one the panel may open without the view moving aside, and a hook from before 1.5.0 does not start the Blueprint Loader, so every mod built for the loader stays dead. Switching to the loader therefore means deleting `AltUI_Hook_P.pak` from `~mods/` or replacing it with the current one.
 
-Uninstall: delete the files you copied. The mod's own saves may go too: `Saved/SaveGames/AltUI.sav`, `AltUI_Looks.sav`, `AltUI_Names.sav`, the look photos in `Saved/SaveGames/AltUI/` and the weapon tile pictures in `Saved/SaveGames/WeaponIcons/`. Nothing else is touched – clothes, outfits, makeup and hair are written through the game's own save files.
+Uninstall: delete the files you copied. The mod's own saves may go too: `Saved/SaveGames/AltUI.sav`, `AltUI_Looks.sav`, `AltUI_Faces.sav`, `AltUI_Names.sav`, the look and face photos in `Saved/SaveGames/AltUI/` and the weapon tile pictures in `Saved/SaveGames/WeaponIcons/`. Nothing else is touched – clothes, outfits, makeup and hair are written through the game's own save files.
 
 ## What it does
 
@@ -52,14 +52,15 @@ Uninstall: delete the files you copied. The mod's own saves may go too: `Saved/S
 |---|---|
 | **Clothes** | Every item the game and your mods know, grouped by slot, sub-tabs per mod (collapsible), search (also by mod and group name), "owned only" / "favourites only" / "vanilla only" filters, favourites, colour via the game's palette, colour reset, backpack in/out, hide items; right-click: only this group, view mod content. |
 | **Outfits** | The game's outfit presets, with names (right-click → rename). |
-| **Looks** | A complete look – clothes with colours, hairstyle and colour, makeup, eyes, skin, body sliders, body mod – saved with an in-game full-body photo. Apply, update, rename, delete. |
+| **Looks** | A complete look – clothes with colours, hairstyle and colour, makeup, eyes, skin, body sliders, body mod, face – saved with an in-game full-body photo, taken from the front or as you see her. Apply, update, rename, delete. |
 | **Backpack** | What Jodi wears and carries: wear, remove, repair, back to wardrobe, clean up. |
 | **Coiffure** | All hairstyles, hair colour, 14 natural hair colour presets, factory reset. |
 | **Poses** | Every action animation the game and your pose mods know (the list behind the phone's "rhythm" app), one tile per pose with its title, chips per mod, search, favourites, hide; click plays the pose, click again or "Stop pose" stops it. |
 | **Weapons** | One entry per weapon; for each of them its model and its skin, chosen separately: mesh mods above, below the game's own gun paints (no spray can needed) and every installed skin mod. Both kinds are converted with `weaponpak.pyz`; the choice is remembered and re-applied when the weapon is picked up again. |
-| **Appearance** | Skin, every makeup type, eyes, appearance presets with icons. |
+| **Appearance** | Skin, every makeup type, eyes, appearance presets with icons (save, update, delete). |
 | **Body Shape** | Breast / waist sliders, a switcher for installed body mods (below) and – for converted bodies – bone-scale sliders: scale, bust, waist extra, glutes/hips, thighs, calves, arms, hands, feet, saved per body. |
-| **Mods** | The settings of other mods that register there – their entries on the left, the chosen one's toggles, sliders, numbers, choices, colours, text fields, info lines and buttons on the right. Only shown when such a mod is installed; see [Settings of other mods](#settings-of-other-mods). |
+| **Face** | Jodi's facial expression: the game's expressions (relaxed, focused, smile, pain, fright, tired, suffering), gaze and mouth shapes as sliders. A ticked entry keeps its value, also in poses; an unticked one is left to the game's animation. Expressions blended (at most 100 % together) or added up, "Close mouth", saved faces with a photo. |
+| **Mods** | The settings of other mods that register there – their entries on the left, the chosen one's toggles, sliders, numbers, choices, colours, text fields, info lines, keys and buttons on the right. Only shown when such a mod is installed; see [Settings of other mods](#settings-of-other-mods). |
 | **Options** | Panel key, language, scroll speed, tile size, length of group names and height of the group row, screen share kept free for Jodi, camera FOV / distance / pan, colour scheme and opacity, "underwear may be taken off", not-owned items locked / greyed / like owned, slot conflicts (free the game's bra-vs-shirt-style pairs), merge groups / mods with the same name, tooltip options. |
 | **Manage** | Your own display names for mods, groups (mod and vanilla), clothes, hairstyles, skins and make-up – used everywhere in the panel and by the search; "only mods" filter, search, revert per row. Exportable/importable as JSON with `altui_names.pyz` (see below). |
 
@@ -97,7 +98,7 @@ python3 weaponpak.pyz SomeWeaponReplacer.pak --name SomeGun --title "Some gun"
 
 Mods that the player controls in the game can put their settings into AltUI instead of binding keys of their own: a
 **Mods** tab lists every mod that registered there and shows its settings - toggles, sliders, numbers, choices,
-colours, text fields, info lines and buttons - in AltUI's style. The tab only appears when such a mod is installed.
+colours, text fields, info lines, keys and buttons - in AltUI's style. The tab only appears when such a mod is installed.
 
 **For mod authors.** A mod registers through two data tables in its own folder and an interface on its actor;
 [MOD_UI.md](MOD_UI.md) describes both, the assets are in [`uassets/`](uassets/), and a finished example to install and to
@@ -130,14 +131,16 @@ Everything in the paks is generated – no game assets are included.
 
 | | |
 |---|---|
-| **Clothes** – one list per slot, group chips, search, filters ![Clothes](versions/1.5.0/screenshots/clothes-open.jpg) | **Weapons** – a model and a skin per weapon, rendered tiles ![Weapons](versions/1.5.0/screenshots/weapons.jpg) |
-| **Weapons** – the game's material forced onto a mod model ![Forced skin](versions/1.5.0/screenshots/weapons-forced-skin.jpg) | **Poses** – every action animation, sorted by stance ![Poses](versions/1.5.0/screenshots/poses.jpg) |
-| **Outfits** – the game's presets with names ![Outfits](versions/1.5.0/screenshots/outfits.jpg) | **Looks** – complete looks with photo ![Looks](versions/1.5.0/screenshots/looks.jpg) |
-| **Backpack** – worn and carried items, context menu ![Backpack](versions/1.5.0/screenshots/bagpack.jpg) | **Coiffure** – hairstyles, natural hair colours ![Coiffure](versions/1.5.0/screenshots/coiffure-natural-colours.jpg) |
-| **Appearance** – skin, make-up, eyes, mod chips, search ![Appearance](versions/1.5.0/screenshots/appearance.jpg) | **Appearance** – cosmetics, each entry tintable ![Cosmetics](versions/1.5.0/screenshots/appearance-cosmetics.jpg) |
-| **Appearance** – tattoos ![Tattoos](versions/1.5.0/screenshots/appearance-tattoos.jpg) | **Body Shape** – body switcher and bone-scale sliders ![Body Shape](versions/1.5.0/screenshots/body-shape.jpg) |
-| **Manage** – your own display names ![Manage](versions/1.5.0/screenshots/manage.jpg) | **Options** – key, language, camera, not-owned items, colours ![Options](versions/1.5.0/screenshots/options.jpg) |
-| **Options** – slot conflicts ![Slot conflicts](versions/1.5.0/screenshots/options-slot-conflicts.jpg) | **Free camera** – a close-up from the Jodi view ![Free camera](versions/1.5.0/screenshots/free-cam.jpg) |
+| **Clothes** – one list per slot, group chips, search, filters ![Clothes](versions/1.7.0/screenshots/clothes.jpg) | **Outfits** – the game's presets with names ![Outfits](versions/1.7.0/screenshots/outfits.jpg) |
+| **Looks** – complete looks with photo, saved from the front or as you see her ![Looks](versions/1.7.0/screenshots/looks.jpg) | **Backpack** – worn and carried items ![Backpack](versions/1.7.0/screenshots/backpack.jpg) |
+| **Coiffure** – hairstyles, natural hair colours ![Coiffure](versions/1.7.0/screenshots/coiffure.jpg) | **Poses** – every action animation, sorted by stance and chapter ![Poses](versions/1.7.0/screenshots/poses.jpg) |
+| **Weapons** – a model and a skin per weapon, rendered tiles ![Weapons](versions/1.7.0/screenshots/weapons.jpg) | **Weapons** – the game's material forced onto a mod model ![Forced skin](versions/1.5.0/screenshots/weapons-forced-skin.jpg) |
+| **Appearance** – presets with photo, saved from the front or as you see her ![Presets](versions/1.7.0/screenshots/appearance-presets.jpg) | **Appearance** – cosmetics, each entry tintable ![Cosmetics](versions/1.5.0/screenshots/appearance-cosmetics.jpg) |
+| **Body Shape** – body switcher and bone-scale sliders ![Body Shape](versions/1.7.0/screenshots/body-shape.jpg) | **Face** – expressions, blended or added up ![Face – expression](versions/1.7.0/screenshots/face-expression.jpg) |
+| **Face** – gaze ![Face – gaze](versions/1.7.0/screenshots/face-gaze.jpg) | **Face** – mouth shapes and "Close mouth" ![Face – mouth](versions/1.7.0/screenshots/face-mouth.jpg) |
+| **Face** – saved faces with photo ![Saved faces](versions/1.7.0/screenshots/face-saved.jpg) | **Mods** – settings of another mod – the example lamp, with a key field ![Mods](versions/1.7.0/screenshots/mods-example-lamp.jpg) |
+| **Options** – key, language, camera, space for Jodi, colours ![Options](versions/1.7.0/screenshots/options.jpg) | **Options** – slot conflicts ![Slot conflicts](versions/1.7.0/screenshots/options-slot-conflicts.jpg) |
+| **Manage** – your own display names ![Manage](versions/1.7.0/screenshots/manage-mods.jpg) | **Free camera** – a close-up from the Jodi view ![Free camera](versions/1.7.0/screenshots/free-cam.jpg) |
 
 ## License
 
