@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.8.1 – 2026-10-04
+
+Replace `AltUI.pak` – nothing else. `AltUI_Hook_P.pak`, `bodypak.pyz`, `weaponpak.pyz` and `altui_names.pyz` are the
+same as in 1.8.0.
+
+French, faster long lists, and the quick menu in every context menu.
+
+* **French.** The panel now speaks French as its seventh language: chosen automatically when the game runs in French,
+  or by hand under *Options › General*. It uses the game's own French words (Sac à dos, Garde-robe, Apparence,
+  Morphologie, Fard à paupières …).
+* **Long lists build faster.** The outfits page, the clothes list and "Available" under *Options › Quick menu* now
+  create tiles only for the rows in view (and one more above and below) and refill them as you scroll; the scroll bar
+  and the scroll length are those of the whole list. Before, every list built all its tiles at once, which took longer
+  the more items it held. Rows still grow with their longest name.
+* **The panel opens straight on its page.** It used to build the clothes page first, whatever page it then showed.
+* **Options › Quick menu, "Available": three items to a row.** Long names wrap onto several lines, mods' actions are
+  grouped under the mod's name, and ticking an item no longer rebuilds the whole page.
+* **"Add to quick menu" / "Remove from quick menu" in the context menus** of outfits, looks, saved faces, appearance
+  presets and poses, and – with a small menu of their own – on the tabs, on the entries of the Mods tab's list and on a
+  mod's buttons and toggles.
+* **Scroll speed up to 20x** (*Options › Controls*; it went up to 10x).
+* **Mods tab: a mod that is not running** now says what usually causes that: the Blueprint Loader belongs in
+  `Content\Paks\~mods`, and an `AltUI_Hook_P.pak` there must be from 1.5.0 or newer. Some mods only run in certain
+  levels.
+
+Fixes:
+
+* **No more fatal error "Failed to find function Reset Clothes Physics in Jodi_C"** when a body is switched, the panel
+  closes or a look is applied, in a game whose Jodi lacks that function (another game build, or a mod that replaces
+  Jodi). AltUI now calls it by name and only logs a warning when it is missing.
+* **Make-up and eye tints stay when the body is switched** in Body Shape or by a look with another body. The new body
+  comes with fresh materials, and the tints were lost until the look was applied again.
+* **Free camera and photo mode from the quick menu:** Esc now closes the panel again when it was opened only for them.
+* **A wheel item whose target is gone** (for example a mod renamed its action) shows its id instead of the name of the
+  item next to it.
+* **Long names without spaces wrap in the middle of the wheel** instead of running out of it.
+
 ## 1.8.0 – 2026-10-04
 
 With the Blueprint Loader, replace `AltUI.pak` and nothing else: it brings your look to the main menu and the loading
