@@ -1,5 +1,85 @@
 # Changelog
 
+## 1.8.0 – 2026-10-04
+
+With the Blueprint Loader, replace `AltUI.pak` and nothing else: it brings your look to the main menu and the loading
+screen by itself. If you start AltUI with the hook alone, there is a new `AltUI_Hook_P.pak` (the first change since
+1.5.0): replace it together with `AltUI.pak` to get the look there too - the old one keeps working in levels as before.
+A hook from before 1.5.0 must not stay in `~mods/` (see 1.5.0). `altui_names.pyz` has changed (poses and presets);
+`bodypak.pyz` and `weaponpak.pyz` are the same as in 1.5.0.
+
+A quick menu on a key, options in categories, icons for the tabs, and Jodi as you made her in the main menu.
+
+* **Quick menu.** Hold **4** (changeable) and a wheel opens in the middle of the screen; point at an item and let go
+  to run it, or let go in the middle to do nothing. What goes into the wheel is ticked under *Options › Quick menu*, in
+  an order you set yourself, up to 32 items: the free camera, the photo mode, opening AltUI, a saved outfit, look, face
+  or make-up preset to put on, a favourite pose or "stop pose", a tab or a mod's entry to open AltUI on. Up to 12 items
+  show their name under the picture; with more, the wheel shows pictures only and the name of the item under the mouse
+  sits in the middle. The ring and its centre follow the panel's background opacity, or one of their own set right
+  below the key; pictures and names always stay fully visible.
+* **Mods can put actions into the quick menu.** The buttons and toggles a mod shows in the Mods tab are offered there
+  by themselves (a toggle flips), and a mod can bring actions of its own with an icon in a table `AltUI_Actions`; see
+  MOD_UI.md. The Mods tab example has one, "Lamp: next colour".
+* **Options are sorted into categories.** A list on the left, like the other tabs have, chooses what the page shows:
+  General, Tiles, Groups, Camera, Controls, Quick menu, Colours, Slot conflicts and Tabs. The page remembers the last
+  category. Rows of chips wrap onto a second line on a narrow panel, and the sliders take the width that is there.
+* **Tabs you do not use can be switched off** under *Options › Tabs*. A switched-off tab is left out of the tab bar.
+  What a tab has applied stays applied: switching off Body Shape or Face does not change Jodi. A jump into a
+  switched-off tab, such as "Show in tab", still opens it, and it stays in the tab bar until you leave it. Options
+  itself cannot be switched off.
+* **Icons for the tabs.** Under *Options › Tabs* the tab bar can show text only (as before), icons only, or icons with
+  text, and the icon can sit left or right of the text. The quick menu shows the same icons for its tab items, and
+  "Open AltUI" has an icon of its own: a small picture of the panel.
+* **Jodi in the main menu and on the loading screen looks the way you made her.** Your chosen body and Body Shape
+  values, the face settings and the colours of clothes, eyes and make-up used to appear only once a level was loaded.
+  `AltUI.pak` does this with the Blueprint Loader; with the hook alone it needs the new hook file.
+* **Your look is there as soon as a level has loaded.** Body, Body Shape, face and your own colours used to follow one
+  to two and a half seconds later; they now come with the level.
+* **Colour schemes can be saved under a name.** Under *Options › Colours*, type a name and click "save": all ten
+  colours and both opacities are kept. Each saved scheme is a chip below; click it to apply it, right-click it to apply
+  or delete it. Saving under an existing name overwrites that scheme.
+* **Outfit and look tiles have a size of their own**, under *Options › Tiles*; look tiles go up to 250 %. Until you
+  move these sliders they follow the general tile size. How many pieces an outfit tile shows is adjustable too: pieces
+  per row and rows, 1 to 6 each, 3 × 3 by default. All tile sizes move in 1 % steps.
+* **Appearance presets can be renamed.** Right-click a preset → Rename. The tile, the search and the quick menu show
+  the name, and it stays with its preset when another one is deleted. Clearing the field gives back "Preset 2" and so on.
+* **"View content" for saved faces.** Right-click a saved face → View content: a table of the values it fixes, per group
+  (expression, gaze, mouth) and how the expressions mix, the same as the face part of a look's content view. A preset's
+  content view shows the preset's own name.
+* **Group and mod chips are in alphabetical order** on the Clothes, Appearance, Poses and Weapons tabs, by the name the
+  chip shows, so your own names count. The game's own pieces (Basis / Vanilla) stay first and Hidden stays last.
+* **Manage has chips** in Mods, Clothes, Appearance and Poses, like the tabs themselves: groups for clothes, mods for
+  the others (a mod's chip shows that mod with its groups), with a search field for the chips and "..." to fold them. A chip narrows
+  the rows; the list on the left keeps the totals and puts the hits in brackets behind them. Outside Mods, the
+  identifier column no longer keeps room for a "View content" link those rows never have, Vanilla groups are no longer
+  indented, and a shared group has an empty line before "also affects:".
+* **Weapons: the left column counts models and skins separately** ("4 models, 6 skins"), matching the tiles the tab
+  shows. With a search or a chosen chip, the hits follow in brackets, as on the other tabs.
+* **A mod's content view opens faster.** Each slot section now looks only at the pieces of that slot instead of the
+  whole catalogue, and each pose chapter only at the mod's own poses.
+* **Filtering the clothes list does less work.** The text search is skipped while the search field is empty, and
+  otherwise only runs for pieces the other filters let through.
+* **Body Shape sliders no longer write the settings file every frame while you drag them.** The values are saved half
+  a second after the slider comes to rest, when the panel closes, and when the level ends.
+* The Mods tab example (`examples/AltUIMod_Example`) saves its settings without an unneeded cast; the editor files and
+  the pak are rebuilt.
+
+Fixes:
+
+* **Weapon skins and models stay on a gun taken back out of the storage box.** The box gives back a new gun, and a gun
+  put in and taken out while the box was open came back with its original look. The game's own gun paints were never
+  affected.
+* **"Camera follows slot / face" frames the slot in the middle of the picture** whatever camera height you set. Before,
+  that height was added on top, so with the camera raised for the face the shoes ended up out of the picture. Dragging
+  moves the picture from there until the next slot, within the same range for every slot; your own camera height
+  comes back when no slot is in focus.
+* **`altui_names.pyz` keeps the names of poses.** An import replaces all names, and the JSON had no section for poses:
+  export and import lost every pose you had renamed. The JSON now has `poses` and `presets`.
+* **The lines between the entries of the left-hand lists no longer go missing.** At some screen sizes every second or
+  third line was not drawn.
+* **Slider values are no longer cut off** in the Mods tab and on the Face tab. The slider takes the width that is
+  there, and the value next to it always keeps its room.
+
 ## 1.7.0 – 2026-09-28
 
 `AltUI_Hook_P.pak` (the hook file): unchanged since 1.5.0. Coming from 1.5.x or 1.6.0, replace only `AltUI.pak`. Coming
