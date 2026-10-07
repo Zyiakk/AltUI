@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.9.0 – 2026-10-07
+
+Replace `AltUI.pak`, and `weaponpak.pyz` if you convert weapon mods. `AltUI_Hook_P.pak`, `bodypak.pyz` and
+`altui_names.pyz` are the same as in 1.8.0.
+
+Ragdolls, a Codex with the AltUI manual, Jodi's walk and run speed, and shot sounds per weapon.
+
+* **Ragdolls.** A new tab puts figures with physics into the level to place and pose: copies of Jodi, standing and
+  frozen in her current pose with everything she wears, every kind of zombie from the encyclopedia with its variants,
+  the nurse and a survivor. A look becomes a figure with "Spawn as ragdoll" in its context menu. Each figure is active
+  (it falls and can be thrown) or frozen (it keeps its pose), and each of its 17 joints can be locked, free or movable.
+  * With the mouse, beside the panel: drag a frozen figure to move it, the mouse wheel lifts it while you drag; drag an
+    active one by a body part; right drag turns a figure; Shift + click locks or frees a joint; Shift + right click
+    makes a joint movable, and dragging a body part below it then poses only that part.
+  * **Poses** are saved per kind of figure and load onto every figure of that kind, in every level.
+  * **Scenes** keep every figure of the level with its look, place, pose and joints; loading one replaces the figures
+    that are there. Scenes belong to their level. Everything is saved in `AltUI_Ragdolls.sav`.
+  * **Ragdolls mode**, a third round button above + and −: the panel goes away, the camera moves freely (W A S D, Q E),
+    and the figures are moved and posed with the mouse as beside the panel. Esc or B ends it.
+  * Quick menu actions: Ragdolls mode, a copy of Jodi, all figures active / frozen, activate / freeze the one in the
+    middle of the screen, remove all. Ragdoll tiles have a size of their own under *Options › Tiles*.
+* **Codex.** A new last tab with three sections:
+  * **AltUI manual** – how every tab, the quick menu, the ragdolls and the installation work, in all seven languages.
+  * **Encyclopedia** – the entries of the archive on Jodi's office computer, with picture and text. It shows the ones
+    the game has unlocked, or all of them with a switch under *Options › General*.
+  * **Passwords** – the code locks of the current level, nearest first, with their distance, the floor and whether they
+    are locked. A code stays hidden until you click it.
+* **Jodi's own walk and run speed**, under the new *Options › Movement*: walk and run from 50 to 200 %, "Reset to
+  100 %", and "Own speed on / off" for the quick menu. Crouching and jumping stay as they are. The animation follows
+  the speed, so the feet keep their grip.
+* **Weapons: shot sounds to choose.** The Weapons tab has a third section, *Sound*, above model and skin: pick a
+  weapon's shot sound on its own – a model you like with the sound you like, and every other weapon keeps its own. A
+  click on a sound plays it. Weapons without a sound mod show no such section. A mounted suppressor with a sound of its own still wins. `weaponpak.pyz` converts
+  shot-sound replacers (`…-SFX.pak`) into such entries; for the HK416 and SA58 it keeps the game's fade with distance.
+* **Outfits, looks, saved faces and appearance presets can be moved** from their context menu: left, right, to the
+  start or to the end. Names, colours and quick menu items stay with them.
+
+Fixes:
+
+* **Melee weapons get the model and skin chosen for them.** Until now AltUI put the choice only on guns.
+* **A paint put on with a spray can survives opening the panel.** Opening the panel used to put the skin chosen in
+  AltUI back on.
+* **Outfits that differ only in a colour** each keep their own name, quick menu item and slot colours; before, they
+  shared them.
+* **Options › Quick menu: icons no longer go missing** while you scroll the list of available items.
+* **AltUI no longer writes `AltUI_Log.sav`.** "Measure all" on the Poses tab and the weapon pictures wrote a log file
+  into the save folder; if you have one, it can be deleted.
+
 ## 1.8.1 – 2026-10-04
 
 Replace `AltUI.pak` – nothing else. `AltUI_Hook_P.pak`, `bodypak.pyz`, `weaponpak.pyz` and `altui_names.pyz` are the
