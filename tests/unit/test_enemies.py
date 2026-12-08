@@ -120,6 +120,7 @@ class Control(unittest.TestCase):
         self.assertIn("Remove Me", json.dumps(g("Enemy Remove All"))); self.assertIn("Remove Me", json.dumps(g("Enemy Remove Nearest")))
         k = g("Enemy Kill All"); gh = [n for n in k["nodes"] if n.get("function") == "Got Hurt"]
         self.assertEqual(len(gh), 1); self.assertIn(gh[0].get("in", {}).get("murderer", "None"), ("None", None, ""))
+        self.assertIn("EnemyBodies", json.dumps(k))   # killed ones stay removable by "Remove all" (play test 2026-12-06)
 
     def test_toggle_and_chip(self):
         self.assertTrue(calls(g("Enemy Toggle Passive"), "Enemy Set Mode")); self.assertTrue(calls(g("Enemy Mode Chip"), "Enemy Set Mode"))

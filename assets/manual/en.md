@@ -49,6 +49,7 @@ AltUI keeps its own data in the game's save folder, on Windows %LOCALAPPDATA%\Th
 - AltUI_Ragdolls.sav – ragdoll scenes and poses
 - AltUI_Followers.sav – followers and NPCs
 - AltUI_Drawers.sav – clothes drawers
+- AltUI_SlotOverrides.sav – pieces moved to another slot
 - AltUI_BodyPresets.sav – body presets
 - AltUI_ModPresets_<mod>.sav – presets of a mod's settings (Mods tab), one file per mod
 - AltUI_Props.sav – placed objects and object scenes
@@ -130,6 +131,12 @@ Your own collections of clothes, in a bar above the list.
 - Right click on a drawer: rename (Enter keeps the name, Esc cancels), move left / right, delete (asks first – the pieces stay).
 - The shown drawer is kept after a restart.
 
+### Another slot for a piece
+- Right click on a piece › "Slot ›" moves it to another slot – for example when a mod sorted a jacket in as a shirt. The piece then stands in the list of that slot.
+- "Also wear it in this slot" (per piece, off at first): the piece is then worn there too and takes the place of what sits in that slot, not of what sits in its original one. Without the tick it only stands in the list and is worn as before.
+- "Original slot" brings it back; the tooltip names the original slot.
+- Applies to Jodi, looks and followers. The game's mirror wardrobe goes on sorting by the original slot.
+
 ## Outfits {#outfits}
 
 The game's saved outfits, the same ones the wardrobe and the mirror use.
@@ -161,6 +168,8 @@ A look is everything at once: clothes with their colours, hairstyle and hair col
 ### Saving and applying
 - The "+" tile saves the current look with a full-body photo: from the front, or with the free camera – fly it wherever you like and click to take the photo (Esc: the front photo instead).
 - Click a look to apply it.
+- Options › General, "Looks keep the damage of their pieces" (off by default): a look saved or updated while it is on also keeps how damaged each worn piece is. Wearing such a look sets that damage again - the game keeps damage per piece, so the piece has it outside the look too; Undo brings the earlier damage back. Its tooltip says "with damage". A look saved without it (or before this option existed) puts its pieces on intact.
+- Options › General, "Clothing damage persists between levels" (off by default): the game starts a new level with intact clothes; with this on, the damage Jodi's pieces had last comes back there, and the figure in the main menu and in the loading scene shows the damage of what she wears. A loaded save keeps its own damage.
 
 ### Sorting
 - "Sort: …" at the bottom right of the Looks tab (left or right click) opens a menu with seven orders: Custom, Name A–Z, Name Z–A, Newest first, Oldest first, Recently changed, Least recently changed. The active one is marked with ">".
@@ -269,6 +278,23 @@ Every action animation the game and your pose mods know – the list behind the 
 ### Context menu
 - Right click: favourite, hide, mark as standing / sitting / lying / in motion, rename, add to the quick menu.
 - "Use as idle": the pose starts after 1.5 s of standing still and ends when Jodi walks, draws a weapon or crouches. "No longer as idle" switches it off.
+- "Mute sound" (only for a pose with a sound): the pose plays without its sound, however it is started; the speaker on the tile is crossed out. The game fades the level music out when such a pose starts – a muted pose leaves silence, not the level music.
+
+### Playlists
+- The sidebar lists your playlists under "Playlists"; "+ New" makes one. A click shows its poses in its order.
+- Right click a pose › "Playlist ›" puts it into a playlist or takes it out (a tick marks the ones it is in); "+ New playlist" makes one with the pose. A pose may be in several playlists.
+- In a playlist the pose menu also has "Remove from this playlist", "Earlier" and "Later".
+- Right click a playlist: rename, move up / down, delete (it asks first; the poses stay).
+- "Play playlist" plays the poses one after another, round and round, also with the panel closed. "Change after" sets how long each pose stays (10–600 s). A pose that ends by itself earlier makes room for the next one at once – with "Repeat poses: on" it repeats until its time is up.
+- A click on a tile of a playlist plays the playlist from that pose on; while it plays, a click on another of its tiles jumps there. The playlist ends with "Stop playlist", "Stop pose" or when Jodi walks.
+- Poses of a mod that is not installed stay in the playlist and are skipped.
+
+### Custom poses
+- A pose you gave a Jodi copy in the Ragdolls tab can be played on Jodi herself: in the copy's opened row type a name (without one it is called "Pose", "Pose 2" …) and click "use for Jodi", or right click a saved pose chip › "Use for Jodi". The pose is copied; from then on it lives on its own in the sidebar of the Poses tab under Posture › Custom (and under All).
+- Click its tile: Jodi blends into the pose and stays in it, with fingers, lids and gaze. A weapon is put away, the flashlight goes off. Hair, clothes and the body sliders keep working.
+- The pose ends with the use key, the jump key, "Stop pose", a second click on the tile or another pose.
+- Right click: favourite, hide, rename, delete, "Export (share)…". "Import…" in the status bar reads a shared pose.
+- Custom poses need a body converted for AltUI; on another body their tiles are dim.
 
 ## Weapons {#weapons}
 
@@ -402,6 +428,9 @@ Settings of other mods that register with AltUI: their entries on the left, the 
 - The fields of a tab and of every section lie on a light surface of their own, so you can see what belongs together.
 - A heading with an arrow folds the fields below it with a click.
 - AltUI remembers the chosen tab of every page and which sections are folded.
+- A mod can keep the top of its page in place: those fields, and with them the tabs, stay where they are while the rest scrolls.
+- A mod can give its page a search box at the top: type part of a setting's name and the page shows the matching settings of all tabs. × or a click on a tab ends the search.
+
 
 ### Presets
 - Above the fields: presets of the page. The "+" tile saves the current settings with a photo (from the front or with the free camera); a click applies a preset.
@@ -443,6 +472,8 @@ The categories are on the left. What each one holds:
 ### Groups
 - Merge groups or mods with the same name.
 - Length of group names, height of the chip area, chip search.
+- "Show drawers" (on by default): off hides the drawer bar of the Clothes tab, the list then shows everything. The drawers stay and can still be filled with right click › "Drawer ›".
+- "Show group chips" (on by default): off hides the chips, the chip search and "..." in Clothes, Looks and Manage and clears a chip filter that was set. The search above the list still finds pieces by group and mod.
 
 ### Camera
 - Field of view, distance, height, camera follows the chosen slot.
@@ -467,6 +498,9 @@ Standing and walk styles:
 - "Standing" picks Jodi's idle: the game's standing animations (looking around, checking nails, checking leg, careful, injured, posing) and those of installed idle mods (IdleAltUI_…).
 - Walk / run mods (WalkAltUI_…) add chips to "Walk style" and "Run style"; those rows only show when there is a choice.
 - A walk mod beats a run mod or an idle mod chosen at the same time: that side plays normal and says so under its row.
+
+### Map
+- The minimap: three checks hide it in the free camera, in the photo mode and in the ragdolls mode (all on by default). "Hide / show the game's UI" hides the minimap as well.
 
 ### Theme
 - Every panel colour and its opacity.
@@ -511,6 +545,11 @@ Your own display names for mods, groups, clothes, hairstyles, skins, make-up, po
 - Tick them, then "Export (n)…" at the bottom right gives all ticked ones as one text; "Import…" next to it reads such a text.
 - The ticks hold only while the page is open.
 - Mod presets of mods that are not installed right now are not listed.
+- Custom poses (Poses › Custom) are listed too.
+- Scripts: a text that begins with "altui script 1" is a small script – one command per line – that AltUI runs once. Paste it into "Import…" like an export: "Check" shows what it would change, which mods are missing and which lines are faulty; then "Run everything" or "Without missing pieces".
+- clothSlotMove <piece> <slot> [worn] moves a piece of clothing to another slot (with "worn" it is also worn there), clothSlotReset <piece> brings it back – what "Slot ›" in a piece's menu does, for many pieces at once.
+- "Slot assignments" at the bottom of this page lists the pieces you moved, per mod. "Export as script…" gives them as such a script to share – your tidying of a clothes pack, say –, "Reverse script…" the script that undoes it. Nothing ticked means all.
+- All commands: SCRIPTS.md on AltUI's GitHub page.
 
 ## Ragdolls {#ragdolls}
 
@@ -535,6 +574,7 @@ Figures with physics to place in the level and pose: copies of Jodi, zombies and
 
 ### Poses and scenes
 - Poses (in the opened row): a name and "save pose" keep how the body parts are placed and which joints are locked or movable.
+- "use for Jodi" next to it (Jodi copies only) puts the figure's pose under Poses › Custom, to play it on Jodi herself; a saved pose chip has "Use for Jodi" in its right-click menu.
 - A pose loads onto every figure of the same kind, in every level – a click loads, right click: load / delete. The figure freezes and stands on the floor.
 - Scenes: "Save scene as" keeps every figure of the level with its look, place, pose and joints; the same name in the same level overwrites.
 - Only the scenes of the current level are shown. A click loads a scene and replaces the figures that are there; right click: load / delete.
@@ -557,6 +597,7 @@ Beside the panel and in the ragdolls mode:
 - Left drag on a body part below a movable joint then moves only that part; it stays where you let go – that is how a figure is posed.
 - Right drag on a body part below a movable joint of a frozen figure turns that limb about the joint: the point you grabbed follows the mouse, hand and fingers turn with it.
 - The mouse wheel twists the limb about its own axis meanwhile.
+- Rotation rings: the limb of a frozen figure you touched last has three coloured rings at its joint. A left drag on a ring turns the limb about that ring's axis only; no joint has to be made movable for it; the rings at the hips turn the whole figure. "Rotation rings: on/off" sits bottom right in the status bar.
 - The turn stays in the pose and is saved with poses and scenes; joint limits do not apply until the figure becomes active.
 
 ### Fingers and eyes
@@ -674,6 +715,7 @@ Beside the panel and in the Ragdolls mode:
 - Click selects it.
 - Left drag slides a fixed object at its height; an object with physics is grabbed, letting go throws it.
 - Right drag turns it about its vertical axis, Shift + right drag turns it freely. An object with physics keeps still meanwhile and falls again afterwards.
+- Rotation rings: the object you touched last has three coloured rings; a left drag on a ring turns it about that axis only. "Rotation rings: on/off" sits bottom right in the status bar.
 - The mouse wheel while dragging lifts or lowers it (also when held with physics); Ctrl + wheel changes its size.
 
 ## Followers {#followers}
@@ -765,6 +807,17 @@ The TV of the current level, from the panel.
 - "Play" next to a video plays it; the one playing is highlighted.
 - A video started earlier carries on where it was left, as on the TV itself.
 
+### Playlists
+- On the left: "All videos" and your video playlists; "+ New" makes one. A click shows its videos in its order.
+- Right click a video › "Playlist ›" puts it into a playlist or takes it out; in a playlist the menu also has "Remove from this playlist", "Earlier" and "Later". Right click a playlist: rename, move up / down, delete.
+- "Play" on a video of a playlist makes the TV run through that playlist by itself: at the end of a video, and with the E key, it goes on to the next video of the playlist. "Play" under "All videos" gives it all videos again. "Play" always starts the video at its beginning; switching the TV off and on goes on where it was.
+- The state line names the playlist. After the level is loaded again the TV runs through all videos.
+
+### Skip, repeat, volume
+- "-60 s", "-20 s", "+20 s" and "+60 s" skip back and on in the playing video.
+- "Repeat title: on" plays the current video again and again instead of going on to the next one.
+- The volume slider sets the TV's sound. 100 % is the game's own loudness, it goes up to 200 %. It is kept, and it also applies when you use the TV with the E key.
+
 ### Own videos
 - Put .mp4 files into the game folder TheKillingAntidote/Videos/TV/.
 - They appear after the level is loaded again.
@@ -780,6 +833,7 @@ Hold 4 (another key under Actions) and a wheel opens around the mouse. Let go on
 - "Stop time / go on": everything stands still; the panel and the cameras keep working, also the camera of the game's photo mode.
 - "Hide / show Jodi" (with clothes, hair and weapon; she is back in the next level).
 - "Hide / show the game's UI" switches the game's HUD off and on, as its photo mode does.
+- "Clean Jodi" takes the blood off Jodi, "Dry Jodi" dries her skin and hair. The same two are links at the bottom left of the Appearance tab.
 - "+1 Invisible Hand" puts one Invisible Hand into the backpack (see Inventory › All items).
 - The orders for followers (see "Followers").
 

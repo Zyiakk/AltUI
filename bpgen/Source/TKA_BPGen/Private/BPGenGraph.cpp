@@ -8,6 +8,7 @@
 #include "Kismet2/BlueprintEditorUtils.h"
 #include "K2Node_Event.h"
 #include "K2Node_CustomEvent.h"
+#include "K2Node_AddDelegate.h"
 #include "K2Node_CallFunction.h"
 #include "K2Node_CallParentFunction.h"
 #include "K2Node_Message.h"
@@ -123,6 +124,18 @@ bool BPGenGraph::BuildGraph(UBlueprint* BP, UEdGraph* G, const TSharedPtr<FJsonO
         if (!BPGenTypes::PinTypeFromSpec(JS(P, TEXT("type")), JS(P, TEXT("container")), JS(P, TEXT("value_type")), T, Err)) return false;
         E->CreateUserDefinedPin(FName(*JS(P, TEXT("name"))), T, EGPD_Output); }
       Node = E;
+    } else if (Kind == TEXT("bind_event")) {   // target.<delegate> += custom event "<event>" (signature from the delegate); the event is "<id>_ev"
+      UClass* C = BPGenTypes::LoadClassChecked(JS(N, TEXT("class"))); const FName Prop(*JS(N, TEXT("delegate")));
+      FMulticastDelegateProperty* DP = C ? FindFProperty<FMulticastDelegateProperty>(C, Prop) : nullptr;
+      if (!DP) { Err = FString::Printf(TEXT("delegate not found %s::%s"), *JS(N, TEXT("class")), *Prop.ToString()); return false; }
+      UK2Node_AddDelegate* AD = NewNode<UK2Node_AddDelegate>(G, X, Y, [&](UK2Node_AddDelegate* A) { A->SetFromProperty(DP, false, C); });
+      UK2Node_CustomEvent* E = UK2Node_CustomEvent::CreateFromFunction(FVector2D(X, Y + 160), G, JS(N, TEXT("event")), DP->SignatureFunction, false);
+      if (!E) { Err = TEXT("bind_event: event not created ") + JS(N, TEXT("event")); return false; }
+      UEdGraphPin* DPin = AD->GetDelegatePin(); UEdGraphPin* EPin = E->FindPin(UK2Node_CustomEvent::DelegateOutputName);
+      if (!DPin || !EPin || !GetDefault<UEdGraphSchema_K2>()->TryCreateConnection(EPin, DPin)) { Err = TEXT("bind_event: delegate pin not linked"); return false; }
+      if (Ids.Contains(Id + TEXT("_ev"))) { Err = TEXT("duplicate node id ") + Id + TEXT("_ev"); return false; }
+      Ids.Add(Id + TEXT("_ev"), E);
+      Node = AD;
     } else if (Kind == TEXT("call")) {
       UClass* C = BPGenTypes::LoadClassChecked(JS(N, TEXT("class"))); const FName FnName(*JS(N, TEXT("function")));
       UFunction* F = C ? C->FindFunctionByName(FnName) : nullptr;

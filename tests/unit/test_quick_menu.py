@@ -12,7 +12,7 @@ QUICK_STRINGS = ["Lbl_QuickKey", "Lbl_QuickInWheel", "Lbl_QuickAvailable", "Lbl_
 
 class QuickData(unittest.TestCase):
     def test_constants(self):
-        self.assertEqual(ui.QUICK_MAX, 32); self.assertEqual(ui.QUICK_FIXED, ["freecam", "photo", "panel", "posestop", "ragdoll", "ragdolltoggle", "ragdollclear", "ragdollmode", "ragdollaim", "speedtoggle", "folfollow", "folwait", "folallfollow", "folallwait", "folbring", "slowmo", "freeze", "hidejodi", "hideui", "hand", "camheight", "folposestop", "tiltleft", "tiltright", "tiltreset", "camdist", "camtilt", "handtoggle", "fly", "mapfull"])
+        self.assertEqual(ui.QUICK_MAX, 32); self.assertEqual(ui.QUICK_FIXED, ["freecam", "photo", "panel", "posestop", "ragdoll", "ragdolltoggle", "ragdollclear", "ragdollmode", "ragdollaim", "speedtoggle", "folfollow", "folwait", "folallfollow", "folallwait", "folbring", "slowmo", "freeze", "hidejodi", "hideui", "hand", "camheight", "folposestop", "tiltleft", "tiltright", "tiltreset", "camdist", "camtilt", "handtoggle", "fly", "mapfull", "cleanjodi", "dryjodi", "vehcall", "vehout", "vehallcall", "vehallout"])
 
     def test_strings(self):
         for k in QUICK_STRINGS: self.assertEqual(len(STRINGS[k]), len(LANGS), k)
@@ -134,12 +134,14 @@ class QuickOptionsLook(unittest.TestCase):
     def test_key_text_centred_by_design(self):
         """The link text fills its link and is centred (design time): a runtime alignment is lost in 4.27 before the widget is built."""
         import gen_widgets
-        lbl = []
+        lbl, box = [], []
         def walk(t):
             if t.get("name") == "Label": lbl.append(t)
+            if t.get("name") == "LabelO": box.append(t)   # the overlay around the text and its hidden twin (Set Other Caption)
             for c in t.get("children") or []: walk(c)
         walk(gen_widgets.w_text_button()["widget_tree"])
-        self.assertEqual(lbl[0]["props"].get("Justification"), "Center"); self.assertIn("Fill", lbl[0]["slot"]["Size"])
+        self.assertEqual(lbl[0]["props"].get("Justification"), "Center"); self.assertIn("Fill", box[0]["slot"]["Size"])
+        self.assertEqual(lbl[0]["slot"]["HorizontalAlignment"], "HAlign_Fill")   # an overlay slot is left by default
 
 
 

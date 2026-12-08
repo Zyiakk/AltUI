@@ -84,7 +84,7 @@ class Followers(unittest.TestCase):
     def test_figure_start_puts_the_look_on_again(self):
         g = fn_graph(FOL, "Check Appearence"); b = by_id(g)
         self.assertEqual(b["fw"]["in"]["Array"], "@glw.LookWorn"); self.assertEqual(b["wk"]["in"]["keep"], "true")
-        self.assertIn(["fw:Completed", "cc", "bm"], g["exec"])
+        self.assertIn(["fw:Completed", "sm_ks", "sm_sk", "sm_fk"], g["exec"]); self.assertIn(["sm_fk:Completed", "cc", "bm"], g["exec"])   # between: the slots of pieces worn elsewhere (slotmove.py)
         self.assertTrue(sets(fn_graph(FOL, "Set Look"), "LookWorn"))
         self.assertIn("Wear Kept", [f["name"] for f in asset(FOL)["functions"]])
 

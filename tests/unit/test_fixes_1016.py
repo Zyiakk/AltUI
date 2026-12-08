@@ -12,7 +12,7 @@ def calls(g, f): return [n for n in g["nodes"] if n.get("function") == f]
 
 class LookMissing(unittest.TestCase):
     def test_update_keeps_what_she_could_not_put_on(self):
-        g = mgr_graph("Update Look"); self.assertIn(["entry", "sid", "ts", "km", "nw", "nw_s", "stl", "set", "sv", "bk", "rl"], g["exec"]); self.assertIn(["bk:else", "rmi", "cap", "rl"], g["exec"])
+        g = mgr_graph("Update Look"); self.assertIn(["entry", "sid", "bld", "sdw", "ts", "km", "nw", "nw_s", "stl", "set", "sv", "bk", "rl"], g["exec"]); self.assertIn(["bk:else", "rmi", "cap", "rl"], g["exec"])
         self.assertEqual(by_id(g)["mk"]["in"]["Snap"], "@km.snap")
         k = mgr_graph("Keep Missing"); self.assertTrue(calls(k, "Can Wear")); self.assertTrue(calls(k, "Find Item"))
 
@@ -47,7 +47,7 @@ class Poses(unittest.TestCase):
     def test_loop_restarts_only_on_a_natural_end(self):
         g = mgr_graph("Pose Loop Tick"); b = by_id(g)
         self.assertEqual(b["nn"]["in"]["B"], "None"); self.assertEqual(b["cr"]["in"]["B"], "@glr.LoopRow")
-        self.assertIn(["entry", "b0", "bours", "bend", "skeep", "sp", "play", "srow"], g["exec"])
+        self.assertIn(["entry", "b0", "bours", "bend", "skeep", "plb1", "sp", "plb0", "play", "srow"], g["exec"])   # plb1 / plb0: a playing playlist survives the restart of its entry (2026-11-22)
         self.assertTrue(any("slr" in c for c in mgr_graph("Pose Clicked")["exec"]))
 
 

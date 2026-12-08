@@ -14,7 +14,7 @@ T_CHECK_FILL = M + "/T_CheckFill"; T_CHECK_INNER = M + "/T_CheckInner"; T_CHECK_
 T_SCROLL_THUMB = M + "/T_ScrollThumb"; T_SCROLL_TRACK_V = M + "/T_ScrollTrackV"; T_SCROLL_TRACK_H = M + "/T_ScrollTrackH"
 T_PLUS = M + "/T_Plus"; T_MINUS = M + "/T_Minus"; T_CAM = M + "/T_Cam"; T_PHOTO = M + "/T_Photo"; T_POSE = M + "/T_Pose"
 T_COLORIZE = M + "/T_Colorize"
-T_SOUND = M + "/T_Sound"
+T_SOUND = M + "/T_Sound"; T_SOUND_OFF = M + "/T_SoundOff"
 T_AUTOITEM = M + "/T_AutoItem"   # inventory tile: "always auto-equip" (a loop arrow on a dark disc)
 TEX_PROPS = {"CompressionSettings": "TC_EditorIcon", "LODGroup": "TEXTUREGROUP_UI", "MipGenSettings": "TMGS_NoMipmaps",
              "NeverStream": True, "SRGB": True, "Filter": "TF_Bilinear"}
@@ -238,6 +238,15 @@ def speaker_glyph(path, size=48, ss=4):
     lw = int(S * 0.06)
     for r in (0.13, 0.25):
         d.arc((S * (0.50 - r), S * (0.50 - r), S * (0.50 + r), S * (0.50 + r)), -50, 50, fill=W, width=lw)
+    big.resize((size, size), Image.LANCZOS).save(path)
+
+
+def speaker_off_glyph(path, size=48, ss=4):
+    """The loudspeaker of speaker_glyph without its arcs, a red stroke across the disc: a pose whose sound is muted."""
+    S = size * ss; big = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(big); W = (255, 255, 255, 245)
+    d.ellipse((0, 0, S - 1, S - 1), fill=(20, 20, 24, 200))
+    d.polygon(_pts(S, [(0.20, 0.40), (0.33, 0.40), (0.50, 0.25), (0.50, 0.75), (0.33, 0.60), (0.20, 0.60)]), fill=W)
+    d.line(_pts(S, [(0.22, 0.22), (0.78, 0.78)]), fill=(235, 70, 60, 255), width=int(S * 0.09))
     big.resize((size, size), Image.LANCZOS).save(path)
 
 
@@ -647,7 +656,7 @@ def build(assets_dir):
     circle_arrow(os.path.join(assets_dir, "tex", "undo.png"), False); circle_arrow(os.path.join(assets_dir, "tex", "redo.png"), True)
     circle_glyph(os.path.join(assets_dir, "tex", "plus.png"), True); circle_glyph(os.path.join(assets_dir, "tex", "minus.png"), False)
     color_glyph(os.path.join(assets_dir, "tex", "colorize.png"))
-    speaker_glyph(os.path.join(assets_dir, "tex", "sound.png")); auto_glyph(os.path.join(assets_dir, "tex", "autoitem.png"))
+    speaker_glyph(os.path.join(assets_dir, "tex", "sound.png")); speaker_off_glyph(os.path.join(assets_dir, "tex", "sound_off.png")); auto_glyph(os.path.join(assets_dir, "tex", "autoitem.png"))
     circle_cam(os.path.join(assets_dir, "tex", "cam.png")); circle_photo(os.path.join(assets_dir, "tex", "photo.png")); circle_ragdoll(os.path.join(assets_dir, "tex", "ragmode.png"))
     circle_light(os.path.join(assets_dir, "tex", "light.png")); circle_power(os.path.join(assets_dir, "tex", "power.png")); circle_swatch(os.path.join(assets_dir, "tex", "swatch.png"))
     stick_figure(os.path.join(assets_dir, "tex", "pose.png"))
@@ -673,6 +682,7 @@ def build(assets_dir):
             {"type": "texture", "path": T_MINUS, "file": "tex/minus.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_COLORIZE, "file": "tex/colorize.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_SOUND, "file": "tex/sound.png", "props": TEX_PROPS},
+            {"type": "texture", "path": T_SOUND_OFF, "file": "tex/sound_off.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_AUTOITEM, "file": "tex/autoitem.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_CAM, "file": "tex/cam.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_PHOTO, "file": "tex/photo.png", "props": TEX_PROPS},

@@ -649,6 +649,23 @@
     {
      "name": "current video index",
      "type": "int"
+    },
+    {
+     "name": "Video Start Time",
+     "type": "struct:/Script/CoreUObject.Timespan",
+     "container": "array"
+    },
+    {
+     "name": "VideoPlayer",
+     "type": "object:/Script/MediaAssets.MediaPlayer"
+    },
+    {
+     "name": "MediaSound",
+     "type": "object:/Script/MediaAssets.MediaSoundComponent"
+    },
+    {
+     "name": "holding button",
+     "type": "bool"
     }
    ],
    "functions": [
@@ -684,6 +701,9 @@
        "type": "bool"
       }
      ]
+    },
+    {
+     "name": "Restore Current Playback Time"
     }
    ]
   },
@@ -1617,7 +1637,24 @@
    "type": "blueprint",
    "path": "/Game/Project/Character/Jodi/Jodi_StoryMode",
    "mode": "create",
-   "parent": "/Game/Project/Character/Jodi/Jodi"
+   "parent": "/Game/Project/Character/Jodi/Jodi",
+   "variables": [
+    {
+     "name": "is wet hair",
+     "type": "bool"
+    }
+   ],
+   "functions": [
+    {
+     "name": "Change Hair Wet State",
+     "inputs": [
+      {
+       "name": "wet",
+       "type": "bool"
+      }
+     ]
+    }
+   ]
   },
   {
    "type": "blueprint",
@@ -1793,6 +1830,10 @@
      "name": "Materials for Color",
      "type": "object:/Script/Engine.MaterialInstanceDynamic",
      "container": "array"
+    },
+    {
+     "name": "Body Mask",
+     "type": "struct:/Script/CoreUObject.LinearColor"
     }
    ],
    "functions": [
@@ -2764,6 +2805,24 @@
    ],
    "functions": [
     {
+     "name": "Change Body Scars",
+     "inputs": [
+      {
+       "name": "Value",
+       "type": "float"
+      }
+     ]
+    },
+    {
+     "name": "Wet Skin",
+     "inputs": [
+      {
+       "name": "wet",
+       "type": "bool"
+      }
+     ]
+    },
+    {
      "name": "Set Input Control Enabled",
      "inputs": [
       {
@@ -2905,14 +2964,22 @@
      "name": "Stop Action Animation"
     },
     {
-     "name": "Is Alive ?",
-     "outputs": [
+     "name": "Holster Weapon",
+     "inputs": [
       {
-       "name": "yes",
+       "name": "immediately",
        "type": "bool"
       }
-     ],
-     "pure": true
+     ]
+    },
+    {
+     "name": "Turn Off Flashlight Immediately",
+     "inputs": [
+      {
+       "name": "use flashlight",
+       "type": "bool"
+      }
+     ]
     },
     {
      "name": "Get Hairstyle Name",
@@ -3644,6 +3711,10 @@
    "path": "/Game/Project/Classes/GameMode/TKA_GameState",
    "mode": "augment",
    "variables": [
+    {
+     "name": "Music",
+     "type": "object:/Script/Engine.AudioComponent"
+    },
     {
      "name": "UserInterface",
      "type": "object:/Game/Project/UserInterface/PlayingHud"

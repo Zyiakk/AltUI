@@ -63,7 +63,8 @@ class SlotMatsPerSave(unittest.TestCase):
         chain = next(c for c in g["exec"] if "ssm" in c)
         self.assertEqual(chain[0], "fo:Completed")
         self.assertEqual(nodes[chain[1]].get("function"), "Sync Save Slot Mats")
-        self.assertEqual(nodes[chain[3]].get("function"), "Save Worn")
+        self.assertEqual(nodes[chain[2]].get("function"), "Sync Save Slot Sheer")   # see-through settings too (sheer.py)
+        self.assertEqual(nodes[chain[4]].get("function"), "Save Worn")
 
     def test_sync_mats_prefix_and_separator(self):
         g = fn_graph("Sync Save Slot Mats")
@@ -96,7 +97,7 @@ class SlotMatsSnapshot(unittest.TestCase):
     def test_snap_struct_has_slot_mats_last(self):
         from tests.unit.test_fol_tab import asset
         members = asset("/Game/Mod/AltUI/S_Snapshot")["members"]
-        self.assertEqual(members[-1]["name"], "SlotMats")
+        self.assertEqual(members[-3]["name"], "SlotMats")   # the pieces' damage came after it (2026-11-23), see-through (2026-12-02)
 
     def test_finish_apply_snapshot_order(self):
         g = fn_graph("Finish Apply Snapshot"); b = {n["id"]: n for n in g["nodes"]}
@@ -172,13 +173,14 @@ class SlotMatsOutfitsAndShare(unittest.TestCase):
         v = lambda nid, key="TargetMap": b[b[nid]["in"][key].lstrip("@").split(".")[0]]["var"]
         self.assertEqual(v("mck"), "OutfitMats"); self.assertEqual(v("mcv"), "OutfitMats"); self.assertEqual(v("mcrm"), "OutfitMats")
         self.assertEqual(v("mcadd"), "OidMats"); self.assertEqual(v("mcadd2"), "OutfitMats")
-        self.assertIn(["mfc2:Completed", "q0f"], [c[c.index("mfc2:Completed"):c.index("mfc2:Completed") + 2] for c in g["exec"] if "mfc2:Completed" in c])
+        self.assertIn(["mfc2:Completed", "hclr"], [c[c.index("mfc2:Completed"):c.index("mfc2:Completed") + 2] for c in g["exec"] if "mfc2:Completed" in c])   # see-through settings next (sheer.py)
+        self.assertIn(["hfc2:Completed", "q0f"], [c[c.index("hfc2:Completed"):c.index("hfc2:Completed") + 2] for c in g["exec"] if "hfc2:Completed" in c])
 
     def test_outfit_struct_and_schema_end_with_slot_mats(self):
         from tests.unit.test_fol_tab import asset
-        self.assertEqual([m["name"] for m in asset("/Game/Mod/AltUI/S_ShareOutfit")["members"]], ["Name", "Pieces", "SlotColors", "SlotMats"])
+        self.assertEqual([m["name"] for m in asset("/Game/Mod/AltUI/S_ShareOutfit")["members"]], ["Name", "Pieces", "SlotColors", "SlotMats", "SlotSheer"])
         import share_format as sf
-        self.assertEqual(sf.OUTFIT_SCHEMA[-1], ("SlotMats", "map_str")); self.assertEqual(sf.SNAP_SCHEMA[-1], ("SlotMats", "map_str"))
+        self.assertEqual(sf.OUTFIT_SCHEMA[-2], ("SlotMats", "map_str")); self.assertEqual(sf.SNAP_SCHEMA[-3], ("SlotMats", "map_str"))   # the pieces' damage came after it (2026-11-23), see-through (2026-12-02)
 
     def test_settings_hold_outfit_mats(self):
         from tests.unit.test_fol_tab import asset
@@ -348,7 +350,7 @@ class SlotMatsPicker(unittest.TestCase):
         self.assertNotIn("Close Menu", fs, "the menu stays open")
         self.assertNotIn("Rebuild List", fs)
         # the branch sits before the usual Close Menu: drawer rows, then MatPick:, then everything else after Close Menu
-        self.assertEqual(ch[0], "bdrw:else"); br = ch[1]
+        self.assertEqual(ch[0], "bfvs:else"); br = ch[1]   # behind the drawer and slot rows (slotmove.py) and "Vehicle ›" (bfvs, 2026-12-08)
         sw = self._src(nodes, nodes[br]["in"]["Condition"])
         self.assertEqual(sw["in"]["InPrefix"], "MatPick:")
         nxt = next(c for c in g["exec"] if c[0] == br + ":else")
@@ -483,14 +485,14 @@ class SlotMatsFollowers(unittest.TestCase):
         self.assertEqual(sp["in"]["SearchDir"], "FromEnd")
         self.assertIn("Set Slot Mat On", funcs(g))
 
-    def test_s_fol_slotmats_is_the_last_member(self):
+    def test_s_fol_slotmats_follows_waist(self):
         with open("assets/gen/followers.py") as f:
             src = f.read()
         with open("assets/gen/gen_manager_ui.py") as f:
             ui = f.read()
         tail = src[src.index('param("Boobs", "float")'):]
         self.assertLess(tail.index('param("Waist"'), tail.index('param("SlotMats", "name", "map", value_type="string")'))
-        self.assertIn('"Waist", "SlotMats"]', ui)
+        self.assertIn('"Waist", "SlotMats", "VehicleChoice", "SlotSheer"]', ui)   # VehicleChoice appended after it (2026-11-30), see-through after that (2026-12-02)
 
     def test_mats_applied_before_colors_everywhere(self):
         for name in ("Finish Look Follower", "Fol Spawn", "Fol Sync", "Fol Clothes Give", "Fol Restore Outfit"):
@@ -559,7 +561,8 @@ class SlotMatsReviewFixes(unittest.TestCase):
         self.assertEqual(b["ra0"]["in"]["MatResetAny"], "false"); self.assertEqual(b["ra1"]["in"]["MatResetAny"], "true")
         self.assertIn(["fe", "bf", "rm", "rs", "ra1"], g["exec"])
         tail = next(c for c in g["exec"] if c[0] == "fe:Completed")
-        self.assertEqual(tail[1], "bra")
+        self.assertEqual(tail[1:3], ["dsh", "bdsh"])   # the slots' own see-through entries first (sheer.py), they count as something to reset
+        self.assertIn("bra", tail)
         self.assertEqual(self._src_var(g, b["bra"]["in"]["Condition"]), "MatResetAny")
 
     def test_slot_reset_color_ends_with_apply_item_colors(self):
@@ -575,7 +578,7 @@ class SlotMatsReviewFixes(unittest.TestCase):
             self.assertEqual(b["ms"]["function"], "Item Mat Slots", name)
             self.assertEqual(b["fm"]["in"]["Array"], "@bms.Idx", name)
             self.assertIn(["fi:Completed", "ms", "fm"], g["exec"], name)
-            self.assertIn(["fm", "bmf", "madd"], g["exec"], name)
+            self.assertTrue(any(c[:3] == ["fm", "bmf", "madd"] for c in g["exec"]), name)
             self.assertEqual(b["msk"]["in"]["slot"], "@fm.Array Element", name)
             self.assertEqual(b["mosk"]["in"]["slot"], "@fm.Array Element", name)
             self.assertFalse(any("fi" in c and "bmf" in c for c in g["exec"]), name + ": the mats are no longer in the colour loop")

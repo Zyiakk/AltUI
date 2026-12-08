@@ -1,6 +1,6 @@
 # Editor assets
 
-Ten assets from `AltUI.pak` to build a mod against in the Unreal Editor, so it arrives ready for AltUI without
+Thirteen assets from `AltUI.pak` to build a mod against in the Unreal Editor, so it arrives ready for AltUI without
 going through the converters. They are needed while you build only: in the finished game they are loaded from
 `AltUI.pak`, which the player has installed.
 
@@ -11,6 +11,8 @@ going through the converters. They are needed while you build only: in the finis
 | `S_AltUIModEntry.uasset`, `S_AltUIModField.uasset`, `BPI_AltUIMod.uasset` | your mod's settings in the **Mods** tab - see [MOD_UI.md](../MOD_UI.md) |
 | `S_AltUIModAction.uasset` | actions of your mod for the **quick menu** (`AltUI_Actions`) - see [MOD_UI.md](../MOD_UI.md#the-quick-menu) |
 | `S_AltUIModPreset.uasset` | presets your mod ships for its pages in the **Mods** tab (`AltUI_Presets`) - see [MOD_UI.md](../MOD_UI.md#presets) |
+| `S_AltUIModEnemy.uasset` | enemies your mod adds to the **Enemies** tab (`AltUI_Enemies`) - see [MOD_UI.md](../MOD_UI.md#your-own-enemies-in-the-enemies-tab) |
+| `S_AltUIModVehicle.uasset`, `BPI_AltUIVehicle.uasset` | a vehicle your mod offers to the followers (`AltUI_Vehicles` and the interface of the vehicle) - see [MOD_UI.md](../MOD_UI.md#your-vehicle-for-followers) |
 
 Bodies come first below, weapons after. The Mods tab has a guide of its own, [MOD_UI.md](../MOD_UI.md): its
 assets (with `S_AltUIModAction` for the quick menu) go to `Content/Mod/AltUI/` in your project and stay out of your pak, like all the others here.

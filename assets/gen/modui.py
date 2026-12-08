@@ -27,8 +27,23 @@ ACTION_STRUCT = M + "/S_AltUIModAction"
 ACTIONS_TABLE = "AltUI_Actions"
 ACTION_MEMBERS = [("Caption", "text", ""), ("Icon", "softobject:/Script/Engine.Texture2D", ""), ("Actor", "softclass:/Script/Engine.Actor", ""),
                   ("Key", "name", ""), ("Order", "int", "")]
+# Enemies tab (internal design notes): a mod's own enemies in /Game/Mod/<Pak>/AltUI_Enemies (row struct
+# S_AltUIModEnemy) - tiles after the game's kinds, by Order then name; Enemy must derive from Zombie_Base, else the tile is greyed
+ENEMY_STRUCT = M + "/S_AltUIModEnemy"
+ENEMIES_TABLE = "AltUI_Enemies"
+ENEMY_MEMBERS = [("Enemy", "softclass:/Script/Engine.Actor", ""), ("Caption", "text", ""), ("Icon", "softobject:/Script/Engine.Texture2D", ""),
+                 ("Order", "int", "")]
+# Vehicles for followers (internal design notes): a mod's vehicles in /Game/Mod/<Pak>/AltUI_Vehicles (row struct
+# S_AltUIModVehicle); Vehicle must implement BPI_AltUIVehicle (checked on the spawned instance), Spacing in m (<= 0: 15)
+VEHICLE_STRUCT = M + "/S_AltUIModVehicle"
+VEHICLES_TABLE = "AltUI_Vehicles"
+VEHICLE_MEMBERS = [("Vehicle", "softclass:/Script/Engine.Actor", ""), ("Caption", "text", ""), ("Icon", "softobject:/Script/Engine.Texture2D", ""),
+                   ("Order", "int", ""), ("Spacing", "float", "")]
 QUICK_TYPES = ["Button", "Toggle"]      # field types the quick menu offers (unless the field has NoQuickMenu)
-TYPES = ["Header", "Button", "Toggle", "Slider", "Choice", "Number", "Color", "Text", "Info", "Key", "Tab"]   # Tab: the fields after it are on that tab (needs a label)
+TYPES = ["Header", "Button", "Toggle", "Slider", "Choice", "Number", "Color", "Text", "Info", "Key", "Tab", "Pin", "Search"]   # Tab: the fields after it are on that tab (needs a label)
+# 2026-11-26 (internal design notes): rows that structure the page - no W_ModField, no value. Pin = the end of
+# the fixed head (the fields before it stay above the scroll area), Search = the page gets a search box that filters by label
+NO_WIDGET = ["Tab", "Pin", "Search"]
 RANGED = ["Slider", "Number"]            # need Min < Max
 TEXTUAL = ["Text", "Info"]              # read with Get AltUI Text
 
@@ -42,6 +57,27 @@ KEY_TYPE = "struct:/Script/InputCore.Key"
 # field type but GREYED_SKIP; added last to BPI_AltUIMod: an older copy has no such function, the answer is false = not greyed
 GET_GREYED = "Get AltUI Greyed"                                      # parameter Key, output Greyed (bool)
 GREYED_SKIP = ["Header", "Info", "Tab"]                               # no value, nothing to grey
+
+# editor test test_mod_enemies: Order first, then the name (Caption, else the row name); a class that is no Zombie_Base and one that
+# does not exist are kept but not ok. Expected order: First (0), Alpha, NoName ("T_NoName" = row name), Zed (1), Lamp (2), Gone (3)
+TEST_ZOMBIE = "/Game/Project/Zombie/Zombie_Base.Zombie_Base_C"
+TEST_ENEMIES = {"T_Zed": {"Enemy": TEST_ZOMBIE, "Caption": "Zed", "Order": 1},
+                "T_Alpha": {"Enemy": TEST_ZOMBIE, "Caption": "Alpha", "Order": 1},
+                "T_NoName": {"Enemy": TEST_ZOMBIE, "Caption": "", "Order": 1},
+                "T_First": {"Enemy": TEST_ZOMBIE, "Caption": "Zz first", "Order": 0},
+                "T_Lamp": {"Enemy": "/Script/Engine.PointLight", "Caption": "Lamp", "Order": 2},
+                "T_Gone": {"Enemy": "/Game/Mod/AltUIMod_Test/BP_NoSuchEnemy.BP_NoSuchEnemy_C", "Caption": "Gone", "Order": 3}}
+TEST_ENEMY_ORDER = ["T_First", "T_Alpha", "T_NoName", "T_Zed", "T_Lamp", "T_Gone"]
+TEST_ENEMY_OK = [True, True, True, True, False, False]
+
+# editor test test_mod_vehicles: Order, then name; a missing class is kept but not ok. BP_AltUITestVehicle: gen_vehicle_stub.py
+TEST_VEHICLE = "/Game/Mod/AltUIMod_Test/BP_AltUITestVehicle.BP_AltUITestVehicle_C"
+TEST_VEHICLES = {"TV_Car": {"Vehicle": TEST_VEHICLE, "Caption": "Car", "Order": 1, "Spacing": 8.0},
+                 "TV_Ship": {"Vehicle": TEST_VEHICLE, "Caption": "Ship", "Order": 0, "Spacing": 0.0},
+                 "TV_Gone": {"Vehicle": "/Game/Mod/AltUIMod_Test/BP_NoSuchVehicle.BP_NoSuchVehicle_C", "Caption": "Gone", "Order": 2}}
+TEST_VEHICLE_ORDER = ["TV_Ship", "TV_Car", "TV_Gone"]
+TEST_VEHICLE_OK = [True, True, False]
+TEST_VEHICLE_SPACING = [1500.0, 800.0, 1500.0]
 
 TEST_ACTIONS = {"Later": {"Caption": "Later", "Actor": "/Script/Engine.PointLight", "Key": "B", "Order": 2},
                 "Sooner": {"Caption": "Sooner", "Actor": "/Script/Engine.PointLight", "Key": "A", "Order": 1}}
@@ -64,7 +100,10 @@ TEST_MOD = "AltUIMod_Test"
 TEST_ENTRIES = {"Second": {"Caption": "Second", "Actor": "/Script/Engine.PointLight", "Order": 2},
                 "First": {"Caption": "First", "Actor": "/Script/Engine.PointLight", "Order": 1},
                 "Empty": {"Caption": "Empty", "Actor": "/Script/Engine.PointLight", "Order": 3},
-                "Tabs": {"Caption": "Tabs", "Actor": "/Script/Engine.PointLight", "Order": 4}}
+                "Tabs": {"Caption": "Tabs", "Actor": "/Script/Engine.PointLight", "Order": 4},
+                "Pinned": {"Caption": "Pinned", "Actor": "/Script/Engine.PointLight", "Order": 5},
+                "PinGap": {"Caption": "PinGap", "Actor": "/Script/Engine.PointLight", "Order": 6},
+                "PinLate": {"Caption": "PinLate", "Actor": "/Script/Engine.PointLight", "Order": 7}}
 TEST_FIELDS = {
     "F_Slider": {"Entry": "First", "Key": "Size", "Type": "Slider", "Label": "Size", "Min": 0.0, "Max": 10.0, "Step": 0.5, "Order": 2},
     "F_Header": {"Entry": "First", "Key": "Head", "Type": "Header", "Label": "Section", "Order": 1},
@@ -85,6 +124,35 @@ TEST_FIELDS = {
     "T_InB": {"Entry": "Tabs", "Key": "InB", "Type": "Toggle", "Label": "In B", "Order": 9},
     "T_NoLabel": {"Entry": "Tabs", "Key": "X", "Type": "Tab", "Label": "", "Order": 10},
     "T_InB2": {"Entry": "Tabs", "Key": "InB2", "Type": "Toggle", "Label": "In B 2", "Order": 11},
+    # fixed head and search (internal design notes)
+    # Pinned: search row, a fixed section, the pin right before the first tab (tab row fixed), a second pin and search (no effect)
+    "P_Search": {"Entry": "Pinned", "Key": "S", "Type": "Search", "Label": "Find a setting", "Order": 0},
+    "P_Head": {"Entry": "Pinned", "Key": "PH", "Type": "Header", "Label": "Main", "Order": 1},
+    "P_On": {"Entry": "Pinned", "Key": "POn", "Type": "Toggle", "Label": "Power", "Order": 2},
+    "P_Pin": {"Entry": "Pinned", "Key": "None", "Type": "Pin", "Label": "", "Order": 3},
+    "P_TabA": {"Entry": "Pinned", "Key": "A", "Type": "Tab", "Label": "Light", "Order": 10},
+    "P_Bright": {"Entry": "Pinned", "Key": "Bright", "Type": "Slider", "Label": "Brightness", "Min": 0.0, "Max": 1.0, "Order": 11},
+    "P_HeadSun": {"Entry": "Pinned", "Key": "HS", "Type": "Header", "Label": "Sun", "Min": 1.0, "Order": 12},
+    "P_SunB": {"Entry": "Pinned", "Key": "SunB", "Type": "Slider", "Label": "Sun brightness", "Min": 0.0, "Max": 1.0, "Order": 13},
+    "P_SunC": {"Entry": "Pinned", "Key": "SunC", "Type": "Color", "Label": "Tint", "Order": 14},
+    "P_Pin2": {"Entry": "Pinned", "Key": "None", "Type": "Pin", "Label": "", "Order": 15},
+    "P_Search2": {"Entry": "Pinned", "Key": "S2", "Type": "Search", "Label": "x", "Order": 16},
+    "P_TabB": {"Entry": "Pinned", "Key": "B", "Type": "Tab", "Label": "Weather", "Order": 20},
+    "P_Rain": {"Entry": "Pinned", "Key": "Rain", "Type": "Toggle", "Label": "Rain", "Order": 21},
+    "P_Fog": {"Entry": "Pinned", "Key": "Fog", "Type": "Toggle", "Label": "Bright fog", "Order": 22},
+    # PinGap: a lead field between the pin and the first tab - the tab row scrolls
+    "G_On": {"Entry": "PinGap", "Key": "GOn", "Type": "Toggle", "Label": "Power", "Order": 1},
+    "G_Pin": {"Entry": "PinGap", "Key": "None", "Type": "Pin", "Label": "", "Order": 2},
+    "G_Lead": {"Entry": "PinGap", "Key": "GLead", "Type": "Toggle", "Label": "Lead", "Order": 3},
+    "G_TabA": {"Entry": "PinGap", "Key": "A", "Type": "Tab", "Label": "One", "Order": 4},
+    "G_InA": {"Entry": "PinGap", "Key": "GInA", "Type": "Toggle", "Label": "In one", "Order": 5},
+    "G_TabB": {"Entry": "PinGap", "Key": "B", "Type": "Tab", "Label": "Two", "Order": 6},
+    "G_InB": {"Entry": "PinGap", "Key": "GInB", "Type": "Toggle", "Label": "In two", "Order": 7},
+    # PinLate: no tabs; a pin splits the page; a section ends at the pin
+    "L_Head": {"Entry": "PinLate", "Key": "LH", "Type": "Header", "Label": "Top", "Order": 1},
+    "L_A": {"Entry": "PinLate", "Key": "LA", "Type": "Toggle", "Label": "Alpha", "Order": 2},
+    "L_Pin": {"Entry": "PinLate", "Key": "None", "Type": "Pin", "Label": "", "Order": 3},
+    "L_B": {"Entry": "PinLate", "Key": "LB", "Type": "Toggle", "Label": "Beta", "Order": 4},
     # left out: unknown type, choice without options, slider without range, unknown entry
     "X_Type": {"Entry": "First", "Key": "Bad1", "Type": "Colour", "Label": "x", "Order": 9},
     "X_NoOpts": {"Entry": "First", "Key": "Bad2", "Type": "Choice", "Label": "x", "Order": 9},

@@ -515,10 +515,51 @@ def test_switches_from_manager():
     got = {ids[i]["var"]: ids[i]["in"][ids[i]["var"]] for i in sw}
     assert set(got) == {"On", "KneeOn", "HandOn"}
     assert got["KneeOn"] == got["HandOn"] != got["On"]
-    for v, mv in (("On", "FootIKOn"), ("KneeOn", "FootContactOn")):
-        a = ids[got[v][1:].split(".")[0]]
+    for v, mv, pv in (("On", "FootIKOn", "ExtPauseFeet"), ("KneeOn", "FootContactOn", "ExtPauseContact")):
+        o = ids[got[v][1:].split(".")[0]]   # (manager valid AND its option) AND NOT another mod's pause
+        assert o["function"] == "BooleanAND"
+        a = ids[o["in"]["A"][1:].split(".")[0]]
         assert a["function"] == "BooleanAND" and a["in"]["A"] == "@ivm.ReturnValue"   # Manager invalid -> false
         assert ids[a["in"]["B"][1:].split(".")[0]]["var"] == mv
+        no = ids[o["in"]["B"][1:].split(".")[0]]; assert no["function"] == "Not_PreBool"
+        pa = ids[no["in"]["A"][1:].split(".")[0]]   # the pause counts only while its owner is valid
+        assert pa["function"] == "BooleanAND" and ids[pa["in"]["A"][1:].split(".")[0]]["var"] == pv
+        iv = ids[pa["in"]["B"][1:].split(".")[0]]
+        assert iv["function"] == "IsValid" and ids[iv["in"]["Object"][1:].split(".")[0]]["var"] == "ExternalOwner"
+
+
+def test_external_owner():
+    """Another mod pauses the driver (2026-11-25): SetExternalOwner(Owner, Feet, Contact) -> ok, ClearExternalOwner(Owner).
+    Nothing in FootTick writes the three variables - a pause whose owner is gone simply stops counting."""
+    b = bp(); vs = {v["name"]: v for v in b["variables"]}
+    assert vs["ExternalOwner"]["type"] == "object:/Script/CoreUObject.Object"
+    assert (vs["ExtPauseFeet"]["type"], vs["ExtPauseFeet"]["default"]) == (vs["ExtPauseContact"]["type"], vs["ExtPauseContact"]["default"]) == ("bool", "false")
+    ext = {"ExternalOwner", "ExtPauseFeet", "ExtPauseContact"}
+    ft = graphs()["FootTick"]
+    assert not [n for n in ft["nodes"] if n["kind"] == "set" and n["var"] in ext]
+    for other in ("KneeTick", "HandTick", "Wake"):
+        assert not [n for n in graphs()[other]["nodes"] if n.get("var") in ext], other
+    # while a valid owner pauses anything the tick stays on (it is the only place that notices the owner going away)
+    for br in ("bidl", "bidf"):
+        for v in ext: assert _uses_get(ft, br, v), (br, v)
+    f = fns()["SetExternalOwner"]; gr = f["graph"]; ids = {n["id"]: n for n in gr["nodes"]}
+    assert [(p["name"], p["type"]) for p in f["inputs"]] == [("Owner", "object:/Script/CoreUObject.Object"), ("Feet", "bool"), ("Contact", "bool")]
+    assert [(p["name"], p["type"]) for p in f["outputs"]] == [("ok", "bool")]
+    main = next(c for c in gr["exec"] if c[0] == "entry")
+    assert ids[main[1]]["kind"] == "branch" and main[-1] == "return"
+    sets = {ids[i]["var"]: ids[i]["in"][ids[i]["var"]] for i in main[2:-1] if ids[i]["kind"] == "set"}
+    assert sets == {"ExternalOwner": "@entry.Owner", "ExtPauseFeet": "@entry.Feet", "ExtPauseContact": "@entry.Contact"}
+    assert [ids[i]["in"]["bEnabled"] for i in main[1:-1] if ids[i].get("function") == "SetActorTickEnabled"] == ["true"]
+    assert [main[1] + ":else", "return"] in gr["exec"]   # refused: nothing written
+    assert ["return"] == [c[-1] for c in gr["exec"] if c[-1] == "return"][:1] and sum(c.count("return") for c in gr["exec"]) == 2
+    assert not [n for n in gr["nodes"] if n["kind"] == "return_new"]
+    assert {n.get("function") for n in gr["nodes"]} >= {"IsValid", "NotEqual_ObjectObject"}
+    c = fns()["ClearExternalOwner"]; cg = c["graph"]; cids = {n["id"]: n for n in cg["nodes"]}
+    assert [(p["name"], p["type"]) for p in c["inputs"]] == [("Owner", "object:/Script/CoreUObject.Object")] and "outputs" not in c
+    cm = next(x for x in cg["exec"] if x[0] == "entry")
+    assert cids[cm[1]]["kind"] == "branch"
+    assert {cids[i]["var"]: cids[i]["in"][cids[i]["var"]] for i in cm[2:]} == {"ExtPauseFeet": "false", "ExtPauseContact": "false"}
+    assert "EqualEqual_ObjectObject" in {n.get("function") for n in cg["nodes"]}
 
 
 def test_ticks_off_when_idle():
@@ -546,7 +587,7 @@ def test_event_graph_tick_only():
     ev = graphs()["EventGraph"]
     assert [n["kind"] for n in ev["nodes"]] == ["event", "call_self"] and bp().get("interfaces", []) == []
     names = set(fns())
-    assert names == {"Trace", "SeqPlaying", "HoldCheck", "KneeTick", "HandTick", "FootTick", "HandStillTick", "Wake"}
+    assert names == {"Trace", "SeqPlaying", "HoldCheck", "KneeTick", "HandTick", "FootTick", "HandStillTick", "Wake", "SetExternalOwner", "ClearExternalOwner"}
 
 
 def test_cast_to_body_scale():

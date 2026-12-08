@@ -49,6 +49,7 @@ AltUI guarda sus propios datos en la carpeta de partidas del juego, en Windows %
 - AltUI_Ragdolls.sav – escenas y poses de ragdolls
 - AltUI_Followers.sav – seguidores y PNJ
 - AltUI_Drawers.sav – cajones de ropa
+- AltUI_SlotOverrides.sav – prendas movidas a otra ranura
 - AltUI_BodyPresets.sav – presets de cuerpo
 - AltUI_ModPresets_<mod>.sav – presets de los ajustes de un mod (pestaña Mods), un archivo por mod
 - AltUI_Props.sav – objetos colocados y escenas de objetos
@@ -130,6 +131,12 @@ Colecciones propias de ropa, en una barra sobre la lista.
 - Clic derecho en un cajón: renombrar (Intro acepta, Esc cancela), mover a la izquierda / derecha, borrar (pregunta antes; las prendas se quedan).
 - El cajón mostrado se mantiene tras reiniciar.
 
+### Otra ranura para una prenda
+- Clic derecho en una prenda › «Ranura ›» la mueve a otra ranura; por ejemplo, cuando un mod ha clasificado una chaqueta como camisa. La prenda aparece entonces en la lista de esa ranura.
+- «Llevarla también en esta ranura» (por prenda, desactivado al principio): la prenda se lleva entonces también ahí y sustituye a lo que hay en esa ranura, no a lo que hay en la original. Sin la marca solo aparece en la lista y se lleva como antes.
+- «Ranura original» la devuelve; la información emergente nombra la ranura original.
+- Vale para Jodi, los looks y los seguidores. El armario del espejo del juego sigue ordenando por la ranura original.
+
 ## Conjuntos {#outfits}
 
 Los conjuntos guardados del juego: los mismos que usan el armario y el espejo.
@@ -161,6 +168,8 @@ Un look es todo a la vez: ropa con sus colores, peinado y color de pelo, maquill
 ### Guardar y aplicar
 - La casilla «+» guarda el look actual con una foto de cuerpo entero: de frente, o con la cámara libre – llévala adonde quieras y haz clic para tomar la foto (Esc: foto de frente en su lugar).
 - Un clic en un look lo aplica.
+- Opciones › General, «Los looks guardan el daño de sus prendas» (desactivado por defecto): un look guardado o actualizado con ello también recuerda lo dañada que está cada prenda puesta. Al ponérselo vuelve a fijar ese daño: el juego lleva el daño por prenda, así que la prenda lo tiene también fuera del look; Deshacer devuelve el daño anterior. Su descripción dice «con daño». Un look guardado sin ello (o antes de que existiera la opción) pone sus prendas intactas.
+- Opciones › General, «El daño de la ropa se conserva entre niveles» (desactivado por defecto): el juego empieza un nivel nuevo con la ropa intacta; con esto activado vuelve el daño que tenían por última vez las prendas de Jodi, y la figura del menú principal y de la escena de carga muestra el daño de lo que lleva puesto. Una partida cargada conserva su propio daño.
 
 ### Ordenar
 - «Orden: …» abajo a la derecha en la pestaña Looks (clic izquierdo o derecho) abre un menú con siete órdenes: Personalizado, Nombre A–Z, Nombre Z–A, Más nuevos primero, Más antiguos primero, Modificados recientemente, Modificados hace más tiempo. El activo lleva la marca «>».
@@ -269,6 +278,23 @@ Cada animación de acción que conocen el juego y tus mods de poses: la lista de
 ### Menú contextual
 - Clic derecho: favorito, ocultar, marcar como de pie / sentada / tumbada / en movimiento, renombrar, añadir al menú rápido.
 - «Usar en reposo»: la pose empieza tras 1,5 s quieta y termina cuando Jodi anda, saca un arma o se agacha. «Ya no en reposo» lo desactiva.
+- «Silenciar sonido» (solo en una pose con sonido): la pose se reproduce sin su sonido, se inicie como se inicie; el altavoz de la casilla aparece tachado. El juego atenúa la música del nivel al iniciar una pose así: una pose silenciada deja silencio, no la música del nivel.
+
+### Listas
+- La barra lateral muestra tus listas bajo «Listas»; «+ Nueva» crea una. Un clic muestra sus poses en su orden.
+- Clic derecho en una pose › «Lista ›» la añade a una lista o la quita (una marca señala las listas en las que está); «+ Nueva lista» crea una con la pose. Una pose puede estar en varias listas.
+- En una lista, el menú de la pose tiene además «Quitar de esta lista», «Antes» y «Después».
+- Clic derecho en una lista: renombrar, mover arriba / abajo, borrar (pregunta antes; las poses se quedan).
+- «Reproducir lista» reproduce las poses una tras otra, en bucle, también con el panel cerrado. «Cambio tras» fija cuánto dura cada pose (10–600 s). Si una pose termina sola antes, llega enseguida la siguiente; con «Repetir poses: sí» se repite hasta agotar su tiempo.
+- Un clic en una casilla de una lista reproduce la lista desde esa pose; mientras suena, un clic en otra de sus casillas salta a ella. La lista termina con «Detener lista», «Detener pose» o cuando Jodi camina.
+- Las poses de un mod que no está instalado se quedan en la lista y se saltan.
+
+### Poses propias
+- Una pose que le diste a una copia de Jodi en la pestaña Ragdolls se puede usar en la propia Jodi: en la fila desplegada de la copia escribe un nombre (sin nombre se llama «Pose», «Pose 2» …) y pulsa «usar para Jodi», o clic derecho en una pose guardada › «Usar para Jodi». La pose se copia; desde entonces vive por su cuenta en la barra lateral de la pestaña Poses, en Postura › Custom (y en Todo).
+- Clic en su casilla: Jodi pasa suavemente a la pose y se queda en ella, con dedos, párpados y mirada. El arma se guarda y la linterna se apaga. El pelo, la ropa y los controles del cuerpo siguen funcionando.
+- La pose termina con la tecla de usar, la tecla de salto, «Detener pose», un segundo clic en la casilla u otra pose.
+- Clic derecho: favorito, ocultar, renombrar, borrar, «Exportar (compartir)…». «Importar…» en la barra de estado lee una pose compartida.
+- Las poses propias necesitan un cuerpo convertido para AltUI; en otro cuerpo sus casillas se ven atenuadas.
 
 ## Armas {#weapons}
 
@@ -402,6 +428,9 @@ Ajustes de otros mods que se registran en AltUI: a la izquierda sus entradas, a 
 - Los campos de una pestaña y de cada sección están sobre una superficie clara propia, así se ve qué va junto.
 - Un título con flecha pliega y despliega con un clic los campos que tiene debajo.
 - AltUI recuerda la pestaña elegida de cada página y qué secciones están plegadas.
+- Un mod puede fijar la parte superior de su página: esos campos, y con ellos las pestañas, se quedan en su sitio mientras el resto se desplaza.
+- Un mod puede dar a su página un cuadro de búsqueda arriba: escribe parte del nombre de un ajuste y la página muestra los ajustes que coinciden de todas las pestañas. × o un clic en una pestaña termina la búsqueda.
+
 
 ### Preajustes
 - Encima de los campos: los preajustes de la página. La casilla «+» guarda los ajustes actuales con una foto (de frente o con cámara libre); un clic aplica un preajuste.
@@ -443,6 +472,8 @@ A la izquierda, las categorías. Lo que contiene cada una:
 ### Grupos
 - Unir grupos o mods con el mismo nombre.
 - Longitud de los nombres de grupo, altura de la zona de fichas, búsqueda de fichas.
+- «Mostrar los cajones» (activado por defecto): al desactivarlo se oculta la barra de cajones de la pestaña Vestimenta y la lista lo muestra todo. Los cajones se conservan y se pueden seguir llenando con clic derecho › «Cajón ›».
+- «Mostrar los grupos» (activado por defecto): al desactivarlo se ocultan las fichas, la búsqueda de fichas y «...» en Vestimenta, Looks y Gestión, y se quita el filtro de ficha elegido. La búsqueda sobre la lista sigue encontrando piezas por grupo y mod.
 
 ### Cámara
 - Campo de visión, distancia, altura, la cámara sigue la ranura elegida.
@@ -467,6 +498,9 @@ De pie, estilos al andar y al correr:
 - «De pie» elige la animación en reposo de Jodi: las del juego (mirando alrededor, mirando las uñas, mirando la pierna, cautelosa, herida, posando) y las de los mods de reposo instalados (IdleAltUI_…).
 - Los mods de andar/correr (WalkAltUI_…) añaden opciones a «Estilo al andar» y «Estilo al correr»; esas filas solo aparecen si hay elección.
 - Un mod de andar gana a un mod de correr o de reposo elegido a la vez: ese lado se reproduce normal y lo indica bajo su fila.
+
+### Mapa
+- El minimapa: tres casillas lo ocultan en la cámara libre, en el modo foto y en el modo ragdoll (todas activadas por defecto). «Ocultar / mostrar la interfaz del juego» oculta también el minimapa.
 
 ### Tema
 - Cada color del panel y su opacidad.
@@ -511,6 +545,11 @@ Nombres propios para mods, grupos, ropa, peinados, pieles, maquillaje, poses y p
 - Márcalos y «Exportar (n)…» abajo a la derecha los da como un solo texto; «Importar…» al lado lee un texto así.
 - Las marcas solo valen mientras la página está abierta.
 - No se listan los preajustes de mods que ahora no están instalados.
+- Las poses propias (Poses › Custom) también aparecen.
+- Scripts: un texto que empieza por «altui script 1» es un pequeño script –un comando por línea– que AltUI ejecuta una vez. Pégalo en «Importar…» como una exportación: «Comprobar» muestra qué cambiaría, qué mods faltan y qué líneas son erróneas; después «Ejecutar todo» o «Sin las piezas que faltan».
+- clothSlotMove <prenda> <ranura> [worn] mueve una prenda a otra ranura (con «worn» también se lleva ahí), clothSlotReset <prenda> la devuelve: lo que hace «Ranura ›» en el menú de una prenda, para muchas prendas a la vez.
+- «Asignaciones de ranura», al final de esta página, lista las prendas que has movido, por mod. «Exportar como script…» las da como un script de ese tipo para compartir –por ejemplo, tu ordenación de un paquete de ropa–, y «Script inverso…» el script que lo deshace. Sin marcar nada, valen todas.
+- Todos los comandos: SCRIPTS.md en la página de GitHub de AltUI.
 
 ## Ragdolls {#ragdolls}
 
@@ -535,6 +574,7 @@ Figuras con física para colocar y posar en el nivel: copias de Jodi, zombis y p
 
 ### Poses y escenas
 - Poses (en la fila desplegada): un nombre y «guardar pose» guardan cómo están colocadas las partes del cuerpo y qué articulaciones están bloqueadas o móviles.
+- «usar para Jodi» al lado (solo en copias de Jodi) pone la pose de la figura en Poses › Custom, para usarla en la propia Jodi; una pose guardada tiene «Usar para Jodi» en su menú de clic derecho.
 - Una pose se carga en cualquier figura del mismo tipo, en cualquier nivel: clic carga, clic derecho: cargar / borrar. La figura se congela y queda de pie sobre el suelo.
 - Escenas: «Guardar escena como» guarda cada figura del nivel con su aspecto, su lugar, su pose y sus articulaciones; el mismo nombre en el mismo nivel la sobrescribe.
 - Solo se muestran las escenas del nivel actual. Un clic carga una escena y sustituye las figuras presentes; clic derecho: cargar / borrar.
@@ -557,6 +597,7 @@ Junto al panel y en el modo ragdoll:
 - Arrastrar entonces con el botón izquierdo una parte del cuerpo bajo una articulación móvil mueve solo esa parte; se queda donde la sueltas: así se posa una figura.
 - Arrastrar con el botón derecho una parte del cuerpo bajo una articulación móvil de una figura congelada gira ese miembro sobre la articulación: el punto agarrado sigue al ratón y la mano y los dedos giran con él.
 - Mientras tanto, la rueda del ratón lo tuerce sobre su propio eje.
+- Anillos de giro: la extremidad de una figura congelada que tocaste por última vez tiene tres anillos de colores en su articulación. Arrastrar un anillo con el botón izquierdo gira la extremidad solo sobre el eje de ese anillo; no hace falta soltar ninguna articulación; los anillos de la cadera giran toda la figura. «Anillos de giro: sí/no» está abajo a la derecha en la barra de estado.
 - El giro queda en la pose y se guarda con poses y escenas; los límites de las articulaciones solo cuentan cuando la figura se activa.
 
 ### Dedos y ojos
@@ -674,6 +715,7 @@ Junto al panel y en el modo ragdoll:
 - Clic lo selecciona.
 - Arrastrar con el izquierdo desliza un objeto fijo a su altura; un objeto con física se agarra y al soltarlo se lanza.
 - Arrastrar con el derecho lo gira sobre su eje vertical, Shift + arrastrar con el derecho lo gira libremente. Un objeto con física se queda quieto mientras tanto y luego vuelve a caer.
+- Anillos de giro: el objeto que tocaste por última vez tiene tres anillos de colores; arrastrar un anillo con el botón izquierdo lo gira solo sobre ese eje. «Anillos de giro: sí/no» está abajo a la derecha en la barra de estado.
 - La rueda al arrastrar lo sube o baja (también agarrado con física); Ctrl + rueda cambia su tamaño.
 
 ## Seguidores {#followers}
@@ -765,6 +807,17 @@ El televisor del nivel actual, desde el panel.
 - «Reproducir» junto a un vídeo lo reproduce; el que se está viendo aparece resaltado.
 - Un vídeo ya empezado continúa donde se quedó, como en el propio televisor.
 
+### Listas
+- A la izquierda: «Todos los vídeos» y tus listas de vídeos; «+ Nueva» crea una. Un clic muestra sus vídeos en su orden.
+- Clic derecho en un vídeo › «Lista ›» lo añade a una lista o lo quita; en una lista el menú tiene además «Quitar de esta lista», «Antes» y «Después». Clic derecho en una lista: renombrar, mover arriba / abajo, borrar.
+- «Reproducir» en un vídeo de una lista hace que el televisor recorra esa lista por sí solo: al acabar un vídeo, y con la tecla E, pasa al siguiente vídeo de la lista. «Reproducir» en «Todos los vídeos» le devuelve todos los vídeos. «Reproducir» siempre empieza el vídeo desde el principio; apagar y encender el televisor sigue donde estaba.
+- La línea de estado nombra la lista. Tras volver a cargar el nivel, el televisor recorre de nuevo todos los vídeos.
+
+### Saltar, repetir, volumen
+- «-60 s», «-20 s», «+20 s» y «+60 s» retroceden y avanzan en el vídeo en reproducción.
+- «Repetir título: sí» reproduce el vídeo actual una y otra vez en lugar de pasar al siguiente.
+- El control de volumen ajusta el sonido del televisor. 100 % es el volumen propio del juego, llega hasta 200 %. Se conserva y también se aplica cuando usas el televisor con la tecla E.
+
 ### Vídeos propios
 - Pon archivos .mp4 en la carpeta del juego TheKillingAntidote/Videos/TV/.
 - Aparecen después de volver a cargar el nivel.
@@ -780,6 +833,7 @@ Mantén pulsado 4 (otra tecla en Acciones) y se abre una rueda alrededor del rat
 - «Detener el tiempo / seguir»: todo se queda quieto; el panel y las cámaras siguen funcionando, también la cámara del modo foto del juego.
 - «Ocultar / mostrar a Jodi» (con ropa, pelo y arma; en el siguiente nivel vuelve a estar).
 - «Ocultar / mostrar la interfaz del juego» apaga y enciende el HUD del juego, como hace su modo foto.
+- «Limpiar a Jodi» quita la sangre de Jodi, «Secar a Jodi» seca su piel y su pelo. Los mismos dos están como enlaces abajo a la izquierda en la pestaña Apariencia.
 - «+1 Mano invisible» pone una Mano invisible en la mochila (ver Inventario › Todos los objetos).
 - Las órdenes a los seguidores (ver «Seguidores»).
 

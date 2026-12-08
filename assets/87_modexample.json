@@ -1692,6 +1692,20 @@
    "row_struct": "/Game/Mod/AltUI/S_AltUIModField",
    "composite": false,
    "rows": {
+    "Lamp_Search": {
+     "Entry": "Lamp",
+     "Key": "Search",
+     "Type": "Search",
+     "Label": "",
+     "Order": -1
+    },
+    "Lamp_Pin": {
+     "Entry": "Lamp",
+     "Key": "Pin",
+     "Type": "Pin",
+     "Label": "",
+     "Order": 5
+    },
     "Lamp_Header": {
      "Entry": "Lamp",
      "Key": "Header",

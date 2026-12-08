@@ -140,6 +140,10 @@ class G:
 
     def event(self, id, cls, name): return self.n(id, "event", cls=cls, name=name)
     def custom(self, id, name, inputs=()): return self.n(id, "custom_event", name=name, inputs=list(inputs))
+    def bind(self, id, cls, delegate, event, target):
+        """target.<delegate> += a custom event "event" with the delegate's signature (BPGen kind bind_event). Exec: id.execute ->
+        id.then; the event is the node "<id>_ev" (its exec out "<id>_ev.then", its parameters those of the delegate)."""
+        return self.n(id, "bind_event", cls=cls, delegate=delegate, event=event, inp={"self": target})
     def branch(self, id, cond=None): return self.n(id, "branch", **({"inp": {"Condition": cond}} if cond else {}))
     def cast(self, id, cls, obj=None, pure=True, miss=None):
         """Dynamic cast. miss="ignore" documents that an unwired CastFailed exit (impure cast) ends the chain on purpose (tests/unit/test_graph_paths.py)."""
@@ -192,9 +196,13 @@ def param(name, t, container="", value_type=None, ref=False, internal_name=None)
     return d
 
 
-def var(name, t, container="", default=None, value_type=None, **kw):
+def var(name, t, container="", default=None, value_type=None, save_game=False, **kw):
+    """save_game=True (opt-in): the variable is marked SaveGame (CPF_SaveGame, BPGenAssets: FBlueprintEditorUtils::SetVariableSaveGameFlag),
+    so the game's SaveActorData writes it into a story save; without it the entry carries no "save_game" key (existing entries stay as
+    they were)."""
     d = {"name": name, **pin(t, container, value_type)}
     if default is not None: d["default"] = default
+    if save_game: d["save_game"] = True
     d.update(kw); return d
 
 
@@ -209,12 +217,16 @@ def fn(name, inputs=(), outputs=(), graph=None, pure=False, override=False):
 
 
 def blueprint(path, parent=None, mode="create", variables=(), functions=(), event_graph=None, widget_tree=None, defaults=None,
-              interfaces=(), blueprint_type=None, components=(), remove_functions=()):
-    """blueprint_type="interface" makes a Blueprint interface (functions = signatures only); interfaces = paths of
+              interfaces=(), blueprint_type=None, components=(), remove_functions=(), reparent=False):
+    """reparent=True (with mode="augment" and parent): an existing stub gets `parent` as its parent class (BPGenAssets EnsureBlueprint).
+    blueprint_type="interface" makes a Blueprint interface (functions = signatures only); interfaces = paths of
     interfaces this blueprint implements (their functions get bodies through `functions`, their events in the event graph);
     components = component() entries, parents before their children."""
     d = {"type": "blueprint", "path": path, "mode": mode}
     if parent: d["parent"] = parent
+    if reparent:
+        if mode != "augment" or not parent: raise ValueError("blueprint %s: reparent needs mode augment and a parent" % path)
+        d["reparent"] = True
     if blueprint_type: d["blueprint_type"] = blueprint_type
     if interfaces: d["interfaces"] = list(interfaces)
     if components: d["components"] = list(components)
@@ -255,7 +267,11 @@ def animblueprint(path, skeleton, variables, nodes, snapshot_var=None, additive=
     """AnimBlueprint: variables + a chain of ModifyBone nodes (component space), see BPGenAssets MakeAnimBlueprint. Without snapshot_var a
     post-process ABP (Input Pose first); with it a standalone ABP whose pose comes from that PoseSnapshot variable (Pose Snapshot node).
     additive = [(animation path, float variable, time[, bones])]: Apply Additive nodes before the bone nodes, the animation held at `time`
-    (sequence evaluator), alpha = the variable; with bones only on those bones (Layered Blend per Bone against its identity frame)."""
+    (sequence evaluator), alpha = the variable; with bones only on those bones (Layered Blend per Bone against its identity frame).
+    Node kinds: scale (default) / translate / rotate (additive, component space), twoboneik (its variable an offset in the IK bone's
+    own space, or with "effector_space": "component" an absolute component-space position), and for custom poses pose_rotate (replaces
+    the rotation; "space": "parent" = the bone's local rotation, the default, or "component") and pose_translate (replaces the
+    component-space translation)."""
     d = {"type": "animblueprint", "path": path, "skeleton": skeleton, "variables": list(variables), "nodes": list(nodes)}
     if additive: d["additive"] = [dict({"asset": a[0], "alpha": a[1], "time": a[2]}, **({"bones": list(a[3])} if len(a) > 3 else {})) for a in additive]
     if snapshot_var: d.update(source="snapshot", snapshot_var=snapshot_var)

@@ -225,9 +225,1003 @@
      "name": "AHand",
      "type": "float",
      "default": "0.0"
+    },
+    {
+     "name": "APose",
+     "type": "float",
+     "default": "0.0"
+    },
+    {
+     "name": "PosePelvis",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "default": "(X=0,Y=0,Z=0)"
+    },
+    {
+     "name": "Pose_pelvis",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_spine_01",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_spine_02",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_spine_03",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_clavicle_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_upperarm_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_upperarm_twist_01_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_lowerarm_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_lowerarm_twist_01_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_hand_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thumb_01_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thumb_02_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thumb_03_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_index_01_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_index_02_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_index_03_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_middle_01_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_middle_02_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_middle_03_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_ring_01_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_ring_02_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_ring_03_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_pinky_01_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_pinky_02_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_pinky_03_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_clavicle_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_upperarm_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_upperarm_twist_01_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_lowerarm_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_lowerarm_twist_01_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_hand_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thumb_01_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thumb_02_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thumb_03_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_index_01_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_index_02_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_index_03_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_middle_01_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_middle_02_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_middle_03_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_ring_01_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_ring_02_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_ring_03_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_pinky_01_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_pinky_02_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_pinky_03_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_neck_01",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_head",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_Eye_L",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_Eye_R",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thigh_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thigh_twist_01_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_calf_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_calf_twist_01_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_foot_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_ball_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thigh_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_thigh_twist_01_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_calf_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_calf_twist_01_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_foot_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Pose_ball_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "AExt",
+     "type": "float",
+     "default": "0.0"
+    },
+    {
+     "name": "Ext_spine_01",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_spine_02",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_spine_03",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_neck_01",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_head",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_clavicle_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_upperarm_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_lowerarm_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_hand_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_clavicle_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_upperarm_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_lowerarm_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_hand_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_thigh_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_calf_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_foot_l",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_thigh_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_calf_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_foot_r",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "Ext_HandL",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "default": "(X=0,Y=0,Z=0)"
+    },
+    {
+     "name": "Ext_HandR",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "default": "(X=0,Y=0,Z=0)"
+    },
+    {
+     "name": "AExt_HandL",
+     "type": "float",
+     "default": "0.0"
+    },
+    {
+     "name": "AExt_HandR",
+     "type": "float",
+     "default": "0.0"
     }
    ],
    "nodes": [
+    {
+     "bone": "pelvis",
+     "kind": "pose_translate",
+     "var": "PosePelvis",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "pelvis",
+     "kind": "pose_rotate",
+     "space": "component",
+     "var": "Pose_pelvis",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "spine_01",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_spine_01",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "spine_02",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_spine_02",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "spine_03",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_spine_03",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "clavicle_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_clavicle_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "upperarm_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_upperarm_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "upperarm_twist_01_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_upperarm_twist_01_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "lowerarm_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_lowerarm_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "lowerarm_twist_01_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_lowerarm_twist_01_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "hand_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_hand_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thumb_01_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thumb_01_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thumb_02_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thumb_02_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thumb_03_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thumb_03_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "index_01_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_index_01_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "index_02_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_index_02_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "index_03_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_index_03_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "middle_01_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_middle_01_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "middle_02_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_middle_02_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "middle_03_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_middle_03_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "ring_01_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_ring_01_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "ring_02_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_ring_02_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "ring_03_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_ring_03_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "pinky_01_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_pinky_01_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "pinky_02_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_pinky_02_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "pinky_03_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_pinky_03_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "clavicle_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_clavicle_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "upperarm_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_upperarm_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "upperarm_twist_01_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_upperarm_twist_01_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "lowerarm_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_lowerarm_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "lowerarm_twist_01_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_lowerarm_twist_01_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "hand_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_hand_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thumb_01_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thumb_01_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thumb_02_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thumb_02_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thumb_03_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thumb_03_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "index_01_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_index_01_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "index_02_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_index_02_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "index_03_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_index_03_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "middle_01_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_middle_01_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "middle_02_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_middle_02_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "middle_03_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_middle_03_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "ring_01_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_ring_01_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "ring_02_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_ring_02_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "ring_03_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_ring_03_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "pinky_01_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_pinky_01_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "pinky_02_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_pinky_02_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "pinky_03_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_pinky_03_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "neck_01",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_neck_01",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "head",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_head",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "Eye_L",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_Eye_L",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "Eye_R",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_Eye_R",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thigh_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thigh_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thigh_twist_01_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thigh_twist_01_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "calf_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_calf_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "calf_twist_01_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_calf_twist_01_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "foot_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_foot_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "ball_l",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_ball_l",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thigh_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thigh_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "thigh_twist_01_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_thigh_twist_01_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "calf_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_calf_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "calf_twist_01_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_calf_twist_01_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "foot_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_foot_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "ball_r",
+     "kind": "pose_rotate",
+     "space": "parent",
+     "var": "Pose_ball_r",
+     "alpha_var": "APose"
+    },
+    {
+     "bone": "spine_01",
+     "kind": "rotate",
+     "var": "Ext_spine_01",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "spine_02",
+     "kind": "rotate",
+     "var": "Ext_spine_02",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "spine_03",
+     "kind": "rotate",
+     "var": "Ext_spine_03",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "neck_01",
+     "kind": "rotate",
+     "var": "Ext_neck_01",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "head",
+     "kind": "rotate",
+     "var": "Ext_head",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "clavicle_l",
+     "kind": "rotate",
+     "var": "Ext_clavicle_l",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "upperarm_l",
+     "kind": "rotate",
+     "var": "Ext_upperarm_l",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "lowerarm_l",
+     "kind": "rotate",
+     "var": "Ext_lowerarm_l",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "hand_l",
+     "kind": "rotate",
+     "var": "Ext_hand_l",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "clavicle_r",
+     "kind": "rotate",
+     "var": "Ext_clavicle_r",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "upperarm_r",
+     "kind": "rotate",
+     "var": "Ext_upperarm_r",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "lowerarm_r",
+     "kind": "rotate",
+     "var": "Ext_lowerarm_r",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "hand_r",
+     "kind": "rotate",
+     "var": "Ext_hand_r",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "thigh_l",
+     "kind": "rotate",
+     "var": "Ext_thigh_l",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "calf_l",
+     "kind": "rotate",
+     "var": "Ext_calf_l",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "foot_l",
+     "kind": "rotate",
+     "var": "Ext_foot_l",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "thigh_r",
+     "kind": "rotate",
+     "var": "Ext_thigh_r",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "calf_r",
+     "kind": "rotate",
+     "var": "Ext_calf_r",
+     "alpha_var": "AExt"
+    },
+    {
+     "bone": "foot_r",
+     "kind": "rotate",
+     "var": "Ext_foot_r",
+     "alpha_var": "AExt"
+    },
     {
      "bone": "root",
      "kind": "translate",
@@ -487,6 +1481,22 @@
      "joint_bone": "lowerarm_r",
      "var": "HandEffR",
      "alpha_var": "AHand"
+    },
+    {
+     "bone": "hand_l",
+     "kind": "twoboneik",
+     "joint_bone": "lowerarm_l",
+     "var": "Ext_HandL",
+     "alpha_var": "AExt_HandL",
+     "effector_space": "component"
+    },
+    {
+     "bone": "hand_r",
+     "kind": "twoboneik",
+     "joint_bone": "lowerarm_r",
+     "var": "Ext_HandR",
+     "alpha_var": "AExt_HandR",
+     "effector_space": "component"
     }
    ],
    "additive": [

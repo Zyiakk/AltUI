@@ -15,6 +15,10 @@ lamp in front of Jodi, and the Mods tab shows one entry, **"Example lamp"**, wit
 | Note | text | any text; the info line shows it |
 | Back to the defaults | button | everything back as it was |
 
+The page also has a **search box** at its top (a `Search` row) and a **fixed head** (a `Pin` row right before the first
+tab): the lamp's heading, "Now", "Light" and the tab row stay in place while the rest of the page scrolls. Both are rows
+of `AltUI_Fields` without a value; `MOD_UI.md` describes them under "A fixed head and a search box".
+
 It also brings one action for AltUI's **quick menu** (`AltUI_Actions`): **"Lamp: next colour"**, with an icon of its
 own, steps through the colours. Tick it under *Options › Quick menu*, next to "Example lamp › Light" and "Example
 lamp › Back to the defaults", which the quick menu offers by itself because they are a toggle and a button.

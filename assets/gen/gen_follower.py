@@ -186,9 +186,14 @@ def f_check_appearence():
     g = G(); g.self_("me"); g.get("glw", "LookWorn"); g.foreach("fw", "@glw.LookWorn")   # On Begun Play has cleared Save Player Clothes by now
     g.call("iw", P_CPB, "is clothes wearing", inp={"self": "@me.self", "clothes name": "@fw.Array Element"}); g.call("nw", K_MATH, "Not_PreBool", inp={"A": "@iw.yes"})
     g.call("ex", K_DT, "DoesDataTableRowExist", inp={"Table": P_CT, "RowName": "@fw.Array Element"}); g.call("go", K_MATH, "BooleanAND", inp={"A": "@nw.ReturnValue", "B": "@ex.ReturnValue"}); g.branch("bgo", "@go.ReturnValue")
-    g.n("wk", "call_self", function="Wear Kept", inp={"char": "@me.self", "name": "@fw.Array Element", "check covering": "false", "update mask": "false", "ignore compatible": "true", "keep": "true"})
+    g.get("sm_gl", "LookSlots"); g.call("sm_f", K_MAP, "Map_Find", inp={"TargetMap": "@sm_gl.LookSlots", "Key": "@fw.Array Element"})   # worn in another slot (slotmove.py): None when not
+    g.n("wk", "call_self", function="Wear Kept", inp={"char": "@me.self", "name": "@fw.Array Element", "check covering": "false", "update mask": "false", "ignore compatible": "true", "keep": "true", "slot": "@sm_f.Value"})
     g.call("cc", P_CPB, "check clothes covering", inp={"self": "@me.self"}); g.call("bm", P_CPB, "update body mask", inp={"self": "@me.self"})
-    g.chain("entry", "fw"); g.chain("fw", "ex", "bgo", "wk"); g.chain("fw:Completed", "cc", "bm")   # DoesDataTableRowExist is an exec node
+    # pieces worn in another slot (slotmove.py): Wear These Clothes wore them in their old one - the slot back on each (those just put on have it)
+    g.get("sm_gl2", "LookSlots"); g.call("sm_ks", K_MAP, "Map_Keys", inp={"TargetMap": "@sm_gl2.LookSlots"}); g.set("sm_sk", "LookSlotKeys", inp={"LookSlotKeys": "@sm_ks.Keys"})
+    g.get("sm_gk", "LookSlotKeys"); g.foreach("sm_fk", "@sm_gk.LookSlotKeys"); g.get("sm_gl3", "LookSlots"); g.call("sm_fv", K_MAP, "Map_Find", inp={"TargetMap": "@sm_gl3.LookSlots", "Key": "@sm_fk.Array Element"})
+    g.n("sm_rt", "call_self", function="Retag Worn", inp={"char": "@me.self", "name": "@sm_fk.Array Element", "slot": "@sm_fv.Value"})
+    g.chain("entry", "fw"); g.chain("fw", "ex", "bgo", "wk"); g.chain("fw:Completed", "sm_ks", "sm_sk", "sm_fk"); g.chain("sm_fk", "sm_rt"); g.chain("sm_fk:Completed", "cc", "bm")   # DoesDataTableRowExist is an exec node
     return fn("Check Appearence", graph=g, override=True)
 
 
@@ -220,7 +225,7 @@ def f_set_look():
 
 
 VARS = [var("FollowerId", "name"), var("LookParts", "struct:" + S_RAGPART, "array"), var("LookMorphN", "name", "array"), var("LookMorphV", "float", "array"),
-        var("LookComps", "object:" + E_SCENEC, "array"), var("TmpMid", "object:" + E_MIDC), var("LookHair", "name"), var("LookHairColor", S_LINCOLOR), var("LookWorn", "name", "array"),
+        var("LookComps", "object:" + E_SCENEC, "array"), var("TmpMid", "object:" + E_MIDC), var("LookHair", "name"), var("LookHairColor", S_LINCOLOR), var("LookWorn", "name", "array"), var("LookSlots", "name", "map", value_type="name"), var("LookSlotKeys", "name", "array"),
         var("LookMakeupTex", "object:/Script/Engine.TextureRenderTarget2D"), var("InfAmmo", "bool"), var("IsEnemy", "bool"), var("NotTarget", "bool"), var("LostPieces", "name", "array"), var("WornBefore", "name", "array"),   # LostPieces: torn off for good (Try to Destruct Clothing)   # IsEnemy: a look figure hunting Jodi (Fol Npc Guard sets it; is Npc ? / on Damage Event)
        
         var("LookSkinTex", "object:/Script/Engine.TextureRenderTarget2D")] + ms.held_vars()

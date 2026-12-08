@@ -328,12 +328,45 @@ def f_sh_w_color(byte=False):
     return fn("Sh W BColor" if byte else "Sh W Color", [param("c", S_COLOR if byte else S_LINCOLOR)], graph=g)
 
 
+S_ROT = "struct:/Script/CoreUObject.Rotator"
+ROT_PARTS = ("Pitch", "Yaw", "Roll")   # the order in the text: [pitch, yaw, roll]
+
+
+def f_sh_w_rot():
+    """[pitch,yaw,roll], each rounded to share_format.ROT_DECIMALS places (a pose's rotations: hundredths of a degree are plenty, and
+    the text stays short)."""
+    k = str(float(10 ** sf.ROT_DECIMALS))
+    g = G(); g.call("br", K_MATH, "BreakRotator", inp={"InRot": "@entry.r"}); pins = []
+    for i, c in enumerate(ROT_PARTS):
+        g.call("m%d" % i, K_MATH, "Multiply_FloatFloat", inp={"A": "@br." + c, "B": k}); g.call("r%d" % i, K_MATH, "Round", inp={"A": "@m%d.ReturnValue" % i})
+        g.call("f%d" % i, K_MATH, "Conv_IntToFloat", inp={"InInt": "@r%d.ReturnValue" % i}); g.call("d%d" % i, K_MATH, "Divide_FloatFloat", inp={"A": "@f%d.ReturnValue" % i, "B": k})
+        g.call("s%d" % i, K_STR, "Conv_FloatToString", inp={"InFloat": "@d%d.ReturnValue" % i}); pins.append("@s%d.ReturnValue" % i)
+    g.call("j0", K_STR, "Concat_StrStr", inp={"A": "[", "B": pins[0]}); acc = "@j0.ReturnValue"
+    for i in range(1, 3):
+        g.call("k%d" % i, K_STR, "Concat_StrStr", inp={"A": acc, "B": ","}); g.call("j%d" % i, K_STR, "Concat_StrStr", inp={"A": "@k%d.ReturnValue" % i, "B": pins[i]}); acc = "@j%d.ReturnValue" % i
+    g.call("jz", K_STR, "Concat_StrStr", inp={"A": acc, "B": "]"})
+    g.get("go", "ShOut"); g.call("a", K_ARR, "Array_Add", inp={"TargetArray": "@go.ShOut", "NewItem": "@jz.ReturnValue"}); g.chain("entry", "a")
+    return fn("Sh W Rot", [param("r", S_ROT)], graph=g)
+
+
+def f_sh_r_rot():
+    """[pitch, yaw, roll] -> Rotator (MakeRotator: a rotator literal with values would be dropped)."""
+    g = G(); g.n("o", "call_self", function="Sh Expect", inp={"kind": str(T["["])}); ids = ["o"]; comps = {}
+    for i, c in enumerate(ROT_PARTS):
+        if i: g.n("cm%d" % i, "call_self", function="Sh Expect", inp={"kind": str(T[","])}); ids.append("cm%d" % i)
+        g.n("r" + c, "call_self", function="Sh R Num"); ids.append("r" + c); comps[c] = "@r%s.n" % c
+    g.n("cl", "call_self", function="Sh Expect", inp={"kind": str(T["]"])}); ids.append("cl")
+    g.call("mk", K_MATH, "MakeRotator", inp={"Roll": comps["Roll"], "Pitch": comps["Pitch"], "Yaw": comps["Yaw"]}); g.link("mk.ReturnValue", "return.r")
+    g.chain("entry", *ids, "return")
+    return fn("Sh R Rot", [], [param("r", S_ROT)], graph=g)
+
+
 def primitive_functions():
-    return [f_sh_noop(), f_sh_peek(), f_sh_next(), f_sh_expect(), f_sh_r_str(), f_sh_r_num(), f_sh_r_bool(), f_sh_r_color(), f_sh_r_color(byte=True), f_sh_skip_value(),
+    return [f_sh_w_rot(), f_sh_r_rot(), f_sh_noop(), f_sh_peek(), f_sh_next(), f_sh_expect(), f_sh_r_str(), f_sh_r_num(), f_sh_r_bool(), f_sh_r_color(), f_sh_r_color(byte=True), f_sh_skip_value(),
             f_sh_esc(), f_sh_w_raw(), f_sh_w_str(), f_sh_w_key(), f_sh_w_num(), f_sh_w_bool(), f_sh_w_color(), f_sh_w_color(byte=True)]
 
 
-PRIMITIVE_SIGNATURES = [fn("Sh Noop"), fn("Sh Peek", [], [param("kind", "int")], pure=True), fn("Sh Next"), fn("Sh Expect", [param("kind", "int")], [param("ok", "bool")]),
+PRIMITIVE_SIGNATURES = [fn("Sh W Rot", [param("r", S_ROT)]), fn("Sh R Rot", [], [param("r", S_ROT)]), fn("Sh Noop"), fn("Sh Peek", [], [param("kind", "int")], pure=True), fn("Sh Next"), fn("Sh Expect", [param("kind", "int")], [param("ok", "bool")]),
                         fn("Sh R Str", [], [param("s", "string")]), fn("Sh R Num", [], [param("n", "float")]), fn("Sh R Bool", [], [param("b", "bool")]),
                         fn("Sh R Color", [], [param("c", S_LINCOLOR)]), fn("Sh R BColor", [], [param("c", S_COLOR)]), fn("Sh Skip Value"),
                         fn("Sh Esc", [param("s", "string")], [param("out", "string")], pure=True), fn("Sh W Raw", [param("s", "string")]), fn("Sh W Str", [param("s", "string")]),
@@ -348,13 +381,15 @@ from bpdsl import K_MAP, var
 S_SNAP_PATH = "/Game/Mod/AltUI/S_Snapshot"   # gen_manager.S_SNAP (gen_manager imports this module: no import back)
 S_SHAREOUTFIT = "/Game/Mod/AltUI/S_ShareOutfit"; S_MDATA = "/Game/Project/Tables/MakeupDataStruct"
 S_SHAREAPP = "/Game/Mod/AltUI/S_ShareAppearance"
+S_JPOSE_PATH = "/Game/Mod/AltUI/S_JodiPose"   # gen_manager.S_JPOSE: a custom pose (cposes.py)
 SCHEMAS = {"Snap": (S_SNAP_PATH, sf.SNAP_SCHEMA), "Mut": (mutn.S_MUT, sf.MUT_SCHEMA), "Outfit": (S_SHAREOUTFIT, sf.OUTFIT_SCHEMA),
            "Face": ("/Game/Mod/AltUI/S_Face", sf.FACE_SCHEMA), "BodyP": ("/Game/Mod/AltUI/S_BodyPreset", sf.BODYP_SCHEMA),
-           "ModP": ("/Game/Mod/AltUI/S_ModPreset", sf.MODP_SCHEMA), "App": (S_SHAREAPP, sf.APP_SCHEMA)}
+           "ModP": ("/Game/Mod/AltUI/S_ModPreset", sf.MODP_SCHEMA), "App": (S_SHAREAPP, sf.APP_SCHEMA), "JPose": (S_JPOSE_PATH, sf.JPOSE_SCHEMA)}
 VAR_TYPE = {"str": ("name", None, None), "num": ("float", None, None), "bool": ("bool", None, None), "color": (S_LINCOLOR, None, None),
             "bcolor": (S_COLOR, None, None), "strs": ("name", "array", None), "nums": ("float", "array", None),
             "map_color": ("name", "map", S_LINCOLOR), "map_num": ("name", "map", "float"), "map_bcolor": ("name", "map", S_COLOR),
-            "map_list": ("name", "map", "struct:" + S_MDATA), "mut": ("struct:" + mutn.S_MUT, None, None), "map_str": ("name", "map", "string")}
+            "map_list": ("name", "map", "struct:" + S_MDATA), "mut": ("struct:" + mutn.S_MUT, None, None), "map_str": ("name", "map", "string"),
+            "rot": (S_ROT, None, None), "rots": (S_ROT, "array", None)}
 DEFAULT = {"str": "None", "num": "0.0", "bool": "false", "color": "(R=0.000000,G=0.000000,B=0.000000,A=0.000000)", "bcolor": "(B=0,G=0,R=0,A=0)"}
 
 
@@ -376,7 +411,7 @@ def raw(g, id, text):
 
 def w_value(g, p, t, pin):
     """Write value `pin` of type t; returns (head, tail)."""
-    single = {"num": ("Sh W Num", "n"), "bool": ("Sh W Bool", "b"), "color": ("Sh W Color", "c"), "bcolor": ("Sh W BColor", "c"), "mut": ("Sh W Mut", "v")}
+    single = {"num": ("Sh W Num", "n"), "bool": ("Sh W Bool", "b"), "color": ("Sh W Color", "c"), "bcolor": ("Sh W BColor", "c"), "mut": ("Sh W Mut", "v"), "rot": ("Sh W Rot", "r")}
     if t in single:
         f, arg = single[t]; g.n(p + "w", "call_self", function=f, inp={arg: pin}); return p + "w", p + "w"
     if t == "str":
@@ -398,7 +433,7 @@ def w_value(g, p, t, pin):
             else: vh, vt = w_value(g, p + "v", {"map_color": "color", "map_num": "num", "map_bcolor": "bcolor"}[t], val)
             g.chain(p + "k", vh); eh, et = p + "k", vt
     else:
-        eh, et = w_value(g, p + "e", "str" if t == "strs" else "num", E)
+        eh, et = w_value(g, p + "e", {"strs": "str", "rots": "rot"}.get(t, "num"), E)
     g.chain(p + "fe", p + "b", p + "c", eh); g.chain(p + "b:else", eh)
     raw(g, p + "x", "}" if is_map else "]"); g.chain(p + "o", *([p + "ks"] if is_map else []), p + "fe"); g.chain(p + "fe:Completed", p + "x")   # Map_Keys is impure
     return p + "o", p + "x"
@@ -418,7 +453,7 @@ def f_sh_w_schema(sname):
 
 def r_value(g, p, t, target):
     """Read a value of type t into Manager variable `target`; returns (head, tail)."""
-    single = {"num": ("Sh R Num", "n"), "bool": ("Sh R Bool", "b"), "color": ("Sh R Color", "c"), "bcolor": ("Sh R BColor", "c"), "mut": ("Sh R Mut", "v"), "str": ("Sh R Str", "s")}
+    single = {"num": ("Sh R Num", "n"), "bool": ("Sh R Bool", "b"), "color": ("Sh R Color", "c"), "bcolor": ("Sh R BColor", "c"), "mut": ("Sh R Mut", "v"), "str": ("Sh R Str", "s"), "rot": ("Sh R Rot", "r")}
     if t in single:
         f, out = single[t]; g.n(p + "r", "call_self", function=f); val = "@%sr.%s" % (p, out)
         if t == "str": g.call(p + "cn", K_STR, "Conv_StringToName", inp={"InString": val}); val = "@%scn.ReturnValue" % p
@@ -447,7 +482,7 @@ def r_value(g, p, t, target):
         g.get(p + "g1", target); g.call(p + "add", K_MAP, "Map_Add", inp={"TargetMap": "@%sg1.%s" % (p, target), "Key": "@%skn.ReturnValue" % p, "Value": val})
         eh = p + "k"; g.chain(last, p + "add")
     else:
-        f, out = ("Sh R Str", "s") if t == "strs" else ("Sh R Num", "n")
+        f, out = {"strs": ("Sh R Str", "s"), "rots": ("Sh R Rot", "r")}.get(t, ("Sh R Num", "n"))
         g.n(p + "v", "call_self", function=f); val = "@%sv.%s" % (p, out)
         if t == "strs": g.call(p + "vn", K_STR, "Conv_StringToName", inp={"InString": val}); val = "@%svn.ReturnValue" % p
         g.get(p + "g1", target); g.call(p + "add", K_ARR, "Array_Add", inp={"TargetArray": "@%sg1.%s" % (p, target), "NewItem": val}); eh = p + "v"; g.chain(p + "v", p + "add")
@@ -463,6 +498,7 @@ def reset_field(g, p, sname, f, t):
     if cont == "map": g.get(p + "g", v); g.call(p, K_MAP, "Map_Clear", inp={"TargetMap": "@%sg.%s" % (p, v)})
     elif cont == "array": g.get(p + "g", v); g.call(p, K_ARR, "Array_Clear", inp={"TargetArray": "@%sg.%s" % (p, v)})
     elif t == "mut": g.make(p + "m", mutn.S_MUT); g.set(p, v, inp={v: "@%sm.S_Mutation" % p})
+    elif t == "rot": g.call(p + "m", K_MATH, "MakeRotator", inp={"Roll": "0.0", "Pitch": "0.0", "Yaw": "0.0"}); g.set(p, v, inp={v: "@%sm.ReturnValue" % p})
     else: g.set(p, v, inp={v: DEFAULT[t]})
     return p
 
@@ -593,7 +629,8 @@ def f_share_read_refs():
 
 # kind -> (schema reader, struct of the staging list, staging variable, schema); look and outfit are built by hand below
 KIND_STAGING = [("face", "Face", "/Game/Mod/AltUI/S_Face", "ShFaces", sf.FACE_SCHEMA), ("appearance", "App", S_SHAREAPP, "ShApps", sf.APP_SCHEMA),
-                ("bodypreset", "BodyP", "/Game/Mod/AltUI/S_BodyPreset", "ShBodyPresets", sf.BODYP_SCHEMA), ("modpreset", "ModP", "/Game/Mod/AltUI/S_ModPreset", "ShModPresets", sf.MODP_SCHEMA)]
+                ("bodypreset", "BodyP", "/Game/Mod/AltUI/S_BodyPreset", "ShBodyPresets", sf.BODYP_SCHEMA), ("modpreset", "ModP", "/Game/Mod/AltUI/S_ModPreset", "ShModPresets", sf.MODP_SCHEMA),
+                ("pose", "JPose", S_JPOSE_PATH, "ShPoses", sf.JPOSE_SCHEMA)]
 
 
 def f_share_read_entry():
@@ -615,7 +652,7 @@ def f_share_read_entry():
     g.get("gl", "ShLooks"); g.call("al", K_ARR, "Array_Add", inp={"TargetArray": "@gl.ShLooks", "NewItem": "@mkl.S_Look"}); g.chain(bl, pl, "rs", "al", "refs")
     # outfit
     bo, po = kind_branch("outfit", 1); g.n("ro", "call_self", function="Sh R Outfit"); g.brk("bo2", S_SHAREOUTFIT, "@ro.v")
-    g.get("gen2", "ShEntryName"); g.make("mko", S_SHAREOUTFIT, Name="@gen2.ShEntryName", Pieces="@bo2.Pieces", SlotColors="@bo2.SlotColors", SlotMats="@bo2.SlotMats")
+    g.get("gen2", "ShEntryName"); g.make("mko", S_SHAREOUTFIT, Name="@gen2.ShEntryName", Pieces="@bo2.Pieces", SlotColors="@bo2.SlotColors", SlotMats="@bo2.SlotMats", SlotSheer="@bo2.SlotSheer")
     g.get("go", "ShOutfits"); g.call("ao", K_ARR, "Array_Add", inp={"TargetArray": "@go.ShOutfits", "NewItem": "@mko.S_ShareOutfit"}); g.chain(bo, po, "ro", "ao", "refs"); g.chain(bl + ":else", bo)
     prev = bo + ":else"
     for i, (kind, sname, path, var_, sch) in enumerate(KIND_STAGING, start=2):
@@ -641,7 +678,7 @@ def f_share_parse():
     """Whole document into ShLooks / ShOutfits / ShRefs / ShModNames; unknown kinds counted (ShUnknown). Header after the object
     (keys in any order): "altui" must be FORMAT, "version" at most VERSION. Nothing is applied here."""
     g = G(); clears = []
-    for v, cont in (("ShLooks", "a"), ("ShOutfits", "a"), ("ShRefs", "a"), ("ShModNames", "m"), ("ShFaces", "a"), ("ShApps", "a"), ("ShBodyPresets", "a"), ("ShModPresets", "a")):
+    for v, cont in (("ShLooks", "a"), ("ShOutfits", "a"), ("ShRefs", "a"), ("ShModNames", "m"), ("ShFaces", "a"), ("ShApps", "a"), ("ShBodyPresets", "a"), ("ShModPresets", "a"), ("ShPoses", "a")):
         g.get("g" + v, v)
         if cont == "m": g.call("c" + v, K_MAP, "Map_Clear", inp={"TargetMap": "@g%s.%s" % (v, v)})
         else: g.call("c" + v, K_ARR, "Array_Clear", inp={"TargetArray": "@g%s.%s" % (v, v)})
@@ -672,7 +709,8 @@ DOCUMENT_SIGNATURES = [fn(n) for n in ("Share Read Mods", "Share Read Ref", "Sha
                        fn("Open Share Export", [param("text", "string")]), fn("Open Share Import"), fn("Share Check Click"), fn("Share Import All"), fn("Share Import Clean"), fn("Share Close"),
                        fn("Share Export Look", [param("index", "int")]), fn("Share Export Outfit", [param("index", "int")])] + \
                       [fn("Share Add " + k, [param("index", "int")]) for k in ("Face", "Appearance", "Body Preset", "Mod Preset")] + \
-                      [fn("Share Export " + k, [param("index", "int")]) for k in ("Face", "Appearance", "Body Preset", "Mod Preset")]   # gen_manager_ui
+                      [fn("Share Export " + k, [param("index", "int")]) for k in ("Face", "Appearance", "Body Preset", "Mod Preset")] + \
+                      [fn("Share Add Pose", [param("index", "int")]), fn("Share Export Pose", [param("name", "name")])]   # gen_manager_ui; a custom pose is exported by its tile's name (cposes.py)
 DOCUMENT_VARS = [var("ShDupN", "name", "map", value_type="int"), var("ShDupNames", "string", "array"), var("ShDupShown", "string", "array"), var("ShKeepNames", "string", "array"), var("ShDupIdx", "int", "array"),
                  var("ShHave", "string", "array"), var("ShCanon", "string"), var("ShLeft", "int"), var("ShUnowned", "string", "array"), var("ShHasRef", "bool"),
                  var("ShLooks", "struct:" + S_LOOK_PATH, "array"), var("ShOutfits", "struct:" + S_SHAREOUTFIT, "array"), var("ShRefs", "struct:" + S_SHAREREF, "array"),

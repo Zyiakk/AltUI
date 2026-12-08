@@ -54,6 +54,8 @@ def main():
     joint_marker()
     mut_glow()
     map_tile()
+    sheer()
+    sheer_outline()
     map_combine()
     map_mean()
     map_circle()
@@ -190,6 +192,153 @@ def mut_glow():
     MEL.connect_material_expressions(m1, "", m2, "A"); MEL.connect_material_expressions(st, "", m2, "B")
     MEL.connect_material_property(m2, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     MEL.recompile_material(m); EAL.save_asset(GLOW)
+
+
+SHEER = "/Game/Mod/AltUI/Mat/M_Sheer"
+
+
+SHEER_MIX = "lerp(float4(V.rgb, VA), O, U)"   # (a vector parameter gives RGB and A apart); the piece's AO/roughness/metal/tint: the ORM texture (UseOrm 1) or the Metallic vector
+SHEER_CODE = {
+    "base": "float4 m = %s; return lerp(T.rgb, T.rgb * C.rgb, m.a);" % SHEER_MIX,
+    # times the screen-space AO: a translucent piece gets no SSAO from the renderer (it writes no GBuffer), the jacket's folds
+    # lit brighter than the opaque piece (play test 2026-12-07, dark tones +35 %). Material AO darkens the indirect light as SSAO
+    # does in the deferred path; the SSAO there is that of the surface behind (the body), close under clothing.
+    "ao": "return (%s).r * SA.r;" % SHEER_MIX,
+    "rough": "return (%s).g;" % SHEER_MIX,
+    "metal": "return (%s).b;" % SHEER_MIX,
+    # see-through only where the tint mask shows fabric when KeepPattern is 1 (prints and appliques have tint 0 and stay opaque)
+    # Only the front-most layer of the piece: AltUI lets a piece with a see-through slot draw into Custom Depth; what lies behind that
+    # depth is dropped (translucency writes no depth: the inside of a collar or sleeve was drawn over its outside, play test
+    # 2026-12-04). The custom depth pass writes where this is above the clip value 0.01 (it does not count for translucency in the
+    # base pass); reading Custom Depth there gives far or the depth written so far, both keep the front-most layer. No pass switch
+    # by preprocessor (with #ifdef SceneColorCopyTexture the piece stayed fully opaque in the game, 2026-12-07).
+    # The test only where the front-most Custom Depth is this piece's own (its Custom Stencil SI): behind another see-through piece
+    # (a top under a jacket) everything of it draws - the top vanished behind the jacket's back (play test 2026-12-07).
+    "opacity": "float4 m = %s; float own = abs(CS.r - SI) < 0.5 ? 1 : 0; "
+               "return T.a * lerp(A, 1, saturate(K * (1 - m.a))) * lerp(1, step(PD, CD.r + 0.2 + 0.002 * PD), own);" % SHEER_MIX,
+}
+
+
+def sheer():
+    """See-through clothes (internal design notes): a lit translucent material for
+    clothing slots, written from scratch after how the game's clothes shader behaves (base colour = Lerp(MainTex, MainTex x
+    MainColor, tint), AO/roughness/metal/tint = R/G/B/A of MetallicTex or of the Metallic vector - see the HarlyJacket notes),
+    not a copy of it. The static switch UseMetallicTex is a scalar UseOrm here (AltUI sets it when the slot's MetallicTex is
+    not the game's default). Opacity = Opacity x MainTex alpha (cut-outs stay cut out); KeepPattern 1 keeps untinted parts
+    (prints) opaque. No damage or dirt. Per-pixel lit translucency (Surface PerPixel), one-sided like the game's clothes; writes
+    Custom Depth and keeps only the front-most layer of the piece (see SHEER_CODE "opacity")."""
+    if EAL.does_asset_exist(SHEER): EAL.delete_asset(SHEER)
+    m = AT.create_asset(SHEER.rsplit("/", 1)[1], SHEER.rsplit("/", 1)[0], unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    for name in ("TLM_SURFACE_PER_PIXEL_LIGHTING", "TLM_SURFACE_PER_PIXEL"):
+        if hasattr(unreal.TranslucencyLightingMode, name):
+            m.set_editor_property("translucency_lighting_mode", getattr(unreal.TranslucencyLightingMode, name)); break
+    for flag in ("used_with_skeletal_mesh", "used_with_morph_targets", "used_with_clothing", "allow_translucent_custom_depth_writes"):
+        m.set_editor_property(flag, True)
+    m.set_editor_property("opacity_mask_clip_value", 0.01)   # only the custom depth pass uses it: the whole piece down to 99 % writes
+
+    def texp(name, x, y, default, kind):
+        t = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSampleParameter2D, x, y)
+        t.set_editor_property("parameter_name", name); t.set_editor_property("texture", unreal.load_asset(default))
+        t.set_editor_property("sampler_type", kind); return t
+
+    def scal(name, x, y, v):
+        e = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, x, y)
+        e.set_editor_property("parameter_name", name); e.set_editor_property("default_value", v); return e
+
+    def vec(name, x, y, c):
+        e = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, x, y)
+        e.set_editor_property("parameter_name", name); e.set_editor_property("default_value", unreal.LinearColor(*c)); return e
+
+    T = texp("MainTex", -1300, -400, ROUND, unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    O = texp("MetallicTex", -1300, -100, "/Game/Project/Material/Textures/MetallicDefaultTex", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    N = texp("NormalTex", -1300, 200, "/Game/Project/Material/Textures/texDefaultNormal", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    MEL.connect_material_property(N, "RGB", unreal.MaterialProperty.MP_NORMAL)
+    vmet = vec("Metallic", -1300, 650, (1, 0.5, 0, 1))
+    cdep = MEL.create_material_expression(m, unreal.MaterialExpressionSceneTexture, -1300, 1250)
+    cdep.set_editor_property("scene_texture_id", unreal.SceneTextureId.PPI_CUSTOM_DEPTH)
+    cst = MEL.create_material_expression(m, unreal.MaterialExpressionSceneTexture, -1300, 1450)
+    cst.set_editor_property("scene_texture_id", unreal.SceneTextureId.PPI_CUSTOM_STENCIL)
+    ssao = MEL.create_material_expression(m, unreal.MaterialExpressionSceneTexture, -1300, 1350)
+    ssao.set_editor_property("scene_texture_id", unreal.SceneTextureId.PPI_AMBIENT_OCCLUSION)   # bound for translucency (setup mode All)
+    src = {"T": (T, "RGBA"), "O": (O, "RGBA"), "C": (vec("MainColor", -1300, 450, (1, 1, 1, 1)), ""),
+           "V": (vmet, ""), "VA": (vmet, "A"), "U": (scal("UseOrm", -1300, 850, 0.0), ""),
+           "A": (scal("Opacity", -1300, 950, 0.5), ""), "K": (scal("KeepPattern", -1300, 1050, 0.0), ""),
+           "PD": (MEL.create_material_expression(m, unreal.MaterialExpressionPixelDepth, -1300, 1150), ""), "CD": (cdep, "Color"),
+           "SA": (ssao, "Color"), "CS": (cst, "Color"), "SI": (scal("StencilId", -1300, 1550, -1.0), "")}
+    outs = {"base": (unreal.MaterialProperty.MP_BASE_COLOR, "CMOT_FLOAT3"), "ao": (unreal.MaterialProperty.MP_AMBIENT_OCCLUSION, "CMOT_FLOAT1"),
+            "rough": (unreal.MaterialProperty.MP_ROUGHNESS, "CMOT_FLOAT1"), "metal": (unreal.MaterialProperty.MP_METALLIC, "CMOT_FLOAT1"),
+            "opacity": (unreal.MaterialProperty.MP_OPACITY, "CMOT_FLOAT1")}
+    for i, (key, (prop, ot)) in enumerate(outs.items()):
+        code = SHEER_CODE[key]; names = [n for n in src if n + "." in code or n + ")" in code or n + "," in code or n + " " in code or n + ";" in code]
+        cu = MEL.create_material_expression(m, unreal.MaterialExpressionCustom, -700, -400 + 300 * i)
+        ins = []
+        for n in names:
+            ci = unreal.CustomInput(); ci.set_editor_property("input_name", n); ins.append(ci)
+        cu.set_editor_property("inputs", ins); cu.set_editor_property("output_type", getattr(unreal.CustomMaterialOutputType, ot))
+        cu.set_editor_property("code", code)
+        for n in names:
+            e, pin = src[n]; MEL.connect_material_expressions(e, pin, cu, n)
+        MEL.connect_material_property(cu, "", prop)
+    MEL.recompile_material(m); EAL.save_asset(SHEER)
+
+
+SHEER_OUTLINE = "/Game/Mod/AltUI/Mat/M_SheerOutline"
+SHEER_STENCIL = 160   # Custom Stencils of the see-through pieces: SHEER_STENCIL .. +SHEER_STENCIL_N-1, one per piece (assets/gen/sheer.py)
+SHEER_STENCIL_N = 32
+SHEER_OUTLINE_CODE = """float2 bs = View.BufferSizeAndInvSize.xy, ib = View.BufferSizeAndInvSize.zw;
+// depth and stencil from the same texel, read at its centre: the depth's sampler and the stencil's load picked neighbouring texels
+// where an upscaled pixel fell near a texel border - dashed outline remnants along the piece (play test 2026-12-07)
+float2 uv = (floor(GetDefaultSceneTextureUV(Parameters, 13) * bs) + 0.5) * ib;   // scene textures (Custom Depth / Stencil)
+float4 mm = GetSceneTextureUVMinMax(13);
+float2 px = ib * max(round(Th), 1);
+float c0 = SceneTextureLookup(uv, 13, false).r;
+float s0 = SceneTextureLookup(uv, 25, false).r;
+float empty = (c0 > 5e7 || (s0 > Skip - 0.5 && s0 < Skip + %d - 0.5)) ? 1 : 0;   // nothing in Custom Depth here, or only a see-through piece
+float hit = 0;
+for (int i = 0; i < 8; i++) {
+  float2 o = float2(i < 3 ? -1 : (i < 5 ? 0 : 1), (i == 0 || i == 3 || i == 5) ? -1 : ((i == 1 || i == 6) ? 0 : 1));
+  float2 q = (floor(clamp(uv + o * px, mm.xy, mm.zw) * bs) + 0.5) * ib;
+  float cd = SceneTextureLookup(q, 13, false).r;
+  float st = SceneTextureLookup(q, 25, false).r;
+  hit = max(hit, (cd < 5e7 && !(st > Skip - 0.5 && st < Skip + %d - 0.5)) ? 1 : 0);
+}
+float2 uv0 = GetDefaultSceneTextureUV(Parameters, 14);   // the post-process input has its own viewport in its texture
+return SceneTextureLookup(uv0, 14, false).rgb + OC.rgb * (hit * empty);""" % (SHEER_STENCIL_N, SHEER_STENCIL_N)
+
+
+def sheer_outline():
+    """The focus outline while a piece is see-through (spec, "Spieltest 2026-12-07"): M_Sheer needs the piece in Custom Depth, and the
+    game's outline post-process outlines everything there (Custom Depth only, no stencil) - Jodi got the yellow item outline. AltUI
+    switches the stencil on, marks the see-through pieces with SHEER_STENCIL and puts this one in place of the game's outline in the
+    level's post-process volumes, with the game's colour and thickness (read from its instance at run time). Written from scratch:
+    a pixel with nothing in Custom Depth gets OutlineColor added when a neighbour OutlineThickness pixels away (8 directions) has
+    something there. Pixels of the marked pieces count as nothing. (The game's SelectionColor is left out: the game never sets it,
+    and copying it painted the whole picture black when its getter returned (0,0,0,1), play test 2026-12-07.)"""
+    if EAL.does_asset_exist(SHEER_OUTLINE): EAL.delete_asset(SHEER_OUTLINE)
+    m = AT.create_asset(SHEER_OUTLINE.rsplit("/", 1)[1], SHEER_OUTLINE.rsplit("/", 1)[0], unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property("material_domain", unreal.MaterialDomain.MD_POST_PROCESS)
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    src = {}
+    for i, (n, sid) in enumerate((("SD", "PPI_CUSTOM_DEPTH"), ("SS", "PPI_CUSTOM_STENCIL"), ("S0", "PPI_POST_PROCESS_INPUT0"))):
+        st = MEL.create_material_expression(m, unreal.MaterialExpressionSceneTexture, -900, -300 + i * 150)
+        st.set_editor_property("scene_texture_id", getattr(unreal.SceneTextureId, sid)); src[n] = (st, "Color")
+    th = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -900, 200)
+    th.set_editor_property("parameter_name", "OutlineThickness"); th.set_editor_property("default_value", 1.0); src["Th"] = (th, "")
+    sk = MEL.create_material_expression(m, unreal.MaterialExpressionScalarParameter, -900, 300)
+    sk.set_editor_property("parameter_name", "SkipStencil"); sk.set_editor_property("default_value", float(SHEER_STENCIL)); src["Skip"] = (sk, "")
+    oc = MEL.create_material_expression(m, unreal.MaterialExpressionVectorParameter, -900, 400)
+    oc.set_editor_property("parameter_name", "OutlineColor"); oc.set_editor_property("default_value", unreal.LinearColor(1, 0.8, 0, 1)); src["OC"] = (oc, "")
+    cu = MEL.create_material_expression(m, unreal.MaterialExpressionCustom, -450, 0)
+    ins = []
+    for n in src:   # SD / SS / S0 only register the scene textures with the material (the code looks them up itself)
+        ci = unreal.CustomInput(); ci.set_editor_property("input_name", n); ins.append(ci)
+    cu.set_editor_property("inputs", ins); cu.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    cu.set_editor_property("code", "float4 reg = SD + SS + S0;\n" + SHEER_OUTLINE_CODE)
+    for n, (e, pin) in src.items():
+        MEL.connect_material_expressions(e, pin, cu, n)
+    MEL.connect_material_property(cu, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    MEL.recompile_material(m); EAL.save_asset(SHEER_OUTLINE)
 
 
 MAPTILE = "/Game/Mod/AltUI/Mat/M_MapTile"

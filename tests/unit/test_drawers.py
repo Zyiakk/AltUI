@@ -30,8 +30,8 @@ class Drawers(unittest.TestCase):
 
     def test_drawer_rows_skip_close_menu(self):
         g = mgr_graph("On Menu Action"); ex = chains(g)   # without protocol nodes (a measuring build logs every action)
-        self.assertIn(["entry", "bdrw", "drw_a"], ex); self.assertIn(["bmpk:else", "cm", "blmp", "bscn"], ex)
-        self.assertEqual(next(c for c in ex if c[0] == "bdrw:else")[1], "bmpk")   # then the material menu's rows (MatPick:, keep it open), then Close Menu
+        self.assertIn(["bvlm:else", "bdrw", "drw_a"], ex)   # the playlist rows (Pl: / Vl:) are asked first; self.assertIn(["bmpk:else", "cm", "blmp", "bscn"], ex)
+        self.assertEqual(next(c for c in ex if c[0] == "bdrw:else")[1], "bslm"); self.assertEqual(next(c for c in ex if c[0] == "bslm:else")[1], "bfvs"); self.assertEqual(next(c for c in ex if c[0] == "bfvs:else")[1], "bmpk")   # bfvs: "Vehicle ›" of a follower's gear menu (2026-12-08)   # slot rows (slotmove.py) the same way,   # then the material menu's rows (MatPick:, keep it open), then Close Menu
         self.assertTrue(calls(mgr_graph("Close Menu"), "RemoveFromParent"))
         self.assertTrue([n for n in mgr_graph("Close Menu")["nodes"] if n.get("var") == "SubMenu"])
 

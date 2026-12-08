@@ -290,6 +290,23 @@ static UBlueprint* EnsureBlueprint(const TSharedPtr<FJsonObject>& A, FString& Er
     BP = FKismetEditorUtilities::CreateBlueprint(Parent, Pkg, *Name, BPTYPE_Normal, BPClass, GenClass, FName("BPGen"));
     if (!BP) { Err = TEXT("CreateBlueprint failed ") + Path; return nullptr; }
   }
+  // "reparent": true (augment only, opt-in): an existing stub gets "parent" as its parent class - for a kit stand-in whose parent
+  // differs from the game's (the kit's Zombie_Base derived from Actor, the game's from Character_Base). Without the key "parent"
+  // stays ignored in augment mode, as before. Same steps as the editor's Reparent (FBlueprintEditor::ReparentBlueprint_NewParentChosen);
+  // the compile below follows.
+  if (JBool(A, TEXT("reparent"))) {
+    if (Mode != TEXT("augment")) { Err = TEXT("reparent: only in augment mode ") + Path; return nullptr; }
+    UClass* NewParent = BPGenTypes::LoadClassChecked(JStr(A, TEXT("parent")));
+    if (!NewParent) { Err = TEXT("reparent: parent not found: ") + JStr(A, TEXT("parent")); return nullptr; }
+    if (BP->ParentClass != NewParent) {
+      if (BP->GeneratedClass && NewParent->IsChildOf(BP->GeneratedClass)) { Err = TEXT("reparent: ") + NewParent->GetPathName() + TEXT(" derives from ") + Path; return nullptr; }
+      UE_LOG(LogBPGen, Display, TEXT("BPGEN reparent %s: %s -> %s"), *Path, BP->ParentClass ? *BP->ParentClass->GetPathName() : TEXT("None"), *NewParent->GetPathName());
+      BP->Modify(); BP->ParentClass = NewParent;
+      if (BP->SimpleConstructionScript) BP->SimpleConstructionScript->ValidateSceneRootNodes();   // a native root from the new parent replaces DefaultSceneRoot
+      FBlueprintEditorUtils::RefreshAllNodes(BP);
+      FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(BP);
+    }
+  }
   // functions to remove (an augment cannot take back what an earlier run added otherwise): gone if present
   if (const auto* Rm = JArr(A, TEXT("remove_functions"))) for (const auto& RV : *Rm) {
     if (UEdGraph* G = FindFnGraph(BP, FName(*RV->AsString()))) {
@@ -306,6 +323,9 @@ static UBlueprint* EnsureBlueprint(const TSharedPtr<FJsonObject>& A, FString& Er
     }
     if (JBool(V, TEXT("expose_on_spawn"))) FBlueprintEditorUtils::SetBlueprintVariableMetaData(BP, VName, nullptr, FBlueprintMetadata::MD_ExposeOnSpawn, TEXT("true"));
     if (JBool(V, TEXT("instance_editable"))) FBlueprintEditorUtils::SetBlueprintOnlyEditableFlag(BP, VName, false);
+    // "save_game": true (opt-in): CPF_SaveGame, as the editor's SaveGame checkbox - the game's SaveActorData writes such a variable
+    // into a story save (a zombie child's own state survives loading). Without the key nothing changes, as before.
+    if (JBool(V, TEXT("save_game"))) FBlueprintEditorUtils::SetVariableSaveGameFlag(BP, VName, true);
   }
   // components (SimpleConstructionScript): {name, class, parent?, properties{}} - parent names an earlier component, none
   // = a root node (the first one replaces DefaultSceneRoot); properties are ImportText strings on the component template
@@ -540,6 +560,11 @@ static bool MakeAnimBlueprint(const TSharedPtr<FJsonObject>& A, FString& Err) {
     if (JointSpace.IsEmpty()) JointSpace = TEXT("bone");
     if (Kind != TEXT("twoboneik") && (!JointVar.IsEmpty() || N->HasField(TEXT("joint_space")))) { Err = TEXT("animblueprint: joint_var / joint_space only on twoboneik at ") + BoneS; return false; }
     if (JointSpace != TEXT("bone") && JointSpace != TEXT("component")) { Err = TEXT("animblueprint: unknown joint_space '") + JointSpace + TEXT("' at ") + BoneS; return false; }
+    // optional on twoboneik (hands for other mods, 2026-11-25): effector_space = "bone" (default, the variable is an offset in the
+    // IK bone's own space) or "component" (the variable is an absolute component-space position)
+    FString EffSpace = JStr(N, TEXT("effector_space")); if (EffSpace.IsEmpty()) EffSpace = TEXT("bone");
+    if (Kind != TEXT("twoboneik") && N->HasField(TEXT("effector_space"))) { Err = TEXT("animblueprint: effector_space only on twoboneik at ") + BoneS; return false; }
+    if (EffSpace != TEXT("bone") && EffSpace != TEXT("component")) { Err = TEXT("animblueprint: unknown effector_space '") + EffSpace + TEXT("' at ") + BoneS; return false; }
     if (Kind == TEXT("twoboneik")) {
       // "twoboneik" (Foot IK, 2026-11-08): Two Bone IK on bone (its parent + grandparent = the chain). Effector = the variable,
       // an offset in the IK bone's OWN space (relative to this frame's animated bone); joint target = joint_bone itself (bone
@@ -547,23 +572,35 @@ static bool MakeAnimBlueprint(const TSharedPtr<FJsonObject>& A, FString& Err) {
       const FName Bone(*BoneS), Joint(*JStr(N, TEXT("joint_bone")));
       FGraphNodeCreator<UAnimGraphNode_TwoBoneIK> CT(*G); UAnimGraphNode_TwoBoneIK* T = CT.CreateNode(); T->NodePosX = X;
       T->Node.IKBone.BoneName = Bone;
-      T->Node.EffectorLocationSpace = BCS_BoneSpace; T->Node.EffectorTarget = FBoneSocketTarget(Bone); T->Node.EffectorLocation = FVector::ZeroVector;
+      T->Node.EffectorLocationSpace = EffSpace == TEXT("component") ? BCS_ComponentSpace : BCS_BoneSpace;
+      T->Node.EffectorTarget = FBoneSocketTarget(Bone); T->Node.EffectorLocation = FVector::ZeroVector;
       T->Node.JointTargetLocationSpace = JointSpace == TEXT("component") ? BCS_ComponentSpace : BCS_BoneSpace;
       T->Node.JointTarget = FBoneSocketTarget(Joint); T->Node.JointTargetLocation = FVector::ZeroVector;
       T->Node.bAllowStretching = false; T->Node.bTakeRotationFromEffectorSpace = false; T->Node.bMaintainEffectorRelRot = false;
       CT.Finalize(); Made = T; ValuePin = TEXT("EffectorLocation");
       LogLine = FString::Printf(TEXT("BPGEN node TwoBoneIK %s joint=%s"), *BoneS, *Joint.ToString());
-    } else if (Kind.IsEmpty() || Kind == TEXT("scale") || Kind == TEXT("translate") || Kind == TEXT("rotate")) {
+      if (EffSpace != TEXT("bone")) LogLine += TEXT(" effector=") + EffSpace;
+    } else if (Kind.IsEmpty() || Kind == TEXT("scale") || Kind == TEXT("translate") || Kind == TEXT("rotate")
+               || Kind == TEXT("pose_rotate") || Kind == TEXT("pose_translate")) {
       FGraphNodeCreator<UAnimGraphNode_ModifyBone> CM(*G); UAnimGraphNode_ModifyBone* M = CM.CreateNode(); M->NodePosX = X;
       M->Node.BoneToModify.BoneName = FName(*BoneS);
       const bool bTranslate = Kind == TEXT("translate");   // "translate": additive component-space translation from the variable instead of a scale
       const bool bRotate = Kind == TEXT("rotate");         // "rotate": additive component-space rotation (Rotator variable)
-      M->Node.TranslationMode = bTranslate ? BMM_Additive : BMM_Ignore; M->Node.RotationMode = bRotate ? BMM_Additive : BMM_Ignore;
-      M->Node.ScaleMode = (bTranslate || bRotate) ? BMM_Ignore : (JStr(N, TEXT("mode")) == TEXT("Replace") ? BMM_Replace : BMM_Additive);
-      M->Node.TranslationSpace = BCS_ComponentSpace; M->Node.RotationSpace = BCS_ComponentSpace; M->Node.ScaleSpace = BCS_ComponentSpace;
+      // custom poses (2026-11-23): "pose_rotate" replaces the rotation - space "parent" (default, = the bone's local rotation) or
+      // "component"; "pose_translate" replaces the component-space translation. Never a scale (Replace scales crashed NvCloth).
+      const bool bPoseRot = Kind == TEXT("pose_rotate"), bPoseTr = Kind == TEXT("pose_translate");
+      FString Space = JStr(N, TEXT("space")); if (Space.IsEmpty()) Space = TEXT("parent");
+      if (N->HasField(TEXT("space")) && !bPoseRot) { Err = TEXT("animblueprint: space only on pose_rotate at ") + BoneS; return false; }
+      if (Space != TEXT("parent") && Space != TEXT("component")) { Err = TEXT("animblueprint: unknown space '") + Space + TEXT("' at ") + BoneS; return false; }
+      M->Node.TranslationMode = bTranslate ? BMM_Additive : (bPoseTr ? BMM_Replace : BMM_Ignore);
+      M->Node.RotationMode = bRotate ? BMM_Additive : (bPoseRot ? BMM_Replace : BMM_Ignore);
+      M->Node.ScaleMode = (bTranslate || bRotate || bPoseRot || bPoseTr) ? BMM_Ignore : (JStr(N, TEXT("mode")) == TEXT("Replace") ? BMM_Replace : BMM_Additive);
+      M->Node.TranslationSpace = BCS_ComponentSpace; M->Node.ScaleSpace = BCS_ComponentSpace;
+      M->Node.RotationSpace = (bPoseRot && Space == TEXT("parent")) ? BCS_ParentBoneSpace : BCS_ComponentSpace;
       CM.Finalize(); Made = M;
-      ValuePin = bTranslate ? TEXT("Translation") : (bRotate ? TEXT("Rotation") : TEXT("Scale"));
-      LogLine = FString::Printf(TEXT("BPGEN node ModifyBone %s %s"), *BoneS, bTranslate ? TEXT("translate") : (bRotate ? TEXT("rotate") : TEXT("scale")));
+      ValuePin = (bTranslate || bPoseTr) ? TEXT("Translation") : ((bRotate || bPoseRot) ? TEXT("Rotation") : TEXT("Scale"));
+      LogLine = FString::Printf(TEXT("BPGEN node ModifyBone %s %s"), *BoneS, Kind.IsEmpty() ? TEXT("scale") : *Kind);
+      if (bPoseRot) LogLine += TEXT(" space=") + Space;
     } else { Err = TEXT("animblueprint: unknown node kind '") + Kind + TEXT("' at ") + BoneS; return false; }
     if (!Schema->TryCreateConnection(PosePin(Prev, EGPD_Output), PosePin(Made, EGPD_Input))) { Err = TEXT("animblueprint: pose link failed at ") + BoneS; return false; }
     // variable Get -> pin (value pin, then the optional Alpha pin)
@@ -681,6 +718,7 @@ static void LogClothBinding(USkeletalMesh* M, const TCHAR* Where) {
 // Frayed Denim 2026-11-15 - UE's computed normal of a leaning card faced down and read grey). Tangents are always
 // computed by UE with MikkTSpace from those normals and the UVs: the same tangent space Blender bakes and shows normal
 // maps in, so importing them as well would add nothing.
+// Optional "morph_targets": true imports the FBX's blend shapes as morph targets (default false: none, as before).
 static bool MakeSkeletalMesh(const TSharedPtr<FJsonObject>& A, FString& Err) {
   const FString Path = JStr(A, TEXT("path")); FString Dir, Name;
   Path.Split(TEXT("/"), &Dir, &Name, ESearchCase::IgnoreCase, ESearchDir::FromEnd);
@@ -695,7 +733,8 @@ static bool MakeSkeletalMesh(const TSharedPtr<FJsonObject>& A, FString& Err) {
   UI->bImportMesh = true; UI->bImportAsSkeletal = true; UI->MeshTypeToImport = FBXIT_SkeletalMesh; UI->OriginalImportType = FBXIT_SkeletalMesh;
   UI->Skeleton = Skel; UI->bImportAnimations = false; UI->bCreatePhysicsAsset = false; UI->PhysicsAsset = nullptr;
   UI->bImportMaterials = false; UI->bImportTextures = false; UI->bAutomatedImportShouldDetectType = false;
-  UI->SkeletalMeshImportData->bImportMorphTargets = false;
+  const bool Morphs = JBool(A, TEXT("morph_targets"), false);
+  UI->SkeletalMeshImportData->bImportMorphTargets = Morphs;
   UI->SkeletalMeshImportData->bUseT0AsRefPose = false;
   const FString Normals = JStr(A, TEXT("normals"), TEXT("compute"));
   if (Normals == TEXT("import")) {
@@ -715,6 +754,8 @@ static bool MakeSkeletalMesh(const TSharedPtr<FJsonObject>& A, FString& Err) {
   T->RemoveFromRoot(); F->RemoveFromRoot();
   USkeletalMesh* M = LoadObject<USkeletalMesh>(nullptr, *(Path + TEXT(".") + Name));
   if (!M) { Err = TEXT("skeletalmesh: import failed ") + File; return false; }
+  UE_LOG(LogBPGen, Display, TEXT("BPGEN skeletalmesh %s morphs=%d (requested %s)"), *Name, M->GetMorphTargets().Num(), Morphs ? TEXT("yes") : TEXT("no"));
+  if (Morphs && M->GetMorphTargets().Num() == 0) { Err = TEXT("skeletalmesh: morph_targets requested, none imported from ") + File; return false; }
   const TSharedPtr<FJsonObject>* Mats = nullptr; A->TryGetObjectField(TEXT("materials"), Mats);
   FString Slots;
   for (FSkeletalMaterial& SM : M->GetMaterials()) {

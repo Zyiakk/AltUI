@@ -118,9 +118,13 @@ assets = [
     blueprint(P_SETTINGS_SAVE, "/Script/Engine.SaveGame", variables=[var("RunMode", "int")]),   # Jodi.Settings: RunMode 2 = run key toggles by speed (BP_AltUIMove)
     # Kodex passwords: code locks carry an ItemComp_Password (Password is in the kit already); locked = Item State 1
     # TV tab: the office TV - the file list (filled by its first On Use This), the playing index, on/off; play / switch on / off
-    blueprint(P_TV, P_INTERACTIVE, variables=[var("is working", "bool"), var("Videos", "string", "array"), var("current video index", "int")],
+    # playlists / controls (bytecode 2026-11-22): Video Start Time = the place each video was left at (as long as Videos), the media
+    # player and its sound component, "holding button" (E is down), Restore Current Playback Time (the playing video's place -> its entry)
+    blueprint(P_TV, P_INTERACTIVE, variables=[var("is working", "bool"), var("Videos", "string", "array"), var("current video index", "int"),
+                                              var("Video Start Time", "struct:/Script/CoreUObject.Timespan", "array"), var("VideoPlayer", "object:/Script/MediaAssets.MediaPlayer"),
+                                              var("MediaSound", "object:/Script/MediaAssets.MediaSoundComponent"), var("holding button", "bool")],
               functions=[fn("On Use This", [param("Player", "object:" + P_CPB)], [param("finish", "bool")]), fn("Play Video", [param("index", "int")]),
-                         fn("Start Animation", [param("working", "bool")])]),
+                         fn("Start Animation", [param("working", "bool")]), fn("Restore Current Playback Time")]),
     # Navigation tab: the save bed; Save Point Name = its Department's Description, set on BeginPlay (bytecode 2026-10-27)
     blueprint(P_DESCBASE, E_ACTOR, variables=[var("Description", "text")]),   # room signs (Department) - Navigation: "near: ..."
     blueprint(P_DEPT, P_DESCBASE),
@@ -228,7 +232,7 @@ assets = [
     blueprint(P_PSAVE_LE, P_PSAVE),
     blueprint(P_OFFICE, P_GS2),
     blueprint(P_PLOTS, P_GS2, variables=[var("Story Mode Save Game Data", "object:" + P_TKASAVE), var("Prev Level End Save", "object:" + P_PSAVE_LE)]),
-    blueprint(P_JODI_SM, P_JODI),
+    blueprint(P_JODI_SM, P_JODI, variables=[var("is wet hair", "bool")], functions=[fn("Change Hair Wet State", [param("wet", "bool")])]),   # story Jodi only: wet hair (action "Dry Jodi")
     blueprint(P_GI, "/Script/Engine.GameInstance", variables=[var("Hairstyles Save", "object:" + P_HAIR_SAVE), var("Level Name", "name")],   # Level Name: what Loading opens (menuscene.py)
               functions=[fn("Save Hair Color Data", [param("player", "object:" + P_JODI)]), fn("Add Hairstyles", [param("hairstyle name", "name")])]),
     blueprint(P_PALR, E_USERWIDGET, variables=[var("Image_Color", "object:" + E_IMAGE)],
@@ -241,7 +245,7 @@ assets = [
                          fn("Add Item And Save", [param("name", "name")], [param("new clothes", "bool")])]),
     blueprint(P_CC, "/Script/Engine.SkeletalMeshComponent",
               variables=[var("Color Adjustable", "bool"), var("Clothes Name", "name"), var("Type", "name"), var("Damage", "float"), var("Materials for Damage", "object:/Script/Engine.MaterialInstanceDynamic", "array"),
-                         var("Materials for Color", "object:/Script/Engine.MaterialInstanceDynamic", "array")],
+                         var("Materials for Color", "object:/Script/Engine.MaterialInstanceDynamic", "array"), var("Body Mask", S_LINCOLOR)],   # Body Mask: what of the body the piece hides (update body mask takes the minimum)
               functions=[fn("Change Color", [param("Color", S_LINCOLOR)]),
                          fn("Change Damage", [param("Value", "float"), param("save", "bool")]),   # scalar "Damage" on every damage material + Player.Store Clothes Damage
                          fn("Is Damaged", outputs=[param("yes", "bool")], pure=True)]),   # Damage > 0.1 (Repair Clothes, followers' badge)
@@ -309,7 +313,8 @@ assets = [
               functions=[fn("Init", [param("invisible Comp", "object:" + P_IHC)])]),
     blueprint(P_JODI, mode="augment", variables=[var("InvisibleHand_Comp", "object:" + P_IHC), var("View Data Unarmed ", "struct:" + P_WVS), var("need update camera view data", "bool"),   # zoom in play (the game's name ends in a space)
                                                 var("Skin Wet Alpha Target", "float"), var("previous weapon", "object:" + P_WEAPON), var("wanna toggle weapon", "bool"),   # inventory tab: Got A Gun's equip request (Inv Got Gun)
-                                                var("Settings", "object:" + P_SETTINGS_SAVE), var("Eye Material", "object:/Script/Engine.MaterialInstanceDynamic"), var("Eyelashes Material", "object:/Script/Engine.MaterialInstanceDynamic"), var("Makeup Tex", "object:/Script/Engine.TextureRenderTarget2D"), var("Camera", "object:/Script/Engine.CameraComponent"), var("Action Animation Name Next", "name"), var("Action Animation Name Current", "name"), var("current weapon", "object:" + P_WEAPON)], functions=[fn("Set Input Control Enabled", [param("control", "bool")]),   # Focus Guard: a hit gave Jodi her input back (PlayingHud.Hide All Visible Panels)
+                                                var("Settings", "object:" + P_SETTINGS_SAVE), var("Eye Material", "object:/Script/Engine.MaterialInstanceDynamic"), var("Eyelashes Material", "object:/Script/Engine.MaterialInstanceDynamic"), var("Makeup Tex", "object:/Script/Engine.TextureRenderTarget2D"), var("Camera", "object:/Script/Engine.CameraComponent"), var("Action Animation Name Next", "name"), var("Action Animation Name Current", "name"), var("current weapon", "object:" + P_WEAPON)], functions=[fn("Change Body Scars", [param("Value", "float")]), fn("Wet Skin", [param("wet", "bool")]),   # AltUI actions "Clean Jodi" / "Dry Jodi": what the game's shower calls
+                                                fn("Set Input Control Enabled", [param("control", "bool")]),   # Focus Guard: a hit gave Jodi her input back (PlayingHud.Hide All Visible Panels)
                                                 fn("Wanna Use This Item", [param("item name", "name")]), fn("on Menu Displayed", [param("show", "bool")]),   # panel open/close: what PlayingHud does for the game's menus (aim ends, Wanna Aim reset)
                                                 fn("Add Item to Shortcut", [param("item name", "name"), param("group", "int"), param("gun", "object:" + P_WEAPON)]),   # inventory tab
                                                 fn("Save Appearance"), fn("Is Input Enabled ?", outputs=[param("yes", "bool")], pure=True), fn("Wanna Running"),
@@ -318,7 +323,8 @@ assets = [
                                                 fn("Get Makeup Data", outputs=[param("Makeup Data", "object:" + P_MAKEUP_SAVE)]),
                                                 fn("Change Skin", [param("SkinName", "name")]), fn("Update Makeup Texture"), fn("Update Eyes Style"), fn("Save Makeup Data to File"), fn("Load Player Makeup"),
                                                 fn("Play Montage With Name", [param("montage name", "name"), param("ignore when the montage playing", "bool")]),
-                                                fn("Change Next Action Animation", [param("Next Action Name", "name")]), fn("Stop Action Animation"), fn("Is Alive ?", outputs=[param("yes", "bool")], pure=True),
+                                                fn("Change Next Action Animation", [param("Next Action Name", "name")]), fn("Stop Action Animation"),
+                                                fn("Holster Weapon", [param("immediately", "bool")]), fn("Turn Off Flashlight Immediately", [param("use flashlight", "bool")]),   # what Play Montage With Name does for a pose's ActionFlag bits 1 / 2 (custom poses, cposes.py) fn("Is Alive ?", outputs=[param("yes", "bool")], pure=True),
                                                 fn("Get Hairstyle Name", outputs=[param("name", "name")], pure=True), fn("Get Hairstyle Color", outputs=[param("color", S_LINCOLOR)], pure=True),
                                                 fn("Change Hairstyle", [param("Hairstyle", "name")]), fn("Change Hairstyle Color", [param("color", S_LINCOLOR, ref=True)]),
                                                 fn("Apply Makeup Preset", [param("data", "struct:" + P_PRESET_S, ref=True)])]),
@@ -390,7 +396,8 @@ assets = [
     blueprint(P_INVNPC, E_USERWIDGET, variables=[var("Npc", "object:" + P_CNPC), var("ImageButton_Close", "object:" + P_IMGBTN)]),   # followers: Fol Watch compares the figures' clothes only while it is shown; Enemy Swap Guard closes it on a living enemy
     blueprint(P_HUD, E_USERWIDGET, variables=[var("InventoryPanel", "object:" + P_INV), var("InventoryNpc", "object:" + P_INVNPC)],
               functions=[fn("Show Item Detail with Name", [param("item name", "name"), param("button", "object:" + E_WIDGET), param("gun", "object:" + P_WEAPON)])]),
-    blueprint(P_GS2, mode="augment", variables=[var("UserInterface", "object:" + P_HUD), var("Default Underwear", "name", "array"),
+    blueprint(P_GS2, mode="augment", variables=[var("Music", "object:/Script/Engine.AudioComponent"),   # what Play Background Music started last - a pose's sound too (bytecode 2026-11-22)
+                                                var("UserInterface", "object:" + P_HUD), var("Default Underwear", "name", "array"),
                                                  var("photo mode camera", "object:/Script/Engine.Actor"), var("Allow Player Climbing And Jumping", "bool")],   # Camera_Free_C: held at real speed while AltUI stops time
               functions=[# photo mode (Camera_Free + PhotoModeUI): entered from the game's pause menu; Is In Photo Mode = IsValid(photo mode camera)
                          fn("Enter Photo Mode"), fn("Try Exit Photo Mode"), fn("Is In Photo Mode", outputs=[param("yes", "bool")]),

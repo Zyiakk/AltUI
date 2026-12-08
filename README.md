@@ -60,6 +60,7 @@ If you use the hook, it rarely changes: it only starts the panel, everything els
 | `AltUI_Faces.sav` | saved faces |
 | `AltUI_Names.sav` | your own names |
 | `AltUI_Ragdolls.sav` | ragdoll scenes and poses |
+| `AltUI_Poses.sav` | custom poses (ragdoll poses taken over for Jodi) |
 | `AltUI_Followers.sav` | followers and NPCs made from looks |
 | `AltUI/` | photos of looks, faces and appearance presets |
 | `WeaponIcons/` | weapon tile pictures |
@@ -87,6 +88,10 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
   to put it on at once. "✕" on a slot or "Reset material" brings the original back, Undo works. Swaps are kept per save
   and go along with looks, outfits, shared files, followers and "look as enemy"; a swapped material can still be coloured.
   Prints and logos sit where the other piece had them, so plain fabrics, leather or metal work best.
+* **See-through:** right click a worn piece › "See-through" lets the skin show through the fabric while the pattern stays;
+  a slider sets how much (up to 95 %). "Keep pattern opaque" keeps prints and patches solid and makes only the fabric
+  see-through (pieces with a colour mask). "Material…" has the same row per slot. Works with pieces on the game's
+  clothing shader; see-through parts show no damage. Kept per save, in looks, outfits, shared files and for followers.
 * Into the backpack and out of it.
 * Right click: only this group, view the mod's content and a damage slider (0–100 %).
 * **Random outfit** (bottom right): one random piece per slot out of what the slot shows (drawer, hidden pieces and "not
@@ -95,6 +100,13 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * **Drawers:** your own collections of clothes in a bar above the list ("Default" = everything, "+" = a new one). A drawer shows
   the same page with only its pieces; right click on a piece › "Drawer ›" puts it in or takes it out, a piece can be in any
   number of drawers. Drawers can be renamed, moved and deleted (`AltUI_Drawers.sav`).
+* **Another slot for a piece:** right click on a piece › "Slot ›" moves it to another slot (a jacket a mod sorted in as a
+  shirt, say); "Also wear it in this slot" makes it worn there too, "Original slot" brings it back (`AltUI_SlotOverrides.sav`).
+* **Scripts:** a text that starts with `altui script 1` is a small script, one command per line, that AltUI runs once –
+  `clothSlotMove <piece> <slot> [worn]` moves a piece to another slot, `clothSlotReset <piece>` brings it back. Paste it
+  into "Import…": "Check" shows what it would change, which mods are missing and which lines are faulty. Manage › Share
+  exports the pieces you moved as such a script ("Export as script…") and as its reverse – so the tidying of a clothes
+  pack can be shared. All commands: [SCRIPTS.md](SCRIPTS.md).
 
 ### Outfits
 
@@ -117,6 +129,10 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * "Sort: …" (bottom right): own order, name, created or changed, each way round; a look's tooltip shows when it was created
   and last changed. "Update (keep photo)" saves the current state and keeps the photo – also for make-up presets, mod
   presets, faces and body presets.
+* Options › General, "Looks keep the damage of their pieces": looks saved with it also keep how damaged each worn piece
+  is and set that damage again when worn (the game keeps damage per piece).
+* Options › General, "Clothing damage persists between levels": a new level starts with the damage the pieces had last,
+  and the main menu's figure shows the damage of what she wears.
 * Spawn a look as a ragdoll, a follower, an NPC or an enemy.
 * "Clean copy (without missing parts)": for a look that holds pieces of a mod no longer installed, a new look without
   them, right after the original, with the same photo. The original and later saves keep such entries.
@@ -165,6 +181,13 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * A click plays the pose; a second click or "Stop pose" stops it.
 * "Use as idle" in a pose's menu: the pose starts after 1.5 s of standing still and ends when Jodi moves.
 * "Repeat poses" in the status bar: a pose that ends by itself starts again – many pose mods repeat theirs anyway.
+* Playlists: the sidebar lists your playlists ("+ New" makes one); right click a pose › "Playlist ›" puts it in or takes
+  it out. "Play playlist" plays the poses of a playlist one after another, round and round; "Change after" sets how long
+  each one stays.
+* "Mute sound" in the menu of a pose with a sound: it plays without its sound, the speaker on the tile is crossed out.
+* Custom poses: a pose you gave a Jodi copy in the Ragdolls tab ("use for Jodi" in its row, or in the menu of a saved pose
+  chip) plays on Jodi herself from the sidebar entry Posture › Custom of the Poses tab – with fingers, lids and gaze. It ends with the use key, the jump key,
+  "Stop pose" or another pose. Needs a body converted for AltUI. Custom poses can be shared as text like looks.
 * "Measure all" sorts every pose by stance and shows which one it is measuring.
 
 ### Weapons
@@ -198,6 +221,8 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
   eyes as switches. Make-up stays visible on the discoloured skin; your own iris colour tints the mutated eye. "Story look"
   sets the cutscene's look in full (the story's own skin material) – without make-up and scars. Looks, presets, followers
   and ragdolls keep it.
+* "Clean Jodi" and "Dry Jodi" (links at the bottom left, also as actions for the quick menu or a key): the first takes the
+  blood off her, the second dries skin and hair.
 
 ### Body Shape
 
@@ -241,6 +266,8 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * Shipped presets can be hidden (right click "Hide"); "Show hidden presets" brings them back. "..." in the bar above the
   tiles folds the preset area on every mod page.
 * Share your own presets as text (see Looks); an imported one goes to its mod's page, also when that mod is not installed.
+* A mod page can have a search box (it shows the matching settings of all its tabs) and a fixed head that stays in place
+  while the rest of the page scrolls.
 * Only shown when such a mod is installed – see [Settings of other mods](#settings-of-other-mods).
 
 ### Options
@@ -256,12 +283,15 @@ In categories, chosen in a list on the left:
 * **Tiles:** tile size, and an own size for outfit, look, ragdoll and inventory tiles; how many pieces an outfit tile
   shows; tooltip options; "Show favourites on top of everything" (on by default) – off, the lists have no favourites block
   at the top. With "only favourites" the block is the whole list.
-* **Groups:** merge groups / mods with the same name, length of group names, height of the chip area and chip search.
+* **Groups:** merge groups / mods with the same name, length of group names, height of the chip area and chip search;
+  "Show drawers" and "Show group chips" switch the drawer bar of the Clothes tab and the group chips (Clothes, Looks,
+  Manage) off.
 * **Camera:** field of view, distance and height of the view beside the panel; the camera follows the slot; a free camera
   without collision (through walls and Jodi) and at any distance from her.
 * **Controls:** panel key, scroll speed and how far the mouse wheel lifts a ragdoll.
 * **Map:** the map on / off (off: nothing is recorded or drawn), the legend, the minimap with its corner, shape, size,
-  distance from the edge and view, and "Only take pictures for the active map style" for lighter recording.
+  distance from the edge and view, three checks that hide the minimap in the free camera, the photo mode and the ragdolls
+  mode (on by default; hiding the game's UI hides it too), and "Only take pictures for the active map style" for lighter recording.
 * **Movement:** Jodi's own walk and run speed (50–200 %; crouching and jumping stay as they are), slow motion and its
   speed, "Jumping in the office" (off by default; she can jump and climb there, and the Esc menu pauses), and how she stands: the game's usual idle, six other idle animations of the game, or an idle mod converted with
   `idlepak.pyz` – see [Idle mods](#idle-mods).
@@ -325,6 +355,8 @@ it then runs on that key with the panel closed, also in the free camera and the 
   * Shift + right click makes a joint movable – dragging a body part below it then poses only that part.
   * right drag on a body part below a movable joint turns that limb about the joint (the grabbed point follows the mouse);
     the wheel twists it about its own axis.
+  * rotation rings: the limb (or the object in the Objects tab) touched last gets three coloured rings; a left drag on one
+    turns it about that axis only. Switch in the status bar.
 * Fingers and eyes (frozen figures with Jodi's body, camera close): right drag turns a finger joint, left drag curls the
   whole finger; left drag on a lid aims both eyes, the wheel opens and closes the lids (Shift: one lid, to wink). Hand
   poses per hand (open, relaxed, fist, thumbs up, peace, point, hold) in the opened figure; poses and scenes keep them.
@@ -343,6 +375,7 @@ it then runs on that key with the panel closed, also in the free camera and the 
   has everything the Followers tab offers – delete it there or make it a follower. No swapping with it while it lives.
 * Only the enemies AltUI spawned are touched, never the game's own zombies. The game saves living enemies with the save game.
 * The same actions in the quick menu and on own keys ("Spawn: <kind>" per kind and variant).
+* Enemies of other mods that register with AltUI get tiles after the game's kinds and are spawned and handled like them.
 
 ### Followers
 
@@ -350,7 +383,7 @@ it then runs on that key with the panel closed, also in the free camera and the 
   sliders and weapon looks.
 * A follower walks with Jodi, fights and takes orders; an NPC stays where it is and defends itself.
 * The tab lists every figure with its status, and chips: follow me, wait here, bring here (also from another level),
-  → NPC / → follower, active, invulnerable, and a gear for attackable, restore outfit, rename, change look, revive and remove; "..." folds a
+  → NPC / → follower, active, invulnerable, and a gear for attackable, restore outfit, vehicle, rename, change look, revive and remove; "..." folds a
   figure's tiles away.
 * Followers above NPCs; chips show all, only followers or only NPCs.
 * Jodi's backpack and the storage box sit at the top: a click gives an item or a gun to the selected figure; a stack's
@@ -373,6 +406,9 @@ it then runs on that key with the panel closed, also in the free camera and the 
 * "+ Jason" (bottom right) adds Jason from the story as a follower with his Glock – orders, bag, saving and level changes
   as for every figure. He fights with his own Glock only, has no look, and his death does not end the game.
 * Figures are kept in `AltUI_Followers.sav`, never in the game's save.
+* Vehicles of other mods (gear › "Vehicle ›": like Jodi, none or a vehicle of an installed mod): when Jodi gets into a
+  vehicle, her followers call theirs, follow her in a wedge and land when she gets out. Quick menu: "Call vehicle" and
+  "Get out" for the follower in view and for all.
 
 ### Codex
 
@@ -386,6 +422,9 @@ it then runs on that key with the panel closed, also in the free camera and the 
   goes on where it was left, as on the TV itself.
 * The tab is there only in a level with a TV (with several: the one nearest to Jodi), or always with *Options › General*.
 * The TV reads its list the first time it is switched on – until then the tab asks to switch it on once.
+* Playlists: on the left "All videos" and your video playlists; right click a video › "Playlist ›" puts it into one.
+  "Play" on a video of a playlist makes the TV run through that playlist by itself, also with the E key.
+* Skip 20 or 60 seconds back and on, "Repeat title" for the current video, and a volume slider that is kept.
 * Your own videos: put `.mp4` files into `TheKillingAntidote/Videos/TV/` in the game folder; they show up after the level
   is loaded again.
 
@@ -397,7 +436,8 @@ it then runs on that key with the panel closed, also in the free camera and the 
   Jodi next to the bed, facing it; saving works as usual by using the bed. Followers that follow her come along.
 * A teleport skips everything on the way: story steps the game starts when Jodi walks through an area happen only when she
   walks into them later. Jodi's office, Level 3 and the shooting range have no such beds.
-* **Map:** a map of the level, made from pictures AltUI takes from above while Jodi walks – only where she has been, per
+* **Map** (off until you switch it on – *Turn on the map* in the tab or *Options › Map*; the pictures need extra video
+  memory): a map of the level, made from pictures AltUI takes from above while Jodi walks – only where she has been, per
   floor. The pictures are saved (`Saved/SaveGames/AltUI/Map`), so the map is there again next time; around Jodi they are
   taken anew once per session, on their own. The wheel zooms, dragging moves it, "Up" / "Down" change the
   floor, a click sets a target to teleport to (a click on a bed goes to that bed). Markers for beds, vending machines,
@@ -405,7 +445,8 @@ it then runs on that key with the panel closed, also in the free camera and the 
   kind. Three styles (base colour, lit, surfaces), "Retake" takes the pictures around Jodi again, "Fullscreen" fills the
   screen – also as an action for a key or the wheel.
 * **Minimap:** in a corner of the screen, square or round, turned with the camera. Corner, shape, size, distance from the
-  edge and view are set under *Options › Map*.
+  edge and view are set under *Options › Map*; it hides in the free camera, the photo mode and the ragdolls mode (three
+  checks there).
 
 ### Objects
 
@@ -451,7 +492,7 @@ it then runs on that key with the panel closed, also in the free camera and the 
     nothing turns it, the held middle button turns it without screen edges); figures under the mouse are moved and posed as beside the panel; Esc or B goes back.
 * **Quick menu:** hold **4** (changeable) for a wheel of the items you picked – in the Actions tab, or with a right click on a
   tile, a tab or a mod's entry – and let go on one to run it. It also offers slow motion, stop time (also in the game's
-  photo mode, whose camera keeps moving), hide Jodi, hide the game's UI, orders for followers and the buttons and toggles
+  photo mode, whose camera keeps moving), hide Jodi, hide the game's UI, clean Jodi (blood off), dry Jodi (skin and hair; both also as links at the bottom left of the Appearance tab), orders for followers and the buttons and toggles
   of mods in the Mods tab. Any of these can also get a key of its own (Actions › Own keys).
 * **Main menu:** **B** opens a small menu – the menu scenes, the loading scene, the next camera, and hiding the game's
   menu.
@@ -555,6 +596,11 @@ foldable sections with rows of the same table.
 **For mod authors.** A mod registers through two data tables in its own folder and an interface on its actor;
 [MOD_UI.md](MOD_UI.md) describes both, the assets are in [`uassets/`](uassets/), and a finished example to install and to
 rebuild is in [`examples/AltUIMod_Example/`](examples/AltUIMod_Example/).
+A mod can also add its own enemies to the Enemies tab and offer a vehicle to the followers (tables `AltUI_Enemies` and
+`AltUI_Vehicles`), and give its page a search box and a fixed head.
+The same file describes two hooks for mods that pose Jodi themselves: [bone rotations and hand
+targets](MOD_UI.md#turning-jodis-bones-from-your-mod) added to the running animation, and a way to
+[pause "Feet follow the ground"](MOD_UI.md#pausing-feet-follow-the-ground-from-your-mod) for a while.
 
 ## Custom names
 

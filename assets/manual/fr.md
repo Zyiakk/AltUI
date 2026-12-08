@@ -49,6 +49,7 @@ AltUI garde ses propres données dans le dossier de sauvegarde du jeu, sous Wind
 - AltUI_Ragdolls.sav – scènes et poses des ragdolls
 - AltUI_Followers.sav – compagnons et PNJ
 - AltUI_Drawers.sav – tiroirs de vêtements
+- AltUI_SlotOverrides.sav – pièces déplacées dans un autre emplacement
 - AltUI_BodyPresets.sav – préréglages de corps
 - AltUI_ModPresets_<mod>.sav – préréglages des réglages d'un mod (onglet Mods), un fichier par mod
 - AltUI_Props.sav – objets placés et scènes d'objets
@@ -130,6 +131,12 @@ Vos propres collections de vêtements, dans une barre au-dessus de la liste.
 - Clic droit sur un tiroir : renommer (Entrée valide, Échap annule), déplacer à gauche / à droite, supprimer (demande d'abord – les pièces restent).
 - Le tiroir affiché est conservé après un redémarrage.
 
+### Un autre emplacement pour une pièce
+- Clic droit sur une pièce › « Emplacement › » la déplace dans un autre emplacement – par exemple quand un mod a classé une veste comme chemise. La pièce figure alors dans la liste de cet emplacement.
+- « La porter aussi dans cet emplacement » (par pièce, désactivé au départ) : la pièce est alors aussi portée là et remplace ce qui s'y trouve, et non ce qui se trouve dans l'emplacement d'origine. Sans la coche, elle figure seulement dans la liste et se porte comme avant.
+- « Emplacement d'origine » la remet en place ; l'infobulle nomme l'emplacement d'origine.
+- Vaut pour Jodi, les looks et les compagnons. La garde-robe du miroir du jeu continue de classer selon l'emplacement d'origine.
+
 ## Tenues {#outfits}
 
 Les tenues enregistrées du jeu – les mêmes que celles de la garde-robe et du miroir.
@@ -161,6 +168,8 @@ Un look, c'est tout à la fois : vêtements avec leurs couleurs, coiffure et cou
 ### Enregistrer et appliquer
 - La tuile « + » enregistre le look actuel avec une photo en pied : de face, ou avec la caméra libre – placez-la où vous voulez et cliquez pour prendre la photo (Échap : photo de face à la place).
 - Un clic sur un look l'applique.
+- Options › Général, « Les looks gardent les dégâts de leurs vêtements » (désactivé par défaut) : un look enregistré ou mis à jour avec cette option retient aussi l'état d'usure de chaque vêtement porté. Le porter remet ces dégâts – le jeu tient les dégâts par vêtement, le vêtement les a donc aussi hors du look ; Annuler rétablit les dégâts précédents. Son infobulle indique « avec dégâts ». Un look enregistré sans cela (ou avant cette option) met ses vêtements intacts.
+- Options › Général, « Les dégâts des vêtements persistent entre les niveaux » (désactivé par défaut) : le jeu commence un nouveau niveau avec des vêtements intacts ; avec cette option, les dégâts qu'avaient en dernier les vêtements de Jodi reviennent, et la figure du menu principal et de la scène de chargement montre les dégâts de ce qu'elle porte. Une sauvegarde chargée garde ses propres dégâts.
 
 ### Tri
 - « Tri : … » en bas à droite de l'onglet Looks (clic gauche ou droit) ouvre un menu de sept ordres : Personnalisé, Nom A–Z, Nom Z–A, Plus récents d'abord, Plus anciens d'abord, Modifiés récemment, Inchangés depuis le plus longtemps. L'ordre actif est marqué par « > ».
@@ -269,6 +278,23 @@ Chaque animation d'action que connaissent le jeu et vos mods de poses – la lis
 ### Menu contextuel
 - Clic droit : favori, masquer, classer comme debout / assise / allongée / en mouvement, renommer, ajouter au menu rapide.
 - « Utiliser au repos » : la pose commence après 1,5 s d'immobilité et s'arrête quand Jodi marche, sort une arme ou s'accroupit. « Plus au repos » la désactive.
+- « Couper le son » (seulement pour une pose avec son) : la pose se joue sans son, quelle que soit la façon de la lancer ; le haut-parleur de la tuile est barré. Le jeu coupe la musique du niveau au lancement d'une telle pose – une pose muette laisse le silence, pas la musique du niveau.
+
+### Playlists
+- La barre latérale liste vos playlists sous « Playlists » ; « + Nouvelle » en crée une. Un clic affiche ses poses dans son ordre.
+- Clic droit sur une pose › « Playlist › » l'ajoute à une playlist ou l'en retire (une coche indique celles où elle se trouve) ; « + Nouvelle playlist » en crée une avec la pose. Une pose peut être dans plusieurs playlists.
+- Dans une playlist, le menu de la pose propose aussi « Retirer de cette playlist », « Plus tôt » et « Plus tard ».
+- Clic droit sur une playlist : renommer, monter / descendre, supprimer (avec confirmation ; les poses restent).
+- « Lire la playlist » joue les poses l'une après l'autre, en boucle, même panneau fermé. « Changement après » fixe la durée de chaque pose (10–600 s). Une pose qui se termine d'elle-même plus tôt laisse aussitôt la place à la suivante – avec « Répéter les poses : oui », elle se répète jusqu'à la fin de son temps.
+- Un clic sur une tuile d'une playlist lit la playlist à partir de cette pose ; pendant la lecture, un clic sur une autre de ses tuiles y saute. La playlist s'arrête avec « Arrêter la playlist », « Arrêter la pose » ou quand Jodi marche.
+- Les poses d'un mod non installé restent dans la playlist et sont ignorées.
+
+### Poses personnalisées
+- Une pose donnée à une copie de Jodi dans l'onglet Ragdolls peut être jouée sur Jodi elle-même : dans la ligne dépliée de la copie, saisissez un nom (sans nom, elle s'appelle « Pose », « Pose 2 » …) et cliquez sur « utiliser pour Jodi », ou clic droit sur une pose enregistrée › « Utiliser pour Jodi ». La pose est copiée ; elle existe ensuite à part, dans la barre latérale de l'onglet Poses, sous Posture › Custom (et sous Tout).
+- Clic sur sa tuile : Jodi passe en douceur dans la pose et y reste, avec les doigts, les paupières et le regard. L'arme est rangée, la lampe s'éteint. Les cheveux, les vêtements et les curseurs du corps continuent d'agir.
+- La pose se termine avec la touche d'utilisation, la touche de saut, « Arrêter la pose », un second clic sur la tuile ou une autre pose.
+- Clic droit : favori, masquer, renommer, supprimer, « Exporter (partager)… ». « Importer… » dans la barre d'état lit une pose partagée.
+- Les poses personnalisées demandent un corps converti pour AltUI ; sur un autre corps, leurs tuiles sont assombries.
 
 ## Armes {#weapons}
 
@@ -402,6 +428,9 @@ Les réglages d'autres mods qui s'enregistrent auprès d'AltUI : à gauche leurs
 - Les réglages d'un onglet et de chaque section reposent sur une surface claire à part, on voit ainsi ce qui va ensemble.
 - Un titre avec une flèche replie ou déplie d'un clic les réglages en dessous.
 - AltUI retient l'onglet choisi de chaque page et les sections repliées.
+- Un mod peut fixer le haut de sa page : ces réglages, et avec eux les onglets, restent en place pendant que le reste défile.
+- Un mod peut donner à sa page un champ de recherche en haut : tapez une partie du nom d'un réglage et la page affiche les réglages correspondants de tous les onglets. × ou un clic sur un onglet met fin à la recherche.
+
 
 ### Préréglages
 - Au-dessus des réglages : les préréglages de la page. La tuile « + » enregistre les réglages actuels avec une photo (de face ou en caméra libre) ; un clic applique un préréglage.
@@ -443,6 +472,8 @@ Les réglages d'autres mods qui s'enregistrent auprès d'AltUI : à gauche leurs
 ### Groupes
 - Fusionner les groupes ou les mods de même nom.
 - Longueur des noms de groupe, hauteur de la zone des puces, recherche dans les puces.
+- « Afficher les tiroirs » (activé par défaut) : désactivé, la barre des tiroirs de l'onglet Vêtements disparaît et la liste montre tout. Les tiroirs restent et se remplissent toujours par clic droit › « Tiroir › ».
+- « Afficher les groupes » (activé par défaut) : désactivé, les puces, la recherche dans les puces et « ... » disparaissent dans Vêtements, Looks et Gestion, et le filtre de puce choisi est retiré. La recherche au-dessus de la liste trouve toujours les pièces par groupe et par mod.
 
 ### Caméra
 - Champ de vision, distance, hauteur, la caméra suit l'emplacement choisi.
@@ -467,6 +498,9 @@ Debout, styles de marche et de course :
 - « Debout » choisit l'animation au repos de Jodi : celles du jeu (regarde autour, regarde ses ongles, regarde sa jambe, prudente, blessée, pose) et celles des mods de repos installés (IdleAltUI_…).
 - Les mods de marche / course (WalkAltUI_…) ajoutent des choix à « Style de marche » et « Style de course » ; ces lignes n'apparaissent que s'il y a un choix.
 - Un mod de marche l'emporte sur un mod de course ou d'attente choisi en même temps : ce côté reste normal et le dit sous sa ligne.
+
+### Carte
+- La mini-carte : trois cases la masquent en caméra libre, en mode photo et en mode ragdoll (toutes cochées par défaut). « Masquer / afficher l'interface du jeu » masque aussi la mini-carte.
 
 ### Thème
 - Chaque couleur du panneau et son opacité.
@@ -511,6 +545,11 @@ Vos propres noms d'affichage pour les mods, groupes, vêtements, coiffures, peau
 - Cochez-les, puis « Exporter (n)… » en bas à droite les donne en un seul texte ; « Importer… » à côté lit un tel texte.
 - Les coches ne valent que tant que la page est ouverte.
 - Les préréglages de mods non installés en ce moment ne sont pas listés.
+- Les poses personnalisées (Poses › Custom) y figurent aussi.
+- Scripts : un texte qui commence par « altui script 1 » est un petit script – une commande par ligne – qu'AltUI exécute une fois. Collez-le dans « Importer… » comme un export : « Vérifier » montre ce qu'il changerait, quels mods manquent et quelles lignes sont erronées ; ensuite « Tout exécuter » ou « Sans les pièces manquantes ».
+- clothSlotMove <pièce> <emplacement> [worn] déplace une pièce dans un autre emplacement (avec « worn », elle y est aussi portée), clothSlotReset <pièce> la remet en place – ce que fait « Emplacement › » dans le menu d'une pièce, pour beaucoup de pièces à la fois.
+- « Affectations d'emplacement », en bas de cette page, liste les pièces que vous avez déplacées, par mod. « Exporter en script… » les donne sous forme d'un tel script à partager – votre rangement d'un pack de vêtements, par exemple –, « Script inverse… » le script qui l'annule. Rien de coché signifie tout.
+- Toutes les commandes : SCRIPTS.md sur la page GitHub d'AltUI.
 
 ## Ragdolls {#ragdolls}
 
@@ -535,6 +574,7 @@ Des figures avec physique à placer et à poser dans le niveau : copies de Jodi,
 
 ### Poses et scènes
 - Poses (dans la ligne dépliée) : un nom et « enregistrer la pose » retiennent la position des parties du corps et les articulations bloquées ou mobiles.
+- « utiliser pour Jodi » à côté (copies de Jodi uniquement) place la pose de la figure dans Poses › Custom, pour la jouer sur Jodi elle-même ; une pose enregistrée a « Utiliser pour Jodi » dans son menu contextuel.
 - Une pose se charge sur toute figure du même type, dans tous les niveaux – un clic charge, clic droit : charger / supprimer. La figure se fige et se tient sur le sol.
 - Scènes : « Enregistrer la scène sous » retient chaque figure du niveau avec son apparence, sa place, sa pose et ses articulations ; le même nom dans le même niveau remplace l'ancienne.
 - Seules les scènes du niveau actuel sont affichées. Un clic charge une scène et remplace les figures présentes ; clic droit : charger / supprimer.
@@ -557,6 +597,7 @@ Des figures avec physique à placer et à poser dans le niveau : copies de Jodi,
 - Glisser ensuite avec le bouton gauche une partie du corps sous une articulation mobile ne déplace que cette partie ; elle reste là où vous la lâchez – c'est ainsi qu'on pose une figure.
 - Glisser avec le bouton droit sur une partie du corps sous une articulation mobile d'une figure figée tourne ce membre autour de l'articulation : le point saisi suit la souris, la main et les doigts tournent avec.
 - La molette tord pendant ce temps le membre autour de son propre axe.
+- Anneaux de rotation : le membre d'une figure figée que vous avez touché en dernier porte trois anneaux de couleur à son articulation. Un glisser gauche sur un anneau tourne le membre autour de l'axe de cet anneau seulement ; aucune articulation n'a besoin d'être libérée pour cela ; les anneaux du bassin tournent toute la figure. « Anneaux de rotation : oui/non » se trouve en bas à droite de la barre d'état.
 - La rotation reste dans la pose et est enregistrée avec les poses et les scènes ; les limites des articulations ne s'appliquent que lorsque la figure devient active.
 
 ### Doigts et yeux
@@ -674,6 +715,7 @@ Placer dans le monde des modèles du jeu, des armes et des modèles de mods (p. 
 - Un clic le sélectionne.
 - Glisser à gauche déplace un objet fixe à sa hauteur ; un objet avec physique est saisi, le relâcher le lance.
 - Glisser à droite le tourne autour de son axe vertical, Maj + glisser à droite le tourne librement. Un objet avec physique reste immobile pendant ce temps puis retombe.
+- Anneaux de rotation : l'objet que vous avez touché en dernier porte trois anneaux de couleur ; un glisser gauche sur un anneau le tourne autour de cet axe seulement. « Anneaux de rotation : oui/non » se trouve en bas à droite de la barre d'état.
 - La molette en glissant le monte ou le descend (aussi saisi avec physique) ; Ctrl + molette change sa taille.
 
 ## Compagnons {#followers}
@@ -765,6 +807,17 @@ La télé du niveau actuel, depuis le panneau.
 - « Lire » à côté d'une vidéo la lance ; celle en cours est mise en évidence.
 - Une vidéo déjà commencée reprend là où elle s'était arrêtée, comme sur la télé elle-même.
 
+### Playlists
+- À gauche : « Toutes les vidéos » et vos playlists de vidéos ; « + Nouvelle » en crée une. Un clic affiche ses vidéos dans son ordre.
+- Clic droit sur une vidéo › « Playlist › » l'ajoute à une playlist ou l'en retire ; dans une playlist, le menu propose aussi « Retirer de cette playlist », « Plus tôt » et « Plus tard ». Clic droit sur une playlist : renommer, monter / descendre, supprimer.
+- « Lire » sur une vidéo d'une playlist fait parcourir cette playlist à la télé d'elle-même : à la fin d'une vidéo, et avec la touche E, elle passe à la vidéo suivante de la playlist. « Lire » sous « Toutes les vidéos » lui rend toutes les vidéos. « Lire » commence toujours la vidéo au début ; éteindre et rallumer la télé reprend où elle en était.
+- La ligne d'état nomme la playlist. Après un nouveau chargement du niveau, la télé parcourt de nouveau toutes les vidéos.
+
+### Avance, répétition, volume
+- « -60 s », « -20 s », « +20 s » et « +60 s » reculent et avancent dans la vidéo en cours.
+- « Répéter le titre : oui » rejoue la vidéo en cours encore et encore au lieu de passer à la suivante.
+- Le curseur de volume règle le son de la télé. 100 % est le volume du jeu, il monte jusqu'à 200 %. Il est conservé et s'applique aussi quand vous utilisez la télé avec la touche E.
+
 ### Vos propres vidéos
 - Placez des fichiers .mp4 dans le dossier du jeu TheKillingAntidote/Videos/TV/.
 - Elles apparaissent après le rechargement du niveau.
@@ -780,6 +833,7 @@ Maintenez 4 (autre touche dans Actions) et une roue s'ouvre autour de la souris.
 - « Arrêter le temps / reprendre » : tout s'immobilise ; le panneau et les caméras continuent de fonctionner, aussi la caméra du mode photo du jeu.
 - « Masquer / afficher Jodi » (avec vêtements, cheveux et arme ; au niveau suivant elle est de retour).
 - « Masquer / afficher l'interface du jeu » éteint et rallume le HUD du jeu, comme son mode photo.
+- « Nettoyer Jodi » enlève le sang de Jodi, « Sécher Jodi » sèche sa peau et ses cheveux. Les deux mêmes sont des liens en bas à gauche de l'onglet Apparence.
 - « +1 Main invisible » met une Main invisible dans le sac à dos (voir Inventaire › Tous les objets).
 - Les ordres aux compagnons (voir « Compagnons »).
 

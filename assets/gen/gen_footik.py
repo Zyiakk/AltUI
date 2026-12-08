@@ -372,11 +372,18 @@ def f_foot_tick():
     g.get("gjh", "JodiHidden", cls=MGR); g.link("gmg.Manager", "gjh.self"); g.get("gcmd", "CamMode", cls=MGR); g.link("gmg.Manager", "gcmd.self")
     # AltUI: the switches come from the manager's options, copied at the start of every frame (no manager -> all off)
     g.get("gfo", "FootIKOn", cls=MGR); g.link("gmg.Manager", "gfo.self"); g.get("gfc", "FootContactOn", cls=MGR); g.link("gmg.Manager", "gfc.self")
-    g.set("swOn", "On", inp={"On": m.AND("swa", R("ivm"), "@gfo.FootIKOn")})
-    contact = m.AND("swb", R("ivm"), "@gfc.FootContactOn")
+    # another mod's pause (SetExternalOwner): counts only while its owner is valid - nothing is written here, an owner that went
+    # away (its mod stopped, the level changed) just stops counting and the driver fades back in
+    g.get("gxo", "ExternalOwner"); g.call("ixo", K_SYS, "IsValid", inp={"Object": "@gxo.ExternalOwner"})
+    g.get("gxf", "ExtPauseFeet"); g.get("gxc", "ExtPauseContact")
+    xfeet = m.AND("xpf", "@gxf.ExtPauseFeet", R("ixo")); xcontact = m.AND("xpc", "@gxc.ExtPauseContact", R("ixo"))
+    g.set("swOn", "On", inp={"On": m.AND("swx", m.AND("swa", R("ivm"), "@gfo.FootIKOn"), m.NOT("xnf", xfeet))})
+    contact = m.AND("swy", m.AND("swb", R("ivm"), "@gfc.FootContactOn"), m.NOT("xnc", xcontact))
     g.set("swKn", "KneeOn", inp={"KneeOn": contact}); g.set("swHn", "HandOn", inp={"HandOn": contact})
     cam = m("cmo0", "SelectInt", A="@gcmd.CamMode", B="0", bPickA=R("ivm"))
-    hid = m("hid", "BooleanAND", A=R("ivm"), B="@gjh.JodiHidden")
+    # AltUI: a custom pose (cposes.py) holds Jodi - Foot IK would pull the feet out of it; treated like a hidden Jodi (hard off)
+    g.get("gcph", "CPoseHeld", cls=MGR); g.link("gmg.Manager", "gcph.self")
+    hid = m("hid", "BooleanAND", A=R("ivm"), B=m("hid0", "BooleanOR", A="@gjh.JodiHidden", B="@gcph.CPoseHeld"))
     ragdoll = m("rg2", "BooleanOR", A=m("rg1", "BooleanOR", A=R("sim"), B=hid), B=m("cm3", "EqualEqual_IntInt", A=cam, B="3"))
     g.call("gpcc", K_GS, "GetPlayerController", inp={"PlayerIndex": "0"})
     g.get("gsm", "bShowMouseCursor", cls=E_PC_); g.link("gpcc.ReturnValue", "gsm.self")
@@ -528,7 +535,9 @@ def f_foot_tick():
     # AltUI: nothing left to do -> tick off (after the ABP sets, so the zeros arrive); the manager's Wake turns it on again.
     # Another body (cast failed): off as soon as all switches are off (the weights are set to 0 there).
     for v in ("KneeOn", "HandOn"): g.get("gi" + v, v)
-    def all_off(p): return m.AND(p + "a", m.NOT(p + "n0", "@gOn.On"), m.AND(p + "b", m.NOT(p + "n1", "@giKneeOn.KneeOn"), m.NOT(p + "n2", "@giHandOn.HandOn")))
+    # ... but never while another mod's pause holds: the tick is what notices its owner going away
+    def all_off(p): return m.AND(p + "x", m.AND(p + "a", m.NOT(p + "n0", "@gOn.On"), m.AND(p + "b", m.NOT(p + "n1", "@giKneeOn.KneeOn"), m.NOT(p + "n2", "@giHandOn.HandOn"))),
+                                 m.NOT(p + "n3", m.OR(p + "xo", xfeet, xcontact)))
     wsum = m.add("iw4", m.add("iw3", m.add("iw2", m.add("iw1", "@nWB.WB", "@nWKL.WKL"), "@nWKR.WKR"), "@nWHL.WHL"), "@nWHR.WHR")
     zero = m.AND("iz", m("iz0", "EqualEqual_FloatFloat", A="@nW.W", B="0.0"), m("iz1", "EqualEqual_FloatFloat", A=wsum, B="0.0"))
     g.branch("bidl", m.AND("idl", all_off("io"), zero)); g.call("tidl", E_ACTOR, "SetActorTickEnabled", inp={"bEnabled": "false"})
@@ -543,6 +552,40 @@ def f_wake():
     """The manager calls this after changing a switch (the actor turns its tick off when there is nothing to do)."""
     g = G(); g.call("te", E_ACTOR, "SetActorTickEnabled", inp={"bEnabled": "true"}); g.chain("entry", "te")
     return fn("Wake", graph=g)
+
+
+OBJ_T = "object:/Script/CoreUObject.Object"
+
+
+def f_set_external_owner():
+    """For other mods: "I am in charge for now". While Owner is valid, Feet pauses "Feet follow the ground" (feet, hips, forward
+    foot) and Contact pauses "Knees and hands follow the ground" - the driver fades them out over its usual blend time, as if the
+    option were off, and fades them back in after ClearExternalOwner or when Owner is gone. ok = false and nothing changes when
+    Owner is not valid or another valid owner holds a pause. The same owner may call again to change what it pauses."""
+    g = G(); m = M(g)
+    g.get("go", "ExternalOwner"); g.call("ivc", K_SYS, "IsValid", inp={"Object": "@go.ExternalOwner"})
+    g.get("gf", "ExtPauseFeet"); g.get("gc", "ExtPauseContact")
+    held = m.AND("hld", R("ivc"), m.OR("any", "@gf.ExtPauseFeet", "@gc.ExtPauseContact"))
+    other = m.AND("oth", held, m("ne", "NotEqual_ObjectObject", A="@go.ExternalOwner", B="@entry.Owner"))
+    g.call("ivn", K_SYS, "IsValid", inp={"Object": "@entry.Owner"})
+    ok = m.AND("ok", R("ivn"), m.NOT("nob", other))
+    g.branch("bok", ok)
+    g.set("sO", "ExternalOwner", inp={"ExternalOwner": "@entry.Owner"})
+    g.set("sF", "ExtPauseFeet", inp={"ExtPauseFeet": "@entry.Feet"}); g.set("sC", "ExtPauseContact", inp={"ExtPauseContact": "@entry.Contact"})
+    g.call("te", E_ACTOR, "SetActorTickEnabled", inp={"bEnabled": "true"})
+    g.link(ok[1:], "return.ok")   # read again at the return: after the sets the owner is Owner -> still true; refused -> false
+    g.chain("entry", "bok", "sO", "sF", "sC", "te", "return"); g.chain("bok:else", "return")
+    return fn("SetExternalOwner", [param("Owner", OBJ_T), param("Feet", "bool"), param("Contact", "bool")], [param("ok", "bool")], graph=g)
+
+
+def f_clear_external_owner():
+    """Ends Owner's pause (nothing happens when another valid owner holds it); the driver fades back in."""
+    g = G(); m = M(g)
+    g.get("go", "ExternalOwner"); g.call("ivc", K_SYS, "IsValid", inp={"Object": "@go.ExternalOwner"})
+    g.branch("bmy", m.OR("mine", m("eq", "EqualEqual_ObjectObject", A="@go.ExternalOwner", B="@entry.Owner"), m.NOT("gone", R("ivc"))))
+    g.set("sF", "ExtPauseFeet", inp={"ExtPauseFeet": "false"}); g.set("sC", "ExtPauseContact", inp={"ExtPauseContact": "false"})
+    g.chain("entry", "bmy", "sF", "sC")
+    return fn("ClearExternalOwner", [param("Owner", OBJ_T)], graph=g)
 
 
 def event_graph():
@@ -566,7 +609,9 @@ def prune_dead_math(f):
 def build():
     flt = lambda n: var(n, "float", default="0.0")
     values = [var(k, "bool", default="false") for k in SWITCHES] + [var(k, "float", default=repr(float(S.DEFAULTS[k]))) for k in VALUE_KEYS]
-    work = [var("Reason", "string", default="off"), *map(flt, ("W", "OffL", "OffR", "Pel", "PAF", "FHL", "FHR")), var("TiltL", ROT, default=R0),
+    # another mod's pause (SetExternalOwner / ClearExternalOwner); read-only for everybody else
+    ext = [var("ExternalOwner", OBJ_T), var("ExtPauseFeet", "bool", default="false"), var("ExtPauseContact", "bool", default="false")]
+    work = ext + [var("Reason", "string", default="off"), *map(flt, ("W", "OffL", "OffR", "Pel", "PAF", "FHL", "FHR")), var("TiltL", ROT, default=R0),
             var("TiltR", ROT, default=R0), var("Ignore", "object:" + E_ACTOR, "array"),
             var("Pose", "string", default="stand"), var("Legs", "bool", default="false"), var("Manager", "object:" + MGR), var("SeqOn", "bool", default="false"),
             var("SeqLoop", "object:" + E_ACTOR, "array"),
@@ -587,7 +632,7 @@ def build():
             *map(flt, ("HStillL", "HStillR")), var("HWaitL", "bool", default="false"), var("HWaitR", "bool", default="false")]
     return [blueprint(FOOTIK, E_ACTOR, variables=values + work,
                       functions=[f_trace(), f_seq_playing(), f_hold_check(), prune_dead_math(f_knee_tick()), f_hand_tick(), f_foot_tick(), f_hand_still_tick(),
-                                 f_wake()], event_graph=event_graph())]
+                                 f_wake(), f_set_external_owner(), f_clear_external_owner()], event_graph=event_graph())]
 
 
 assets = build()

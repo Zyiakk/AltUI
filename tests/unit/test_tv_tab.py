@@ -30,15 +30,23 @@ class TvTab(unittest.TestCase):
         self.assertEqual(n["s1"]["in"]["TvActor"], "@ct.AsTV Actor")
 
     def test_play_on_or_switch_on_with_that_video(self):
+        # 2026-11-22 (playlists): a row plays its file as part of the list shown (Tv Play File). On: the playing video's place is noted,
+        # the index set, then the TV's Play Video with that same index; off: the index set, the TV switched on
         g = function("Tv Play"); n = nodes(g)
-        self.assertIn(["entry", "ftv", "bv", "bw", "pv", "rb"], g["exec"])
-        self.assertIn(["bw:else", "sci", "on"], g["exec"])
-        self.assertEqual(n["sci"]["var"], "current video index")
+        self.assertIn(["entry", "b", "pf"], g["exec"]); self.assertEqual(n["pf"]["function"], "Tv Play File")
+        self.assertEqual(n["pf"]["in"], {"file": "@gt.Item", "list": "@gsl.TvShownList"})
+        g = function("Tv Play File"); n = nodes(g)
+        # play test 2026-11-22: "Play" starts the video at its beginning - its noted place is cleared (z0), on or off
+        self.assertIn(["sat", "bf", "bw", "rst", "z0", "nj", "nf", "bw2"], g["exec"]); self.assertIn(["bw:else", "z0"], g["exec"])
+        self.assertIn(["bw2", "sci"], g["exec"]); self.assertIn(["sci", "pv", "rb"], g["exec"]); self.assertIn(["bw2:else", "sci2", "on"], g["exec"])
+        self.assertEqual(n["z0"]["in"]["Index"], "@gat.TvCntTmp")
+        self.assertEqual(n["sci"]["var"], "current video index"); self.assertEqual(n["sci2"]["var"], "current video index")
+        self.assertEqual(n["pv"]["in"]["index"], n["sci"]["in"]["current video index"])
         self.assertEqual(n["on"]["function"], "Tv On")
 
     def test_on_and_off_check_the_tv_first(self):
         on = function("Tv On"); off = function("Tv Off")
-        self.assertIn(["entry", "ftv", "bv", "bw"], on["exec"]); self.assertIn(["bw:else", "use", "rb"], on["exec"])
+        self.assertIn(["entry", "ftv", "bv", "bw"], on["exec"]); self.assertIn(["bw:else", "use", "tas", "rb"], on["exec"])   # tas: the saved volume / "repeat title" on the TV just switched on
         self.assertEqual(nodes(on)["use"]["function"], "On Use This")
         self.assertIn(["entry", "ftv", "bv", "bw", "sa", "te", "rb"], off["exec"])
         self.assertEqual(nodes(off)["sa"]["in"]["working"], "false")

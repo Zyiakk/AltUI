@@ -68,10 +68,21 @@ A new weapon, one that replaces none of the game's, is a pair of row tables in y
 
 **Use exactly `ItemStruct` and `WeaponStruct` as row structures.** Nothing checks this: the game's native function copies a row with the layout of the destination table without comparing the structures, so a table with any other row structure is read with the wrong layout and may corrupt memory. This was read from the disassembly of the game, not observed in the game.
 
+## Enemies
+
+A mod that brings enemies of its own can offer them in AltUI's Enemies tab, as tiles after the game's zombie kinds: a table `AltUI_Enemies` in your mod folder, on the row structure `S_AltUIModEnemy` from [uassets/](../../uassets/README.md), with one row per enemy – its class, a caption, a picture and an order. The class has to derive from the game's `Zombie_Base`: AltUI spawns it the game's way for a zombie that appears while the level runs, gives it the behaviour the player chose (the game's AI mode – what your enemy makes of a mode is up to it) and removes or kills it with the others. A row whose class does not load or is not a zombie shows a greyed tile and spawns nothing. The details are in [MOD_UI.md](../../MOD_UI.md#your-own-enemies-in-the-enemies-tab).
+
+## Vehicles
+
+A mod with a vehicle can let AltUI's followers ride it: a table `AltUI_Vehicles` in your mod folder, on the row structure `S_AltUIModVehicle` from [uassets/](../../uassets/README.md), with one row per vehicle (class, caption, picture, order, the spacing it keeps in a formation), and the interface `BPI_AltUIVehicle` on the vehicle's actor. AltUI spawns the vehicle for a follower, asks it to take her in (`AltUI Vehicle Summon`), to follow a target at an offset, to land, to take her aboard again and to go away; the vehicle flies or drives itself. For AltUI to notice that Jodi herself got in, the vehicle sets her movement mode to `MOVE_None` and attaches her when she boards (in either order), and detaches her and gives her another mode when she leaves. AltUI spawns extra instances of your vehicle class for followers, so your own "find my vehicle" logic must skip those with a follower pilot. A vehicle with a follower as pilot reads no keys or mouse. The details are in [MOD_UI.md](../../MOD_UI.md#your-vehicle-for-followers).
+
 ## Where it goes wrong
 
 * **Rows without a mod table.** The pieces work, but they look vanilla in the panel: no chip, no filter, no attribution.
 * **Empty `Caption`.** Your mod is listed under its folder name.
 * **Row names that collide with another mod's.** The panel shows whichever row survived the loader, and the player sees one of you missing content. Prefix your row names with something of your own.
 * **The wrong slot in `TypeName`.** A piece in the wrong slot list is a piece nobody finds, and it takes the wrong slot when worn.
+* **An enemy tile that stays grey.** The class in `AltUI_Enemies` does not load or does not derive from `Zombie_Base`; check the path in the `Enemy` column.
+* **A vehicle marked " (–)" in the follower menu.** The class in `AltUI_Vehicles` does not load, or (marked only after the first try to spawn it) does not implement `BPI_AltUIVehicle`; check the path in the `Vehicle` column and the interface list of the actor. A follower that has it chosen rides like Jodi; a chosen row whose mod is gone stays in its *Vehicle ›* submenu as the saved key with " (–)".
+* **Followers do not get in when Jodi does.** The vehicle does not set her movement mode to `MOVE_None` and attach her when she boards, so AltUI never sees it (the order of the two does not matter). Leaving has to detach her and give her another mode again. Waiting followers stay where they are; only following ones get in by themselves.
 * **A body mod that is also still a replacer.** If the original replacer stays installed, the game applies it on top and both the converted chip and the "Standard" chip show the same body.
