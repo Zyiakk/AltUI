@@ -49,6 +49,7 @@ AltUI legt eigene Daten im Spielstand-Ordner des Spiels ab, unter Windows %LOCAL
 - AltUI_Ragdolls.sav – Ragdoll-Szenen und -Posen
 - AltUI_Followers.sav – Follower und NPCs
 - AltUI_Drawers.sav – Kleidungs-Schubladen
+- AltUI_SlotOverrides.sav – Teile, die in einen anderen Slot gehängt wurden
 - AltUI_BodyPresets.sav – Körper-Presets
 - AltUI_ModPresets_<Mod>.sav – Presets der Einstellungen einer Mod (Reiter Mods), eine Datei pro Mod
 - AltUI_Props.sav – platzierte Objekte und Objekt-Szenen
@@ -130,6 +131,12 @@ Eigene Sammlungen von Kleidung, in einer Leiste über der Liste.
 - Rechtsklick auf eine Schublade: umbenennen (Enter übernimmt, Esc bricht ab), nach links / rechts, löschen (fragt nach – die Teile bleiben).
 - Die gezeigte Schublade bleibt nach einem Neustart.
 
+### Slot ändern
+- Rechtsklick auf ein Teil › „Slot ›“ hängt es in einen anderen Slot – zum Beispiel, wenn eine Mod eine Jacke als Hemd einsortiert hat. Das Teil steht dann in der Liste dieses Slots.
+- „Auch in diesem Slot tragen“ (pro Teil, anfangs aus): Das Teil wird dann auch dort getragen und verdrängt, was in diesem Slot sitzt, statt das im ursprünglichen. Ohne den Haken steht es nur in der Liste und wird getragen wie bisher.
+- „Ursprünglicher Slot“ stellt es zurück; der Tooltip nennt den ursprünglichen Slot.
+- Gilt für Jodi, Looks und Follower. Der Spiegel-Kleiderschrank des Spiels ordnet weiter nach dem ursprünglichen Slot.
+
 ## Outfits {#outfits}
 
 Die gespeicherten Outfits des Spiels – dieselben, die Kleiderschrank und Spiegel benutzen.
@@ -161,6 +168,8 @@ Ein Look ist alles auf einmal: Kleidung mit ihren Farben, Frisur und Haarfarbe, 
 ### Speichern und Anwenden
 - Die „+“-Kachel speichert den aktuellen Look mit einem Ganzkörperfoto: frontal oder mit der freien Kamera – flieg sie, wohin du willst, und klick, um das Foto zu machen (Esc: stattdessen frontal).
 - Klick auf einen Look wendet ihn an.
+- Optionen › Allgemein, „Looks speichern den Schaden mit“ (Standard: aus): Ein Look, der damit gespeichert oder aktualisiert wird, merkt sich auch, wie beschädigt jedes getragene Teil ist. Beim Anziehen setzt er diesen Schaden wieder – das Spiel führt Schaden je Teil, das Teil hat ihn also auch außerhalb des Looks; Undo stellt den vorigen Schaden wieder her. Im Tooltip steht „mit Schaden“. Ein Look ohne gespeicherten Schaden (ohne den Haken oder von früher) zieht seine Teile heil an.
+- Optionen › Allgemein, „Schaden an Kleidung bleibt zwischen Levels erhalten“ (Standard: aus): Das Spiel beginnt ein neues Level mit heiler Kleidung; mit dieser Einstellung kommt der Schaden zurück, den Jodis Teile zuletzt hatten, und die Figur im Hauptmenü und in der Ladeszene zeigt den Schaden dessen, was sie trägt. Ein geladener Spielstand behält seinen eigenen Schaden.
 
 ### Sortieren
 - „Sortierung: …“ unten rechts im Looks-Reiter (Links- oder Rechtsklick) öffnet ein Menü mit sieben Reihenfolgen: Eigene, Name A–Z, Name Z–A, Neueste zuerst, Älteste zuerst, Zuletzt geändert, Am längsten unverändert. Die aktive ist mit „>“ markiert.
@@ -269,6 +278,23 @@ Jede Aktionsanimation, die das Spiel und deine Posen-Mods kennen – die Liste h
 ### Kontextmenü
 - Rechtsklick: Favorit, Ausblenden, als stehend / sitzend / liegend / in Bewegung einordnen, umbenennen, ins Schnellmenü.
 - „Als Idle verwenden“: Die Pose beginnt nach 1,5 s Stillstand und endet, wenn Jodi losgeht, eine Waffe zieht oder sich duckt. „Nicht mehr als Idle“ schaltet das ab.
+- „Ton stummschalten“ (nur bei einer Pose mit Ton): Die Pose läuft ohne ihren Ton, egal wie sie gestartet wird; der Lautsprecher auf der Kachel ist dann durchgestrichen. Das Spiel blendet beim Start einer solchen Pose die Level-Musik aus – eine stumme Pose hinterlässt Stille, nicht die Level-Musik.
+
+### Playlists
+- Die Seitenleiste listet deine Playlists unter „Playlists“; „+ Neu“ legt eine an. Ein Klick zeigt ihre Posen in ihrer Reihenfolge.
+- Rechtsklick auf eine Pose › „Playlist ›“ legt sie in eine Playlist oder nimmt sie heraus (ein Haken zeigt, in welchen sie liegt); „+ Neue Playlist“ legt eine mit der Pose an. Eine Pose kann in mehreren Playlists liegen.
+- In einer Playlist hat das Posen-Menü zusätzlich „Aus dieser Playlist entfernen“, „Früher“ und „Später“.
+- Rechtsklick auf eine Playlist: umbenennen, nach oben / unten, löschen (mit Rückfrage; die Posen bleiben).
+- „Playlist abspielen“ spielt die Posen nacheinander ab, reihum ohne Ende, auch bei geschlossenem Panel. „Wechsel nach“ legt fest, wie lange jede Pose bleibt (10–600 s). Endet eine Pose vorher von selbst, kommt sofort die nächste – mit „Posen wiederholen: an“ wiederholt sie sich, bis ihre Zeit um ist.
+- Ein Klick auf eine Kachel einer Playlist spielt die Playlist ab dieser Pose ab; läuft sie schon, springt ein Klick auf eine andere ihrer Kacheln dorthin. Die Playlist endet mit „Playlist stoppen“, „Pose beenden“ oder wenn Jodi losläuft.
+- Posen einer Mod, die nicht installiert ist, bleiben in der Playlist und werden übersprungen.
+
+### Custom-Posen
+- Eine Pose, die du einer Jodi-Kopie im Reiter Ragdolls gegeben hast, lässt sich auf Jodi selbst spielen: in der aufgeklappten Zeile der Kopie einen Namen eingeben (ohne Namen heißt sie „Pose“, „Pose 2“ …) und „Für Jodi übernehmen“ klicken, oder Rechtsklick auf einen gespeicherten Posen-Chip › „Für Jodi übernehmen“. Die Pose wird kopiert; danach steht sie für sich in der Seitenleiste des Posen-Reiters unter Haltung › Custom (und unter Alle).
+- Klick auf ihre Kachel: Jodi geht weich in die Pose und bleibt darin, mit Fingern, Lidern und Blick. Eine Waffe wird weggesteckt, die Taschenlampe geht aus. Haare, Kleidung und die Körperregler wirken weiter.
+- Die Pose endet mit der Benutzen-Taste, der Sprungtaste, „Pose beenden“, einem zweiten Klick auf die Kachel oder einer anderen Pose.
+- Rechtsklick: Favorit, Ausblenden, Umbenennen, Löschen, „Exportieren (teilen)…“. „Importieren…“ in der Statusleiste liest eine geteilte Pose.
+- Custom-Posen brauchen einen für AltUI konvertierten Body; auf einem anderen sind ihre Kacheln abgedunkelt.
 
 ## Waffen {#weapons}
 
@@ -402,6 +428,9 @@ Einstellungen anderer Mods, die sich bei AltUI anmelden: links ihre Einträge, r
 - Die Felder eines Tabs und jedes Abschnitts liegen auf einer eigenen hellen Fläche, so sieht man, was zusammengehört.
 - Eine Überschrift mit Pfeil klappt die Felder darunter per Klick ein und aus.
 - AltUI merkt sich den gewählten Tab jeder Seite und welche Abschnitte zugeklappt sind.
+- Eine Mod kann den Kopf ihrer Seite festhalten: Diese Felder und mit ihnen die Tabs bleiben stehen, während der Rest scrollt.
+- Eine Mod kann ihrer Seite oben ein Suchfeld geben: Einen Teil des Namens einer Einstellung eintippen, und die Seite zeigt die passenden Einstellungen aller Tabs. × oder ein Klick auf einen Tab beendet die Suche.
+
 
 ### Presets
 - Über den Feldern: Presets der Seite. Die Kachel „+“ speichert die aktuellen Einstellungen mit Foto (frontal oder mit freier Kamera); ein Klick wendet ein Preset an.
@@ -443,6 +472,8 @@ Links die Kategorien. Was in jeder steht:
 ### Gruppen
 - Gruppen oder Mods gleichen Namens zusammenfassen.
 - Länge der Gruppennamen, Höhe des Chip-Bereichs, Chip-Suche.
+- „Schubladen anzeigen“ (Standard: an): aus blendet die Schubladen-Leiste im Reiter Kleidung aus, die Liste zeigt dann alles. Die Schubladen bleiben erhalten und lassen sich über Rechtsklick › „Schublade ›“ weiter füllen.
+- „Gruppen-Chips anzeigen“ (Standard: an): aus blendet Chips, Chip-Suche und „...“ in Kleidung, Looks und Verwaltung aus und löst einen gesetzten Chip-Filter. Die Suche über der Liste findet Teile weiter nach Gruppe und Mod.
 
 ### Kamera
 - Blickwinkel, Abstand, Höhe, Kamera folgt dem gewählten Slot.
@@ -467,6 +498,9 @@ Stehen, Geh- und Rennstil:
 - „Stehen“ wählt Jodis Steh-Animation: die des Spiels (Umsehen, Nägel ansehen, Bein ansehen, Vorsichtig, Verletzt, Posieren) und die installierter Idle-Mods (IdleAltUI_…).
 - Geh-/Renn-Mods (WalkAltUI_…) bringen Chips bei „Gehstil“ und „Rennstil“; diese Zeilen erscheinen nur, wenn es eine Wahl gibt.
 - Eine Geh-Mod gewinnt gegen eine gleichzeitig gewählte Renn- oder Idle-Mod: diese Seite läuft normal, ein Hinweis unter ihrer Zeile sagt das.
+
+### Karte
+- Die Minikarte: Drei Häkchen blenden sie in der freien Kamera, im Fotomodus und im Ragdoll-Modus aus (Standard: alle an). „Spiel-UI aus- / einblenden“ blendet auch die Minikarte aus.
 
 ### Theme
 - Jede Farbe des Panels mit ihrer Deckkraft.
@@ -511,6 +545,11 @@ Eigene Anzeigenamen für Mods, Gruppen, Kleidung, Frisuren, Haut, Make-up, Posen
 - Anhaken, dann gibt „Exportieren (n)…“ unten rechts alle angehakten als einen Text; „Importieren…“ daneben liest so einen Text.
 - Die Häkchen gelten nur, solange die Seite offen ist.
 - Mod-Presets von Mods, die gerade nicht installiert sind, stehen nicht in der Liste.
+- Custom-Posen (Posen › Custom) stehen ebenfalls in der Liste.
+- Skripte: Ein Text, der mit „altui script 1“ beginnt, ist ein kleines Skript – ein Befehl pro Zeile –, das AltUI einmal ausführt. Füge es wie einen Export unter „Importieren…“ ein: „Prüfen“ zeigt, was es ändern würde, welche Mods fehlen und welche Zeilen fehlerhaft sind; danach „Alles ausführen“ oder „Ohne fehlende Teile“.
+- clothSlotMove <Teil> <Slot> [worn] hängt ein Kleidungsteil in einen anderen Slot (mit „worn“ wird es dort auch getragen), clothSlotReset <Teil> stellt es zurück – was „Slot ›“ im Menü eines Teils tut, für viele Teile auf einmal.
+- „Slot-Zuordnungen“ unten auf dieser Seite listet die Teile, die du umgehängt hast, je Mod. „Als Skript exportieren…“ gibt sie als solches Skript zum Teilen aus – etwa dein Aufräumen eines Kleidungspakets –, „Gegenskript…“ das Skript, das es zurücknimmt. Nichts angehakt heißt alle.
+- Alle Befehle: SCRIPTS.md auf der GitHub-Seite von AltUI.
 
 ## Ragdolls {#ragdolls}
 
@@ -535,6 +574,7 @@ Figuren mit Physik zum Aufstellen und Posieren im Level: Kopien von Jodi, Zombie
 
 ### Posen und Szenen
 - Posen (in der aufgeklappten Zeile): ein Name und „Pose speichern“ halten fest, wie die Körperteile stehen und welche Gelenke gesperrt oder beweglich sind.
+- „Für Jodi übernehmen“ daneben (nur bei Jodi-Kopien) legt die Pose der Figur unter Posen › Custom ab, um sie auf Jodi selbst zu spielen; ein gespeicherter Posen-Chip hat den Eintrag im Rechtsklick-Menü.
 - Eine Pose lässt sich auf jede Figur derselben Art laden, in jedem Level – Klick lädt, Rechtsklick: Laden / Löschen. Die Figur friert dabei ein und steht auf dem Boden.
 - Szenen: „Szene speichern als“ hält jede Figur des Levels mit Aussehen, Ort, Pose und Gelenken fest; gleicher Name im selben Level überschreibt.
 - Gezeigt werden nur die Szenen des aktuellen Levels. Ein Klick lädt eine Szene und ersetzt die vorhandenen Figuren; Rechtsklick: Laden / Löschen.
@@ -557,6 +597,7 @@ Neben dem Panel und im Ragdoll-Modus:
 - Links-Ziehen an einem Körperteil unter einem beweglichen Gelenk bewegt dann nur diesen Teil; er bleibt, wo du loslässt – so wird eine Figur posiert.
 - Rechts-Ziehen an einem Körperteil unter einem beweglichen Gelenk einer eingefrorenen Figur dreht dieses Glied um das Gelenk: Der gegriffene Punkt folgt der Maus, Hand und Finger drehen mit.
 - Das Mausrad verdreht das Glied dabei um seine eigene Achse.
+- Dreh-Ringe: Am zuletzt angefassten Glied einer eingefrorenen Figur stehen drei farbige Ringe am Gelenk. Links-Ziehen an einem Ring dreht das Glied nur um dessen Achse; dafür muss kein Gelenk gelöst sein; die Ringe an der Hüfte drehen die ganze Figur. „Dreh-Ringe: an/aus“ steht unten rechts in der Statusleiste.
 - Die Drehung bleibt in der Pose und wird mit Posen und Szenen gespeichert; Gelenkgrenzen gelten erst, wenn die Figur aktiv wird.
 
 ### Finger und Augen
@@ -674,6 +715,7 @@ Neben dem Panel und im Ragdoll-Modus:
 - Klick wählt es.
 - Links-Ziehen verschiebt ein festes Objekt über seiner Höhe; ein Objekt mit Physik wird gegriffen, loslassen wirft es.
 - Rechts-Ziehen dreht es um seine Hochachse, Shift + Rechts-Ziehen dreht es frei. Ein Objekt mit Physik hält dabei still und fällt danach wieder.
+- Dreh-Ringe: Am zuletzt angefassten Objekt stehen drei farbige Ringe; Links-Ziehen an einem Ring dreht es nur um diese Achse. „Dreh-Ringe: an/aus“ steht unten rechts in der Statusleiste.
 - Mausrad beim Ziehen hebt oder senkt es (auch gegriffen mit Physik); Strg + Mausrad ändert seine Größe.
 
 ## Follower {#followers}
@@ -765,6 +807,17 @@ Der Fernseher des aktuellen Levels, vom Panel aus.
 - „Abspielen“ neben einem Video spielt es ab; das laufende ist hervorgehoben.
 - Ein schon begonnenes Video läuft dort weiter, wo es aufgehört hat, wie am Fernseher selbst.
 
+### Playlists
+- Links: „Alle Videos“ und deine Video-Playlists; „+ Neu“ legt eine an. Ein Klick zeigt ihre Videos in ihrer Reihenfolge.
+- Rechtsklick auf ein Video › „Playlist ›“ legt es in eine Playlist oder nimmt es heraus; in einer Playlist hat das Menü zusätzlich „Aus dieser Playlist entfernen“, „Früher“ und „Später“. Rechtsklick auf eine Playlist: umbenennen, nach oben / unten, löschen.
+- „Abspielen“ bei einem Video einer Playlist lässt den Fernseher von selbst durch diese Playlist laufen: Am Ende eines Videos und mit der E-Taste geht er zum nächsten Video der Playlist. „Abspielen“ unter „Alle Videos“ gibt ihm wieder alle Videos. „Abspielen“ beginnt das Video immer von vorn; Aus- und Einschalten setzt an der alten Stelle fort.
+- Die Zustandszeile nennt die Playlist. Nach dem erneuten Laden des Levels läuft der Fernseher wieder durch alle Videos.
+
+### Spulen, Wiederholen, Lautstärke
+- „-60 s“, „-20 s“, „+20 s“ und „+60 s“ spulen im laufenden Video zurück und vor.
+- „Titel wiederholen: an“ spielt das laufende Video immer wieder ab, statt zum nächsten zu gehen.
+- Der Lautstärke-Regler stellt den Ton des Fernsehers ein. 100 % ist die Lautstärke des Spiels, er reicht bis 200 %. Er bleibt gespeichert und gilt auch, wenn du den Fernseher mit der E-Taste bedienst.
+
 ### Eigene Videos
 - .mp4-Dateien in den Spielordner TheKillingAntidote/Videos/TV/ legen.
 - Sie erscheinen, nachdem das Level neu geladen wurde.
@@ -780,6 +833,7 @@ Der Fernseher des aktuellen Levels, vom Panel aus.
 - „Zeit anhalten / weiter“: Alles steht still; Panel und Kameras arbeiten weiter, auch die Kamera des Fotomodus.
 - „Jodi aus- / einblenden“ (mit Kleidung, Haaren und Waffe; im nächsten Level ist sie wieder da).
 - „Spiel-UI aus- / einblenden“ schaltet das HUD des Spiels aus und ein, wie es sein Fotomodus tut.
+- „Jodi säubern“ nimmt das Blut von Jodi, „Jodi trocknen“ macht Haut und Haar trocken. Dieselben zwei stehen als Links unten links im Reiter Aussehen.
 - „+1 Unsichtbare Hand“ legt eine Unsichtbare Hand in den Rucksack (siehe Inventar › Alle Items).
 - Die Befehle an Follower (siehe „Follower“).
 

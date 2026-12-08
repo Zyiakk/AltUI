@@ -620,9 +620,17 @@ def w_nav_row():
     text_color(c, "tsb", "Sub", mcol(c, "cdm", "ColTextDim"), tail)
     c.call("fc", K_MATH, "SelectColor", inp={"A": mcol(c, "car", "ColArea"), "B": COL_NONE, "bPickA": "@gst.Stripe"})
     c.get("gf", "Fill"); c.call("sf", E_BORDER, "SetBrushColor", inp={"self": "@gf.Fill", "InBrushColor": "@fc.ReturnValue"}); tail.append("sf"); c.chain(*tail)
-    return blueprint(W_NAVROW, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("Header", "bool"), var("Stripe", "bool")],
+    # a row with a menu (TV videos, Set Key): the right mouse button -> Manager.Nav Row Context(Key); rows without a key pass every click on
+    sk = G(); sk.set("s", "Key", inp={"Key": "@entry.key"}); sk.chain("entry", "s")
+    md = G(); md.call("btn", K_IN, "PointerEvent_GetEffectingButton", inp={"Input": "@entry.MouseEvent"}); md.call("isr", K_IN, "EqualEqual_KeyKey", inp={"A": "@btn.ReturnValue", "B": "RightMouseButton"})
+    md.get("gk", "Key"); md.call("hk", K_MATH, "NotEqual_NameName", inp={"A": "@gk.Key", "B": "None"}); md.call("ok", K_MATH, "BooleanAND", inp={"A": "@isr.ReturnValue", "B": "@hk.ReturnValue"}); md.branch("b", "@ok.ReturnValue")
+    md.get("gm", "Manager"); md.call("r", MGR, "Nav Row Context", inp={"self": "@gm.Manager", "key": "@gk.Key"})
+    md.call("h", K_WBL, "Handled"); md.link("h.ReturnValue", "return.ReturnValue"); md.n("r2", "return_new"); md.call("u", K_WBL, "Unhandled"); md.link("u.ReturnValue", "r2.ReturnValue")
+    md.chain("entry", "b", "r", "return"); md.chain("b:else", "r2")
+    return blueprint(W_NAVROW, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("Header", "bool"), var("Stripe", "bool"), var("Key", "name")],
                      functions=[fn("Init", [param("caption", "text"), param("sub", "text"), param("header", "bool")], graph=g), fn("Add Link", [param("widget", "object:" + E_WIDGET)], graph=al),
-                                fn("Set Stripe", [param("on", "bool")], graph=s), fn("Set Header", [param("on", "bool")], graph=sh), compute_fn(c)], widget_tree=tree)
+                                fn("Set Stripe", [param("on", "bool")], graph=s), fn("Set Header", [param("on", "bool")], graph=sh), fn("Set Key", [param("key", "name")], graph=sk),
+                                fn("OnMouseButtonDown", override=True, graph=md), compute_fn(c)], widget_tree=tree)
 
 
 # ---------------- W_NavMap (Navigation tab map, navmap.py: the manager computes and draws, this is the canvas) ----------------
@@ -1034,7 +1042,11 @@ def w_slot_tab():
                 w(U_SIZE, "AccentBox", props={"bOverride_WidthOverride": True, "WidthOverride": sz(2)}, slot={"VerticalAlignment": "VAlign_Fill"},
                   children=[w(E_BORDER, "Accent", props={"BrushColor": COL_NONE, "Padding": "(Left=0,Top=0,Right=0,Bottom=0)"})]),
                 fit_image("Thumb", 44, 44, hidden=True, slot={"Padding": "(Left=%d,Top=%d,Right=%d,Bottom=%d)" % (sz(9), sz(4), sz(8), sz(4)), "VerticalAlignment": "VAlign_Center"}),
-                w(U_VBOX, "VB", slot={**FILL, "VerticalAlignment": "VAlign_Center"}, children=[text("Name", "Slot", 13), text("Count", "0", 10, GREY)]),
+                w(U_VBOX, "VB", slot={**FILL, "VerticalAlignment": "VAlign_Center"}, children=[text("Name", "Slot", 13),
+                    # a playlist entry being renamed (Begin Rename, spec 2026-11-22-playlists-tv-controls-design): the caption becomes this field
+                    w(U_SIZE, "NameBox", props={"bOverride_WidthOverride": True, "WidthOverride": sz(200), "Visibility": "Collapsed"}, children=[
+                        w(E_EDIT, "NameEdit", props={"HintText": "", "WidgetStyle": EDIT_STYLE, "SelectAllTextWhenFocused": True, "ClearKeyboardFocusOnCommit": False})]),
+                    text("Count", "0", 10, GREY)]),
             ]),
             # 2 units, not 1: at 1440p one unit is ~0.65 px, and a line below a pixel is drawn only where it happens to cover one -
             # in the left lists every second or third line was missing (game test 2026-10-03)
@@ -1080,9 +1092,27 @@ def w_slot_tab():
     c.call("c1", K_MATH, "SelectColor", inp={"A": mcol(c, "crs", "ColRowSel"), "B": mcol(c, "cr", "ColRow"), "bPickA": "@gsl.Selected"})
     c.call("c2", K_MATH, "SelectColor", inp={"A": mcol(c, "crsh", "ColRowSelHover"), "B": mcol(c, "crh", "ColRowHover"), "bPickA": "@gsl.Selected"})
     set_colors(c, "Fill", "@c1.ReturnValue", "@c2.ReturnValue", tail)
-    text_color(c, "tn", "Name", mcol(c, "ct", "ColText"), tail); text_color(c, "tcn", "Count", mcol(c, "ctd", "ColTextDim"), tail); c.chain(*tail)
+    text_color(c, "tn", "Name", mcol(c, "ct", "ColText"), tail); text_color(c, "tcn", "Count", mcol(c, "ctd", "ColTextDim"), tail)
+    theme_edit(c, "NameEdit", tail, bg="ColInput"); c.chain(*tail)
+    # rename (playlists in the Poses and TV sidebars): caption -> field, Enter -> Manager.Playlist Finish Rename(SlotName, text), Esc -> back
+    br = G(); br.call("txt", K_TXT, "Conv_StringToText", inp={"InString": "@entry.current"}); br.get("ge", "NameEdit"); br.call("stx", E_EDIT, "SetText", inp={"self": "@ge.NameEdit", "InText": "@txt.ReturnValue"})
+    br.get("gl", "Name"); br.call("hl", E_WIDGET, "SetVisibility", inp={"self": "@gl.Name", "InVisibility": "Collapsed"})
+    br.get("gb", "NameBox"); br.call("sv", E_WIDGET, "SetVisibility", inp={"self": "@gb.NameBox", "InVisibility": "Visible"})
+    br.get("ge3", "NameEdit"); br.call("kf", E_WIDGET, "SetKeyboardFocus", inp={"self": "@ge3.NameEdit"}); br.chain("entry", "stx", "hl", "sv", "kf")
+    er = G(); er.get("gb", "NameBox"); er.call("hv", E_WIDGET, "SetVisibility", inp={"self": "@gb.NameBox", "InVisibility": "Collapsed"})
+    er.get("gl", "Name"); er.call("sl", E_WIDGET, "SetVisibility", inp={"self": "@gl.Name", "InVisibility": "HitTestInvisible"}); er.chain("entry", "hv", "sl")
+    ku = G(); ku.get("ge", "NameEdit"); ku.call("hf", E_WIDGET, "HasKeyboardFocus", inp={"self": "@ge.NameEdit"}); ku.branch("bf", "@hf.ReturnValue")
+    ku.call("key", K_IN, "GetKey", inp={"Input": "@entry.InKeyEvent"})
+    ku.call("ent", K_IN, "EqualEqual_KeyKey", inp={"A": "@key.ReturnValue", "B": "Enter"}); ku.branch("ben", "@ent.ReturnValue")
+    ku.call("esc", K_IN, "EqualEqual_KeyKey", inp={"A": "@key.ReturnValue", "B": "Escape"}); ku.branch("bes", "@esc.ReturnValue")
+    ku.get("ge2", "NameEdit"); ku.call("gt", E_EDIT, "GetText", inp={"self": "@ge2.NameEdit"}); ku.call("t2s", K_TXT, "Conv_TextToString", inp={"InText": "@gt.ReturnValue"})
+    ku.get("gm", "Manager"); ku.get("gg", "SlotName"); ku.n("er", "call_self", function="End Rename"); ku.n("er2", "call_self", function="End Rename")
+    ku.call("fr", MGR, "Playlist Finish Rename", inp={"self": "@gm.Manager", "slot": "@gg.SlotName", "name": "@t2s.ReturnValue"})   # End Rename first: the manager rebuilds the sidebar
+    ku.call("h", K_WBL, "Handled"); ku.link("h.ReturnValue", "return.ReturnValue"); ku.n("r2", "return_new"); ku.call("u", K_WBL, "Unhandled"); ku.link("u.ReturnValue", "r2.ReturnValue")
+    ku.chain("entry", "bf", "ben", "er", "fr", "return"); ku.chain("ben:else", "bes", "er2", "return"); ku.chain("bes:else", "return"); ku.chain("bf:else", "r2")
+    rename_fns = [fn("Begin Rename", [param("current", "string")], graph=br), fn("End Rename", graph=er), fn("OnKeyUp", override=True, graph=ku)]
     return blueprint(W_TAB, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("SlotName", "name"), var("Selected", "bool")] + hv,
-                     functions=[init, no_thumb, compute_fn(c), mouse_down_override("Select Slot", "Take Off Slot", "SlotName"), hide_count_fn(), count_text_fn()] + hf, event_graph=eg, widget_tree=tree, defaults=HAND)
+                     functions=[init, no_thumb, compute_fn(c), mouse_down_override("Select Slot", "Take Off Slot", "SlotName"), hide_count_fn(), count_text_fn()] + rename_fns + hf, event_graph=eg, widget_tree=tree, defaults=HAND)
 
 
 def hide_count_fn():
@@ -1103,6 +1133,14 @@ def sound_mark_graph():
     g.call("sv", E_WIDGET, "SetVisibility", inp={"self": "@gs.SoundMark", "InVisibility": "HitTestInvisible"})
     g.get("gs2", "SoundMark"); g.call("sc", E_WIDGET, "SetVisibility", inp={"self": "@gs2.SoundMark", "InVisibility": "Collapsed"})
     g.chain("entry", "b", "sv"); g.chain("b:else", "sc"); return g
+
+
+def sound_muted_graph():
+    """W_ClothesButton.Set Sound Muted(muted): the mark's picture - the speaker, or the crossed one of a pose whose sound is muted."""
+    g = G(); g.branch("b", "@entry.muted")
+    for k, tex in (("m", "T_SoundOff"), ("s", "T_Sound")):
+        g.get("g" + k, "SoundMark"); g.call("sb" + k, E_IMAGE, "SetBrushFromTexture", inp={"self": "@g%s.SoundMark" % k, "Texture": "%s/%s" % (M, tex), "bMatchSize": "false"})
+    g.chain("entry", "b", "sbm"); g.chain("b:else", "sbs"); return g
 
 
 # ---------------- W_VersionWarning (game fingerprint differs: before AltUI calls anything of the game) ----------------
@@ -1262,7 +1300,7 @@ def w_clothes_button():
     sam.chain("entry", "sa", "b", "v", "cc", "ap"); sam.chain("b:else", "c", "cc")
     return blueprint(W_BTN, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("ItemName", "name"), var("ItemSlot", "name"), var("Worn", "bool"), var("Owned", "bool"), var("Highlight", "bool"), var("Editing", "bool"), var("Kept", "bool"), var("AutoMarked", "bool")] + hv,
                      functions=[fn("Set Tile Size", [param("width", "float"), param("height", "float")], graph=tile_size_graph()), init, fn("Set Scale", [param("scale", "float")], graph=ssc), compute_fn(c), mouse_down_override("On Item Clicked", "On Item Context", "ItemName"), fn("Set Color Swatch", [param("color", S_LINCOLOR)], graph=sc),
-                                fn("Set Sound Mark", [param("on", "bool")], graph=sound_mark_graph()), fn("Set Auto Mark", [param("on", "bool")], graph=sam), fn("Set Worn", [param("worn", "bool")], graph=swn), fn("Begin Rename", [param("current", "string")], graph=br), fn("End Rename", graph=er), fn("OnKeyUp", override=True, graph=ku), fn("Poll Rename", outputs=[param("active", "bool")], graph=pr)] + hf,
+                                fn("Set Sound Mark", [param("on", "bool")], graph=sound_mark_graph()), fn("Set Sound Muted", [param("muted", "bool")], graph=sound_muted_graph()), fn("Set Auto Mark", [param("on", "bool")], graph=sam), fn("Set Worn", [param("worn", "bool")], graph=swn), fn("Begin Rename", [param("current", "string")], graph=br), fn("End Rename", graph=er), fn("OnKeyUp", override=True, graph=ku), fn("Poll Rename", outputs=[param("active", "bool")], graph=pr)] + hf,
                      event_graph=eg, widget_tree=tree, defaults=HAND)
 
 
@@ -1816,8 +1854,14 @@ def w_text_button():
                  # the text takes the rest of the link and is centred in it: an ordinary link is as wide as its text (no change), a link
                  # stretched wider (the quick key) shows its text in the middle - set at design time, like the lamp's key field: in
                  # 4.27 a border's content alignment set at runtime before the widget is built is lost (BorderSlot.cpp)
-                 text("Label", "Link", 12, COL_LINK, center=True, slot={"VerticalAlignment": "VAlign_Center", "Size": "(SizeRule=Fill,Value=1)"})])])
+                 # Ghost: hidden, but it takes its room - a link that toggles between two captions (Set Other Caption: a joint's
+                 # free / locked) is as wide as the wider one in every language, so what stands right of it stays in line
+                 w(U_OVERLAY, "LabelO", slot={"VerticalAlignment": "VAlign_Center", "Size": "(SizeRule=Fill,Value=1)"}, children=[
+                     text("Ghost", "", 12, COL_LINK, props_extra={"Visibility": "Hidden"}),
+                     text("Label", "Link", 12, COL_LINK, center=True, slot={"HorizontalAlignment": "HAlign_Fill", "VerticalAlignment": "VAlign_Center"})])])])   # an overlay slot is left / top by default: filled, the text stays centred in a link stretched wider
     hv, hf, eg = hover_parts(W_TXT, None, "Fill")
+    oc = G(); oc.get("gg", "Ghost"); oc.call("st", E_TEXT, "SetText", inp={"self": "@gg.Ghost", "InText": "@entry.caption"})
+    oc.get("gl", "Label"); oc.call("sj", "/Script/UMG.TextLayoutWidget", "SetJustification", inp={"self": "@gl.Label", "InJustification": "Left"}); oc.chain("entry", "st", "sj")   # a column of them reads from one left edge
     g = G(); tail = ["entry"]
     g.set("sa", "Action", inp={"Action": "@entry.action"}); tail.append("sa")
     g.get("gl", "Label"); g.call("st", E_TEXT, "SetText", inp={"self": "@gl.Label", "InText": "@entry.caption"}); tail.append("st")
@@ -1846,7 +1890,7 @@ def w_text_button():
     md.get("gm2", "Manager"); md.get("ga2", "Action"); md.call("lc", MGR, "On Link Context", inp={"self": "@gm2.Manager", "name": "@ga2.Action"})
     md.call("h", K_WBL, "Handled"); md.link("h.ReturnValue", "return.ReturnValue"); md.chain("entry", "slb", "br", "lc", "return"); md.chain("br:else", "c", "return")
     return blueprint(W_TXT, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("Action", "name")] + hv,
-                     functions=[fn("Init", [param("action", "name"), param("caption", "text"), param("icon", "object:" + E_TEX2D)], graph=g), compute_fn(c), refresh_fn(), fn("Set Font Size", [param("size", "int")], graph=sf), fn("OnMouseButtonDown", override=True, graph=md)] + hf,
+                     functions=[fn("Init", [param("action", "name"), param("caption", "text"), param("icon", "object:" + E_TEX2D)], graph=g), compute_fn(c), refresh_fn(), fn("Set Font Size", [param("size", "int")], graph=sf), fn("Set Other Caption", [param("caption", "text")], graph=oc), fn("OnMouseButtonDown", override=True, graph=md)] + hf,
                      event_graph=eg, widget_tree=tree, defaults=HAND)
 
 
@@ -1940,6 +1984,126 @@ def w_menu_slider():
     return blueprint(W_MSLIDER, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("Item", "name"), var("Last", "float")],
                      functions=[fn("Init", [param("item", "name"), param("caption", "text"), param("value", "float")], graph=g), fn("Update Text", graph=ut), compute_fn(c),
                                 fn("Tick", override=True, graph=tk), fn("OnMouseButtonDown", override=True, graph=md)],
+                     widget_tree=tree)
+
+# ---------------- W_SheerRow (see-through clothes, sheer.py: tick "See-through", slider 0..95 %, tick "Keep pattern opaque") ----------------
+# In the clothes context menu (key <piece>#*) and the material picker's bar (<piece>#<slot>). Tick polls the three controls like W_FaceRow and
+# tells Manager.Sheer Row Changed(key, on, amount, keep, push): push = a tick flipped or the first slider move since Init (one undo step).
+W_SHEERROW = M + "/W_SheerRow"
+
+
+def w_sheer_row():
+    vc = {"VerticalAlignment": "VAlign_Center"}
+    def chk(name):
+        return sizebox(name + "Wrap", 28, 28, [w(U_SCALE, name + "Scale", props={"Stretch": "ScaleToFit"}, children=[w(E_CHECK, name, props={"WidgetStyle": check_style(CHECK_SIZE)})])], slot=vc)
+    tree = w(E_BORDER, "Fill", props={"BrushColor": COL_NONE, "Padding": "(Left=23,Top=9,Right=23,Bottom=9)"}, children=[w(U_VBOX, "VB", children=[
+        w(U_HBOX, "Row1", children=[
+            chk("OnCheck"),
+            text("OnLabel", "See-through", 12, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=%d,Bottom=0)" % (sz(6), sz(10))}),
+            sizebox("SldBox", 130, 24, [w(E_SLIDER, "Sld", props={"Value": 0.5, "MaxValue": 0.95, "StepSize": 0.05, "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
+                                                                    "SliderHandleColor": "(R=1,G=1,B=1,A=1)", "WidgetStyle": "(BarThickness=5.0)"})], slot=vc),
+            sizebox("ValBox", 52, 24, [text("Val", "50 %", 12, GREY, slot={"VerticalAlignment": "VAlign_Center", "HorizontalAlignment": "HAlign_Right"})],
+                    slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(8)})]),
+        w(U_HBOX, "Row2", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(4)}, children=[
+            chk("KeepCheck"),
+            text("KeepLabel", "Keep pattern opaque", 12, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(6)})])])])
+    check_layers(tree)
+    def tip(g, p, widget, text_pin):
+        g.call(p + "gop", E_USERWIDGET, "GetOwningPlayer"); g.call(p + "ctt", K_WBL, "Create", inp={"WidgetType": W_TOOLTIP, "OwningPlayer": "@%sgop.ReturnValue" % p}); g.cast(p + "ctc", W_TOOLTIP, "@%sctt.ReturnValue" % p)
+        g.get(p + "gmt", "Manager"); g.n(p + "stm", "set", var="Manager", cls=W_TOOLTIP, inp={"self": "@%sctc.AsW_Tooltip" % p, "Manager": "@%sgmt.Manager" % p})
+        g.call(p + "tti", W_TOOLTIP, "Init", inp={"self": "@%sctc.AsW_Tooltip" % p, "text": text_pin}); g.get(p + "gw", widget)
+        g.call(p + "tt", E_WIDGET, "SetToolTip", inp={"self": "@%sgw.%s" % (p, widget), "Widget": "@%sctc.AsW_Tooltip" % p})
+        return [p + "ctt", p + "stm", p + "tti", p + "tt"]   # GetOwningPlayer and the cast are pure
+    # Init: state, captions, tooltips (not ok: the hint why on the whole row)
+    g = G(); tail = ["entry"]
+    for v in ("key", "on", "amount", "keep", "ok", "orm"):
+        g.set("s" + v, v.capitalize(), inp={v.capitalize(): "@entry." + v}); tail.append("s" + v)
+    g.get("gol", "OnLabel"); g.call("sol", E_TEXT, "SetText", inp={"self": "@gol.OnLabel", "InText": "@entry.cap_on"}); tail.append("sol")
+    g.get("gkl", "KeepLabel"); g.call("skl", E_TEXT, "SetText", inp={"self": "@gkl.KeepLabel", "InText": "@entry.cap_keep"}); tail.append("skl")
+    g.get("goc", "OnCheck"); g.call("soc", E_CHECK, "SetIsChecked", inp={"self": "@goc.OnCheck", "InIsChecked": "@entry.on"}); tail.append("soc")
+    g.get("gkc", "KeepCheck"); g.call("skc", E_CHECK, "SetIsChecked", inp={"self": "@gkc.KeepCheck", "InIsChecked": "@entry.keep"}); tail.append("skc")
+    g.get("gsl", "Sld"); g.call("ssl", E_SLIDER, "SetValue", inp={"self": "@gsl.Sld", "InValue": "@entry.amount"}); tail.append("ssl")
+    g.call("t1", K_TXT, "Conv_TextToString", inp={"InText": "@entry.tip_on"}); g.call("t2", K_TXT, "Conv_TextToString", inp={"InText": "@entry.tip_na"})
+    g.call("t3", K_MATH, "SelectString", inp={"A": "@t1.ReturnValue", "B": "@t2.ReturnValue", "bPickA": "@entry.ok"}); g.call("t4", K_TXT, "Conv_StringToText", inp={"InString": "@t3.ReturnValue"})
+    tail += tip(g, "tr1", "Row1", "@t4.ReturnValue"); tail += tip(g, "tr2", "Row2", "@entry.tip_keep")
+    g.n("ue", "call_self", function="Update State"); g.n("cc", "call_self", function="Compute Colors"); tail += ["ue", "cc"]; g.chain(*tail)
+    # Update State: number, enabled parts (dimmed like converted_only)
+    us = G(); ut = ["entry"]
+    us.get("ga", "Amount"); us.call("x", K_MATH, "Multiply_FloatFloat", inp={"A": "@ga.Amount", "B": "100"}); us.call("r", K_MATH, "Round", inp={"A": "@x.ReturnValue"})
+    us.call("is", K_STR, "Conv_IntToString", inp={"InInt": "@r.ReturnValue"}); us.call("c", K_STR, "Concat_StrStr", inp={"A": "@is.ReturnValue", "B": " %"})
+    us.call("t", K_TXT, "Conv_StringToText", inp={"InString": "@c.ReturnValue"}); us.get("gv", "Val"); us.call("st", E_TEXT, "SetText", inp={"self": "@gv.Val", "InText": "@t.ReturnValue"}); ut.append("st")
+    us.get("gok", "Ok"); us.get("gon", "On"); us.get("gorm", "Orm")
+    us.call("e2", K_MATH, "BooleanAND", inp={"A": "@gok.Ok", "B": "@gon.On"}); us.call("e3", K_MATH, "BooleanAND", inp={"A": "@e2.ReturnValue", "B": "@gorm.Orm"})
+    for i, (wd, en) in enumerate((("OnCheckWrap", "@gok.Ok"), ("OnLabel", "@gok.Ok"), ("SldBox", "@e2.ReturnValue"), ("ValBox", "@e2.ReturnValue"), ("Row2", "@e3.ReturnValue"))):
+        us.get("w%d" % i, wd); us.call("en%d" % i, E_WIDGET, "SetIsEnabled", inp={"self": "@w%d.%s" % (i, wd), "bInIsEnabled": en})
+        us.call("op%d" % i, K_MATH, "SelectFloat", inp={"A": "1.0", "B": "0.4", "bPickA": en}); us.get("wo%d" % i, wd)
+        us.call("ro%d" % i, E_WIDGET, "SetRenderOpacity", inp={"self": "@wo%d.%s" % (i, wd), "InOpacity": "@op%d.ReturnValue" % i}); ut += ["en%d" % i, "ro%d" % i]
+    us.chain(*ut)
+    # Tick: a change of the player's -> Manager
+    tk = G()
+    tk.get("gs", "Sld"); tk.call("sv", E_SLIDER, "GetValue", inp={"self": "@gs.Sld"}); tk.get("ga", "Amount")
+    tk.call("same", K_MATH, "NearlyEqual_FloatFloat", inp={"A": "@sv.ReturnValue", "B": "@ga.Amount", "ErrorTolerance": "0.004"}); tk.call("mv", K_MATH, "Not_PreBool", inp={"A": "@same.ReturnValue"})
+    tk.get("goc", "OnCheck"); tk.call("ic", E_CHECK, "IsChecked", inp={"self": "@goc.OnCheck"}); tk.get("gon", "On"); tk.call("f1", K_MATH, "NotEqual_BoolBool", inp={"A": "@ic.ReturnValue", "B": "@gon.On"})
+    tk.get("gkc", "KeepCheck"); tk.call("ik", E_CHECK, "IsChecked", inp={"self": "@gkc.KeepCheck"}); tk.get("gkp", "Keep"); tk.call("f2", K_MATH, "NotEqual_BoolBool", inp={"A": "@ik.ReturnValue", "B": "@gkp.Keep"})
+    tk.call("fl", K_MATH, "BooleanOR", inp={"A": "@f1.ReturnValue", "B": "@f2.ReturnValue"}); tk.call("any", K_MATH, "BooleanOR", inp={"A": "@fl.ReturnValue", "B": "@mv.ReturnValue"}); tk.branch("b", "@any.ReturnValue")
+    tk.get("gmd", "Moved"); tk.call("nmd", K_MATH, "Not_PreBool", inp={"A": "@gmd.Moved"}); tk.call("first", K_MATH, "BooleanAND", inp={"A": "@mv.ReturnValue", "B": "@nmd.ReturnValue"})
+    tk.call("push", K_MATH, "BooleanOR", inp={"A": "@fl.ReturnValue", "B": "@first.ReturnValue"}); tk.set("spu", "Push", inp={"Push": "@push.ReturnValue"})
+    tk.get("gmd2", "Moved"); tk.call("md", K_MATH, "BooleanOR", inp={"A": "@gmd2.Moved", "B": "@mv.ReturnValue"}); tk.set("smd", "Moved", inp={"Moved": "@md.ReturnValue"})
+    tk.set("sa", "Amount", inp={"Amount": "@sv.ReturnValue"}); tk.set("so", "On", inp={"On": "@ic.ReturnValue"}); tk.set("sk", "Keep", inp={"Keep": "@ik.ReturnValue"})
+    tk.n("ue", "call_self", function="Update State")
+    tk.get("gm", "Manager"); tk.get("gk", "Key"); tk.get("go2", "On"); tk.get("ga2", "Amount"); tk.get("gk2", "Keep"); tk.get("gp", "Push")
+    tk.call("rep", MGR, "Sheer Row Changed", inp={"self": "@gm.Manager", "key": "@gk.Key", "on": "@go2.On", "amount": "@ga2.Amount", "keep": "@gk2.Keep", "push": "@gp.Push"})
+    tk.chain("entry", "b", "spu", "smd", "sa", "so", "sk", "ue", "rep")
+    c = G(); ct = ["entry"]; text_color(c, "tl", "OnLabel", mcol(c, "ct", "ColText"), ct); text_color(c, "tk", "KeepLabel", mcol(c, "ck", "ColText"), ct)
+    text_color(c, "tv", "Val", mcol(c, "ctd", "ColTextDim"), ct)
+    c.get("gsl", "Sld"); c.call("sbc", E_SLIDER, "SetSliderBarColor", inp={"self": "@gsl.Sld", "InValue": mcol(c, "csl", "ColSlider")}); ct.append("sbc")
+    theme_check(c, "OnCheck", ct); theme_check(c, "KeepCheck", ct); c.chain(*ct)
+    md = G(); md.call("h", K_WBL, "Handled"); md.link("h.ReturnValue", "return.ReturnValue"); md.chain("entry", "return")   # a click beside the controls stays in the menu
+    return blueprint(W_SHEERROW, E_USERWIDGET,
+                     variables=[var("Manager", "object:" + MGR), var("Key", "name"), var("On", "bool"), var("Amount", "float"), var("Keep", "bool"), var("Ok", "bool"), var("Orm", "bool"),
+                                var("Moved", "bool"), var("Push", "bool")],
+                     functions=[fn("Init", [param("key", "name"), param("on", "bool"), param("amount", "float"), param("keep", "bool"), param("ok", "bool"), param("orm", "bool"),
+                                            param("cap_on", "text"), param("cap_keep", "text"), param("tip_on", "text"), param("tip_keep", "text"), param("tip_na", "text")], graph=g),
+                                fn("Update State", graph=us), compute_fn(c), fn("Tick", override=True, graph=tk), fn("OnMouseButtonDown", override=True, graph=md)],
+                     widget_tree=tree)
+
+
+# ---------------- W_LinkSlider (a slider in a row of links: "Change after: 60 s" above a pose playlist, the TV's volume) ----------------
+# Init(key, caption with %s, value, min, max, step): the slider runs min..max in steps; Tick polls it like W_MenuSlider and tells
+# Manager.Link Slider Changed(key, value) - the stepped value, so the manager needs no range.
+W_LSLIDER = M + "/W_LinkSlider"
+
+
+def w_link_slider():
+    tree = w(U_HBOX, "HB", children=[
+        text("Label", "Value: 0", 12, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+        sizebox("SldBox", 150, 24, [w(E_SLIDER, "Sld", props={"Value": 0.0, "StepSize": 0.01, "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)", "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
+                                                                "WidgetStyle": "(BarThickness=5.0)"})], slot={"VerticalAlignment": "VAlign_Center"})])
+    def stepped(g, p, v01):
+        """min + v01 * (max - min), rounded to the step -> float pin."""
+        g.get(p + "mn", "Min"); g.get(p + "mx", "Max"); g.get(p + "st", "Step")
+        g.call(p + "d", K_MATH, "Subtract_FloatFloat", inp={"A": "@%smx.Max" % p, "B": "@%smn.Min" % p}); g.call(p + "m", K_MATH, "Multiply_FloatFloat", inp={"A": v01, "B": "@%sd.ReturnValue" % p})
+        g.call(p + "a", K_MATH, "Add_FloatFloat", inp={"A": "@%smn.Min" % p, "B": "@%sm.ReturnValue" % p}); g.call(p + "q", K_MATH, "Divide_FloatFloat", inp={"A": "@%sa.ReturnValue" % p, "B": "@%sst.Step" % p})
+        g.call(p + "r", K_MATH, "Round", inp={"A": "@%sq.ReturnValue" % p}); g.call(p + "f", K_MATH, "Conv_IntToFloat", inp={"InInt": "@%sr.ReturnValue" % p})
+        g.call(p, K_MATH, "Multiply_FloatFloat", inp={"A": "@%sf.ReturnValue" % p, "B": "@%sst.Step" % p}); return "@%s.ReturnValue" % p
+    ut = G(); ut.get("gl", "Last"); v = stepped(ut, "v", "@gl.Last"); ut.call("r", K_MATH, "Round", inp={"A": v}); ut.call("is", K_STR, "Conv_IntToString", inp={"InInt": "@r.ReturnValue"})
+    ut.get("gc", "Cap"); ut.call("c", K_STR, "Replace", inp={"SourceString": "@gc.Cap", "From": "%s", "To": "@is.ReturnValue", "SearchCase": "CaseSensitive"})
+    ut.call("t", K_TXT, "Conv_StringToText", inp={"InString": "@c.ReturnValue"}); ut.get("gv", "Label"); ut.call("st", E_TEXT, "SetText", inp={"self": "@gv.Label", "InText": "@t.ReturnValue"}); ut.chain("entry", "st")
+    g = G(); g.set("sk", "Key", inp={"Key": "@entry.key"}); g.set("sc", "Cap", inp={"Cap": "@entry.caption"}); g.set("smn", "Min", inp={"Min": "@entry.min"}); g.set("smx", "Max", inp={"Max": "@entry.max"}); g.set("sst", "Step", inp={"Step": "@entry.step"})
+    g.call("d", K_MATH, "Subtract_FloatFloat", inp={"A": "@entry.max", "B": "@entry.min"}); g.call("o", K_MATH, "Subtract_FloatFloat", inp={"A": "@entry.value", "B": "@entry.min"})
+    g.call("v01", K_MATH, "Divide_FloatFloat", inp={"A": "@o.ReturnValue", "B": "@d.ReturnValue"}); g.call("cl", K_MATH, "FClamp", inp={"Value": "@v01.ReturnValue", "Min": "0.0", "Max": "1.0"})
+    g.set("sl", "Last", inp={"Last": "@cl.ReturnValue"}); g.get("gs", "Sld"); g.get("gl", "Last"); g.call("ssv", E_SLIDER, "SetValue", inp={"self": "@gs.Sld", "InValue": "@gl.Last"})
+    g.n("ut", "call_self", function="Update Text"); g.n("cc", "call_self", function="Compute Colors"); g.chain("entry", "sk", "sc", "smn", "smx", "sst", "sl", "ssv", "ut", "cc")
+    tk = G(); tk.get("gs", "Sld"); tk.call("gv", E_SLIDER, "GetValue", inp={"self": "@gs.Sld"}); tk.get("gl", "Last")
+    tk.call("ne", K_MATH, "NotEqual_FloatFloat", inp={"A": "@gv.ReturnValue", "B": "@gl.Last"}); tk.branch("b", "@ne.ReturnValue")
+    tk.set("sl", "Last", inp={"Last": "@gv.ReturnValue"}); tk.n("ut", "call_self", function="Update Text")
+    tk.get("gm", "Manager"); tk.get("gk", "Key"); tk.get("gl2", "Last"); tk.call("sd", MGR, "Link Slider Changed", inp={"self": "@gm.Manager", "key": "@gk.Key", "v": stepped(tk, "sv", "@gl2.Last")})
+    tk.chain("entry", "b", "sl", "ut", "sd")
+    c = G(); ctail = ["entry"]; text_color(c, "tl", "Label", mcol(c, "ct", "ColText"), ctail)
+    c.get("gsl", "Sld"); c.call("sbc", E_SLIDER, "SetSliderBarColor", inp={"self": "@gsl.Sld", "InValue": mcol(c, "csl", "ColSlider")}); ctail.append("sbc"); c.chain(*ctail)
+    return blueprint(W_LSLIDER, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("Key", "name"), var("Cap", "string"), var("Last", "float"), var("Min", "float"), var("Max", "float"), var("Step", "float", default="1.0")],
+                     functions=[fn("Init", [param("key", "name"), param("caption", "string"), param("value", "float"), param("min", "float"), param("max", "float"), param("step", "float")], graph=g),
+                                fn("Update Text", graph=ut), compute_fn(c), fn("Tick", override=True, graph=tk)],
                      widget_tree=tree)
 
 # ---------------- W_MenuRandRow (context menu of "Random outfit": slot | Undress | Dress; the head row has the two captions) ----------------
@@ -2938,7 +3102,8 @@ PANEL_TEXTS += [("freenocollide", "LblFreeNoCollide"), ("freenolimit", "LblFreeN
 PANEL_TEXTS += [("playwheelzoom", "LblPlayWheelZoom"), ("tiltpaneloff", "LblTiltPanelOff")]   # 2026-10-25 camera in play
 PANEL_TEXTS += [("handon", "LblHandOn"), ("handnohand", "LblHandNoHand"), ("handrange", "LblHandRange"), ("handbatch", "LblHandBatch")]
 MAP_SLIDERS = [("MiniSize", "Minimap size"), ("MiniMargin", "Distance from the edge"), ("MiniZoom", "Minimap view (metres across)")]   # Options > Map (navmap.py)
-PANEL_TEXTS += [("mapon", "LblMapOn"), ("maponhint", "HintMapOn"), ("maplegend", "LblMapLegend"), ("maponestyle", "LblMapOneStyle"), ("maponestylehint", "HintMapOneStyle"), ("minion", "LblMiniOn"), ("minicorner", "LblMiniCorner"), ("minishape", "LblMiniShape")] + [(k.lower(), "Lbl" + k) for k, _ in MAP_SLIDERS]   # Options > Map   # 2026-10-25 invisible hand
+PANEL_TEXTS += [("mapenablehint", "HintMapEnable")]   # 2026-12-02 the map off by default: the note under its "switch on" button
+PANEL_TEXTS += [("mapon", "LblMapOn"), ("maponhint", "HintMapOn"), ("maplegend", "LblMapLegend"), ("maponestyle", "LblMapOneStyle"), ("maponestylehint", "HintMapOneStyle"), ("minion", "LblMiniOn"), ("minihidefree", "LblMiniHideFree"), ("minihidephoto", "LblMiniHidePhoto"), ("minihiderag", "LblMiniHideRag"), ("minicorner", "LblMiniCorner"), ("minishape", "LblMiniShape")] + [(k.lower(), "Lbl" + k) for k, _ in MAP_SLIDERS]   # Options > Map   # 2026-10-25 invisible hand
 PANEL_TEXTS += [("nonotices", "LblNoNotices"), ("tvalways", "LblTvAlways")]   # 2026-10-16 no notices at all   # 2026-10-16 free camera options   # 2026-10-12 slow motion on / off next to its slider
 PANEL_TEXTS += [("hairfavorites", "HairFavHeader"), ("hairall", "HairAllHeader")]   # 2026-10-15 favourites block of the Coiffure tab
 PANEL_TEXTS += [("keybinds", "LblKeyBinds")]   # 2026-10-15 own keys (Options › Quick menu)
@@ -2947,32 +3112,34 @@ PANEL_TEXTS += [("objsearch", "ObjSearch")]   # 2026-10-23 search on the Objects
 PANEL_TEXTS += [("objload", "LblObjLoad")]   # 2026-11-13 Objects: "Load" (tile pictures)
 PANEL_TEXTS += [("actsearch", "ActSearch")]   # 2026-10-26 search on the Actions tab
 PANEL_TEXTS += [("runmodhint", "HintRunMod"), ("idlemodhint", "HintIdleMod")]   # 2026-10-28 walk / run mods: paused sides
+PANEL_TEXTS += [("drawersopt", "LblDrawers"), ("chipsopt", "LblChips"), ("lookdamage", "LblLookDamage"), ("damagepersist", "LblDamagePersist")]   # 2026-11-22 Options > Groups: drawers / group chips on and off
 THEME_COLS = 5   # theme grid: fixed columns (entries fill column-wise), the wrap box wraps whole columns on narrow panels
-THEME_REFRESH = [("TopTabs", W_TOP), ("TabChips", W_SUB), ("QuickKeyLinks", W_TXT), ("LayoutChips", W_SUB), ("UnownedChips", W_SUB), ("ThemePresetChips", W_SUB), ("ManageChips", W_SUB), ("ModTabChips", W_TOP), ("ManageChipSearchLinks", W_TXT), ("ThemeSaveLinks", W_TXT), ("TabStyleChips", W_SUB), ("TabIconPosChips", W_SUB), ("TabRowChips", W_SUB), ("TabOrderChips", W_SUB), ("BgImageChips", W_SUB), ("BgFitChips", W_SUB), ("BgHAlignChips", W_SUB), ("MiniCornerChips", W_SUB), ("MiniShapeChips", W_SUB), ("BgVAlignChips", W_SUB), ("BtnImageChips", W_SUB), ("BgInvChips", W_SUB), ("ImgThumbsChips", W_SUB), ("BtnInvChips", W_SUB), ("LangChips", W_SUB), ("KeyChips", W_SUB), ("MultiSlotChips", W_SUB), ("StatusLinks", W_TXT), ("StatusRight", W_TXT)] + [("ThemeCol%d" % i, W_SWATCH) for i in range(THEME_COLS)]
+THEME_REFRESH = [("TopTabs", W_TOP), ("TabChips", W_SUB), ("QuickKeyLinks", W_TXT), ("LayoutChips", W_SUB), ("UnownedChips", W_SUB), ("ThemePresetChips", W_SUB), ("ManageChips", W_SUB), ("ModTabChips", W_TOP), ("ModTabChipsFixed", W_TOP), ("ManageChipSearchLinks", W_TXT), ("ThemeSaveLinks", W_TXT), ("TabStyleChips", W_SUB), ("TabIconPosChips", W_SUB), ("TabRowChips", W_SUB), ("TabOrderChips", W_SUB), ("BgImageChips", W_SUB), ("BgFitChips", W_SUB), ("BgHAlignChips", W_SUB), ("MiniCornerChips", W_SUB), ("MiniShapeChips", W_SUB), ("BgVAlignChips", W_SUB), ("BtnImageChips", W_SUB), ("BgInvChips", W_SUB), ("ImgThumbsChips", W_SUB), ("BtnInvChips", W_SUB), ("LangChips", W_SUB), ("KeyChips", W_SUB), ("MultiSlotChips", W_SUB), ("StatusLinks", W_TXT), ("StatusRight", W_TXT), ("StatusLeft", W_TXT)] + [("ThemeCol%d" % i, W_SWATCH) for i in range(THEME_COLS)]
 BODY_PRESET_MAX_H = 176   # one row of square preset tiles (164) + padding: more scroll
+MOD_FIXED_MAX_H = 300   # fixed head of a mod page (the fields before its Pin row): about half of the field area, beyond that it scrolls in itself
 SUBTABS_MAX_H, SUBTABS_MAX_H_MAX = 112, 500   # default ~3.5 chip rows (80 showed 2.5); option range (unscaled units, x SC at runtime)
-SCROLL_PAGES = ["LeftScroll", "SubTabsScroll", "BodyChipsScroll", "BodyPresetScroll", "BodySliderScroll", "LookSubTabsScroll", "ManageSubTabsScroll", "ListScroll", "OutfitScroll", "LooksScroll", "ContentScroll", "BagScroll", "HairScroll", "LookCatScroll", "LookScroll", "OptionsScroll", "ManageCatScroll", "ManageScroll", "PoseCatScroll", "PoseSubTabsScroll", "PoseScroll", "WeaponCatScroll", "WeaponSubTabsScroll", "WeaponScroll", "FaceGroupScroll", "FaceScroll", "KodexCatScroll", "KodexScroll", "RagScroll", "InvBagScroll", "InvBoxScroll", "InvCatScroll", "FolBagScroll", "FolBoxScroll", "FolScroll", "TvScroll", "NavScroll", "EnemyScroll", "ObjScroll", "ObjCatScroll", "ActScroll", "ActCatScroll", "ModFieldScroll"]
+SCROLL_PAGES = ["LeftScroll", "SubTabsScroll", "BodyChipsScroll", "BodyPresetScroll", "BodySliderScroll", "LookSubTabsScroll", "ManageSubTabsScroll", "ListScroll", "OutfitScroll", "LooksScroll", "ContentScroll", "BagScroll", "HairScroll", "LookCatScroll", "LookScroll", "OptionsScroll", "ManageCatScroll", "ManageScroll", "PoseCatScroll", "PoseSubTabsScroll", "PoseScroll", "WeaponCatScroll", "WeaponSubTabsScroll", "WeaponScroll", "FaceGroupScroll", "FaceScroll", "KodexCatScroll", "KodexScroll", "RagScroll", "InvBagScroll", "InvBoxScroll", "InvCatScroll", "FolBagScroll", "FolBoxScroll", "FolScroll", "TvScroll", "NavScroll", "EnemyScroll", "ObjScroll", "ObjCatScroll", "ActScroll", "ActCatScroll", "ModFieldScroll", "ModFixedScroll"]
 # panel-owned texts coloured by Apply Theme: widget -> derived colour
 PANEL_TEXT_COLORS = {"ColHead": ["MatPickTitle", "HdrThemeColors", "HdrBgPic", "HdrBtnPic", "HdrThemeSchemes", "FolBagTitle", "FolBoxTitle", "InvBagTitle", "InvBoxTitle", "InvCatTitle", "KodexTitle", "LblQuickControl", "LblQuickInWheel", "LblKeyBinds", "BagWornHeader", "BagListHeader", "FavHeader", "LookFavHeader", "HairFavHeader", "PoseFavHeader", "WeaponFavHeader", "LblTheme", "ContentTitle", "LblConflicts", "LblMultiSlots"],
                      "ColTextDim": ["ActHint", "FolHint", "FolBagNote", "InvBagNote", "InvWeightText", "RagHint", "RagPresetsHint", "ModHint", "FaceHint", "LblTabsHint", "ThemePresetsHint", "LblQuickKeyHint", "KeyBindHint", "AllHeader", "LookAllHeader", "HairAllHeader", "PoseAllHeader", "WeaponAllHeader", "WeaponModelHeader", "ListHint", "BagEmpty", "PlaceholderText", "HdrName", "HdrDisplay", "HdrOrigin", "LblConflictsHint", "LblMultiSlotsHint", "LblScaleHint"] + ["Val" + k for k, _ in OPTION_ROWS] + ["Val" + k for k, _ in BODY_ROWS] + ["Val" + k for k, _ in SCALE_ROWS],
                      "ColText": ["KodexBody", "LblRagKinds", "LblRagSave", "LblRagPresets", "LblQuickKey", "LblOwned", "LblFav", "LblVanilla", "LblOnlyWorn", "LblLookFav", "LblLookWorn", "LblObjLoad", "LblOnlyMods", "LblCaseSens", "LblUnlimited", "LblPan", "LblCamRight", "LblNude", "LblMerge", "LblMergeMods", "LblChipSearch", "LblTipNoPrefix", "LblTipNoIds", "LblKodexAll", "LblMoveOn", "LblWalkStyle", "LblRunStyle", "LblIdleStyle", "LblUnowned", "LblTabStyle", "LblTabIconPos", "LblThemeSave", "LblThemePresets", "LblLayout", "LblLanguage", "LblKey"] + ["Lbl" + k for k, _ in OPTION_ROWS] + ["Lbl" + k for k, _ in BODY_ROWS] + ["Lbl" + k for k, _ in SCALE_ROWS] + ["LblScGrp" + h[len("Lbl_ScGrp"):] for h in bg.GROUP_HEADS.values()]}
 # 2026-10-19: labels that kept their colour from the widget tree (found by checking every text without a runtime colour)
-PANEL_TEXT_COLORS["ColText"] += ["LblFavTop", "ShareTitle", "ShareStatus", "LblEnemyCount", "LblEnemyDist", "LblTvAlways", "TvStatus", "ObjStatus", "LblInvCatalog", "LblInvAutoEquip", "LblNoNotices", "LblFreeNoCollide", "LblFreeNoLimit", "LblPlayWheelZoom", "LblTiltPanelOff", "LblHandOn", "LblHandNoHand", "LblSlowMoOn", "LblOfficeJump", "LblFootIK", "LblFootContact", "LblClothFit", "LblInvAutoStory",
+PANEL_TEXT_COLORS["ColText"] += ["LblFavTop", "ShareTitle", "ShareStatus", "LblEnemyCount", "LblEnemyDist", "LblTvAlways", "TvStatus", "ObjStatus", "LblInvCatalog", "LblInvAutoEquip", "LblNoNotices", "LblFreeNoCollide", "LblFreeNoLimit", "LblDrawers", "LblLookDamage", "LblDamagePersist", "LblChips", "LblPlayWheelZoom", "LblTiltPanelOff", "LblHandOn", "LblHandNoHand", "LblSlowMoOn", "LblOfficeJump", "LblFootIK", "LblFootContact", "LblClothFit", "LblInvAutoStory",
                                  "LblImgThumbs", "LblBgImage", "LblBgFit", "LblBgHAlign", "LblBgVAlign", "LblBgInv", "LblBtnImage", "LblBtnInv", "LblTabRow", "LblTabOrder",
-                                 "LblMapOn", "LblMapLegend", "LblMiniOn", "LblMiniCorner", "LblMiniShape"] + ["Lbl" + k for k, _ in MAP_SLIDERS]
-PANEL_TEXT_COLORS["ColTextDim"] += ["HintMapOn", "HintMapOneStyle"] + ["Val" + k for k, _ in MAP_SLIDERS]
+                                 "LblMapOn", "LblMapLegend", "LblMiniOn", "LblMiniHideFree", "LblMiniHidePhoto", "LblMiniHideRag", "LblMiniCorner", "LblMiniShape"] + ["Lbl" + k for k, _ in MAP_SLIDERS]
+PANEL_TEXT_COLORS["ColTextDim"] += ["HintMapOn", "HintMapOneStyle", "HintMapEnable"] + ["Val" + k for k, _ in MAP_SLIDERS]
 PANEL_TEXT_COLORS["ColTextDim"] += ["HintFootIK", "HintClothFit", "ShareHint", "ModPresetLabel", "BodyPresetLabel", "TvHint", "NavHint", "ValFlySpeed", "EnemyHint", "EnemyLive", "ValEnemyCount", "ValEnemyDist", "LblImgHint", "WeaponAttachHeader", "WeaponSoundHeader"]
 
 
 # Options page: which category block (OptCat_<key>) every row of the former single options list belongs to
-OPT_CAT_ROWS = {"General": ["RowLanguage", "RowLayout", "RowNude", "RowClothFit", "HintClothFit", "RowUnowned", "RowKodexAll", "RowInvCatalog", "RowInvAutoEquip", "RowInvAutoStory", "RowNoNotices", "RowTvAlways"],
+OPT_CAT_ROWS = {"General": ["RowLanguage", "RowLayout", "RowNude", "RowClothFit", "HintClothFit", "RowUnowned", "RowKodexAll", "RowInvCatalog", "RowInvAutoEquip", "RowInvAutoStory", "RowLookDamage", "RowDamagePersist", "RowNoNotices", "RowTvAlways"],
                 "Tiles": ["RowScale", "RowOutfitScale", "RowLookScale", "RowRagScale", "RowInvScale", "RowOutfitCols", "RowOutfitRows", "RowUnlimited", "RowFavTop", "RowTipNoPrefix", "RowTipNoIds"],
-                "Groups": ["RowMerge", "RowMergeMods", "RowGroupLen", "RowChipH", "RowChipSearch"],
+                "Groups": ["RowMerge", "RowMergeMods", "RowGroupLen", "RowChipH", "RowChipSearch", "RowDrawers", "RowChips"],
                 "Camera": ["RowFov", "RowDist", "RowHeight", "RowPan", "RowFreeNoCollide", "RowFreeNoLimit", "RowPlayWheelZoom", "RowTiltPanelOff"],
                 "Controls": ["RowKey", "RowScroll", "RowCamRight", "RowRagWheel"],
                 "Move": ["RowMoveOn", "RowWalkSpeed", "RowRunSpeed", "RowWalkStyle", "RowRunStyle", "HintRunMod", "RowIdleStyle", "HintIdleMod", "RowSlowMoOn", "RowSlowMo", "RowOfficeJump", "RowFootIK", "RowFootContact", "HintFootIK", "MoveLinks"],   # reset below everything it resets
                 "Hand": ["RowHandOn", "RowHandRange", "RowHandBatch", "RowHandNoHand", "HandLinks"],
-                "Map": ["RowMapOn", "HintMapOn", "RowMapLegend", "RowMapOneStyle", "HintMapOneStyle", "RowMiniOn", "RowMiniCorner", "RowMiniShape"] + ["Row" + k for k, _ in MAP_SLIDERS],   # 2026-10-25 invisible hand (BP_AltUIHand)
+                "Map": ["RowMapOn", "HintMapOn", "RowMapLegend", "RowMapOneStyle", "HintMapOneStyle", "RowMiniOn", "RowMiniHideFree", "RowMiniHidePhoto", "RowMiniHideRag", "RowMiniCorner", "RowMiniShape"] + ["Row" + k for k, _ in MAP_SLIDERS],   # 2026-10-25 invisible hand (BP_AltUIHand)
                 "Theme": ["LblTheme", "SecThemeColors", "ThemeGrid", "RowBgAlpha", "RowTileAlpha",
                           "SecImgNote", "LblImgHint", "RowImgThumbs", "SecBgPic", "RowBgImage", "RowBgImgAlpha", "RowBgFit", "RowBgHAlign", "RowBgVAlign", "RowBgHue", "RowBgSepia", "RowBgInv",
                           "SecBtnPic", "RowBtnImage", "RowBtnHue", "RowBtnSepia", "RowBtnInv",
@@ -3473,11 +3640,21 @@ def w_panel():
                         text("ModPresetLabel", "", 13, GREY, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
                         w(U_HBOX, "ModPresetLinks", slot={"VerticalAlignment": "VAlign_Center"})]),
                     w(U_WRAP, "ModPresetTiles", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(6) + 1, sz(6) + 1), "Visibility": "Collapsed"}, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}),
+                    # 2026-11-26 fixed head of a mod page (internal design notes): the search box (the page has a Search
+                    # row), the fields before the Pin row (at most MOD_FIXED_MAX_H high, then scrolling in itself), the tab row when it is fixed
+                    w(U_HBOX, "ModSearchRow", props={"Visibility": "Collapsed"}, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(8)}, children=[
+                        w(E_EDIT, "ModSearch", props={"HintText": "Search...", "WidgetStyle": SEARCH_STYLE}, slot=FILL),
+                        w(U_HBOX, "ModSearchLinks", slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(4)})]),
+                    w(U_SIZE, "ModFixedBox", props={"Visibility": "Collapsed", "bOverride_MaxDesiredHeight": True, "MaxDesiredHeight": sz(MOD_FIXED_MAX_H)}, children=[
+                        w(U_SCROLL, "ModFixedScroll", props={"WheelScrollMultiplier": 2.0}, children=[w(U_VBOX, "ModFieldFixed")])]),
+                    w(U_WRAP, "ModTabChipsFixed", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(4) + 1, sz(4) + 1), "Visibility": "Collapsed"},
+                      slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(6)}),
                     w(U_SCROLL, "ModFieldScroll", props={"WheelScrollMultiplier": 2.0}, slot=FILL, children=[w(U_VBOX, "ModFieldOuter", children=[
                         w(U_VBOX, "ModFieldPre"),   # lead fields of a page with tabs (before its first Tab row): on every tab
                         w(U_WRAP, "ModTabChips", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(4) + 1, sz(4) + 1), "Visibility": "Collapsed"},
                           slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(6)}),   # the page's tabs (W_TopTab, page MTab:<id>), right on the tab's surface; same spacing as TopTabs
-                        w(U_VBOX, "ModFieldList")])])])]),
+                        w(U_VBOX, "ModFieldList"),
+                        text("ModNoHits", "", 13, GREY, slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(6)}, props_extra={"Visibility": "Collapsed"})])])])]),   # the search found nothing
             # Face: groups on the left (expression / gaze / mouth / saved faces), on the right the links, a note and the rows or the saved-face tiles
             w(U_HBOX, "FaceHB", props={"Visibility": "Collapsed"}, slot=FILL, children=[
                 sizebox("FaceLeftSize", 300, 100, [w(U_SCROLL, "FaceGroupScroll", props={"WheelScrollMultiplier": 2.0}, children=[w(U_VBOX, "FaceGroups")])],
@@ -3614,11 +3791,16 @@ def w_panel():
                                         # Enter must leave the focus in the field: the panel's key-up applies only while a field has it (ui-test-153)
                                         w(E_EDIT, "ObjF" + f, props={"WidgetStyle": FIELD_STYLE, "ClearKeyboardFocusOnCommit": False, "SelectAllTextWhenFocused": True})])],
                                         slot={"Row": r, "Column": 2 + 2 * i, "VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=%d)" % (sz(8), sz(3))})]]])])])])])])])]),
-            w(U_VBOX, "TvBox", props={"Visibility": "Collapsed"}, slot=FILL, children=[
-                text("TvStatus", "", 16, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(8)}),
-                w(U_HBOX, "TvLinks", slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}),
-                text("TvHint", "", 13, wrap=True, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}),
-                w(U_SCROLL, "TvScroll", props={"WheelScrollMultiplier": 2.0}, slot=FILL, children=[sizebox("TvListSize", 560, None, [w(U_VBOX, "TvList")], slot={"HorizontalAlignment": "HAlign_Left"})])]),
+            # on the left "All videos" and the video playlists (playlists.py, Tv Add Cats), scrolling like the Poses sidebar
+            w(U_HBOX, "TvBox", props={"Visibility": "Collapsed"}, slot=FILL, children=[
+                sizebox("TvLeftSize", 300, 100, [w(U_SCROLL, "TvCatScroll", props={"WheelScrollMultiplier": 2.0}, children=[w(U_VBOX, "TvCats")])],
+                        slot={"Size": "(SizeRule=Automatic)", "VerticalAlignment": "VAlign_Fill", "Padding": "(Left=0,Top=0,Right=30,Bottom=0)"}),
+                w(U_VBOX, "TvRight", slot=FILL, children=[
+                    text("TvStatus", "", 16, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(8)}),
+                    w(U_HBOX, "TvLinks", slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}),
+                    w(U_HBOX, "TvControls", slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}),   # skip, repeat, volume
+                    text("TvHint", "", 13, wrap=True, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}),
+                    w(U_SCROLL, "TvScroll", props={"WheelScrollMultiplier": 2.0}, slot=FILL, children=[sizebox("TvListSize", 560, None, [w(U_VBOX, "TvList")], slot={"HorizontalAlignment": "HAlign_Left"})])])]),
             # Navigation: a hint line (no beds / blocked / no free spot), the save beds of the level as striped W_LinkRow rows
             w(U_VBOX, "NavBox", props={"Visibility": "Collapsed"}, slot=FILL, children=[
                 # the map (navmap.py) first: floor label and links, the map area over the whole width and half the height
@@ -3629,7 +3811,14 @@ def w_panel():
                     w(U_HBOX, "MapLinks", slot={"VerticalAlignment": "VAlign_Center"}),
                     w("/Script/UMG.Spacer", "MapHeadGap", slot={"Size": "(SizeRule=Fill,Value=1)"}),
                     text("MapLabel", "", 14, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(14)})]),
-                w(W_NAVMAP, "NavMap", slot={"Size": "(SizeRule=Fill,Value=1)", "HorizontalAlignment": "HAlign_Fill", "VerticalAlignment": "VAlign_Fill", "Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(6)}),
+                # the map area: the map, or - the map off (MapOn false, the default since 2026-12-02) - in its middle a button that
+                # switches it on (navmap.py Map Enable; it is added by Map Open) and under it a note on the extra video memory
+                w(U_OVERLAY, "MapArea", slot={"Size": "(SizeRule=Fill,Value=1)", "HorizontalAlignment": "HAlign_Fill", "VerticalAlignment": "VAlign_Fill", "Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(6)}, children=[
+                    w(W_NAVMAP, "NavMap", slot={"HorizontalAlignment": "HAlign_Fill", "VerticalAlignment": "VAlign_Fill"}),
+                    w(U_VBOX, "MapOffBox", props={"Visibility": "Collapsed"}, slot={"HorizontalAlignment": "HAlign_Center", "VerticalAlignment": "VAlign_Center"}, children=[
+                        roundbox("MapEnableFr", COL_CHIP_FRAME, 1, slot={"HorizontalAlignment": "HAlign_Center", "Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(8)},
+                                 children=[w(U_HBOX, "MapEnableBtn")]),
+                        sizebox("MapEnableHintBox", 420, None, [text("HintMapEnable", "Takes pictures from above while Jodi walks. Needs extra video memory: with little of it, textures can turn blurry. Travelling very fast can lead to stutters.", 12, GREY, wrap=True, center=True)])])]),
                 # the legend (navmap.py Map Rebuild Legend; spec 2026-11-19): what the level has, a click hides / shows a kind
                 w(U_WRAP, "MapLegend", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(2), sz(2))}, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(8)}),
                 text("NavHint", "", 13, wrap=True, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}),
@@ -3740,6 +3929,11 @@ def w_panel():
                 w(U_HBOX, "RowMiniOn", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10), sz(6))}, children=[
                     w(E_CHECK, "OptMiniOn", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
                     text("LblMiniOn", "Minimap", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
+                # 2026-11-22: the minimap hidden in the free camera / photo mode / ragdolls mode (default: hidden), below "Minimap", indented
+                *[w(U_HBOX, "RowMiniHide" + k, slot={"Padding": "(Left=%d,Top=0,Right=0,Bottom=%d)" % (CHECK_SIZE + sz(8), sz(6))}, children=[
+                    w(E_CHECK, "OptMiniHide" + k, props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                    text("LblMiniHide" + k, cap, 13, slot={"VerticalAlignment": "VAlign_Center"})])
+                  for k, cap in (("Free", "Hide in the free camera"), ("Photo", "Hide in photo mode"), ("Rag", "Hide in ragdolls mode"))],
                 w(U_HBOX, "RowMiniCorner", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(6), sz(6))}, children=[
                     sizebox("LblMiniCornerBox", OPT_LBL_W, 24, [text("LblMiniCorner", "Corner", 13, slot={"VerticalAlignment": "VAlign_Center"})], slot={"VerticalAlignment": "VAlign_Top", "Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(4)}),
                     w(U_WRAP, "MiniCornerChips", props=OPT_CHIP_WRAP, slot=OPT_CHIP_SLOT)]),
@@ -3771,12 +3965,24 @@ def w_panel():
                 w(U_HBOX, "RowChipSearch", slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(6)}, children=[
                     w(E_CHECK, "OptChipSearch", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
                     text("LblChipSearch", "Show chip search", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
+                w(U_HBOX, "RowDrawers", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10), sz(6))}, children=[   # 2026-11-22: drawer bar of the Clothes page on / off
+                    w(E_CHECK, "OptDrawers", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                    text("LblDrawers", "Show drawers", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
+                w(U_HBOX, "RowChips", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(6), sz(6))}, children=[   # 2026-11-22: group chips (Clothes, Looks, Manage) on / off
+                    w(E_CHECK, "OptChips", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                    text("LblChips", "Show group chips", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
                 w(U_HBOX, "RowTipNoPrefix", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10), sz(6))}, children=[
                     w(E_CHECK, "OptTipNoPrefix", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
                     text("LblTipNoPrefix", "Tooltips without prefixes", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
                 w(U_HBOX, "RowTvAlways", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10), sz(6))}, children=[
                     w(E_CHECK, "OptTvAlways", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
                     text("LblTvAlways", "Always show the TV tab", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
+                w(U_HBOX, "RowLookDamage", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10), sz(6))}, children=[   # 2026-11-23: looks keep the damage of their pieces
+                    w(E_CHECK, "OptLookDamage", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                    text("LblLookDamage", "Looks keep the damage of their pieces", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
+                w(U_HBOX, "RowDamagePersist", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10), sz(6))}, children=[   # 2026-11-23: clothing damage carried into the next level
+                    w(E_CHECK, "OptDamagePersist", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                    text("LblDamagePersist", "Clothing damage persists between levels", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
                 w(U_HBOX, "RowNoNotices", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10), sz(6))}, children=[
                     w(E_CHECK, "OptNoNotices", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
                     text("LblNoNotices", "No notices", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
@@ -3964,7 +4170,9 @@ def w_panel():
                             text("MatPickTitle", "", 14, "(SpecifiedColor=(R=0.85,G=0.75,B=0.4,A=1))", slot={"VerticalAlignment": "VAlign_Center"}),
                             w("/Script/UMG.Spacer", "MatPickGap", slot=FILL),
                             w(U_HBOX, "MatPickLinks", slot={"VerticalAlignment": "VAlign_Center"})]),
-                        w(U_WRAP, "MatPickChips", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(4) + 1, sz(4) + 1)})]),
+                        w(U_WRAP, "MatPickChips", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(4) + 1, sz(4) + 1)}),
+                        # see-through row of the active slot (sheer.py, Add Sheer Row)
+                        w(U_VBOX, "MatPickSheer", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(4)})]),
                     # drawers (spec 2026-10-20-drawers-design): Default, the user's drawers, "+" - wraps into as many rows as needed
                     w(U_WRAP, "DrawerTabs", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(4) + 1, sz(4) + 1)}, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}),
                     # a search of its own, only for the chips, above the chip row
@@ -4016,6 +4224,8 @@ def w_panel():
                         sizebox("SldFlySpeedBox", 160, 24, [w(E_SLIDER, "SldFlySpeed", props={"Value": 0.5, "StepSize": 0.01, "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)", "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
                                                                                         "WidgetStyle": "(BarThickness=5.0)"})], slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(14)}),
                         text("ValFlySpeed", "", 12, GREY, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(8)})]),
+                    # page actions bottom left (2026-11-22: Appearance - "Clean Jodi", "Dry Jodi"); empty on the other pages
+                    w(U_HBOX, "StatusLeft", slot={"HorizontalAlignment": "HAlign_Left", "VerticalAlignment": "VAlign_Center"}),
                     w(U_HBOX, "StatusRight", slot={"HorizontalAlignment": "HAlign_Right"})])]),
             ])])])
     panel_checks = check_layers(tree); panel_scrolls = bar_styles(tree)   # themed in Apply Theme
@@ -4094,6 +4304,20 @@ def w_panel():
     csv_.get("g0", "ChipSearchRow"); csv_.call("v0", E_WIDGET, "SetVisibility", inp={"self": "@g0.ChipSearchRow", "InVisibility": "Visible"})
     csv_.get("h0", "ChipSearchRow"); csv_.call("c0", E_WIDGET, "SetVisibility", inp={"self": "@h0.ChipSearchRow", "InVisibility": "Collapsed"})
     csv_.chain("entry", "b", "v0"); csv_.chain("b:else", "c0")
+    # drawer bar shown / collapsed (Options > Groups "Show drawers", 2026-11-22)
+    dbv = G(); dbv.branch("b", "@entry.visible")
+    dbv.get("g0", "DrawerTabs"); dbv.call("v0", E_WIDGET, "SetVisibility", inp={"self": "@g0.DrawerTabs", "InVisibility": "Visible"})
+    dbv.get("h0", "DrawerTabs"); dbv.call("c0", E_WIDGET, "SetVisibility", inp={"self": "@h0.DrawerTabs", "InVisibility": "Collapsed"})
+    dbv.chain("entry", "b", "v0"); dbv.chain("b:else", "c0")
+    # group chip box of the Clothes page shown / collapsed (Options > Groups "Show group chips")
+    stv = G(); stv.branch("b", "@entry.visible")
+    stv.get("g0", "SubTabsBox"); stv.call("v0", E_WIDGET, "SetVisibility", inp={"self": "@g0.SubTabsBox", "InVisibility": "Visible"})
+    stv.get("h0", "SubTabsBox"); stv.call("c0", E_WIDGET, "SetVisibility", inp={"self": "@h0.SubTabsBox", "InVisibility": "Collapsed"})
+    stv.chain("entry", "b", "v0"); stv.chain("b:else", "c0")
+    # the option rows that only matter with chips: enabled and full opacity, or disabled and dimmed (converted_only without a hint)
+    coe = G(); coe_tail = ["entry"]
+    for k in ("ChipSearch", "ChipH"): converted_only(coe, "r%s_" % k, "Row" + k, None, coe_tail)
+    chain_converted(coe, coe_tail)
     glcs = G(); glcs.get("g", "LookChipSearch"); glcs.call("t", E_EDIT, "GetText", inp={"self": "@g.LookChipSearch"}); glcs.link("t.ReturnValue", "return.text")
     clcs = G(); clcs.get("g", "LookChipSearch"); clcs.call("st", E_EDIT, "SetText", inp={"self": "@g.LookChipSearch", "InText": ""}); clcs.chain("entry", "st")
     # own function, not part of Set Look Chips Visible: the option may hide the search row without taking the chips with it
@@ -4206,6 +4430,8 @@ def w_panel():
     ku.get("gm11", "Manager"); ku.call("sch", MGR, "On Hair Search Changed", inp={"self": "@gm11.Manager", "text": "@th.ReturnValue"})
     ku.get("gso", "ObjSearch"); ku.call("tob", E_EDIT, "GetText", inp={"self": "@gso.ObjSearch"})
     ku.get("gm12", "Manager"); ku.call("scob", MGR, "On Obj Search Changed", inp={"self": "@gm12.Manager", "text": "@tob.ReturnValue"})
+    ku.get("gsmo", "ModSearch"); ku.call("tmo", E_EDIT, "GetText", inp={"self": "@gsmo.ModSearch"})   # 2026-11-26 search of a mod page
+    ku.get("gmmo", "Manager"); ku.call("scmo", MGR, "On Mod Search Changed", inp={"self": "@gmmo.Manager", "text": "@tmo.ReturnValue"})
     ku.get("gsa", "ActSearch"); ku.call("tas", E_EDIT, "GetText", inp={"self": "@gsa.ActSearch"})
     ku.get("gma", "Manager"); ku.call("scas", MGR, "On Act Search Changed", inp={"self": "@gma.Manager", "text": "@tas.ReturnValue"})
     prev_of = None
@@ -4240,7 +4466,8 @@ def w_panel():
     ku.get("gs14", "ObjSearch"); ku.call("hfo", E_WIDGET, "HasKeyboardFocus", inp={"self": "@gs14.ObjSearch"}); ku.call("hfe6", K_MATH, "BooleanOR", inp={"A": "@hfe5.ReturnValue", "B": "@hfo.ReturnValue"})
     ku.get("gs15", "ActSearch"); ku.call("hfas", E_WIDGET, "HasKeyboardFocus", inp={"self": "@gs15.ActSearch"}); ku.call("hfe7", K_MATH, "BooleanOR", inp={"A": "@hfe6.ReturnValue", "B": "@hfas.ReturnValue"})
     ku.get("gs16", "ShareEdit"); ku.call("hfsh", E_WIDGET, "HasKeyboardFocus", inp={"self": "@gs16.ShareEdit"}); ku.call("hfe8", K_MATH, "BooleanOR", inp={"A": "@hfe7.ReturnValue", "B": "@hfsh.ReturnValue"})   # share window
-    ku.call("hfe", K_MATH, "BooleanOR", inp={"A": "@hfe8.ReturnValue", "B": prev_of})   # the Selected fields
+    ku.get("gs17", "ModSearch"); ku.call("hfmo", E_WIDGET, "HasKeyboardFocus", inp={"self": "@gs17.ModSearch"}); ku.call("hfe9", K_MATH, "BooleanOR", inp={"A": "@hfe8.ReturnValue", "B": "@hfmo.ReturnValue"})   # search of a mod page
+    ku.call("hfe", K_MATH, "BooleanOR", inp={"A": "@hfe9.ReturnValue", "B": prev_of})   # the Selected fields
     ku.call("nf", K_MATH, "Not_PreBool", inp={"A": "@hfe.ReturnValue"})
     ku.call("kx", K_MATH, "BooleanAND", inp={"A": "@kk.ReturnValue", "B": "@nf.ReturnValue"})
     ku.get("gmk2", "Manager"); ku.call("mfk", MGR, "Map Full Key", inp={"self": "@gmk2.Manager", "key": "@kds.ReturnValue"})   # the fullscreen map's own quick key closes it
@@ -4257,7 +4484,7 @@ def w_panel():
     else:
         ku.chain("entry", "bsu", "csu", "return")
     ku.chain("bsu:else", "sc")
-    ku.chain("sc", "scm", "scl", "scp", "scw", "scc", "sclc", "scmc", "sciv", "sch", "scob", "scas", "boap"); ku.chain("boap", "ofc", "return"); ku.chain("boap:else", "mfk", "b", "cl", "return"); ku.chain("b:else", "bs", "r2"); ku.chain("bs:else", "return")
+    ku.chain("sc", "scm", "scl", "scp", "scw", "scc", "sclc", "scmc", "sciv", "sch", "scob", "scmo", "scas", "boap"); ku.chain("boap", "ofc", "return"); ku.chain("boap:else", "mfk", "b", "cl", "return"); ku.chain("b:else", "bs", "r2"); ku.chain("bs:else", "return")
     # SetVisibility expects ESlateVisibility: via two branch paths (Visible / Collapsed)
     fv2 = G(); fv2.branch("b", "@entry.visible")
     fv2.chain("entry", "b")   # clothes favourites: the headings are entries of the virtual list now (kept for its callers)
@@ -4279,10 +4506,27 @@ def w_panel():
     # search + "only favourites" / "only worn" above the tiles: off on the mutation page (rows, no tiles to filter)
     lfiv = G(); lfiv.branch("b", "@entry.visible"); lfiv.get("g0", "LookFilters"); lfiv.call("v0", E_WIDGET, "SetVisibility", inp={"self": "@g0.LookFilters", "InVisibility": "Visible"})
     lfiv.get("h0", "LookFilters"); lfiv.call("c0", E_WIDGET, "SetVisibility", inp={"self": "@h0.LookFilters", "InVisibility": "Collapsed"}); lfiv.chain("entry", "b", "v0"); lfiv.chain("b:else", "c0")
-    mtv = G(); mtv.branch("b", "@entry.visible")   # the tab row of a mod page
+    # the tab row of a mod page: in the scroll area (ModTabChips) or, fixed, above it (ModTabChipsFixed) - only one of them is filled
+    mtv = G(); mtv.call("nfx", K_MATH, "Not_PreBool", inp={"A": "@entry.fixed"})
+    mtv.call("vs", K_MATH, "BooleanAND", inp={"A": "@entry.visible", "B": "@nfx.ReturnValue"}); mtv.call("vf", K_MATH, "BooleanAND", inp={"A": "@entry.visible", "B": "@entry.fixed"})
+    mtv.branch("b", "@vs.ReturnValue"); mtv.branch("bf", "@vf.ReturnValue")
     mtv.get("g0", "ModTabChips"); mtv.call("v0", E_WIDGET, "SetVisibility", inp={"self": "@g0.ModTabChips", "InVisibility": "Visible"})
     mtv.get("h0", "ModTabChips"); mtv.call("c0", E_WIDGET, "SetVisibility", inp={"self": "@h0.ModTabChips", "InVisibility": "Collapsed"})
-    mtv.chain("entry", "b", "v0"); mtv.chain("b:else", "c0")
+    mtv.get("g1", "ModTabChipsFixed"); mtv.call("v1", E_WIDGET, "SetVisibility", inp={"self": "@g1.ModTabChipsFixed", "InVisibility": "Visible"})
+    mtv.get("h1", "ModTabChipsFixed"); mtv.call("c1", E_WIDGET, "SetVisibility", inp={"self": "@h1.ModTabChipsFixed", "InVisibility": "Collapsed"})
+    mtv.chain("entry", "b", "v0", "bf", "v1"); mtv.chain("b:else", "c0", "bf"); mtv.chain("bf:else", "c1")
+    # 2026-11-26 the fixed head of a mod page: its box shows with the first widget and folds when it is cleared
+    mfc = G(); mfc.get("g", "ModFieldFixed"); mfc.call("c", U_PANELW, "ClearChildren", inp={"self": "@g.ModFieldFixed"})
+    mfc.get("gb", "ModFixedBox"); mfc.call("h", E_WIDGET, "SetVisibility", inp={"self": "@gb.ModFixedBox", "InVisibility": "Collapsed"}); mfc.chain("entry", "c", "h")
+    mfa = G(); mfa.get("g", "ModFieldFixed"); mfa.call("a", U_VBOX, "AddChildToVerticalBox", inp={"self": "@g.ModFieldFixed", "Content": "@entry.widget"})
+    mfa.get("gb", "ModFixedBox"); mfa.call("v", E_WIDGET, "SetVisibility", inp={"self": "@gb.ModFixedBox", "InVisibility": "SelfHitTestInvisible"}); mfa.chain("entry", "a", "v")
+    # the search box of a mod page: shown for a page with a Search row, the hint = that row's label (or AltUI's own "Search...")
+    mss = G(); mss.branch("b", "@entry.visible"); mss.get("ge", "ModSearch"); mss.call("sh", E_EDIT, "SetHintText", inp={"self": "@ge.ModSearch", "InText": "@entry.hint"})
+    mss.get("g0", "ModSearchRow"); mss.call("v0", E_WIDGET, "SetVisibility", inp={"self": "@g0.ModSearchRow", "InVisibility": "Visible"})
+    mss.get("h0", "ModSearchRow"); mss.call("c0", E_WIDGET, "SetVisibility", inp={"self": "@h0.ModSearchRow", "InVisibility": "Collapsed"})
+    mss.chain("entry", "sh", "b", "v0"); mss.chain("b:else", "c0")
+    msc = G(); msc.get("g", "ModSearch"); msc.call("st", E_EDIT, "SetText", inp={"self": "@g.ModSearch", "InText": ""}); msc.chain("entry", "st")
+    mst = G(); mst.get("g", "ModFieldScroll"); mst.call("s", U_SCROLL, "ScrollToStart", inp={"self": "@g.ModFieldScroll"}); mst.chain("entry", "s")
     lcv = G(); lcv.branch("b", "@entry.visible")
     lcv.get("g0", "LookSubTabsBox"); lcv.call("v0", E_WIDGET, "SetVisibility", inp={"self": "@g0.LookSubTabsBox", "InVisibility": "Visible"})
     lcv.get("h0", "LookSubTabsBox"); lcv.call("c0", E_WIDGET, "SetVisibility", inp={"self": "@h0.LookSubTabsBox", "InVisibility": "Collapsed"})
@@ -4460,7 +4704,7 @@ def w_panel():
     gov.get("gia", "OptInvAutoEquip"); gov.call("via", E_CHECK, "IsChecked", inp={"self": "@gia.OptInvAutoEquip"}); gov.link("via.ReturnValue", "return.invautoequip")
     gov.get("gmo", "OptMoveOn"); gov.call("vmo", E_CHECK, "IsChecked", inp={"self": "@gmo.OptMoveOn"}); gov.link("vmo.ReturnValue", "return.moveon")
     gov.get("gsmo", "OptSlowMoOn"); gov.call("vsmo", E_CHECK, "IsChecked", inp={"self": "@gsmo.OptSlowMoOn"}); gov.link("vsmo.ReturnValue", "return.slowmoon")
-    for k in ("FreeNoCollide", "FreeNoLimit", "NoNotices", "TvAlways", "PlayWheelZoom", "TiltPanelOff", "HandOn", "HandNoHand", "OfficeJump", "InvAutoStory", "FootIK", "FootContact", "ClothFit"):
+    for k in ("FreeNoCollide", "FreeNoLimit", "NoNotices", "TvAlways", "PlayWheelZoom", "TiltPanelOff", "HandOn", "HandNoHand", "OfficeJump", "InvAutoStory", "FootIK", "FootContact", "ClothFit", "Drawers", "Chips", "LookDamage", "DamagePersist"):
         gov.get("g" + k, "Opt" + k); gov.call("v" + k, E_CHECK, "IsChecked", inp={"self": "@g%s.Opt%s" % (k, k)}); gov.link("v%s.ReturnValue" % k, "return." + k.lower())
     gov.chain("entry", "return")
     # static texts (language): search field hint + labels
@@ -4486,9 +4730,9 @@ def w_panel():
     su.get("g12", "OptInvCatalog"); su.call("s12", E_CHECK, "SetIsChecked", inp={"self": "@g12.OptInvCatalog", "InIsChecked": "@entry.invcatalog"})
     su.get("g13", "OptInvAutoEquip"); su.call("s13", E_CHECK, "SetIsChecked", inp={"self": "@g13.OptInvAutoEquip", "InIsChecked": "@entry.invautoequip"})
     su.get("g14", "OptSlowMoOn"); su.call("s14", E_CHECK, "SetIsChecked", inp={"self": "@g14.OptSlowMoOn", "InIsChecked": "@entry.slowmoon"})
-    for k in ("FreeNoCollide", "FreeNoLimit", "NoNotices", "TvAlways", "PlayWheelZoom", "TiltPanelOff", "HandOn", "HandNoHand", "OfficeJump", "InvAutoStory", "FootIK", "FootContact", "ClothFit"):
+    for k in ("FreeNoCollide", "FreeNoLimit", "NoNotices", "TvAlways", "PlayWheelZoom", "TiltPanelOff", "HandOn", "HandNoHand", "OfficeJump", "InvAutoStory", "FootIK", "FootContact", "ClothFit", "Drawers", "Chips", "LookDamage", "DamagePersist"):
         su.get("g" + k, "Opt" + k); su.call("s" + k, E_CHECK, "SetIsChecked", inp={"self": "@g%s.Opt%s" % (k, k), "InIsChecked": "@entry." + k.lower()})
-    su.chain("entry", "s", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "sFreeNoCollide", "sFreeNoLimit", "sNoNotices", "sTvAlways", "sPlayWheelZoom", "sTiltPanelOff", "sHandOn", "sHandNoHand", "sOfficeJump", "sInvAutoStory", "sFootIK", "sFootContact", "sClothFit")
+    su.chain("entry", "s", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "sFreeNoCollide", "sFreeNoLimit", "sNoNotices", "sTvAlways", "sPlayWheelZoom", "sTiltPanelOff", "sHandOn", "sHandNoHand", "sOfficeJump", "sInvAutoStory", "sFootIK", "sFootContact", "sClothFit", "sDrawers", "sChips", "sLookDamage", "sDamagePersist")
     # keep the left side of the panel free: anchor of the background border (Minimum.X = fraction)
     la = G(); la.get("g", "Bg"); la.call("sl", "/Script/UMG.WidgetLayoutLibrary", "SlotAsCanvasSlot", inp={"Widget": "@g.Bg"})
     la.call("mk", K_MATH, "MakeVector2D", inp={"X": "@entry.fraction", "Y": "0.0"})
@@ -4721,15 +4965,20 @@ def w_panel():
     nvt.get("gh3", "NavHint"); nvt.call("vh", E_WIDGET, "SetVisibility", inp={"self": "@gh3.NavHint", "InVisibility": "Visible"})
     nvt.chain("entry", "sh", "be", "hh"); nvt.chain("be:else", "vh")
     gnm = G(); gnm.get("gm", "NavMap"); gnm.link("gm.NavMap", "return.map")
+    MAP_CHECKS = (("MapOn", "mapon"), ("MapLegend", "legend"), ("MapOneStyle", "onestyle"), ("MiniOn", "minion"), ("MiniHideFree", "hidefree"), ("MiniHidePhoto", "hidephoto"), ("MiniHideRag", "hiderag"))
+    # the three "hide in ..." rows: enabled and full opacity with a minimap, else disabled and dimmed
+    mme = G(); mme_tail = ["entry"]
+    for k in ("Free", "Photo", "Rag"): converted_only(mme, "r%s_" % k, "RowMiniHide" + k, None, mme_tail)
+    chain_converted(mme, mme_tail)
     smo = G(); tl = ["entry"]   # Options > Map: checks, slider positions (0..1) and their value texts
-    for k, pin in (("MapOn", "mapon"), ("MapLegend", "legend"), ("MapOneStyle", "onestyle"), ("MiniOn", "minion")):
+    for k, pin in MAP_CHECKS:
         smo.get("g" + k, "Opt" + k); smo.call("c" + k, E_CHECK, "SetIsChecked", inp={"self": "@g%s.Opt%s" % (k, k), "InIsChecked": "@entry.%s" % pin}); tl.append("c" + k)
     for k, _ in MAP_SLIDERS:
         smo.get("gs" + k, "Sld" + k); smo.call("s" + k, E_SLIDER, "SetValue", inp={"self": "@gs%s.Sld%s" % (k, k), "InValue": "@entry.%s" % k.lower()})
         smo.get("gv" + k, "Val" + k); smo.call("t" + k, E_TEXT, "SetText", inp={"self": "@gv%s.Val%s" % (k, k), "InText": "@entry.%s text" % k.lower()}); tl += ["s" + k, "t" + k]
     smo.chain(*tl)
     gmo = G()
-    for k, pin in (("MapOn", "mapon"), ("MapLegend", "legend"), ("MapOneStyle", "onestyle"), ("MiniOn", "minion")):
+    for k, pin in MAP_CHECKS:
         gmo.get("g" + k, "Opt" + k); gmo.call("c" + k, E_CHECK, "IsChecked", inp={"self": "@g%s.Opt%s" % (k, k)}); gmo.link("c%s.ReturnValue" % k, "return." + pin)
     for k, _ in MAP_SLIDERS:
         gmo.get("gs" + k, "Sld" + k); gmo.call("v" + k, E_SLIDER, "GetValue", inp={"self": "@gs%s.Sld%s" % (k, k)}); gmo.link("v%s.ReturnValue" % k, "return." + k.lower())
@@ -4739,6 +4988,10 @@ def w_panel():
         msh.call("v" + wn, E_WIDGET, "SetVisibility", inp={"self": "@g%s.%s" % (wn, wn), "InVisibility": "Visible" if wn == "NavMap" else "SelfHitTestInvisible"})
         msh.call("c" + wn, E_WIDGET, "SetVisibility", inp={"self": "@g%s.%s" % (wn, wn), "InVisibility": "Collapsed"})
     msh.chain("entry", "bMapHead", "vMapHead", "bNavMap", "vNavMap", "bMapLegend", "vMapLegend"); msh.chain("bMapHead:else", "cMapHead", "bNavMap"); msh.chain("bNavMap:else", "cNavMap", "bMapLegend"); msh.chain("bMapLegend:else", "cMapLegend")
+    # the map off: the button to switch it on in the middle of the map area (2026-12-02), else hidden
+    msh.get("gob", "MapOffBox"); msh.call("hob", E_WIDGET, "SetVisibility", inp={"self": "@gob.MapOffBox", "InVisibility": "Collapsed"})
+    msh.get("gob2", "MapOffBox"); msh.call("vob", E_WIDGET, "SetVisibility", inp={"self": "@gob2.MapOffBox", "InVisibility": "SelfHitTestInvisible"})
+    msh.chain("vMapLegend", "hob"); msh.chain("cMapLegend", "vob")
     # Navigation: the flight speed slider (Show / Poll Fly Speed)
     sfs = G(); sfs.get("g", "SldFlySpeed"); sfs.call("s", E_SLIDER, "SetValue", inp={"self": "@g.SldFlySpeed", "InValue": "@entry.value"})
     sfs.get("gv", "ValFlySpeed"); sfs.call("st", E_TEXT, "SetText", inp={"self": "@gv.ValFlySpeed", "InText": "@entry.text"}); sfs.chain("entry", "s", "st")
@@ -4901,13 +5154,16 @@ def w_panel():
              fn("Kodex Scroll Top", graph=ks),
              clear("Clear Tv Links", "TvLinks"), add("Add Tv Link", "TvLinks", U_HBOX, "AddChildToHorizontalBox"),
              clear("Clear Tv List", "TvList"), add("Add Tv Row", "TvList", U_VBOX, "AddChildToVerticalBox"),
+             clear("Clear Tv Cats", "TvCats"), add("Add Tv Cat", "TvCats", U_VBOX, "AddChildToVerticalBox"),
+             clear("Clear Tv Controls", "TvControls"), add("Add Tv Control", "TvControls", U_HBOX, "AddChildToHorizontalBox"),
              fn("Set Tv Text", [param("status", "text"), param("hint", "text")], graph=tvt),
              clear("Clear Nav List", "NavList"), add("Add Nav Row", "NavList", U_VBOX, "AddChildToVerticalBox"),
              fn("Set Nav Hint", [param("hint", "text")], graph=nvt),
              clear("Clear Nav Links", "NavLinks"), add("Add Nav Link", "NavLinks", U_HBOX, "AddChildToHorizontalBox"),
              *map_full_fns(clear), fn("Set Map Shown", [param("shown", "bool")], graph=msh),
-             fn("Set Map Options", [param("mapon", "bool"), param("legend", "bool"), param("onestyle", "bool"), param("minion", "bool")] + [p for k, _ in MAP_SLIDERS for p in (param(k.lower(), "float"), param(k.lower() + " text", "text"))], graph=smo),
-             fn("Get Map Options", outputs=[param("mapon", "bool"), param("legend", "bool"), param("onestyle", "bool"), param("minion", "bool")] + [param(k.lower(), "float") for k, _ in MAP_SLIDERS], graph=gmo, pure=True),
+             clear("Clear Map Enable", "MapEnableBtn"), add("Add Map Enable", "MapEnableBtn", U_HBOX, "AddChildToHorizontalBox"),
+             fn("Set Mini Mode Opts Enabled", [param("enabled", "bool")], graph=mme), fn("Set Map Options", [param("mapon", "bool"), param("legend", "bool"), param("onestyle", "bool"), param("minion", "bool"), param("hidefree", "bool"), param("hidephoto", "bool"), param("hiderag", "bool")] + [p for k, _ in MAP_SLIDERS for p in (param(k.lower(), "float"), param(k.lower() + " text", "text"))], graph=smo),
+             fn("Get Map Options", outputs=[param("mapon", "bool"), param("legend", "bool"), param("onestyle", "bool"), param("minion", "bool"), param("hidefree", "bool"), param("hidephoto", "bool"), param("hiderag", "bool")] + [param(k.lower(), "float") for k, _ in MAP_SLIDERS], graph=gmo, pure=True),
              clear("Clear MiniCorner Chips", "MiniCornerChips"), add("Add MiniCorner Chip", "MiniCornerChips", U_WRAP, "AddChildToWrapBox"),
              clear("Clear MiniShape Chips", "MiniShapeChips"), add("Add MiniShape Chip", "MiniShapeChips", U_WRAP, "AddChildToWrapBox"), fn("Get Nav Map", outputs=[param("map", "object:" + W_NAVMAP)], graph=gnm, pure=True),
              fn("Set Fly Speed", [param("value", "float"), param("text", "text")], graph=sfs), fn("Get Fly Speed", outputs=[param("value", "float")], graph=gfs, pure=True),
@@ -4962,7 +5218,11 @@ def w_panel():
              clear("Clear Mod Entries", "ModEntries"), add("Add Mod Entry", "ModEntries", U_VBOX, "AddChildToVerticalBox"),
              clear("Clear Mod Fields", "ModFieldList"), add("Add Mod Field Widget", "ModFieldList", U_VBOX, "AddChildToVerticalBox"), set_mod_hint(),
              clear("Clear Mod Pre", "ModFieldPre"), add("Add Mod Pre Widget", "ModFieldPre", U_VBOX, "AddChildToVerticalBox"),
-             clear("Clear Mod Tab Chips", "ModTabChips"), add("Add Mod Tab Chip", "ModTabChips", U_WRAP, "AddChildToWrapBox"), fn("Set Mod Tabs Visible", [param("visible", "bool")], graph=mtv),
+             clear("Clear Mod Tab Chips", "ModTabChips"), add("Add Mod Tab Chip", "ModTabChips", U_WRAP, "AddChildToWrapBox"), fn("Set Mod Tabs Visible", [param("visible", "bool"), param("fixed", "bool")], graph=mtv),
+             fn("Clear Mod Fixed", graph=mfc), fn("Add Mod Fixed Widget", [param("widget", "object:" + E_WIDGET)], graph=mfa),
+             clear("Clear Mod Tab Chips Fixed", "ModTabChipsFixed"), add("Add Mod Tab Chip Fixed", "ModTabChipsFixed", U_WRAP, "AddChildToWrapBox"),
+             fn("Set Mod Search", [param("visible", "bool"), param("hint", "text")], graph=mss), fn("Clear Mod Search", graph=msc), fn("Mod Scroll Top", graph=mst),
+             clear("Clear Mod Search Links", "ModSearchLinks"), add("Add Mod Search Link", "ModSearchLinks", U_HBOX, "AddChildToHorizontalBox"), set_hint_fn("Set Mod No Hits", "ModNoHits"),
              clear("Clear Body Preset Tiles", "BodyPresetTiles"), add("Add Body Preset Tile", "BodyPresetTiles", U_WRAP, "AddChildToWrapBox"),
              set_presets_shown("Set Body Presets Shown", "BodyPresetBar", "BodyPresetBox"),
              clear("Clear Body Preset Links", "BodyPresetLinks"), add("Add Body Preset Link", "BodyPresetLinks", U_HBOX, "AddChildToHorizontalBox"), set_hint_fn("Set Body Preset Label", "BodyPresetLabel"),
@@ -4990,8 +5250,8 @@ def w_panel():
              fn("Get Pose Search", outputs=[param("text", "text")], graph=gps, pure=True), fn("Clear Pose Search", graph=cps), fn("Clear Hair Search", graph=chs),
              fn("Get Look Only Fav", outputs=[param("yes", "bool")], graph=glf, pure=True), *obj_load_fns(), fn("Set Look Only Fav", [param("yes", "bool")], graph=slf),
              fn("Get Look Only Worn", outputs=[param("yes", "bool")], graph=glw, pure=True), fn("Set Look Only Worn", [param("yes", "bool")], graph=slw),
-             fn("Get Option Values", outputs=[param(k.lower(), "float") for k, _ in OPTION_ROWS] + [param("unlimited", "bool"), param("pan", "bool"), param("nude", "bool"), param("merge", "bool"), param("mergemods", "bool"), param("chipsearch", "bool"), param("tipnoprefix", "bool"), param("tipnoids", "bool"), param("camright", "bool"), param("kodexall", "bool"), param("moveon", "bool"), param("invcatalog", "bool"), param("invautoequip", "bool"), param("slowmoon", "bool"), param("freenocollide", "bool"), param("freenolimit", "bool"), param("nonotices", "bool"), param("tvalways", "bool"), param("playwheelzoom", "bool"), param("tiltpaneloff", "bool"), param("handon", "bool"), param("handnohand", "bool"), param("officejump", "bool"), param("invautostory", "bool"), param("footik", "bool"), param("footcontact", "bool"), param("clothfit", "bool")], graph=gov),
-             fn("Set Option Checks", [param("unlimited", "bool"), param("pan", "bool"), param("nude", "bool"), param("merge", "bool"), param("mergemods", "bool"), param("chipsearch", "bool"), param("tipnoprefix", "bool"), param("tipnoids", "bool"), param("camright", "bool"), param("kodexall", "bool"), param("moveon", "bool"), param("invcatalog", "bool"), param("invautoequip", "bool"), param("slowmoon", "bool"), param("freenocollide", "bool"), param("freenolimit", "bool"), param("nonotices", "bool"), param("tvalways", "bool"), param("playwheelzoom", "bool"), param("tiltpaneloff", "bool"), param("handon", "bool"), param("handnohand", "bool"), param("officejump", "bool"), param("invautostory", "bool"), param("footik", "bool"), param("footcontact", "bool"), param("clothfit", "bool")], graph=su), fn("Set Left Free", [param("fraction", "float")], graph=la), fn("Set Cam Mode", [param("on", "bool")], graph=scm), fn("Set Palette Lock", [param("on", "bool")], graph=spl),
+             fn("Get Option Values", outputs=[param(k.lower(), "float") for k, _ in OPTION_ROWS] + [param("unlimited", "bool"), param("pan", "bool"), param("nude", "bool"), param("merge", "bool"), param("mergemods", "bool"), param("chipsearch", "bool"), param("tipnoprefix", "bool"), param("tipnoids", "bool"), param("camright", "bool"), param("kodexall", "bool"), param("moveon", "bool"), param("invcatalog", "bool"), param("invautoequip", "bool"), param("slowmoon", "bool"), param("freenocollide", "bool"), param("freenolimit", "bool"), param("nonotices", "bool"), param("tvalways", "bool"), param("playwheelzoom", "bool"), param("tiltpaneloff", "bool"), param("handon", "bool"), param("handnohand", "bool"), param("officejump", "bool"), param("invautostory", "bool"), param("footik", "bool"), param("footcontact", "bool"), param("clothfit", "bool"), param("drawers", "bool"), param("chips", "bool"), param("lookdamage", "bool"), param("damagepersist", "bool")], graph=gov),
+             fn("Set Option Checks", [param("unlimited", "bool"), param("pan", "bool"), param("nude", "bool"), param("merge", "bool"), param("mergemods", "bool"), param("chipsearch", "bool"), param("tipnoprefix", "bool"), param("tipnoids", "bool"), param("camright", "bool"), param("kodexall", "bool"), param("moveon", "bool"), param("invcatalog", "bool"), param("invautoequip", "bool"), param("slowmoon", "bool"), param("freenocollide", "bool"), param("freenolimit", "bool"), param("nonotices", "bool"), param("tvalways", "bool"), param("playwheelzoom", "bool"), param("tiltpaneloff", "bool"), param("handon", "bool"), param("handnohand", "bool"), param("officejump", "bool"), param("invautostory", "bool"), param("footik", "bool"), param("footcontact", "bool"), param("clothfit", "bool"), param("drawers", "bool"), param("chips", "bool"), param("lookdamage", "bool"), param("damagepersist", "bool")], graph=su), fn("Set Left Free", [param("fraction", "float")], graph=la), fn("Set Cam Mode", [param("on", "bool")], graph=scm), fn("Set Palette Lock", [param("on", "bool")], graph=spl),
              clear("Clear Layout Chips", "LayoutChips"), add("Add Layout Chip", "LayoutChips", U_WRAP, "AddChildToWrapBox"),
              clear("Clear Unowned Chips", "UnownedChips"), add("Add Unowned Chip", "UnownedChips", U_WRAP, "AddChildToWrapBox"),
              clear("Clear Conflict Rows", "ConflictRows"), add("Add Conflict Row", "ConflictRows", U_VBOX, "AddChildToVerticalBox"),
@@ -5006,6 +5266,7 @@ def w_panel():
              clear("Clear Key Chips", "KeyChips"), add("Add Key Chip", "KeyChips", U_WRAP, "AddChildToWrapBox"),
              fn("Set Strings", [param(p, "text") for p, _ in PANEL_TEXTS], graph=sst), fn("Init Buttons", graph=ib), fn("Update Light Menu", [param("on", "bool"), param("color", S_LINCOLOR), param("power", "float"), param("open", "bool")], graph=ulm), fn("Get Light Slider", outputs=[param("value", "float")], graph=glsv, pure=True),
              clear("Clear Status", "StatusLinks"), add("Add Status", "StatusLinks", U_HBOX, "AddChildToHorizontalBox"),
+             clear("Clear Status Left", "StatusLeft"), add("Add Status Left", "StatusLeft", U_HBOX, "AddChildToHorizontalBox"),
              clear("Clear Status Right", "StatusRight"), add("Add Status Right", "StatusRight", U_HBOX, "AddChildToHorizontalBox"),
              fn("Set Option Values", [param(k.lower(), "float") for k, _ in OPTION_ROWS] + [param(k.lower() + " text", "text") for k, _ in OPTION_ROWS], graph=sov),
              fn("Set Scroll Mult", [param("mult", "float")], graph=sm), *scroll_keep_fns(),
@@ -5022,9 +5283,10 @@ def w_panel():
              vis_fn("Set Mat Pick Visible", "MatPickBar"), set_hint_fn("Set Mat Pick Title", "MatPickTitle"),
              clear("Clear Mat Pick Chips", "MatPickChips"), add("Add Mat Pick Chip", "MatPickChips", U_WRAP, "AddChildToWrapBox"),
              clear("Clear Mat Pick Links", "MatPickLinks"), add("Add Mat Pick Link", "MatPickLinks", U_HBOX, "AddChildToHorizontalBox"),
+             clear("Clear Mat Pick Sheer", "MatPickSheer"), add("Add Mat Pick Sheer", "MatPickSheer", U_VBOX, "AddChildToVerticalBox"),
              fn("Get Search", outputs=[param("text", "text")], graph=gs, pure=True),
              fn("Get Chip Search", outputs=[param("text", "text")], graph=gcse, pure=True), fn("Clear Chip Search", graph=ccse),
-             fn("Set Chip Search Visible", [param("visible", "bool")], graph=csv_),
+             fn("Set Chip Search Visible", [param("visible", "bool")], graph=csv_), fn("Set Drawer Bar Visible", [param("visible", "bool")], graph=dbv), fn("Set SubTabs Visible", [param("visible", "bool")], graph=stv), fn("Set Chip Opts Enabled", [param("enabled", "bool")], graph=coe),
              fn("Get Look Chip Search", outputs=[param("text", "text")], graph=glcs, pure=True), fn("Clear Look Chip Search", graph=clcs),
              fn("Set Look Chip Search Visible", [param("visible", "bool")], graph=lcsv),
              fn("Set Manage Chips Visible", [param("chips", "bool"), param("search", "bool")], graph=mcv), fn("Clear Manage Chip Search", graph=cmcs),
@@ -5324,5 +5586,5 @@ assets = [w_shot_frame(), w_play_height(), w_quick_row(), w_quick_sector(), w_qu
           w_look_button(W_BODYPRESETBTN, "On Body Preset Clicked", "On Body Preset Context", "Set Body Preset Name", "Btn_SaveBodyPreset", (104, 164), (88, 88)),
           w_look_button(W_KODEXTILE, "Kodex Tile Clicked", "Kodex Tile Clicked", "Kodex Noop Rename", "Btn_SaveLook", (136, 236), (120, 180)),
           w_look_button(W_RAGTILE, "Rag Kind Clicked", "Rag Kind Clicked", "Kodex Noop Rename", "Btn_SaveLook", (104, 196), (88, 132), scale_fn="Rag Scale", links=True),
-          w_look_button(W_ENEMYTILE, "Enemy Kind Clicked", "Enemy Kind Clicked", "Kodex Noop Rename", "Btn_SaveLook", (104, 196), (88, 132), scale_fn="Rag Scale", links=True), w_text_button(), w_map_slot(), w_link_row(), w_nav_row(), w_rag_card(), w_usage_row(), w_usage_card(), w_rag_poses(), w_name_row(), w_conflict_row(), w_fol_row(), w_kodex_lock_row(), w_manual_section(), w_hair_swatch(), w_mod_field(), w_mod_section(), w_face_row(), w_round_button(), w_menu_row(), w_menu_slider(), w_menu_rand_row(), w_menu_amount(), w_context_menu(), w_color_swatch(), w_hex_bar(), w_version_warning(), w_nav_map(), w_mini_map(), w_map_leg_item(), w_panel()]
+          w_look_button(W_ENEMYTILE, "Enemy Kind Clicked", "Enemy Kind Clicked", "Kodex Noop Rename", "Btn_SaveLook", (104, 196), (88, 132), scale_fn="Rag Scale", links=True), w_text_button(), w_map_slot(), w_link_row(), w_nav_row(), w_rag_card(), w_usage_row(), w_usage_card(), w_rag_poses(), w_name_row(), w_conflict_row(), w_fol_row(), w_kodex_lock_row(), w_manual_section(), w_hair_swatch(), w_mod_field(), w_mod_section(), w_face_row(), w_round_button(), w_menu_row(), w_menu_slider(), w_sheer_row(), w_link_slider(), w_menu_rand_row(), w_menu_amount(), w_context_menu(), w_color_swatch(), w_hex_bar(), w_version_warning(), w_nav_map(), w_mini_map(), w_map_leg_item(), w_panel()]
 write(os.path.join(os.path.dirname(__file__), "..", "40_widgets.json"), assets)

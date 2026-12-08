@@ -68,7 +68,7 @@ class Snapshot(unittest.TestCase):
     def test_collect_then_skip_kept_take_off(self):
         g = mgr_graph("Apply Snapshot"); b = by_id(g)
         self.assertEqual(b["ck"]["function"], "Collect Kept"); self.assertEqual(b["ck"]["in"]["keep"], "@entry.keep")
-        self.assertTrue(any(c[i:i + 3] == ["rs", "ck", "sn"] for c in g["exec"] for i in range(len(c))))
+        self.assertTrue(any(c[i:i + 2] == ["ck", "sn"] for c in g["exec"] for i in range(len(c))))
         self.assertEqual(b["kk"]["in"]["TargetArray"], "@gko.KeptOn"); self.assertIn(["b1:else", "bkk"], g["exec"]); self.assertIn(["bkk:else", "to"], g["exec"])
 
     def test_blocked_pieces_go_to_the_notice(self):

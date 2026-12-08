@@ -1,0 +1,409 @@
+{
+ "assets": [
+  {
+   "type": "blueprint",
+   "path": "/Game/Mod/AltUIMod_Test/BP_AltUITestVehicle",
+   "mode": "create",
+   "parent": "/Script/Engine.Actor",
+   "interfaces": [
+    "/Game/Mod/AltUI/BPI_AltUIVehicle"
+   ],
+   "variables": [
+    {
+     "name": "Pilot",
+     "type": "object:/Script/Engine.Character"
+    },
+    {
+     "name": "State",
+     "type": "int"
+    }
+   ],
+   "functions": [
+    {
+     "name": "AltUI Vehicle Summon",
+     "graph": {
+      "nodes": [
+       {
+        "id": "sp",
+        "kind": "set",
+        "var": "Pilot",
+        "in": {
+         "Pilot": "@entry.Pilot"
+        }
+       },
+       {
+        "id": "atme",
+        "kind": "self"
+       },
+       {
+        "id": "at",
+        "kind": "call",
+        "class": "/Script/Engine.Actor",
+        "function": "K2_AttachToActor",
+        "in": {
+         "self": "@entry.Pilot",
+         "ParentActor": "@atme.self",
+         "SocketName": "None",
+         "LocationRule": "SnapToTarget",
+         "RotationRule": "KeepWorld",
+         "ScaleRule": "KeepWorld",
+         "bWeldSimulatedBodies": "false"
+        }
+       },
+       {
+        "id": "st",
+        "kind": "set",
+        "var": "State",
+        "in": {
+         "State": "1"
+        }
+       },
+       {
+        "id": "ok",
+        "kind": "return_new",
+        "in": {
+         "Accepted": "true"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "sp",
+        "at",
+        "st",
+        "ok"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "AltUI Vehicle State",
+     "graph": {
+      "nodes": [
+       {
+        "id": "gs",
+        "kind": "get",
+        "var": "State"
+       }
+      ],
+      "links": [
+       [
+        "gs.State",
+        "return.State"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "return"
+       ]
+      ]
+     }
+    }
+   ],
+   "event_graph": {
+    "nodes": [
+     {
+      "id": "fo",
+      "kind": "event",
+      "class": "/Game/Mod/AltUI/BPI_AltUIVehicle",
+      "name": "AltUI Vehicle Follow"
+     },
+     {
+      "id": "tl",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_GetActorLocation",
+      "in": {
+       "self": "@fo.Target"
+      }
+     },
+     {
+      "id": "tr",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_GetActorRotation",
+      "in": {
+       "self": "@fo.Target"
+      }
+     },
+     {
+      "id": "ro",
+      "kind": "call",
+      "class": "/Script/Engine.KismetMathLibrary",
+      "function": "GreaterGreater_VectorRotator",
+      "in": {
+       "A": "@fo.Offset",
+       "B": "@tr.ReturnValue"
+      }
+     },
+     {
+      "id": "to",
+      "kind": "call",
+      "class": "/Script/Engine.KismetMathLibrary",
+      "function": "Add_VectorVector",
+      "in": {
+       "A": "@tl.ReturnValue",
+       "B": "@ro.ReturnValue"
+      }
+     },
+     {
+      "id": "fme",
+      "kind": "self"
+     },
+     {
+      "id": "mv",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_SetActorLocation",
+      "in": {
+       "self": "@fme.self",
+       "NewLocation": "@to.ReturnValue",
+       "bSweep": "false",
+       "bTeleport": "true"
+      }
+     },
+     {
+      "id": "di",
+      "kind": "event",
+      "class": "/Game/Mod/AltUI/BPI_AltUIVehicle",
+      "name": "AltUI Vehicle Disembark"
+     },
+     {
+      "id": "ddp",
+      "kind": "get",
+      "var": "Pilot"
+     },
+     {
+      "id": "dd",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_DetachFromActor",
+      "in": {
+       "self": "@ddp.Pilot",
+       "LocationRule": "KeepWorld",
+       "RotationRule": "KeepWorld",
+       "ScaleRule": "KeepWorld"
+      }
+     },
+     {
+      "id": "ddme",
+      "kind": "self"
+     },
+     {
+      "id": "ddl",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_GetActorLocation",
+      "in": {
+       "self": "@ddme.self"
+      }
+     },
+     {
+      "id": "ddr",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "GetActorRightVector",
+      "in": {
+       "self": "@ddme.self"
+      }
+     },
+     {
+      "id": "ddo",
+      "kind": "call",
+      "class": "/Script/Engine.KismetMathLibrary",
+      "function": "Multiply_VectorFloat",
+      "in": {
+       "A": "@ddr.ReturnValue",
+       "B": "200.0"
+      }
+     },
+     {
+      "id": "ddt",
+      "kind": "call",
+      "class": "/Script/Engine.KismetMathLibrary",
+      "function": "Add_VectorVector",
+      "in": {
+       "A": "@ddl.ReturnValue",
+       "B": "@ddo.ReturnValue"
+      }
+     },
+     {
+      "id": "dds",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_SetActorLocation",
+      "in": {
+       "self": "@ddp.Pilot",
+       "NewLocation": "@ddt.ReturnValue",
+       "bSweep": "false",
+       "bTeleport": "true"
+      }
+     },
+     {
+      "id": "dst",
+      "kind": "set",
+      "var": "State",
+      "in": {
+       "State": "3"
+      }
+     },
+     {
+      "id": "bo",
+      "kind": "event",
+      "class": "/Game/Mod/AltUI/BPI_AltUIVehicle",
+      "name": "AltUI Vehicle Board"
+     },
+     {
+      "id": "bgp",
+      "kind": "get",
+      "var": "Pilot"
+     },
+     {
+      "id": "bame",
+      "kind": "self"
+     },
+     {
+      "id": "ba",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_AttachToActor",
+      "in": {
+       "self": "@bgp.Pilot",
+       "ParentActor": "@bame.self",
+       "SocketName": "None",
+       "LocationRule": "SnapToTarget",
+       "RotationRule": "KeepWorld",
+       "ScaleRule": "KeepWorld",
+       "bWeldSimulatedBodies": "false"
+      }
+     },
+     {
+      "id": "bst",
+      "kind": "set",
+      "var": "State",
+      "in": {
+       "State": "1"
+      }
+     },
+     {
+      "id": "dm",
+      "kind": "event",
+      "class": "/Game/Mod/AltUI/BPI_AltUIVehicle",
+      "name": "AltUI Vehicle Dismiss"
+     },
+     {
+      "id": "mqp",
+      "kind": "get",
+      "var": "Pilot"
+     },
+     {
+      "id": "mq",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_DetachFromActor",
+      "in": {
+       "self": "@mqp.Pilot",
+       "LocationRule": "KeepWorld",
+       "RotationRule": "KeepWorld",
+       "ScaleRule": "KeepWorld"
+      }
+     },
+     {
+      "id": "mqme",
+      "kind": "self"
+     },
+     {
+      "id": "mql",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_GetActorLocation",
+      "in": {
+       "self": "@mqme.self"
+      }
+     },
+     {
+      "id": "mqr",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "GetActorRightVector",
+      "in": {
+       "self": "@mqme.self"
+      }
+     },
+     {
+      "id": "mqo",
+      "kind": "call",
+      "class": "/Script/Engine.KismetMathLibrary",
+      "function": "Multiply_VectorFloat",
+      "in": {
+       "A": "@mqr.ReturnValue",
+       "B": "200.0"
+      }
+     },
+     {
+      "id": "mqt",
+      "kind": "call",
+      "class": "/Script/Engine.KismetMathLibrary",
+      "function": "Add_VectorVector",
+      "in": {
+       "A": "@mql.ReturnValue",
+       "B": "@mqo.ReturnValue"
+      }
+     },
+     {
+      "id": "mqs",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_SetActorLocation",
+      "in": {
+       "self": "@mqp.Pilot",
+       "NewLocation": "@mqt.ReturnValue",
+       "bSweep": "false",
+       "bTeleport": "true"
+      }
+     },
+     {
+      "id": "dme",
+      "kind": "self"
+     },
+     {
+      "id": "dmx",
+      "kind": "call",
+      "class": "/Script/Engine.Actor",
+      "function": "K2_DestroyActor",
+      "in": {
+       "self": "@dme.self"
+      }
+     }
+    ],
+    "links": [],
+    "exec": [
+     [
+      "fo",
+      "mv"
+     ],
+     [
+      "di",
+      "dd",
+      "dds",
+      "dst"
+     ],
+     [
+      "bo",
+      "ba",
+      "bst"
+     ],
+     [
+      "dm",
+      "mq",
+      "mqs",
+      "dmx"
+     ]
+    ]
+   }
+  }
+ ]
+}

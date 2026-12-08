@@ -453,6 +453,14 @@
      "type": "struct:/Script/CoreUObject.Vector"
     },
     {
+     "name": "RingBone",
+     "type": "name"
+    },
+    {
+     "name": "RingAxisLocal",
+     "type": "struct:/Script/CoreUObject.Vector"
+    },
+    {
      "name": "TurnFar",
      "type": "struct:/Script/CoreUObject.Vector"
     },
@@ -19208,6 +19216,294 @@
         "ap"
        ]
       ]
+     }
+    },
+    {
+     "name": "Ring Begin",
+     "inputs": [
+      {
+       "name": "bone",
+       "type": "name"
+      }
+     ],
+     "outputs": [
+      {
+       "name": "ok",
+       "type": "bool"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gb",
+        "kind": "get",
+        "var": "Body"
+       },
+       {
+        "id": "wl",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "GetSocketLocation",
+        "in": {
+         "self": "@gb.Body",
+         "InSocketName": "@entry.bone"
+        }
+       },
+       {
+        "id": "bt",
+        "kind": "call_self",
+        "function": "Begin Turn",
+        "in": {
+         "bone": "@entry.bone",
+         "point": "@wl.ReturnValue"
+        }
+       },
+       {
+        "id": "sb",
+        "kind": "set",
+        "var": "RingBone",
+        "in": {
+         "RingBone": "@entry.bone"
+        }
+       },
+       {
+        "id": "gal",
+        "kind": "get",
+        "var": "TurnAxisLocal"
+       },
+       {
+        "id": "sa",
+        "kind": "set",
+        "var": "RingAxisLocal",
+        "in": {
+         "RingAxisLocal": "@gal.TurnAxisLocal"
+        }
+       }
+      ],
+      "links": [
+       [
+        "bt.ok",
+        "return.ok"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "bt",
+        "sb",
+        "sa",
+        "return"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Ring Frame",
+     "outputs": [
+      {
+       "name": "center",
+       "type": "struct:/Script/CoreUObject.Vector"
+      },
+      {
+       "name": "long",
+       "type": "struct:/Script/CoreUObject.Vector"
+      },
+      {
+       "name": "side",
+       "type": "struct:/Script/CoreUObject.Vector"
+      },
+      {
+       "name": "front",
+       "type": "struct:/Script/CoreUObject.Vector"
+      }
+     ],
+     "pure": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "gb",
+        "kind": "get",
+        "var": "Body"
+       },
+       {
+        "id": "gbn",
+        "kind": "get",
+        "var": "RingBone"
+       },
+       {
+        "id": "wr",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "GetSocketRotation",
+        "in": {
+         "self": "@gb.Body",
+         "InSocketName": "@gbn.RingBone"
+        }
+       },
+       {
+        "id": "wl",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "GetSocketLocation",
+        "in": {
+         "self": "@gb.Body",
+         "InSocketName": "@gbn.RingBone"
+        }
+       },
+       {
+        "id": "gal",
+        "kind": "get",
+        "var": "RingAxisLocal"
+       },
+       {
+        "id": "ln",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "VSize",
+        "in": {
+         "A": "@gal.RingAxisLocal"
+        }
+       },
+       {
+        "id": "ok",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Greater_FloatFloat",
+        "in": {
+         "A": "@ln.ReturnValue",
+         "B": "0.5"
+        }
+       },
+       {
+        "id": "al",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectVector",
+        "in": {
+         "A": "@gal.RingAxisLocal",
+         "B": "(X=1,Y=0,Z=0)",
+         "bPickA": "@ok.ReturnValue"
+        }
+       },
+       {
+        "id": "ba",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BreakVector",
+        "in": {
+         "InVec": "@al.ReturnValue"
+        }
+       },
+       {
+        "id": "ax",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Abs",
+        "in": {
+         "A": "@ba.X"
+        }
+       },
+       {
+        "id": "nx",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Less_FloatFloat",
+        "in": {
+         "A": "@ax.ReturnValue",
+         "B": "0.9"
+        }
+       },
+       {
+        "id": "ref",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectVector",
+        "in": {
+         "A": "(X=1,Y=0,Z=0)",
+         "B": "(X=0,Y=1,Z=0)",
+         "bPickA": "@nx.ReturnValue"
+        }
+       },
+       {
+        "id": "cs",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Cross_VectorVector",
+        "in": {
+         "A": "@al.ReturnValue",
+         "B": "@ref.ReturnValue"
+        }
+       },
+       {
+        "id": "sd",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Normal",
+        "in": {
+         "A": "@cs.ReturnValue",
+         "Tolerance": "0.0001"
+        }
+       },
+       {
+        "id": "fr",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Cross_VectorVector",
+        "in": {
+         "A": "@al.ReturnValue",
+         "B": "@sd.ReturnValue"
+        }
+       },
+       {
+        "id": "wlong",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterGreater_VectorRotator",
+        "in": {
+         "A": "@al.ReturnValue",
+         "B": "@wr.ReturnValue"
+        }
+       },
+       {
+        "id": "wside",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterGreater_VectorRotator",
+        "in": {
+         "A": "@sd.ReturnValue",
+         "B": "@wr.ReturnValue"
+        }
+       },
+       {
+        "id": "wfront",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterGreater_VectorRotator",
+        "in": {
+         "A": "@fr.ReturnValue",
+         "B": "@wr.ReturnValue"
+        }
+       }
+      ],
+      "links": [
+       [
+        "wlong.ReturnValue",
+        "return.long"
+       ],
+       [
+        "wside.ReturnValue",
+        "return.side"
+       ],
+       [
+        "wfront.ReturnValue",
+        "return.front"
+       ],
+       [
+        "wl.ReturnValue",
+        "return.center"
+       ]
+      ],
+      "exec": []
      }
     },
     {

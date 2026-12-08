@@ -68,20 +68,25 @@ KIND_COL = {K_FOL: COL_FOL, K_NPC: COL_NPC, K_ZOMBIE: COL_ENEMY, K_HOSTILE: COL_
 KIND_TEX = {K_FOL: T_DOT, K_NPC: T_DOT, K_ZOMBIE: T_DOT, K_HOSTILE: T_RING, K_DEAD: T_DEAD, K_BED: T_BED, K_VEND: T_VEND}
 
 # menu actions (name, manager function): the links above the map
-ACTIONS = [("MapUp", "Map Up"), ("MapDown", "Map Down"), ("MapOutside", "Map Outside"), ("MapCenter", "Map Center"), ("MapFull", "Map Full Toggle"),
+ACTIONS = [("MapEnable", "Map Enable"), ("MapUp", "Map Up"), ("MapDown", "Map Down"), ("MapOutside", "Map Outside"), ("MapCenter", "Map Center"), ("MapFull", "Map Full Toggle"),
            ("MapRecord", "Map Record Toggle"), ("MapStyle", "Map Style Next"), ("MapGo", "Map Teleport"), ("MapRetake", "Map Retake")]
 
 # persisted (gen_manager SETTINGS / SG_AltUI): MapNoRecord (default false = recording on), MapStyle
-# MapOff: the whole map off (no recording, nothing drawn, no minimap) - default on; the minimap's settings (defaults in the class: an
+# MapOn: the whole map on (off: no recording, nothing drawn, no minimap) - default off since 2026-12-02 (its pictures need extra video
+# memory; a user with little of it saw blurry textures): a new key, so a settings file that still has MapOff (3.1.0) starts with the
+# map off as well; the Navigation tab offers a button to switch it on (Map Enable). The minimap's settings (defaults in the class: an
 # older AltUI_Settings.sav lacks them and keeps these)
-_PERSIST = [("MapNoRecord", "bool", None), ("MapStyle", "int", None), ("MapOff", "bool", None), ("MiniOn", "bool", None), ("MiniCorner", "int", str(MINI_CORNER)),
+_PERSIST = [("MapNoRecord", "bool", None), ("MapStyle", "int", None), ("MapOn", "bool", None), ("MiniOn", "bool", None), ("MiniCorner", "int", str(MINI_CORNER)),
             ("MiniSize", "float", str(MINI_SIZE)), ("MiniMargin", "float", str(MINI_MARGIN)), ("MiniZoom", "float", str(MINI_ZOOM))]
 _PERSIST += [("MapNoLegend", "bool", None), ("MiniRound", "bool", None)]
 _PERSIST += [("MapOneStyle", "bool", None)]   # Options > Map "Only take pictures for the active map style" (play test 2026-11-21)   # Options > Map "Show legend" (stored inverted), minimap shape (spec 2026-11-19)
+_PERSIST += [("MiniInFree", "bool", None), ("MiniInPhoto", "bool", None), ("MiniInRag", "bool", None)]   # minimap shown in the free camera / photo mode / ragdolls mode (default: hidden; spec 2026-11-22-ui-schalter-saeubern)
+MINI_MODES = (("Free", "hidefree", 1), ("Photo", "hidephoto", 2), ("Rag", "hiderag", 3))   # (name, pin of Set / Get Map Options, CamMode)
 # MapHidden: kinds hidden by a click on the legend; MapLitGain: "lit" brightness per level and inside / outside (Map Capture Tile)
 SETTINGS = [(k, k, "copy", None) for k, _, _ in _PERSIST] + [(v, v, "copy", None) for v in ("MapHidden", "MapLitGain")]
 SG_VARS = [var(k, t, **({"default": d} if d else {})) for k, t, d in _PERSIST] + [var("MapHidden", "name", "array"), var("MapLitGain", "string", "map", value_type="float")]
 MGR_VARS = [var(k, t, **({"default": d} if d else {})) for k, t, d in _PERSIST] + [var("MapHidden", "name", "array"), var("MapLitGain", "string", "map", value_type="float")]
+MGR_VARS += [var("MiniGamePhoto", "bool"), var("MiniUiOff", "bool")]   # ... and: the game's HUD is hidden (Show UI(false): AltUI's "Hide / show the game's UI", the shower)   # Mini Tick: the game's photo mode is on (also when entered from its pause menu, CamMode 0)
 VARS = [var("MapBand", "int"), var("MapBandSet", "bool"), var("MapOut", "bool"), var("MapFeetZ", "float"), var("MapNext", "float"), var("MapNextDraw", "float"),
         var("MapDone", "string", "map", value_type="bool"), var("MapDoneZ", "string", "map", value_type="float"), var("MapTileTmp", "object:" + E_TEX2D), var("MapSpot", S_VEC), var("MapTex", "string", "map", value_type="object:" + E_TEX2D), var("MapMiss", "string", "map", value_type="bool"),
         var("MapRT", "object:/Script/Engine.TextureRenderTarget2D"), var("MapLevel", "string"), var("MapView", "object:" + W_NAVMAP),
@@ -397,8 +402,8 @@ def f_tick():
     g.get("glv", "MapLevel"); g.call("lvl", K_STR, "Len", inp={"S": "@glv.MapLevel"}); g.call("nol", K_MATH, "EqualEqual_IntInt", inp={"A": "@lvl.ReturnValue", "B": "0"}); g.branch("bnl", "@nol.ReturnValue")
     g.n("rl", "call_self", function="Map Read Level")
     g.n("ub", "call_self", function="Map Update Band"); g.n("cn", "call_self", function="Map Capture Next")
-    g.get("gof", "MapOff"); g.branch("bof", "@gof.MapOff")   # the map off: nothing at all
-    g.chain("entry", "bof"); g.chain("bof:else", "bpv", "bnr"); g.chain("bnr:else", "bdu", "snx", "bal", "bnl", "rl", "ub", "cn"); g.chain("bnl:else", "ub")
+    g.get("gof", "MapOn"); g.branch("bof", "@gof.MapOn")   # the map off: nothing at all
+    g.chain("entry", "bof"); g.chain("bof", "bpv", "bnr"); g.chain("bnr:else", "bdu", "snx", "bal", "bnl", "rl", "ub", "cn"); g.chain("bnl:else", "ub")
     return fn("Map Tick", graph=g)
 
 
@@ -679,19 +684,43 @@ def f_mini_tick():
     """Every frame (not paused): the minimap shown while the map is on, the minimap is switched on, Jodi is there and the panel is
     closed (the panel has the big map) or shows Options > Map (its settings are made with it in sight; behind the panel); else hidden. Shown: in its corner, turned so the camera's view points up; drawn every
     MINI_EVERY seconds. Created on first use (and the level's beds scanned for it)."""
-    g = G(); g.get("gof", "MapOff"); g.call("on1", K_MATH, "Not_PreBool", inp={"A": "@gof.MapOff"}); g.get("gmo", "MiniOn"); g.get("gpo", "PanelOpen")
+    g = G(); g.get("gof", "MapOn"); g.get("gmo", "MiniOn"); g.get("gpo", "PanelOpen")
     # panel open: only on Options > Map (play test 2026-11-17: the settings were made blind) - behind the panel (MINI_Z < 100)
     g.get("gpg", "Page"); g.call("iop", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg.Page", "B": "Options"})
     g.get("goc", "OptionsCat"); g.call("imc", K_MATH, "EqualEqual_NameName", inp={"A": "@goc.OptionsCat", "B": "Map"})
     g.call("onmap", K_MATH, "BooleanAND", inp={"A": "@iop.ReturnValue", "B": "@imc.ReturnValue"})
-    g.call("npo0", K_MATH, "Not_PreBool", inp={"A": "@gpo.PanelOpen"}); g.call("npo", K_MATH, "BooleanOR", inp={"A": "@npo0.ReturnValue", "B": "@onmap.ReturnValue"})
+    # a camera mode keeps the panel "open" but collapsed: there it counts as closed and the three options decide (2026-11-22)
+    g.get("mm_cm", "CamMode"); g.call("mm_cam", K_MATH, "NotEqual_IntInt", inp={"A": "@mm_cm.CamMode", "B": "0"})
+    g.call("npo0", K_MATH, "Not_PreBool", inp={"A": "@gpo.PanelOpen"}); g.call("mm_npc", K_MATH, "BooleanOR", inp={"A": "@npo0.ReturnValue", "B": "@mm_cam.ReturnValue"})
+    g.call("npo", K_MATH, "BooleanOR", inp={"A": "@mm_npc.ReturnValue", "B": "@onmap.ReturnValue"})
+    # the game's photo mode, however it was entered (the pause menu leaves CamMode 0); no TKA game state (loading scene): not in it
+    g.set("mm_z", "MiniGamePhoto", inp={"MiniGamePhoto": "false"}); g.call("mm_gs", K_GS, "GetGameState"); g.cast("mm_cgs", P_GS2, "@mm_gs.ReturnValue", pure=False)
+    g.call("mm_ipm", P_GS2, "Is In Photo Mode", inp={"self": "@mm_cgs.AsTKA Game State"}); g.set("mm_sp", "MiniGamePhoto", inp={"MiniGamePhoto": "@mm_ipm.yes"})
+    # the game's HUD hidden ("Hide / show the game's UI", the shower): the minimap goes with it (play test 2026-11-22) - not in the
+    # photo mode, which hides the HUD itself: there "Hide in photo mode" decides
+    g.set("mm_zu", "MiniUiOff", inp={"MiniUiOff": "false"}); g.call("mm_uiv", P_GS2, "Is UI Visible", inp={"self": "@mm_cgs.AsTKA Game State"})
+    g.call("mm_nuv", K_MATH, "Not_PreBool", inp={"A": "@mm_uiv.yes"}); g.set("mm_su", "MiniUiOff", inp={"MiniUiOff": "@mm_nuv.ReturnValue"})
+    # hidden in a mode unless its option shows the minimap there
+    hid = None
+    for k, _, mode in MINI_MODES:
+        g.get("mm_c%d" % mode, "CamMode"); g.call("mm_is%d" % mode, K_MATH, "EqualEqual_IntInt", inp={"A": "@mm_c%d.CamMode" % mode, "B": str(mode)})
+        g.get("mm_g%d" % mode, "MiniIn" + k); g.call("mm_n%d" % mode, K_MATH, "Not_PreBool", inp={"A": "@mm_g%d.MiniIn%s" % (mode, k)})
+        inmode = "@mm_is%d.ReturnValue" % mode
+        if mode == 2: g.get("mm_gp", "MiniGamePhoto"); g.call("mm_ph", K_MATH, "BooleanOR", inp={"A": inmode, "B": "@mm_gp.MiniGamePhoto"}); inmode = "@mm_ph.ReturnValue"
+        g.call("mm_h%d" % mode, K_MATH, "BooleanAND", inp={"A": inmode, "B": "@mm_n%d.ReturnValue" % mode})
+        if hid: g.call("mm_o%d" % mode, K_MATH, "BooleanOR", inp={"A": hid, "B": "@mm_h%d.ReturnValue" % mode}); hid = "@mm_o%d.ReturnValue" % mode
+        else: hid = "@mm_h%d.ReturnValue" % mode
+    g.get("mm_guo", "MiniUiOff"); g.call("mm_nph", K_MATH, "Not_PreBool", inp={"A": "@mm_ph.ReturnValue"}); g.call("mm_uh", K_MATH, "BooleanAND", inp={"A": "@mm_guo.MiniUiOff", "B": "@mm_nph.ReturnValue"})
+    g.call("mm_hu", K_MATH, "BooleanOR", inp={"A": hid, "B": "@mm_uh.ReturnValue"})
+    g.call("mm_vis", K_MATH, "Not_PreBool", inp={"A": "@mm_hu.ReturnValue"})
     g.get("gpl", "Player"); g.call("pv", K_SYS, "IsValid", inp={"Object": "@gpl.Player"})
-    g.call("a1", K_MATH, "BooleanAND", inp={"A": "@on1.ReturnValue", "B": "@gmo.MiniOn"}); g.call("a2", K_MATH, "BooleanAND", inp={"A": "@a1.ReturnValue", "B": "@npo.ReturnValue"})
-    g.call("show", K_MATH, "BooleanAND", inp={"A": "@a2.ReturnValue", "B": "@pv.ReturnValue"}); g.branch("bsh", "@show.ReturnValue")
+    g.call("a1", K_MATH, "BooleanAND", inp={"A": "@gof.MapOn", "B": "@gmo.MiniOn"}); g.call("a2", K_MATH, "BooleanAND", inp={"A": "@a1.ReturnValue", "B": "@npo.ReturnValue"})
+    g.call("mm_a3", K_MATH, "BooleanAND", inp={"A": "@a2.ReturnValue", "B": "@pv.ReturnValue"})
+    g.call("show", K_MATH, "BooleanAND", inp={"A": "@mm_a3.ReturnValue", "B": "@mm_vis.ReturnValue"}); g.branch("bsh", "@show.ReturnValue")
     # hide (once)
     g.get("gsn", "MiniShown"); g.branch("bsn", "@gsn.MiniShown"); g.get("gmv0", "MiniView")
     g.call("hid", E_WIDGET, "SetVisibility", inp={"self": "@gmv0.MiniView", "InVisibility": "Collapsed"}); g.set("sn0", "MiniShown", inp={"MiniShown": "false"})
-    g.chain("entry", "bsh"); g.chain("bsh:else", "bsn", "hid", "sn0")
+    g.chain("entry", "mm_z", "mm_zu", "mm_cgs", "mm_ipm", "mm_sp", "mm_uiv", "mm_su", "bsh"); g.chain("mm_cgs:CastFailed", "bsh"); g.chain("bsh:else", "bsn", "hid", "sn0")
     # create once
     g.get("gmv", "MiniView"); g.call("vv", K_SYS, "IsValid", inp={"Object": "@gmv.MiniView"}); g.branch("bvv", "@vv.ReturnValue")
     g.get("gpc", "PC"); g.call("cr", K_WBL, "Create", inp={"WidgetType": W_MINIMAP, "OwningPlayer": "@gpc.PC"}); g.cast("cm", W_MINIMAP, "@cr.ReturnValue")
@@ -848,21 +877,30 @@ def functions(ts, tt, create_widget, set_manager):
         g.n("ft", "call_self", function="Map Jodi Feet"); g.n("to", "call_self", function="Map Tile Of", inp={"v": "@ft.feet"}); g.n("jb", "call_self", function="Map Jodi Band")
         g.n("cap", "call_self", function="Map Capture Tile", inp={"x": "@to.x", "y": "@to.y", "band": "@jb.band"})
         g.n("lk", "call_self", function="Map Rebuild Links"); g.n("rd", "call_self", function="Map Redraw")
-        # the map off (Options > Map): map and its links hidden, nothing else
-        g.get("gof", "MapOff"); g.call("on", K_MATH, "Not_PreBool", inp={"A": "@gof.MapOff"}); g.get("gp2", "Panel")
-        g.call("shw", W_PANEL, "Set Map Shown", inp={"self": "@gp2.Panel", "shown": "@on.ReturnValue"}); g.branch("bof", "@gof.MapOff")
+        # the map off (the default; Options > Map): map and its links hidden, in the middle of its area the button that switches it on
+        g.get("gof", "MapOn"); g.get("gp2", "Panel")
+        g.call("shw", W_PANEL, "Set Map Shown", inp={"self": "@gp2.Panel", "shown": "@gof.MapOn"}); g.branch("bof", "@gof.MapOn")
+        g.get("gp3", "Panel"); g.call("cen", W_PANEL, "Clear Map Enable", inp={"self": "@gp3.Panel"}); en = ["cen"]
+        link(g, "len", "MapEnable", tt(g, "ten", "Map_Enable"), en, add="Add Map Enable")
         g.get("gnb", "NavBeds"); g.set("smb", "MapBeds", inp={"MapBeds": "@gnb.NavBeds"})   # Rebuild Nav just scanned them
         g.n("svd", "call_self", function="Map Scan Vends"); g.set("slm", "MapLegMask", inp={"MapLegMask": "-1"})   # the legend built anew with the first picture
-        g.chain("entry", "shw", "bof"); g.chain("bof:else", "sv", "svm", "smb", "svd", "slm", "tg", "tb", "bpz", "spx", "bpv", "rl", "ub", "ce", "bnr", "lk", "rd"); g.chain("bpz:else", "bpv"); g.chain("bpv:else", "lk")
+        g.chain("entry", "shw", "bof"); g.chain("bof:else", *en); g.chain("bof", "sv", "svm", "smb", "svd", "slm", "tg", "tb", "bpz", "spx", "bpv", "rl", "ub", "ce", "bnr", "lk", "rd"); g.chain("bpz:else", "bpv"); g.chain("bpv:else", "lk")
         g.chain("bnr:else", "cap", "lk")
         return fn("Map Open", graph=g)
 
+
+    def f_enable():
+        """The button in the middle of the empty map area (the map off, the default since 2026-12-02): the map on, saved, the
+        Navigation tab's map opened as if the tab had just been selected (Set Map Shown hides the button)."""
+        g = G(); g.set("son", "MapOn", inp={"MapOn": "true"}); g.n("sv", "call_self", function="Save Settings"); g.n("op", "call_self", function="Map Open")
+        g.chain("entry", "son", "sv", "op")
+        return fn("Map Enable", graph=g)
 
     def f_full_open():
         """Fullscreen map (spec 2026-11-19): from the Navigation tab (MapFullFromPanel) or from the game (quick action: the panel opens
         on Navigation first, the page it had is kept to go back to). The panel's MapFull layer shows (rim FULL_RIM of the screen
         height), MapView becomes its own W_NavMap; links, label and legend go there (the panel's FullOn)."""
-        g = G(); g.get("gof", "MapOff"); g.branch("bof", "@gof.MapOff"); g.get("gpo", "PanelOpen"); g.branch("bpo", "@gpo.PanelOpen")
+        g = G(); g.get("gof", "MapOn"); g.branch("bof", "@gof.MapOn"); g.get("gpo", "PanelOpen"); g.branch("bpo", "@gpo.PanelOpen")
         g.set("fp1", "MapFullFromPanel", inp={"MapFullFromPanel": "true"})
         g.get("gpg", "Page"); g.set("spp", "MapFullPrevPage", inp={"MapFullPrevPage": "@gpg.Page"}); g.set("fp0", "MapFullFromPanel", inp={"MapFullFromPanel": "false"})
         g.n("op", "call_self", function="Open Panel"); g.n("sp", "call_self", function="Select Page", inp={"name": "Navigation"})
@@ -877,7 +915,7 @@ def functions(ts, tt, create_widget, set_manager):
         g.get("gp", "Panel"); g.call("smf", W_PANEL, "Set Map Full", inp={"self": "@gp.Panel", "on": "true", "pad": "@pad.ReturnValue"})
         g.get("gp2", "Panel"); g.call("gfm", W_PANEL, "Get Full Map", inp={"self": "@gp2.Panel"}); g.set("smv", "MapView", inp={"MapView": "@gfm.map"}); set_manager(g, "svm", W_NAVMAP, "@gfm.map")
         g.set("slm", "MapLegMask", inp={"MapLegMask": "-1"}); g.n("lb", "call_self", function="Map Show Label"); g.n("lk", "call_self", function="Map Rebuild Links"); g.n("rd", "call_self", function="Map Redraw")
-        g.chain("entry", "bof"); g.chain("bof:else", "bpo", "fp1", "j"); g.chain("bpo:else", "spp", "fp0", "op", "sp", "j")
+        g.chain("entry", "bof"); g.chain("bof", "bpo", "fp1", "j"); g.chain("bpo:else", "spp", "fp0", "op", "sp", "j")
         g.chain("j:then_0", "sar", "son", "smf", "smv", "svm", "slm", "lb", "lk", "rd")
         return fn("Map Full Open", graph=g)
 
@@ -971,8 +1009,8 @@ def functions(ts, tt, create_widget, set_manager):
         g = G(); g.call("now", K_GS, "GetRealTimeSeconds"); g.get("gn", "MapNextDraw")
         g.call("due", K_MATH, "GreaterEqual_FloatFloat", inp={"A": "@now.ReturnValue", "B": "@gn.MapNextDraw"}); g.branch("bd", "@due.ReturnValue")
         g.call("nx", K_MATH, "Add_FloatFloat", inp={"A": "@now.ReturnValue", "B": str(REDRAW_EVERY)}); g.set("sn", "MapNextDraw", inp={"MapNextDraw": "@nx.ReturnValue"})
-        g.n("rd", "call_self", function="Map Redraw"); g.get("gof", "MapOff"); g.branch("bof", "@gof.MapOff")
-        g.chain("entry", "bof"); g.chain("bof:else", "bd", "sn", "rd")
+        g.n("rd", "call_self", function="Map Redraw"); g.get("gof", "MapOn"); g.branch("bof", "@gof.MapOn")
+        g.chain("entry", "bof"); g.chain("bof", "bd", "sn", "rd")
         return fn("Map Poll", graph=g)
 
     def f_wheel():
@@ -1105,16 +1143,21 @@ def functions(ts, tt, create_widget, set_manager):
         g.call(p + "t", K_TXT, "Conv_StringToText", inp={"InString": "@%sc.ReturnValue" % p}); return "@%st.ReturnValue" % p
 
     def f_rebuild_options():
-        """Options > Map: the two checks (the map on = MapOff false), the sliders from their values (Range Slider), the corner chips
+        """Options > Map: the two checks (the map on = MapOn), the sliders from their values (Range Slider), the corner chips
         (W_SubTab "MiniCorner<i>", the chosen one selected). The slider positions are kept (OptMini*) to see a move in Poll Map Options."""
         g = G(); tail = ["entry"]; inp = {}
-        g.get("gof", "MapOff"); g.call("on", K_MATH, "Not_PreBool", inp={"A": "@gof.MapOff"}); g.get("gmo", "MiniOn")
+        g.get("gof", "MapOn"); g.get("gmo", "MiniOn")
         g.get("gnl", "MapNoLegend"); g.call("leg", K_MATH, "Not_PreBool", inp={"A": "@gnl.MapNoLegend"}); g.get("gos", "MapOneStyle")
         for k, (lo, hi), _, unit in MINI_SLIDERS:
             g.get("g" + k, k); g.n("r" + k, "call_self", function="Range Slider", inp={"value": "@g%s.%s" % (k, k), "lo": str(lo), "hi": str(hi)})
             g.set("o" + k, "Opt" + k, inp={"Opt" + k: "@r%s.v" % k}); tail.append("o" + k)
             inp[k.lower()] = "@r%s.v" % k; inp[k.lower() + " text"] = value_text(g, "vt" + k, "@g%s.%s" % (k, k), unit)
-        g.get("gp", "Panel"); g.call("smo", W_PANEL, "Set Map Options", inp=dict(self="@gp.Panel", mapon="@on.ReturnValue", legend="@leg.ReturnValue", onestyle="@gos.MapOneStyle", minion="@gmo.MiniOn", **inp)); tail.append("smo")
+        modes = {}   # the three "hide in ..." checks show the opposite of MiniIn<mode>; greyed without a minimap
+        for k, pin, _ in MINI_MODES:
+            g.get("mm_g" + k, "MiniIn" + k); g.call("mm_n" + k, K_MATH, "Not_PreBool", inp={"A": "@mm_g%s.MiniIn%s" % (k, k)}); modes[pin] = "@mm_n%s.ReturnValue" % k
+        g.get("gp", "Panel"); g.call("smo", W_PANEL, "Set Map Options", inp=dict(self="@gp.Panel", mapon="@gof.MapOn", legend="@leg.ReturnValue", onestyle="@gos.MapOneStyle", minion="@gmo.MiniOn", **modes, **inp)); tail.append("smo")
+        g.call("mm_en", K_MATH, "BooleanAND", inp={"A": "@gof.MapOn", "B": "@gmo.MiniOn"})
+        g.get("mm_pe", "Panel"); g.call("mm_se", W_PANEL, "Set Mini Mode Opts Enabled", inp={"self": "@mm_pe.Panel", "enabled": "@mm_en.ReturnValue"}); tail.append("mm_se")
         g.get("gp2", "Panel"); g.call("clr", W_PANEL, "Clear MiniCorner Chips", inp={"self": "@gp2.Panel"}); tail.append("clr")
         for i, key in enumerate(CORNER_KEYS):
             cw = create_widget(g, "cc%d" % i, W_SUB); set_manager(g, "cm%d" % i, W_SUB, cw)
@@ -1138,9 +1181,9 @@ def functions(ts, tt, create_widget, set_manager):
         stepped), the value texts, saved soon (the drag goes on)."""
         g = G(); g.get("gc", "OptionsCat"); g.call("isc", K_MATH, "EqualEqual_NameName", inp={"A": "@gc.OptionsCat", "B": "Map"}); g.branch("bc", "@isc.ReturnValue")
         g.get("gp", "Panel"); g.call("gv", W_PANEL, "Get Map Options", inp={"self": "@gp.Panel"})
-        # map on / off (stored inverted: MapOff)
-        g.call("noff", K_MATH, "Not_PreBool", inp={"A": "@gv.mapon"}); g.get("gof", "MapOff"); g.call("dof", K_MATH, "NotEqual_BoolBool", inp={"A": "@noff.ReturnValue", "B": "@gof.MapOff"}); g.branch("bof", "@dof.ReturnValue")
-        g.set("sof", "MapOff", inp={"MapOff": "@noff.ReturnValue"}); g.n("vof", "call_self", function="Save Settings")
+        # map on / off (MapOn)
+        g.get("gof", "MapOn"); g.call("dof", K_MATH, "NotEqual_BoolBool", inp={"A": "@gv.mapon", "B": "@gof.MapOn"}); g.branch("bof", "@dof.ReturnValue")
+        g.set("sof", "MapOn", inp={"MapOn": "@gv.mapon"}); g.n("vof", "call_self", function="Save Settings")
         g.get("gmo", "MiniOn"); g.call("dmo", K_MATH, "NotEqual_BoolBool", inp={"A": "@gv.minion", "B": "@gmo.MiniOn"}); g.branch("bmo", "@dmo.ReturnValue")
         g.set("smo", "MiniOn", inp={"MiniOn": "@gv.minion"}); g.n("vmo", "call_self", function="Save Settings")
         # legend shown / not (stored inverted: MapNoLegend); the legend built anew next time the map draws
@@ -1150,7 +1193,19 @@ def functions(ts, tt, create_widget, set_manager):
         g.get("gos", "MapOneStyle"); g.call("dos", K_MATH, "NotEqual_BoolBool", inp={"A": "@gv.onestyle", "B": "@gos.MapOneStyle"}); g.branch("bos", "@dos.ReturnValue")
         g.set("sos", "MapOneStyle", inp={"MapOneStyle": "@gv.onestyle"}); g.get("gdn", "MapDone"); g.call("cdn", K_MAP, "Map_Clear", inp={"TargetMap": "@gdn.MapDone"}); g.n("vos", "call_self", function="Save Settings")
         g.chain("entry", "bc", "bof", "sof", "vof", "bnl"); g.chain("bof:else", "bnl"); g.chain("bnl", "snl", "slm", "vnl", "bos"); g.chain("bnl:else", "bos"); g.chain("bos", "sos", "cdn", "vos", "bmo"); g.chain("bos:else", "bmo")
-        g.chain("bmo", "smo", "vmo", "s0"); g.chain("bmo:else", "s0")
+        g.chain("bmo", "smo", "vmo")
+        # minimap in the free camera / photo mode / ragdolls mode (stored inverted: MiniIn<mode>), then the three rows greyed or not
+        prev_ok, prev_else = "vmo", "bmo:else"
+        for k, pin, _ in MINI_MODES:
+            g.call("mm_w" + k, K_MATH, "Not_PreBool", inp={"A": "@gv." + pin}); g.get("mm_g" + k, "MiniIn" + k)
+            g.call("mm_d" + k, K_MATH, "NotEqual_BoolBool", inp={"A": "@mm_w%s.ReturnValue" % k, "B": "@mm_g%s.MiniIn%s" % (k, k)}); g.branch("mm_b" + k, "@mm_d%s.ReturnValue" % k)
+            g.set("mm_s" + k, "MiniIn" + k, inp={"MiniIn" + k: "@mm_w%s.ReturnValue" % k}); g.n("mm_v" + k, "call_self", function="Save Settings")
+            g.chain(prev_ok, "mm_b" + k); g.chain(prev_else, "mm_b" + k); g.chain("mm_b" + k, "mm_s" + k, "mm_v" + k)
+            prev_ok, prev_else = "mm_v" + k, "mm_b%s:else" % k
+        g.get("mm_of", "MapOn"); g.get("mm_mo", "MiniOn")
+        g.call("mm_en", K_MATH, "BooleanAND", inp={"A": "@mm_of.MapOn", "B": "@mm_mo.MiniOn"})
+        g.get("mm_pe", "Panel"); g.call("mm_se", W_PANEL, "Set Mini Mode Opts Enabled", inp={"self": "@mm_pe.Panel", "enabled": "@mm_en.ReturnValue"})
+        g.chain(prev_ok, "mm_se", "s0"); g.chain(prev_else, "mm_se")
         # sliders: any moved?
         same = "true"; i = 0
         for k, _, _, _ in MINI_SLIDERS:
@@ -1184,5 +1239,5 @@ def functions(ts, tt, create_widget, set_manager):
 
     return [f_legend(), f_legend_toggle(), f_rebuild_options(), f_poll_options(), f_select_corner(), f_select_shape(), f_band_next(), f_band_of(), f_key(), f_tile_of(), f_to_screen(), f_to_world(), f_mark_spot(), f_feet(), f_jodi_band(),
             f_update_band(), f_level(), f_dir(), f_capture_tile(), f_capture_next(), f_tick(), f_tile_tex(), f_read_size(), f_redraw(), f_scan_beds(), f_kind_of(), f_kind_hidden(), f_scan_vends(), f_draw_mini(), f_mini_size(), f_mini_tick(),
-            f_label(), f_links(), f_open(), f_full_open(), f_full_reset(), f_full_close(), f_full_toggle(), f_full_key(), f_center(), f_step("Map Up", 1), f_step("Map Down", -1), f_outside(), f_record(), f_style(), f_retake(),
+            f_label(), f_links(), f_open(), f_enable(), f_full_open(), f_full_reset(), f_full_close(), f_full_toggle(), f_full_key(), f_center(), f_step("Map Up", 1), f_step("Map Down", -1), f_outside(), f_record(), f_style(), f_retake(),
             f_poll(), f_wheel(), f_press(), f_move(), f_release(), f_teleport()]

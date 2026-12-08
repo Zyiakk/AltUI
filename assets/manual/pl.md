@@ -49,6 +49,7 @@ AltUI trzyma własne dane w folderze zapisów gry, w Windows %LOCALAPPDATA%\TheK
 - AltUI_Ragdolls.sav – sceny i pozy ragdolli
 - AltUI_Followers.sav – towarzysze i NPC
 - AltUI_Drawers.sav – szuflady z ubraniami
+- AltUI_SlotOverrides.sav – rzeczy przeniesione do innego slotu
 - AltUI_BodyPresets.sav – presety ciała
 - AltUI_ModPresets_<mod>.sav – presety ustawień moda (zakładka Mods), jeden plik na mod
 - AltUI_Props.sav – postawione obiekty i sceny obiektów
@@ -130,6 +131,12 @@ Własne kolekcje ubrań, na pasku nad listą.
 - Prawy przycisk na szufladzie: zmień nazwę (Enter zatwierdza, Esc anuluje), w lewo / w prawo, usuń (najpierw pyta – rzeczy zostają).
 - Pokazana szuflada zostaje po ponownym uruchomieniu.
 
+### Inny slot dla rzeczy
+- Prawy klik na rzeczy › „Slot ›” przenosi ją do innego slotu – na przykład gdy mod wpisał kurtkę jako koszulę. Rzecz stoi wtedy na liście tego slotu.
+- „Noś też w tym slocie” (dla każdej rzeczy osobno, na początku wyłączone): rzecz jest wtedy też tam noszona i zastępuje to, co jest w tym slocie, a nie w pierwotnym. Bez zaznaczenia tylko stoi na liście i jest noszona jak dotąd.
+- „Pierwotny slot” przywraca ją; podpowiedź podaje pierwotny slot.
+- Dotyczy Jodi, stylizacji i towarzyszy. Garderoba przy lustrze w grze dalej układa według pierwotnego slotu.
+
 ## Stroje {#outfits}
 
 Zapisane stroje gry – te same, których używają szafa i lustro.
@@ -161,6 +168,8 @@ Stylizacja to wszystko naraz: ubrania z kolorami, fryzura i kolor włosów, maki
 ### Zapisywanie i stosowanie
 - Kafelek „+” zapisuje aktualną stylizację ze zdjęciem całej postaci: z przodu albo wolną kamerą – przesuń ją, gdzie chcesz, i kliknij, aby zrobić zdjęcie (Esc: zamiast tego z przodu).
 - Kliknięcie stylizacji ją stosuje.
+- Opcje › Ogólne, „Looki zapisują uszkodzenia ubrań” (domyślnie wyłączone): look zapisany lub zaktualizowany z tą opcją pamięta też, jak bardzo uszkodzona jest każda noszona część. Założenie go ustawia te uszkodzenia ponownie – gra prowadzi uszkodzenia dla każdej części, więc część ma je także poza lookiem; Cofnij przywraca wcześniejsze uszkodzenia. W podpowiedzi widnieje „z uszkodzeniami”. Look zapisany bez tego (lub przed tą opcją) zakłada swoje części nieuszkodzone.
+- Opcje › Ogólne, „Uszkodzenia ubrań zostają między poziomami” (domyślnie wyłączone): gra zaczyna nowy poziom z nieuszkodzonymi ubraniami; z tą opcją wracają uszkodzenia, które części Jodi miały ostatnio, a postać w menu głównym i w scenie ładowania pokazuje uszkodzenia tego, co nosi. Wczytany zapis zachowuje własne uszkodzenia.
 
 ### Sortowanie
 - „Sortowanie: …” w prawym dolnym rogu karty Stylizacje (lewy lub prawy przycisk) otwiera menu z siedmioma kolejnościami: Własna, Nazwa A–Z, Nazwa Z–A, Najnowsze najpierw, Najstarsze najpierw, Ostatnio zmienione, Najdawniej zmieniane. Aktywna jest oznaczona znakiem „>”.
@@ -269,6 +278,23 @@ Każda animacja akcji, którą znają gra i twoje mody z pozami – lista za apl
 ### Menu kontekstowe
 - Prawy przycisk: ulubione, ukryj, oznacz jako stojąca / siedząca / leżąca / w ruchu, zmień nazwę, dodaj do szybkiego menu.
 - „Użyj jako bezczynność”: poza zaczyna się po 1,5 s bezruchu i kończy, gdy Jodi idzie, wyciąga broń lub kuca. „Już nie jako bezczynność” to wyłącza.
+- „Wycisz dźwięk” (tylko przy pozie z dźwiękiem): poza odtwarza się bez swojego dźwięku, niezależnie od tego, jak została uruchomiona; głośnik na kafelku jest przekreślony. Gra wycisza muzykę poziomu, gdy taka poza się zaczyna – wyciszona poza zostawia ciszę, a nie muzykę poziomu.
+
+### Playlisty
+- Pasek boczny pokazuje twoje playlisty pod nagłówkiem „Playlisty”; „+ Nowa” tworzy playlistę. Kliknięcie pokazuje jej pozy w jej kolejności.
+- Prawy przycisk na pozie › „Playlista ›” dodaje ją do playlisty albo z niej usuwa (znaczek pokazuje, w których jest); „+ Nowa playlista” tworzy playlistę z tą pozą. Poza może być w kilku playlistach.
+- W playliście menu pozy ma dodatkowo „Usuń z tej playlisty”, „Wcześniej” i „Później”.
+- Prawy przycisk na playliście: zmień nazwę, przesuń w górę / w dół, usuń (z pytaniem; pozy zostają).
+- „Odtwórz playlistę” odtwarza pozy jedna po drugiej, w kółko, także przy zamkniętym panelu. „Zmiana po” ustala, jak długo trwa każda poza (10–600 s). Gdy poza kończy się sama wcześniej, od razu przychodzi następna – z „Powtarzaj pozy: wł.” powtarza się, aż minie jej czas.
+- Kliknięcie kafelka playlisty odtwarza playlistę od tej pozy; gdy już gra, kliknięcie innego jej kafelka przeskakuje do niego. Playlista kończy się po „Zatrzymaj playlistę”, „Zakończ pozę” albo gdy Jodi idzie.
+- Pozy moda, który nie jest zainstalowany, zostają w playliście i są pomijane.
+
+### Własne pozy
+- Pozę nadaną kopii Jodi w zakładce Ragdolle można odtworzyć na samej Jodi: w rozwiniętym wierszu kopii wpisz nazwę (bez nazwy nazywa się „Pose”, „Pose 2” …) i kliknij „użyj dla Jodi” albo kliknij prawym przyciskiem zapisaną pozę › „Użyj dla Jodi”. Poza zostaje skopiowana i odtąd istnieje osobno: w panelu bocznym zakładki Pozy, Postawa › Custom (i we Wszystko).
+- Kliknięcie jej kafelka: Jodi płynnie przyjmuje pozę i w niej zostaje, razem z palcami, powiekami i spojrzeniem. Broń zostaje schowana, latarka gaśnie. Włosy, ubrania i suwaki ciała działają dalej.
+- Poza kończy się klawiszem użycia, klawiszem skoku, „Zakończ pozę”, drugim kliknięciem kafelka albo inną pozą.
+- Prawy przycisk: ulubione, ukryj, zmień nazwę, usuń, „Eksportuj (udostępnij)…”. „Importuj…” na pasku stanu wczytuje udostępnioną pozę.
+- Własne pozy wymagają ciała przekonwertowanego dla AltUI; na innym ciele ich kafelki są przyciemnione.
 
 ## Broń {#weapons}
 
@@ -402,6 +428,9 @@ Ustawienia innych modów, które rejestrują się w AltUI: po lewej ich wpisy, p
 - Pola karty i każdej sekcji leżą na własnej jasnej powierzchni, więc widać, co do siebie należy.
 - Nagłówek ze strzałką po kliknięciu zwija i rozwija pola pod nim.
 - AltUI zapamiętuje wybraną kartę każdej strony i zwinięte sekcje.
+- Mod może unieruchomić górę swojej strony: te pola, a z nimi karty, zostają na miejscu, gdy reszta się przewija.
+- Mod może dać swojej stronie pole wyszukiwania na górze: wpisz część nazwy ustawienia, a strona pokaże pasujące ustawienia ze wszystkich kart. × albo kliknięcie karty kończy wyszukiwanie.
+
 
 ### Presety
 - Nad polami: presety strony. Kafelek „+” zapisuje obecne ustawienia ze zdjęciem (z przodu lub wolną kamerą); kliknięcie stosuje preset.
@@ -443,6 +472,8 @@ Po lewej kategorie. Co zawiera każda z nich:
 ### Grupy
 - Łączenie grup lub modów o tej samej nazwie.
 - Długość nazw grup, wysokość obszaru chipów, wyszukiwanie chipów.
+- „Pokaż szuflady” (domyślnie włączone): po wyłączeniu pasek szuflad na karcie Ubrania znika, a lista pokazuje wszystko. Szuflady zostają i nadal można je uzupełniać prawym kliknięciem › „Szuflada ›”.
+- „Pokaż grupy” (domyślnie włączone): po wyłączeniu chipy, wyszukiwanie chipów i „...” znikają na kartach Ubrania, Stylizacje i Zarządzanie, a wybrany filtr chipa zostaje zdjęty. Wyszukiwanie nad listą nadal znajduje części według grupy i moda.
 
 ### Kamera
 - Pole widzenia, odległość, wysokość, kamera podąża za wybranym slotem.
@@ -467,6 +498,9 @@ Stanie, styl chodu i biegu:
 - „Stanie” wybiera animację bezczynności Jodi: animacje gry (rozglądanie się, oglądanie paznokci, oglądanie nogi, ostrożnie, ranna, pozowanie) i zainstalowanych modów bezczynności (IdleAltUI_…).
 - Mody chodu/biegu (WalkAltUI_…) dodają wybory do „Styl chodu” i „Styl biegu”; te wiersze pokazują się tylko, gdy jest wybór.
 - Mod chodu wygrywa z wybranym jednocześnie modem biegu lub bezczynności: ta strona działa zwykle, a pod jej wierszem jest o tym informacja.
+
+### Mapa
+- Minimapa: trzy pola ukrywają ją w wolnej kamerze, w trybie zdjęć i w trybie ragdolli (domyślnie wszystkie włączone). „Ukryj / pokaż interfejs gry” ukrywa też minimapę.
 
 ### Motyw
 - Każdy kolor panelu i jego krycie.
@@ -511,6 +545,11 @@ Własne nazwy wyświetlane dla modów, grup, ubrań, fryzur, skór, makijażu, p
 - Zaznacz je, a „Eksportuj (n)…” w prawym dolnym rogu poda zaznaczone jako jeden tekst; „Importuj…” obok czyta taki tekst.
 - Zaznaczenia obowiązują tylko, dopóki strona jest otwarta.
 - Presety modów, które nie są teraz zainstalowane, nie są na liście.
+- Własne pozy (Pozy › Custom) też są na liście.
+- Skrypty: tekst zaczynający się od „altui script 1” to mały skrypt – jedno polecenie w wierszu – który AltUI wykonuje raz. Wklej go w „Importuj…” tak jak eksport: „Sprawdź” pokaże, co zmieni, których modów brakuje i które wiersze są błędne; potem „Wykonaj wszystko” albo „Bez brakujących części”.
+- clothSlotMove <rzecz> <slot> [worn] przenosi rzecz do innego slotu (z „worn” jest tam też noszona), clothSlotReset <rzecz> przywraca ją – to samo, co „Slot ›” w menu rzeczy, ale dla wielu rzeczy naraz.
+- „Przypisania slotów” na dole tej strony wymieniają przeniesione przez ciebie rzeczy, według modów. „Eksportuj jako skrypt…” podaje je jako taki skrypt do udostępnienia – na przykład twoje uporządkowanie paczki ubrań – a „Skrypt odwrotny…” skrypt, który to cofa. Nic nie zaznaczono – czyli wszystkie.
+- Wszystkie polecenia: SCRIPTS.md na stronie AltUI w serwisie GitHub.
 
 ## Ragdolle {#ragdolls}
 
@@ -535,6 +574,7 @@ Figury z fizyką do ustawiania i pozowania na poziomie: kopie Jodi, zombie i lud
 
 ### Pozy i sceny
 - Pozy (w rozwiniętym wierszu): nazwa i „zapisz pozę” zapamiętują ułożenie części ciała oraz to, które stawy są zablokowane lub ruchome.
+- „użyj dla Jodi” obok (tylko przy kopiach Jodi) umieszcza pozę postaci w Pozy › Custom, żeby odtworzyć ją na samej Jodi; zapisana poza ma „Użyj dla Jodi” w menu prawego przycisku.
 - Pozę można wczytać na każdą figurę tego samego rodzaju, na każdym poziomie – kliknięcie wczytuje, prawy przycisk: wczytaj / usuń. Figura przy tym zamarza i staje na podłodze.
 - Sceny: „Zapisz scenę jako” zapamiętuje każdą figurę poziomu z wyglądem, miejscem, pozą i stawami; ta sama nazwa na tym samym poziomie nadpisuje scenę.
 - Widać tylko sceny bieżącego poziomu. Kliknięcie wczytuje scenę i zastępuje obecne figury; prawy przycisk: wczytaj / usuń.
@@ -557,6 +597,7 @@ Obok panelu i w trybie ragdolli:
 - Przeciąganie wtedy lewym przyciskiem części ciała poniżej ruchomego stawu porusza tylko tę część; zostaje tam, gdzie ją puścisz – tak pozuje się figurę.
 - Przeciąganie prawym przyciskiem części ciała pod ruchomym stawem zamrożonej figury obraca tę kończynę wokół stawu: chwycony punkt podąża za myszą, dłoń i palce obracają się razem z nią.
 - Kółko myszy skręca przy tym kończynę wokół jej własnej osi.
+- Pierścienie obrotu: kończyna zamrożonej figury, której ostatnio dotknięto, ma przy stawie trzy kolorowe pierścienie. Przeciągnięcie pierścienia lewym przyciskiem obraca kończynę tylko wokół osi tego pierścienia; nie trzeba do tego zwalniać żadnego stawu; pierścienie przy biodrach obracają całą figurę. „Pierścienie obrotu: wł./wył.” jest w prawym dolnym rogu paska stanu.
 - Obrót zostaje w pozie i zapisuje się z pozami i scenami; ograniczenia stawów działają dopiero, gdy figura stanie się aktywna.
 
 ### Palce i oczy
@@ -674,6 +715,7 @@ Obok panelu i w trybie ragdolli:
 - Kliknięcie go wybiera.
 - Przeciąganie lewym przesuwa nieruchomy obiekt na jego wysokości; obiekt z fizyką zostaje chwycony, puszczenie go rzuca.
 - Przeciąganie prawym obraca go wokół osi pionowej, Shift + przeciąganie prawym obraca swobodnie. Obiekt z fizyką stoi wtedy w miejscu, a potem znów spada.
+- Pierścienie obrotu: obiekt, którego ostatnio dotknięto, ma trzy kolorowe pierścienie; przeciągnięcie pierścienia lewym przyciskiem obraca go tylko wokół tej osi. „Pierścienie obrotu: wł./wył.” jest w prawym dolnym rogu paska stanu.
 - Kółko podczas przeciągania podnosi go lub opuszcza (także chwycony z fizyką); Ctrl + kółko zmienia jego rozmiar.
 
 ## Towarzysze {#followers}
@@ -765,6 +807,17 @@ Telewizor bieżącego poziomu, sterowany z panelu.
 - „Odtwórz” obok filmu odtwarza go; odtwarzany film jest wyróżniony.
 - Film już rozpoczęty jest kontynuowany od miejsca, w którym został przerwany, tak jak na samym telewizorze.
 
+### Playlisty
+- Po lewej: „Wszystkie filmy” i twoje playlisty filmów; „+ Nowa” tworzy playlistę. Kliknięcie pokazuje jej filmy w jej kolejności.
+- Prawy przycisk na filmie › „Playlista ›” dodaje go do playlisty albo z niej usuwa; w playliście menu ma dodatkowo „Usuń z tej playlisty”, „Wcześniej” i „Później”. Prawy przycisk na playliście: zmień nazwę, przesuń w górę / w dół, usuń.
+- „Odtwórz” przy filmie z playlisty sprawia, że telewizor sam przechodzi przez tę playlistę: na końcu filmu i po naciśnięciu E przechodzi do następnego filmu z playlisty. „Odtwórz” w „Wszystkie filmy” przywraca mu wszystkie filmy. „Odtwórz” zawsze zaczyna film od początku; wyłączenie i włączenie telewizora wznawia w starym miejscu.
+- Wiersz stanu podaje nazwę playlisty. Po ponownym wczytaniu poziomu telewizor znów przechodzi przez wszystkie filmy.
+
+### Przewijanie, powtarzanie, głośność
+- „-60 s”, „-20 s”, „+20 s” i „+60 s” przewijają odtwarzany film do tyłu i do przodu.
+- „Powtarzaj tytuł: wł.” odtwarza bieżący film w kółko zamiast przechodzić do następnego.
+- Suwak głośności ustawia dźwięk telewizora. 100 % to głośność samej gry, sięga do 200 %. Jest zapamiętywany i działa także wtedy, gdy obsługujesz telewizor klawiszem E.
+
 ### Własne filmy
 - Włóż pliki .mp4 do folderu gry TheKillingAntidote/Videos/TV/.
 - Pojawią się po ponownym wczytaniu poziomu.
@@ -780,6 +833,7 @@ Przytrzymaj 4 (inny klawisz w Akcje), a wokół myszy otworzy się koło. Puść
 - „Zatrzymaj czas / dalej”: wszystko staje; panel i kamery działają dalej, także kamera trybu fotograficznego gry.
 - „Ukryj / pokaż Jodi” (z ubraniem, włosami i bronią; w następnym poziomie znów jest widoczna).
 - „Ukryj / pokaż interfejs gry” wyłącza i włącza HUD gry, tak jak jej tryb fotograficzny.
+- „Wyczyść Jodi” usuwa krew z Jodi, „Osusz Jodi” suszy skórę i włosy. Te same dwa są jako linki w lewym dolnym rogu karty Wygląd.
 - „+1 Niewidzialna ręka” wkłada jedną Niewidzialną rękę do plecaka (zob. Ekwipunek › Wszystkie przedmioty).
 - Rozkazy dla towarzyszy (zobacz „Towarzysze”).
 

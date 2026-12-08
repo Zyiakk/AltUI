@@ -31,8 +31,15 @@ class Pose(unittest.TestCase):
         self.assertEqual(b["haun"]["function"], "UnPossess")
         self.assertEqual(b["prow"]["in"]["Value"], "@entry.name"); self.assertEqual(b["prot"]["in"]["Value"], "@rot.ReturnValue")
         self.assertEqual(b["pp"]["function"], "Fol Pose Play")
-        self.assertIn(["bpd:else", "haadd", "haun", "prow"], g["exec"]); self.assertIn(["bj:else", "bfa", "bpd", "prow"], g["exec"])
+        self.assertIn(["bpd:else", "vd", "haadd", "haun", "prow"], g["exec"]); self.assertIn(["bj:else", "bfa", "bpd", "prow"], g["exec"])
         self.assertIn(["prow", "prot", "padd", "phr", "pp"], g["exec"])
+
+    def test_first_pose_of_a_rider_dismisses_its_vehicle_first(self):
+        # a riding follower is held (unpossessed): its controller must be back before fol_hold_ai saves it (else None, AI lost for good);
+        # only on the first pose (bpd:else) - a second pose must not release the pose hold
+        g = mgr_graph("Fol Pose"); b = by_id(g)
+        self.assertEqual(b["vd"]["function"], "Veh Dismiss"); self.assertEqual(b["vd"]["in"]["id"], b["haadd"]["in"]["Key"])
+        self.assertEqual([c for c in g["exec"] if "vd" in c], [["bpd:else", "vd", "haadd", "haun", "prow"]])
 
     def test_play_montage_of_the_row(self):
         b = by_id(mgr_graph("Fol Pose Play"))

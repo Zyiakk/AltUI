@@ -32,12 +32,13 @@ def main():
     # schema round trips (unknown field skipped; numbers compared as numbers)
     def norm(x): return round(x, 4) if isinstance(x, float) else ({k: norm(v) for k, v in x.items()} if isinstance(x, dict) else ([norm(v) for v in x] if isinstance(x, list) else x))
     look = sf.sample_look(7)["data"]; look["Extra"] = {"x": [1, 2, {"y": "z"}]}
+    look["SlotSheer"] = {look["Worn"][0] + "#0": [1.0, 1.0, 0.0, 0.5], look["Worn"][1] + "#*": [1.0, 0.0, 0.0, 0.25]}   # see-through (2026-12-02); a look without it reads as an empty map
     mgr.call_method("Test Share Snap Roundtrip", args=(sf.encode(look),)); del look["Extra"]
     out = str(mgr.get_editor_property("TmpStr"))
     try: back = _j.loads(out)
     except Exception: back = {"unparsable": out[:200]}
     expect("snap roundtrip", norm(back), norm(_j.loads(sf.encode(look))))
-    of = {"Pieces": {"A": [255, 0, 10, 255], "B": [1, 2, 3, 4]}, "SlotColors": {"A#0": [0.5, 0.5, 0.5, 1.0]}, "SlotMats": {"A#1": "B#2"}}
+    of = {"Pieces": {"A": [255, 0, 10, 255], "B": [1, 2, 3, 4]}, "SlotColors": {"A#0": [0.5, 0.5, 0.5, 1.0]}, "SlotMats": {"A#1": "B#2"}, "SlotSheer": {"A#*": [1.0, 1.0, 0.0, 0.5]}}
     mgr.call_method("Test Share Outfit Roundtrip", args=(sf.encode(of),)); out = str(mgr.get_editor_property("TmpStr"))
     try: back = _j.loads(out)
     except Exception: back = {"unparsable": out[:200]}
@@ -46,19 +47,21 @@ def main():
     mgr.call_method("Test Share Outfit Roundtrip", args=(sf.encode(old),)); out = str(mgr.get_editor_property("TmpStr"))
     try: back = _j.loads(out)
     except Exception: back = {"unparsable": out[:200]}
-    expect("outfit roundtrip without SlotMats", norm(back), norm(dict(old, SlotMats={})))
+    expect("outfit roundtrip without SlotMats", norm(back), norm(dict(old, SlotMats={}, SlotSheer={})))   # and before SlotSheer (2026-12-02)
     # a look as shared: slot / make-up colours only of its own pieces and rows (the save's colour history stays at home)
     lk = sf.sample_look(4)["data"]; worn = lk["Worn"][0]
     lk.update({"Makeup": {"Eyebrow": {"List": ["Eyebrow_01"]}, "Lips": {"List": ["Lips_2"]}},
                "SlotColors": {worn + "#0": [1.0, 0.0, 0.0, 1.0], worn + "#2": [0.0, 1.0, 0.0, 1.0], "NotWorn#0": [0.0, 0.0, 0.0, 1.0], "NoSlot": [0.5, 0.5, 0.5, 1.0]},
-               "MakeupColors": {"Lips_2": [0.1, 0.0, 0.0, 1.0], "Lips_3": [0.0, 0.0, 0.0, 1.0], "Blacklips": [1.0, 1.0, 1.0, 1.0]}})
+               "MakeupColors": {"Lips_2": [0.1, 0.0, 0.0, 1.0], "Lips_3": [0.0, 0.0, 0.0, 1.0], "Blacklips": [1.0, 1.0, 1.0, 1.0]},
+               "SlotSheer": {worn + "#0": [1.0, 0.0, 0.0, 0.5], worn + "#*": [1.0, 1.0, 0.0, 0.25], "NotWorn#*": [1.0, 0.0, 0.0, 0.5]}})
     mgr.call_method("Test Share Look Snap", args=(sf.encode(lk),)); out = str(mgr.get_editor_property("TmpStr"))
     try: back = _j.loads(out)
     except Exception: back = {"unparsable": out[:200]}
     expect("shared look: slot colours of worn pieces", sorted(back.get("SlotColors", {})), sorted([worn + "#0", worn + "#2"]))
     expect("shared look: make-up colours of its rows", sorted(back.get("MakeupColors", {})), ["Lips_2"])
-    expect("shared look: rest unchanged", norm({k: v for k, v in back.items() if k not in ("SlotColors", "MakeupColors")}),
-           norm({k: v for k, v in lk.items() if k not in ("SlotColors", "MakeupColors")}))
+    expect("shared look: see-through of worn pieces", sorted(back.get("SlotSheer", {})), sorted([worn + "#0", worn + "#*"]))
+    expect("shared look: rest unchanged", norm({k: v for k, v in back.items() if k not in ("SlotColors", "MakeupColors", "SlotSheer")}),
+           norm({k: v for k, v in lk.items() if k not in ("SlotColors", "MakeupColors", "SlotSheer")}))
 
     # applying a look merges its colours into the save's (other pieces and make-up rows keep theirs); undo replaces
     def lin(r, g_, b): return unreal.LinearColor(r, g_, b, 1.0)

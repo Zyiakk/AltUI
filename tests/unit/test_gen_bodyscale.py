@@ -3,6 +3,8 @@ H = os.path.dirname(os.path.abspath(__file__)); W = os.path.join(H, "..", "..")
 sys.path.insert(0, os.path.join(W, "assets", "gen")); sys.path.insert(0, os.path.join(W, "scripts"))
 import bodyscale_groups as bg
 import footik
+import pose_bones as pb
+import ext_bones as eb
 
 
 class GenBodyScale(unittest.TestCase):
@@ -10,6 +12,27 @@ class GenBodyScale(unittest.TestCase):
         import gen_bodyscale   # writes assets/25_bodyscale.json on import
         assets = json.load(open(os.path.join(W, "assets", "25_bodyscale.json")))["assets"]
         self.a = next(a for a in assets if a["type"] == "animblueprint"); self.stubs = [a for a in assets if a["type"] == "animsequence_stub"]
+        # the custom pose (pose_bones.py): its nodes in front of the chain, its variables behind the others - taken off here, the
+        # tests below look at the rest as before
+        n = len(pb.abp_nodes()); self.pose_nodes = self.a["nodes"][:n]; self.a["nodes"] = self.a["nodes"][n:]
+        k = len(pb.ABP_VARS); e = len(eb.ABP_VARS)
+        # the rotations for other mods (ext_bones.py): nodes right behind the custom pose, variables at the very end - taken off too
+        m = len(eb.abp_nodes()); self.ext_nodes = self.a["nodes"][:m]; self.a["nodes"] = self.a["nodes"][m:]
+        h = len(eb.hand_nodes()); self.ext_hands = self.a["nodes"][-h:]; self.a["nodes"] = self.a["nodes"][:-h]   # their hand targets: last
+        self.ext_vars = self.a["variables"][-e:]; self.a["variables"] = self.a["variables"][:-e]
+        self.pose_vars = self.a["variables"][-k:]; self.a["variables"] = self.a["variables"][:-k]
+
+    def test_custom_pose_first(self):
+        self.assertEqual(self.pose_nodes, pb.abp_nodes())
+        self.assertEqual([(v["name"], v["type"], v["default"]) for v in self.pose_vars], pb.ABP_VARS)
+        self.assertFalse([n for n in self.a["nodes"] if n.get("kind", "").startswith("pose_")])
+
+    def test_other_mods_rotations_behind_the_pose(self):
+        self.assertEqual(self.ext_nodes, eb.abp_nodes())
+        self.assertEqual([(v["name"], v["type"], v["default"]) for v in self.ext_vars], eb.ABP_VARS)
+        self.assertFalse([n for n in self.a["nodes"] if n.get("alpha_var") == eb.ALPHA])
+        self.assertEqual(self.ext_hands, eb.hand_nodes())   # behind Foot IK
+        self.assertFalse([n for n in self.a["nodes"] if n.get("effector_space")])
 
     def test_asset(self):
         self.assertEqual(self.a["type"], "animblueprint"); self.assertEqual(self.a["path"], bg.ABP_PATH)

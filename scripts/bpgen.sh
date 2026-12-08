@@ -20,7 +20,9 @@ grep -q "DUMP DEFAULT ViewPitchMin -80" "$BUILD/bpgen.log"
 grep -E "DUMP FUNC BlueprintModifyCamera.*script=[1-9]" "$BUILD/bpgen.log" >/dev/null          # the framing lives in CM_AltUICam
 ! grep -q "DUMP FUNC BlueprintUpdateCamera" "$BUILD/bpgen.log" || { echo "BPGEN: hook still carries the camera override"; exit 1; }
 grep -E "DUMP FUNC ExecuteUbergraph_BP_AltUIManager.*script=[1-9]" "$BUILD/bpgen.log" >/dev/null
-test "$(grep -c 'DUMP VAR AnimGraphNode_ModifyBone.* FAnimNode_ModifyBone' "$BUILD/bpgen.log")" = 41   # 23 scale + 5 translate (root, foot_l, foot_r, thigh_l, thigh_r) + 4 rotate (breasts, glutes) + 9 Foot IK (pelvis translate, 8 rotate)
-test "$(grep -c 'DUMP VAR AnimGraphNode_TwoBoneIK' "$BUILD/bpgen.log")" = 6   # Foot IK: 2 feet pass A, 2 feet pass B, 2 hands
+test "$(grep -c 'DUMP VAR AnimGraphNode_ModifyBone.* FAnimNode_ModifyBone' "$BUILD/bpgen.log")" = 123   # 63 custom pose (pelvis position + 62 rotations, pose_bones.py) + 19 rotate for other mods (ext_bones.py) + 23 scale + 5 translate (root, foot_l, foot_r, thigh_l, thigh_r) + 4 rotate (breasts, glutes) + 9 Foot IK (pelvis translate, 8 rotate)
+test "$(grep -c 'DUMP VAR AnimGraphNode_TwoBoneIK' "$BUILD/bpgen.log")" = 8   # Foot IK: 2 feet pass A, 2 feet pass B, 2 hands; other mods: 2 hands (ext_bones.py)
+grep -q "DUMP VAR AExt float" "$BUILD/bpgen.log"; test "$(grep -c 'DUMP VAR Ext_[a-z0-9_]* FRotator' "$BUILD/bpgen.log")" = 19   # the other mods' rotations and their weight
+grep -q "DUMP VAR Ext_HandL FVector" "$BUILD/bpgen.log"; grep -q "DUMP VAR Ext_HandR FVector" "$BUILD/bpgen.log"; grep -q "DUMP VAR AExt_HandL float" "$BUILD/bpgen.log"; grep -q "DUMP VAR AExt_HandR float" "$BUILD/bpgen.log"
 grep -q "DUMP VAR Breasts FVector" "$BUILD/bpgen.log"; grep -q "DUMP VAR Feet FVector" "$BUILD/bpgen.log"; grep -q "DUMP VAR Waist FVector" "$BUILD/bpgen.log"
 echo "BPGEN OK"

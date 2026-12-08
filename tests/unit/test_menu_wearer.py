@@ -46,7 +46,7 @@ class MenuWearer(unittest.TestCase):
         self.assertFalse(timers & {"Apply Saved Body", "Fix Loaded Underwear", "Apply Saved Colors", "Apply Face"})
         chain = next(c for c in self.eg["exec"] if c and c[0] == "bvg")   # BeginPlay goes on after the Version Gate
         order = [nodes[i].get("function") for i in chain if nodes.get(i, {}).get("kind") == "call_self"]
-        self.assertEqual(order[-8:], ["Apply Saved Body", "Fix Loaded Underwear", "Restore Multi Worn", "Apply Saved Colors", "Apply Face", "Apply Move", "Apply Hand", "Apply Foot IK"])
+        self.assertEqual(order[-10:], ["Apply Saved Body", "Fix Loaded Underwear", "Restore Multi Worn", "Restore Slot Moves", "Restore Kept Damage", "Apply Saved Colors", "Apply Face", "Apply Move", "Apply Hand", "Apply Foot IK"])
         self.assertLess(order.index("Catalog Begin"), order.index("Fix Loaded Underwear"))   # Worn In Slot needs ItemSlot (Catalog Begin builds it at once)
 
     def test_find_menu_wearer_searches_jodi_base_and_retries(self):
@@ -56,7 +56,7 @@ class MenuWearer(unittest.TestCase):
         self.assertEqual(timers, {"Find Menu Wearer"})   # only the retry: the loading scene can be over in two seconds
         chain = next(c for c in g["exec"] if c and c[0] == "entry")
         order = [nodes[i].get("function") for i in chain if nodes.get(i, {}).get("kind") == "call_self"]
-        self.assertEqual(order, ["Apply Saved Body", "Fix Menu Underwear", "Restore Multi Worn", "Apply Saved Colors", "Apply Face"])   # body first: Apply Body re-applies the game's make-up
+        self.assertEqual(order, ["Apply Saved Body", "Fix Menu Underwear", "Restore Multi Worn", "Restore Slot Moves", "Menu Damage", "Apply Saved Colors", "Apply Face"])   # body first: Apply Body re-applies the game's make-up
 
     def test_look_functions_do_not_read_player(self):
         for name in LOOK_FNS:

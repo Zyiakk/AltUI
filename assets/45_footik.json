@@ -172,6 +172,20 @@
      "default": "1.0"
     },
     {
+     "name": "ExternalOwner",
+     "type": "object:/Script/CoreUObject.Object"
+    },
+    {
+     "name": "ExtPauseFeet",
+     "type": "bool",
+     "default": "false"
+    },
+    {
+     "name": "ExtPauseContact",
+     "type": "bool",
+     "default": "false"
+    },
+    {
      "name": "Reason",
      "type": "string",
      "default": "off"
@@ -6024,6 +6038,50 @@
         "class": "/Game/Mod/AltUI/BP_AltUIManager"
        },
        {
+        "id": "gxo",
+        "kind": "get",
+        "var": "ExternalOwner"
+       },
+       {
+        "id": "ixo",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@gxo.ExternalOwner"
+        }
+       },
+       {
+        "id": "gxf",
+        "kind": "get",
+        "var": "ExtPauseFeet"
+       },
+       {
+        "id": "gxc",
+        "kind": "get",
+        "var": "ExtPauseContact"
+       },
+       {
+        "id": "xpf",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@gxf.ExtPauseFeet",
+         "B": "@ixo.ReturnValue"
+        }
+       },
+       {
+        "id": "xpc",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@gxc.ExtPauseContact",
+         "B": "@ixo.ReturnValue"
+        }
+       },
+       {
         "id": "swa",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
@@ -6034,11 +6092,30 @@
         }
        },
        {
+        "id": "xnf",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@xpf.ReturnValue"
+        }
+       },
+       {
+        "id": "swx",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@swa.ReturnValue",
+         "B": "@xnf.ReturnValue"
+        }
+       },
+       {
         "id": "swOn",
         "kind": "set",
         "var": "On",
         "in": {
-         "On": "@swa.ReturnValue"
+         "On": "@swx.ReturnValue"
         }
        },
        {
@@ -6052,11 +6129,30 @@
         }
        },
        {
+        "id": "xnc",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@xpc.ReturnValue"
+        }
+       },
+       {
+        "id": "swy",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@swb.ReturnValue",
+         "B": "@xnc.ReturnValue"
+        }
+       },
+       {
         "id": "swKn",
         "kind": "set",
         "var": "KneeOn",
         "in": {
-         "KneeOn": "@swb.ReturnValue"
+         "KneeOn": "@swy.ReturnValue"
         }
        },
        {
@@ -6064,7 +6160,7 @@
         "kind": "set",
         "var": "HandOn",
         "in": {
-         "HandOn": "@swb.ReturnValue"
+         "HandOn": "@swy.ReturnValue"
         }
        },
        {
@@ -6079,13 +6175,29 @@
         }
        },
        {
+        "id": "gcph",
+        "kind": "get",
+        "var": "CPoseHeld",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "hid0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@gjh.JodiHidden",
+         "B": "@gcph.CPoseHeld"
+        }
+       },
+       {
         "id": "hid",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "BooleanAND",
         "in": {
          "A": "@ivm.ReturnValue",
-         "B": "@gjh.JodiHidden"
+         "B": "@hid0.ReturnValue"
         }
        },
        {
@@ -10078,12 +10190,41 @@
         }
        },
        {
-        "id": "idl",
+        "id": "ioxo",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@xpf.ReturnValue",
+         "B": "@xpc.ReturnValue"
+        }
+       },
+       {
+        "id": "ion3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@ioxo.ReturnValue"
+        }
+       },
+       {
+        "id": "iox",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "BooleanAND",
         "in": {
          "A": "@ioa.ReturnValue",
+         "B": "@ion3.ReturnValue"
+        }
+       },
+       {
+        "id": "idl",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@iox.ReturnValue",
          "B": "@iz.ReturnValue"
         }
        },
@@ -10151,10 +10292,39 @@
         }
        },
        {
+        "id": "ifxo",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@xpf.ReturnValue",
+         "B": "@xpc.ReturnValue"
+        }
+       },
+       {
+        "id": "ifn3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@ifxo.ReturnValue"
+        }
+       },
+       {
+        "id": "ifx",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@ifa.ReturnValue",
+         "B": "@ifn3.ReturnValue"
+        }
+       },
+       {
         "id": "bidf",
         "kind": "branch",
         "in": {
-         "Condition": "@ifa.ReturnValue"
+         "Condition": "@ifx.ReturnValue"
         }
        },
        {
@@ -10199,6 +10369,10 @@
        [
         "gmg.Manager",
         "gfc.self"
+       ],
+       [
+        "gmg.Manager",
+        "gcph.self"
        ],
        [
         "gpcc.ReturnValue",
@@ -10557,6 +10731,274 @@
        [
         "entry",
         "te"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "SetExternalOwner",
+     "inputs": [
+      {
+       "name": "Owner",
+       "type": "object:/Script/CoreUObject.Object"
+      },
+      {
+       "name": "Feet",
+       "type": "bool"
+      },
+      {
+       "name": "Contact",
+       "type": "bool"
+      }
+     ],
+     "outputs": [
+      {
+       "name": "ok",
+       "type": "bool"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "go",
+        "kind": "get",
+        "var": "ExternalOwner"
+       },
+       {
+        "id": "ivc",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@go.ExternalOwner"
+        }
+       },
+       {
+        "id": "gf",
+        "kind": "get",
+        "var": "ExtPauseFeet"
+       },
+       {
+        "id": "gc",
+        "kind": "get",
+        "var": "ExtPauseContact"
+       },
+       {
+        "id": "any",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@gf.ExtPauseFeet",
+         "B": "@gc.ExtPauseContact"
+        }
+       },
+       {
+        "id": "hld",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@ivc.ReturnValue",
+         "B": "@any.ReturnValue"
+        }
+       },
+       {
+        "id": "ne",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_ObjectObject",
+        "in": {
+         "A": "@go.ExternalOwner",
+         "B": "@entry.Owner"
+        }
+       },
+       {
+        "id": "oth",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@hld.ReturnValue",
+         "B": "@ne.ReturnValue"
+        }
+       },
+       {
+        "id": "ivn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@entry.Owner"
+        }
+       },
+       {
+        "id": "nob",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@oth.ReturnValue"
+        }
+       },
+       {
+        "id": "ok",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@ivn.ReturnValue",
+         "B": "@nob.ReturnValue"
+        }
+       },
+       {
+        "id": "bok",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ok.ReturnValue"
+        }
+       },
+       {
+        "id": "sO",
+        "kind": "set",
+        "var": "ExternalOwner",
+        "in": {
+         "ExternalOwner": "@entry.Owner"
+        }
+       },
+       {
+        "id": "sF",
+        "kind": "set",
+        "var": "ExtPauseFeet",
+        "in": {
+         "ExtPauseFeet": "@entry.Feet"
+        }
+       },
+       {
+        "id": "sC",
+        "kind": "set",
+        "var": "ExtPauseContact",
+        "in": {
+         "ExtPauseContact": "@entry.Contact"
+        }
+       },
+       {
+        "id": "te",
+        "kind": "call",
+        "class": "/Script/Engine.Actor",
+        "function": "SetActorTickEnabled",
+        "in": {
+         "bEnabled": "true"
+        }
+       }
+      ],
+      "links": [
+       [
+        "ok.ReturnValue",
+        "return.ok"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "bok",
+        "sO",
+        "sF",
+        "sC",
+        "te",
+        "return"
+       ],
+       [
+        "bok:else",
+        "return"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "ClearExternalOwner",
+     "inputs": [
+      {
+       "name": "Owner",
+       "type": "object:/Script/CoreUObject.Object"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "go",
+        "kind": "get",
+        "var": "ExternalOwner"
+       },
+       {
+        "id": "ivc",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@go.ExternalOwner"
+        }
+       },
+       {
+        "id": "eq",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_ObjectObject",
+        "in": {
+         "A": "@go.ExternalOwner",
+         "B": "@entry.Owner"
+        }
+       },
+       {
+        "id": "gone",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@ivc.ReturnValue"
+        }
+       },
+       {
+        "id": "mine",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@eq.ReturnValue",
+         "B": "@gone.ReturnValue"
+        }
+       },
+       {
+        "id": "bmy",
+        "kind": "branch",
+        "in": {
+         "Condition": "@mine.ReturnValue"
+        }
+       },
+       {
+        "id": "sF",
+        "kind": "set",
+        "var": "ExtPauseFeet",
+        "in": {
+         "ExtPauseFeet": "false"
+        }
+       },
+       {
+        "id": "sC",
+        "kind": "set",
+        "var": "ExtPauseContact",
+        "in": {
+         "ExtPauseContact": "false"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "bmy",
+        "sF",
+        "sC"
        ]
       ]
      }

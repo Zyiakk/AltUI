@@ -171,7 +171,10 @@ def event_graph():
 
 
 def build():
-    fields = {   # a lead part (on every tab), the tabs "Light" and "Position", a section that starts folded (Min 1)
+    fields = {   # a search box and a fixed head (everything before the Pin row, and the tab row right after it), the tabs "Light" and
+                 # "Position", a section that starts folded (Min 1)
+        "Search": {"Entry": "Lamp", "Key": "Search", "Type": "Search", "Label": "", "Order": -1},
+        "Pin": {"Entry": "Lamp", "Key": "Pin", "Type": "Pin", "Label": "", "Order": 5},
         "Header": {"Entry": "Lamp", "Key": "Header", "Type": "Header", "Label": "A lamp in front of Jodi", "Order": 0},
         "Status": {"Entry": "Lamp", "Key": "Status", "Type": "Info", "Label": "Now", "Order": 1},
         "Light": {"Entry": "Lamp", "Key": "Light", "Type": "Toggle", "Label": "Light", "Order": 2},

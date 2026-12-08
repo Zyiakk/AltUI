@@ -178,5 +178,9 @@ def structs():
                            # anim reads (Get Boobs Size / Get Waist Adjust); 0 = an old record (as before: the follower rolls nothing in Init Npc Appearance)
                            param("Boobs", "float"), param("Waist", "float"),
                            # AltUI's material swaps of its pieces (<piece>#<slot> -> "<source piece>#<source slot>"); empty = none / an old record
-                           param("SlotMats", "name", "map", value_type="string")]),
+                           param("SlotMats", "name", "map", value_type="string"),
+                           # vehicle for followers: "" like Jodi, "-" none, else "<pak>|<row>" (internal design notes)
+                           param("VehicleChoice", "string"),
+                           # AltUI's see-through slots of its pieces (sheer.py, same keys and values as Jodi's SlotSheer); empty = none / an old record
+                           param("SlotSheer", "name", "map", value_type=S_LINCOLOR)]),
             blueprint(SG_FOL, "/Script/Engine.SaveGame", variables=[var("Followers", "struct:" + S_FOL, "array"), var("Counter", "int")])]

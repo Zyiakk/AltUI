@@ -189,7 +189,7 @@ class Move(unittest.TestCase):
     def test_begin_drag_picks_objects_after_figures(self):
         g = mgr_graph("Begin Jodi Drag"); f = fns(g)
         self.assertTrue({"Rag Pick", "Obj Pick", "Obj Begin Drag"} <= f)
-        self.assertIn(["brg:else", "bopk", "obd", "oret"], g["exec"])
+        self.assertIn(["brg:else", "bopk", "rg_to", "obd", "oret"], g["exec"])   # rg_to: the rotation rings go to the object (rings.py)
 
     def test_begin_drag_paths(self):
         g = mgr_graph("Obj Begin Drag"); f = fns(g)

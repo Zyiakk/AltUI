@@ -1,5 +1,106 @@
 # Changelog
 
+## 3.2.0 – 2026-12-08
+
+* **Enemies: "Remove all" after "Kill all".** Enemies killed with *Kill all* left bodies that *Remove all* could no longer
+  take away; now it removes them like the bodies of enemies killed otherwise.
+* **See-through clothes.** Right-click a worn piece in the Clothes tab: *See-through* lets the skin show through the fabric while
+  the pattern stays, with a slider for how much (up to 95 %). *Keep pattern opaque* keeps prints and patches solid and makes
+  only the fabric see-through (pieces with a colour mask). In the material picker (*Material…*) each slot has the same row of its
+  own, which wins over the one for the whole piece. Works with pieces on the game's clothing shader; see-through parts show no
+  damage. Kept per save and in looks, outfits, undo, shared looks and outfits, and for followers. *Reset material* also clears
+  the slots' own see-through settings.
+* **Map: off until you switch it on.** The map takes pictures from above while Jodi walks, and they need extra video memory;
+  with little of it, textures can turn blurry. So the map is now off by default, also for everyone who had it from 3.1.0.
+  In the middle of the empty map area in the Navigation tab, *Turn on the map* switches it on, with a short note on the
+  memory below it; Options › Map still switches it on and off.
+* **Followers: vehicles of other mods.** A mod with a vehicle can offer it to the followers with a table `AltUI_Vehicles` and
+  the interface `BPI_AltUIVehicle` (`MOD_UI.md`, "Your vehicle for followers"). In the Followers tab the gear menu of a
+  follower's row has *Vehicle ›* (*Like Jodi*, *None* or a vehicle of an installed mod); when Jodi gets into a vehicle her followers call
+  theirs, fly or drive after her in a wedge and land when she gets out. The quick menu has *Call vehicle* and *Get out* for
+  the follower looked at and for all. AltUI holds the follower's AI while she rides and gives it back when she is set down.
+* **Enemies tab: enemies of other mods.** A mod can add its own enemies to the Enemies tab with a table `AltUI_Enemies`
+  (`MOD_UI.md`, "Your own enemies in the Enemies tab"). They appear as tiles after the game's kinds and are spawned,
+  switched, removed and killed like them. A tile whose enemy cannot be spawned (its class is missing or is not a zombie)
+  is shown greyed with a tooltip.
+* **Mods tab: a search box and a fixed head for mod pages.** Two new row types for a mod's `AltUI_Fields` (`MOD_UI.md`,
+  "A fixed head and a search box"): a `Search` row gives the page a search box at its top – type part of a setting's name
+  and the page shows the matching settings of all its tabs, a header that matches with its whole section, a tab that
+  matches with all its fields; × or a click on a tab ends the search. A `Pin` row keeps every field before it in place
+  above the scrolling part of the page – and the tab row too, when the `Pin` stands right before the first tab. Mods that
+  use neither look as before; the example mod's lamp uses both.
+* **Mods tab: the number below an entry counts settings only.** Headings and tabs were counted as well.
+* **Scripts.** A text that starts with `altui script 1` is a small script – one command per line – that AltUI runs once.
+  Paste it into "Import…" like a shared look: "Check" runs nothing and shows how many pieces would be moved or put back,
+  which lines change nothing, which mods of the script are not installed and every faulty line with its number; then "Run
+  everything" or "Without missing pieces". The first commands move clothes between slots: `clothSlotMove <piece> <slot>
+  [worn]` (what "Slot ›" and "Also wear it in this slot" do, for many pieces at once) and `clothSlotReset <piece>`. Manage ›
+  Share has a section "Slot assignments" that lists the pieces you moved per mod and gives them as a script ("Export as
+  script…") or as the script that undoes them ("Reverse script…") – so the tidying of a clothes pack whose pieces sit in the
+  wrong slot can be shared. A script's result goes into AltUI's normal settings; lines on pieces you do not have wait for
+  the mod. All commands: [SCRIPTS.md](SCRIPTS.md).
+* **Custom poses.** A pose you put a Jodi copy into in the Ragdolls tab can be played on Jodi herself. In the copy's opened
+  row type a name and click "use for Jodi", or right click a saved pose chip › "Use for Jodi": the pose is copied into a list
+  of its own (`AltUI_Poses.sav`) and shows in the Poses tab in the sidebar under Posture › Custom. A click blends Jodi into it – body,
+  fingers, lids and gaze – and holds her there; a weapon is put away, the flashlight goes off, hair, clothes and the body
+  sliders keep working. It ends with the use key, the jump key, "Stop pose", a second click or another pose. Right click a
+  custom pose: favourite, hide, rename, delete, "Export (share)…"; "Import…" on the Poses page and Manage › Share read and
+  write custom poses like looks. Needs a body converted for AltUI (on another body the tiles are dim).
+* **Poses:** "Import…" and "Measure all" sit at the bottom left of the status bar now; the right side had become too full.
+* **Pose playlists.** The Poses sidebar has a section "Playlists": "+ New" makes one, a click shows its poses in its order.
+  Right click a pose › "Playlist ›" puts it into a playlist or takes it out; in a playlist the menu also has "Remove from
+  this playlist", "Earlier" and "Later". Right click a playlist to rename, move or delete it. "Play playlist" plays the poses
+  one after another, round and round, also with the panel closed; "Change after" sets how long each pose stays (10–600 s).
+  A pose that ends by itself earlier makes room for the next one – with "Repeat poses: on" it repeats until its time is up.
+  It ends with "Stop playlist", "Stop pose" or when Jodi walks.
+* **Mute the sound of a pose.** Right click a pose with a sound › "Mute sound": the pose plays without its sound, however it is
+  started; the speaker on its tile is crossed out. (The game fades the level music out when such a pose starts, so a muted
+  pose leaves silence.)
+* **Video playlists.** The TV tab has a sidebar: "All videos" and your playlists. Right click a video › "Playlist ›" puts it
+  into one. "Play" on a video of a playlist makes the TV run through that playlist by itself – at the end of a video and with
+  the E key it goes on to the next video of the playlist; "Play" under "All videos" gives it all videos again.
+* **TV controls.** Skip 20 or 60 seconds back and on in the playing video, "Repeat title" plays the current video again and
+  again, and a volume slider sets the TV's sound (kept, also when the TV is used with E; 100 % is the game's own loudness, up to
+  200 %). "Play" starts a video at its beginning.
+* Playlists are kept in `Saved/SaveGames/AltUI_Playlists.sav`.
+* **Options › Groups: "Show drawers" and "Show group chips".** Switch the drawer bar of the Clothes tab off (the list then
+  shows everything; the drawers stay and can still be filled from the right-click menu), and the group chips with their search
+  in Clothes, Looks and Manage (a chip filter that was set is cleared).
+* **Minimap hidden in the free camera, the photo mode and the ragdolls mode.** Three checks under Options › Map, all on by
+  default: after this update the minimap is gone in these modes until you untick them. "Hide / show the game's UI" hides the
+  minimap as well.
+* **Looks can keep damage.** Options › General, "Looks keep the damage of their pieces" (off by default): a look saved or
+  updated while it is on also keeps how damaged each worn piece is, and wearing it sets that damage again (the game keeps
+  damage per piece, so the piece has it outside the look as well; Undo brings the earlier damage back). Followers, NPCs,
+  enemies and ragdolls made from such a look get it, shared files carry it, the tooltip says "with damage". Looks saved
+  without it (or before) put their pieces on intact.
+* **Clothing damage can persist between levels.** Options › General, "Clothing damage persists between levels" (off by
+  default): a new level starts with the damage Jodi's pieces had last instead of intact clothes (a loaded save keeps its
+  own), and the figure in the main menu and the loading scene shows the damage of what she wears (the game dresses her
+  there without any).
+* **Rotation rings.** The limb of a frozen ragdoll or the object you touched last gets three coloured rings, one about each of
+  its own axes. A left drag on a ring turns the part about that axis only - a limb about its own joint (what hangs on it comes along; no
+  joint has to be made movable first), the hips the whole figure, an object about its origin. The rings keep
+  about the same size on screen and show pale through the body. The old ways stay: right drag, wheel, number fields.
+  "Rotation rings: on / off" sits in the status bar of Ragdolls and Objects.
+* **Another slot for a piece of clothing.** Right click on a piece › "Slot ›" moves it to another slot, for example when a mod
+  sorted a jacket in as a shirt; it then stands in that slot's list. "Also wear it in this slot" (per piece, off at first) makes
+  it worn there too: it takes the place of what sits in that slot instead of its original one. "Original slot" brings it back,
+  the tooltip names the original slot. For Jodi, looks and followers; the game's mirror wardrobe goes on sorting by the
+  original slot. Kept in `Saved/SaveGames/AltUI_SlotOverrides.sav`.
+* **Actions: "Clean Jodi" and "Dry Jodi".** The first takes the blood off Jodi (it fades out within two seconds), the second
+  dries her skin and hair. Both are links at the bottom left of the Appearance tab and can go into the quick menu or onto a key
+  of their own.
+* **For mod authors: turn Jodi's bones.** `ABP_BodyScale` has a block of rotate nodes for other mods: `Ext_<bone>` (a
+  rotator per main bone - spine, neck, head, clavicles, arms, hands, thighs, calves, feet) added to the running animation,
+  all on the weight `AExt`. AltUI never writes them and they do nothing while `AExt` is 0. For live pose corrections in a
+  mod's own scenes. A hand can be put at a place as well: `Ext_HandL` / `Ext_HandR` (a position in the mesh's component
+  space) on the weights `AExt_HandL` / `AExt_HandR`. See [MOD_UI.md](MOD_UI.md#turning-jodis-bones-from-your-mod).
+* **For mod authors: pause "Feet follow the ground".** A mod that places Jodi itself can ask the Foot IK driver to step back:
+  `SetExternalOwner(Owner, Feet, Contact)` and `ClearExternalOwner(Owner)` on `BP_AltUIFootIK`. The paused part fades out and
+  back in like the option itself, and the driver takes over again by itself when the mod's actor is gone; see
+  [MOD_UI.md](MOD_UI.md#pausing-feet-follow-the-ground-from-your-mod).
+
 ## 3.1.0 – 2026-11-22
 
 * **Map.** The Navigation tab has a map of the level, made from pictures AltUI takes from above while Jodi walks - only where

@@ -48,16 +48,43 @@ def f_clear_slot_for():
 
 
 def f_wear_kept():
-    """Wear The Clothes on `char`. keep = the pieces already worn in the piece's slot stay on; otherwise Clear Slot For first."""
+    """Wear The Clothes on `char`. keep = the pieces already worn in the piece's slot stay on; otherwise Clear Slot For first.
+    slot (not None): the piece was moved to that slot and is worn there (slotmove.py; internal design notes) -
+    the slot is cleared by its own rules (not with keep, not a slot of Flag & 1), the pieces of the table's slot are held so the game
+    leaves them on, and after the game's wearing the piece's comp gets the slot as its Type (Retag Worn). Worn already: only that."""
     g = G(); g.branch("bk", "@entry.keep"); g.n("hs", "call_self", function="Hold Slot", inp={"char": "@entry.char", "name": "@entry.name"})
     g.n("csf", "call_self", function="Clear Slot For", inp={"char": "@entry.char", "name": "@entry.name"})
     g.call("w", P_CPB, "Wear The Clothes", inp={"self": "@entry.char", "name": "@entry.name", "check covering": "@entry.check covering", "update mask": "@entry.update mask",
                                                  "ignore compatible": "@entry.ignore compatible"})
-    g.n("rh", "call_self", function="Release Held"); g.branch("bk2", "@entry.keep")
-    g.link("w.successed", "return.successed")
-    g.chain("entry", "bk", "hs", "w", "bk2", "rh", "return"); g.chain("bk2:else", "return"); g.chain("bk:else", "csf", "w")
+    g.n("rh", "call_self", function="Release Held"); g.branch("bk2", "@entry.keep"); g.set("ok", "WkOk", inp={"WkOk": "@w.successed"})
+    # worn in another slot
+    g.call("sm_ne", K_MATH, "NotEqual_NameName", inp={"A": "@entry.slot", "B": "None"}); g.branch("sm_b", "@sm_ne.ReturnValue")
+    g.call("sm_iw", P_CPB, "is clothes wearing", inp={"self": "@entry.char", "clothes name": "@entry.name"}); g.set("sm_sw", "WkWas", inp={"WkWas": "@sm_iw.yes"}); g.get("sm_gw", "WkWas"); g.branch("sm_biw", "@sm_gw.WkWas")
+    g.branch("sm_bk", "@entry.keep")
+    g.n("sm_trow", "get_row", table=P_CTT, inp={"RowName": "@entry.slot"}, miss="ignore"); g.brk("sm_tbr", P_CTS, "@sm_trow.OutRow")
+    g.call("sm_fa", K_MATH, "And_IntInt", inp={"A": "@sm_tbr.Flag", "B": "1"}); g.call("sm_f0", K_MATH, "EqualEqual_IntInt", inp={"A": "@sm_fa.ReturnValue", "B": "0"}); g.branch("sm_bf", "@sm_f0.ReturnValue")
+    g.n("sm_to", "call_self", function="Take Off Slot All", inp={"char": "@entry.char", "slot": "@entry.slot"})
+    g.n("sm_hs", "call_self", function="Hold Slot", inp={"char": "@entry.char", "name": "@entry.name"})
+    g.call("sm_w", P_CPB, "Wear The Clothes", inp={"self": "@entry.char", "name": "@entry.name", "check covering": "@entry.check covering", "update mask": "@entry.update mask",
+                                                    "ignore compatible": "@entry.ignore compatible"})
+    g.n("sm_rh", "call_self", function="Release Held"); g.set("sm_ok", "WkOk", inp={"WkOk": "@sm_w.successed"}); g.set("sm_ok1", "WkOk", inp={"WkOk": "true"})
+    g.n("sm_rt", "call_self", function="Retag Worn", inp={"char": "@entry.char", "name": "@entry.name", "slot": "@entry.slot"})
+    g.get("gok", "WkOk"); g.link("gok.WkOk", "return.successed")
+    g.chain("entry", "sm_b", "sm_sw", "sm_biw", "sm_ok1", "sm_rt", "return"); g.chain("sm_biw:else", "sm_bk", "sm_hs"); g.chain("sm_bk:else", "sm_trow", "sm_bf", "sm_to", "sm_hs"); g.chain("sm_bf:else", "sm_hs")
+    g.chain("sm_hs", "sm_w", "sm_rh", "sm_ok", "sm_rt")
+    g.chain("sm_b:else", "bk", "hs", "w", "ok", "bk2", "rh", "return"); g.chain("bk2:else", "return"); g.chain("bk:else", "csf", "w")
     return fn("Wear Kept", [param("char", "object:" + P_CPB), param("name", "name"), param("check covering", "bool"), param("update mask", "bool"),
-                            param("ignore compatible", "bool"), param("keep", "bool")], [param("successed", "bool")], graph=g)
+                            param("ignore compatible", "bool"), param("keep", "bool"), param("slot", "name")], [param("successed", "bool")], graph=g)
+
+
+def f_retag_worn():
+    """The worn comp of `name` gets Type = slot: the game then counts the piece as one of that slot (Get Clothes Component, the only
+    reader of Type)."""
+    g = G(); g.get("gcl", "clothes component list", cls=P_CPB); g.link("entry.char", "gcl.self"); g.foreach("fc", "@gcl.clothes component list")
+    g.get("gcn", "Clothes Name", cls=P_CC); g.link("fc.Array Element", "gcn.self"); g.call("eq", K_MATH, "EqualEqual_NameName", inp={"A": "@gcn.Clothes Name", "B": "@entry.name"}); g.branch("beq", "@eq.ReturnValue")
+    g.n("st", "set", var="Type", cls=P_CC, inp={"self": "@fc.Array Element", "Type": "@entry.slot"})
+    g.chain("entry", "fc"); g.chain("fc", "beq", "st")
+    return fn("Retag Worn", [param("char", "object:" + P_CPB), param("name", "name"), param("slot", "name")], graph=g)
 
 
 def f_take_off_slot_all():
@@ -72,8 +99,8 @@ def f_take_off_slot_all():
 
 
 def held_vars():
-    return [var("HeldComps", "object:" + P_CC, "array"), var("HeldType", "name")]
+    return [var("HeldComps", "object:" + P_CC, "array"), var("HeldType", "name"), var("WkOk", "bool"), var("WkWas", "bool")]
 
 
 def functions():
-    return [f_hold_slot(), f_release_held(), f_clear_slot_for(), f_wear_kept(), f_take_off_slot_all()]
+    return [f_hold_slot(), f_release_held(), f_clear_slot_for(), f_wear_kept(), f_retag_worn(), f_take_off_slot_all()]

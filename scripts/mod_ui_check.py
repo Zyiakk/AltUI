@@ -3,8 +3,8 @@
 
 Every text cell of a cooked DataTable carries a localization ID (namespace, key); the engine keeps one display string per ID, so
 two mods with the same ID show one label for both - the one loaded last. A table filled from JSON/CSV gets namespace = table
-name and key = <row>_<column>, and every mod names its tables AltUI_Entries / AltUI_Fields / AltUI_Actions / AltUI_Presets:
-equal row names in two mods collide. This reads those four tables from every pak below the given folder (or the given paks)
+name and key = <row>_<column>, and every mod names its tables AltUI_Entries / AltUI_Fields / AltUI_Actions / AltUI_Presets /
+AltUI_Enemies / AltUI_Vehicles: equal row names in two mods collide. This reads those six tables from every pak below the given folder (or the given paks)
 and lists each ID that two paks use with different texts.
 
   python3 scripts/mod_ui_check.py <game>/TheKillingAntidote/Mods        # or single .pak files
@@ -23,7 +23,7 @@ from uasset_pkg import Package
 from uasset_props import Reader
 from uasset_rows import read_table
 
-TABLES = ("AltUI_Entries", "AltUI_Fields", "AltUI_Actions", "AltUI_Presets")
+TABLES = ("AltUI_Entries", "AltUI_Fields", "AltUI_Actions", "AltUI_Presets", "AltUI_Enemies", "AltUI_Vehicles")
 _MEMBER = re.compile(r"_\d+_[0-9A-F]{32}$")
 
 

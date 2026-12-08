@@ -48,6 +48,17 @@
      "container": "array"
     },
     {
+     "name": "LookSlots",
+     "type": "name",
+     "container": "map",
+     "value_type": "name"
+    },
+    {
+     "name": "LookSlotKeys",
+     "type": "name",
+     "container": "array"
+    },
+    {
      "name": "LookMakeupTex",
      "type": "object:/Script/Engine.TextureRenderTarget2D"
     },
@@ -85,6 +96,14 @@
     {
      "name": "HeldType",
      "type": "name"
+    },
+    {
+     "name": "WkOk",
+     "type": "bool"
+    },
+    {
+     "name": "WkWas",
+     "type": "bool"
     }
    ],
    "functions": [
@@ -1634,6 +1653,21 @@
         }
        },
        {
+        "id": "sm_gl",
+        "kind": "get",
+        "var": "LookSlots"
+       },
+       {
+        "id": "sm_f",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@sm_gl.LookSlots",
+         "Key": "@fw.Array Element"
+        }
+       },
+       {
         "id": "wk",
         "kind": "call_self",
         "function": "Wear Kept",
@@ -1643,7 +1677,8 @@
          "check covering": "false",
          "update mask": "false",
          "ignore compatible": "true",
-         "keep": "true"
+         "keep": "true",
+         "slot": "@sm_f.Value"
         }
        },
        {
@@ -1663,6 +1698,65 @@
         "in": {
          "self": "@me.self"
         }
+       },
+       {
+        "id": "sm_gl2",
+        "kind": "get",
+        "var": "LookSlots"
+       },
+       {
+        "id": "sm_ks",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Keys",
+        "in": {
+         "TargetMap": "@sm_gl2.LookSlots"
+        }
+       },
+       {
+        "id": "sm_sk",
+        "kind": "set",
+        "var": "LookSlotKeys",
+        "in": {
+         "LookSlotKeys": "@sm_ks.Keys"
+        }
+       },
+       {
+        "id": "sm_gk",
+        "kind": "get",
+        "var": "LookSlotKeys"
+       },
+       {
+        "id": "sm_fk",
+        "kind": "foreach",
+        "in": {
+         "Array": "@sm_gk.LookSlotKeys"
+        }
+       },
+       {
+        "id": "sm_gl3",
+        "kind": "get",
+        "var": "LookSlots"
+       },
+       {
+        "id": "sm_fv",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@sm_gl3.LookSlots",
+         "Key": "@sm_fk.Array Element"
+        }
+       },
+       {
+        "id": "sm_rt",
+        "kind": "call_self",
+        "function": "Retag Worn",
+        "in": {
+         "char": "@me.self",
+         "name": "@sm_fk.Array Element",
+         "slot": "@sm_fv.Value"
+        }
        }
       ],
       "links": [],
@@ -1679,6 +1773,16 @@
        ],
        [
         "fw:Completed",
+        "sm_ks",
+        "sm_sk",
+        "sm_fk"
+       ],
+       [
+        "sm_fk",
+        "sm_rt"
+       ],
+       [
+        "sm_fk:Completed",
         "cc",
         "bm"
        ]
@@ -2692,6 +2796,10 @@
       {
        "name": "keep",
        "type": "bool"
+      },
+      {
+       "name": "slot",
+       "type": "name"
       }
      ],
      "outputs": [
@@ -2751,20 +2859,226 @@
         "in": {
          "Condition": "@entry.keep"
         }
+       },
+       {
+        "id": "ok",
+        "kind": "set",
+        "var": "WkOk",
+        "in": {
+         "WkOk": "@w.successed"
+        }
+       },
+       {
+        "id": "sm_ne",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_NameName",
+        "in": {
+         "A": "@entry.slot",
+         "B": "None"
+        }
+       },
+       {
+        "id": "sm_b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@sm_ne.ReturnValue"
+        }
+       },
+       {
+        "id": "sm_iw",
+        "kind": "call",
+        "class": "/Game/Project/Classes/Character_Player_Base",
+        "function": "is clothes wearing",
+        "in": {
+         "self": "@entry.char",
+         "clothes name": "@entry.name"
+        }
+       },
+       {
+        "id": "sm_sw",
+        "kind": "set",
+        "var": "WkWas",
+        "in": {
+         "WkWas": "@sm_iw.yes"
+        }
+       },
+       {
+        "id": "sm_gw",
+        "kind": "get",
+        "var": "WkWas"
+       },
+       {
+        "id": "sm_biw",
+        "kind": "branch",
+        "in": {
+         "Condition": "@sm_gw.WkWas"
+        }
+       },
+       {
+        "id": "sm_bk",
+        "kind": "branch",
+        "in": {
+         "Condition": "@entry.keep"
+        }
+       },
+       {
+        "id": "sm_trow",
+        "kind": "get_row",
+        "table": "/Game/Project/Clothes/ClothesTypeTable",
+        "in": {
+         "RowName": "@entry.slot"
+        },
+        "miss": "ignore"
+       },
+       {
+        "id": "sm_tbr",
+        "kind": "break",
+        "struct": "/Game/Project/Clothes/ClothesTypeStruct",
+        "in": {
+         "ClothesTypeStruct": "@sm_trow.OutRow"
+        }
+       },
+       {
+        "id": "sm_fa",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "And_IntInt",
+        "in": {
+         "A": "@sm_tbr.Flag",
+         "B": "1"
+        }
+       },
+       {
+        "id": "sm_f0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_IntInt",
+        "in": {
+         "A": "@sm_fa.ReturnValue",
+         "B": "0"
+        }
+       },
+       {
+        "id": "sm_bf",
+        "kind": "branch",
+        "in": {
+         "Condition": "@sm_f0.ReturnValue"
+        }
+       },
+       {
+        "id": "sm_to",
+        "kind": "call_self",
+        "function": "Take Off Slot All",
+        "in": {
+         "char": "@entry.char",
+         "slot": "@entry.slot"
+        }
+       },
+       {
+        "id": "sm_hs",
+        "kind": "call_self",
+        "function": "Hold Slot",
+        "in": {
+         "char": "@entry.char",
+         "name": "@entry.name"
+        }
+       },
+       {
+        "id": "sm_w",
+        "kind": "call",
+        "class": "/Game/Project/Classes/Character_Player_Base",
+        "function": "Wear The Clothes",
+        "in": {
+         "self": "@entry.char",
+         "name": "@entry.name",
+         "check covering": "@entry.check covering",
+         "update mask": "@entry.update mask",
+         "ignore compatible": "@entry.ignore compatible"
+        }
+       },
+       {
+        "id": "sm_rh",
+        "kind": "call_self",
+        "function": "Release Held"
+       },
+       {
+        "id": "sm_ok",
+        "kind": "set",
+        "var": "WkOk",
+        "in": {
+         "WkOk": "@sm_w.successed"
+        }
+       },
+       {
+        "id": "sm_ok1",
+        "kind": "set",
+        "var": "WkOk",
+        "in": {
+         "WkOk": "true"
+        }
+       },
+       {
+        "id": "sm_rt",
+        "kind": "call_self",
+        "function": "Retag Worn",
+        "in": {
+         "char": "@entry.char",
+         "name": "@entry.name",
+         "slot": "@entry.slot"
+        }
+       },
+       {
+        "id": "gok",
+        "kind": "get",
+        "var": "WkOk"
        }
       ],
       "links": [
        [
-        "w.successed",
+        "gok.WkOk",
         "return.successed"
        ]
       ],
       "exec": [
        [
         "entry",
+        "sm_b",
+        "sm_sw",
+        "sm_biw",
+        "sm_ok1",
+        "sm_rt",
+        "return"
+       ],
+       [
+        "sm_biw:else",
+        "sm_bk",
+        "sm_hs"
+       ],
+       [
+        "sm_bk:else",
+        "sm_trow",
+        "sm_bf",
+        "sm_to",
+        "sm_hs"
+       ],
+       [
+        "sm_bf:else",
+        "sm_hs"
+       ],
+       [
+        "sm_hs",
+        "sm_w",
+        "sm_rh",
+        "sm_ok",
+        "sm_rt"
+       ],
+       [
+        "sm_b:else",
         "bk",
         "hs",
         "w",
+        "ok",
         "bk2",
         "rh",
         "return"
@@ -2777,6 +3091,94 @@
         "bk:else",
         "csf",
         "w"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Retag Worn",
+     "inputs": [
+      {
+       "name": "char",
+       "type": "object:/Game/Project/Classes/Character_Player_Base"
+      },
+      {
+       "name": "name",
+       "type": "name"
+      },
+      {
+       "name": "slot",
+       "type": "name"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gcl",
+        "kind": "get",
+        "var": "clothes component list",
+        "class": "/Game/Project/Classes/Character_Player_Base"
+       },
+       {
+        "id": "fc",
+        "kind": "foreach",
+        "in": {
+         "Array": "@gcl.clothes component list"
+        }
+       },
+       {
+        "id": "gcn",
+        "kind": "get",
+        "var": "Clothes Name",
+        "class": "/Game/Project/Classes/Misc/Clothes_Comp"
+       },
+       {
+        "id": "eq",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@gcn.Clothes Name",
+         "B": "@entry.name"
+        }
+       },
+       {
+        "id": "beq",
+        "kind": "branch",
+        "in": {
+         "Condition": "@eq.ReturnValue"
+        }
+       },
+       {
+        "id": "st",
+        "kind": "set",
+        "var": "Type",
+        "class": "/Game/Project/Classes/Misc/Clothes_Comp",
+        "in": {
+         "self": "@fc.Array Element",
+         "Type": "@entry.slot"
+        }
+       }
+      ],
+      "links": [
+       [
+        "entry.char",
+        "gcl.self"
+       ],
+       [
+        "fc.Array Element",
+        "gcn.self"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "fc"
+       ],
+       [
+        "fc",
+        "beq",
+        "st"
        ]
       ]
      }

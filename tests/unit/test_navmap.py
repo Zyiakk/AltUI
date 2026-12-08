@@ -295,19 +295,36 @@ if __name__ == "__main__":
 class OffAndMinimap(unittest.TestCase):
     """Options > Map (play test 2026-11-17 wish): the map off costs nothing; a minimap in a chosen corner, size, margin, zoom."""
     def test_off_stops_everything(self):
-        for name in ("Map Tick", "Map Poll", "Map Open", "Mini Tick"): self.assertIn("MapOff", js(g(name)), name)
+        for name in ("Map Tick", "Map Poll", "Map Open", "Mini Tick"): self.assertIn("MapOn", js(g(name)), name)
         t = g("Map Tick"); ch = [c for c in t["exec"] if c[0] == "entry"][0]
         self.assertEqual(ch[:2], ["entry", "bof"])   # first thing: off -> nothing
         self.assertTrue(calls(g("Map Open"), "Set Map Shown"))
 
     def test_settings(self):
         names = {s[0] for s in gm.SETTINGS}
-        for k in ("MapOff", "MiniOn", "MiniCorner", "MiniSize", "MiniMargin", "MiniZoom"): self.assertIn(k, names)
+        for k in ("MapOn", "MiniOn", "MiniCorner", "MiniSize", "MiniMargin", "MiniZoom"): self.assertIn(k, names)
+        self.assertNotIn("MapOff", names)   # 2026-12-02: a new key, so 3.1.0 settings (MapOff false) start with the map off too
+
+    def test_off_by_default(self):
+        """2026-12-02 (user report: blurry textures with 3.1.0): the map is off until switched on; in the middle of the empty map area a
+        button (W_TextButton "MapEnable" -> Map Enable) and under it a note on the extra video memory."""
+        sg = [v for v in nm.SG_VARS if v["name"] == "MapOn"][0]; mg = [v for v in nm.MGR_VARS if v["name"] == "MapOn"][0]
+        self.assertFalse(sg.get("default")); self.assertFalse(mg.get("default"))
+        self.assertIn(("MapEnable", "Map Enable"), nm.ACTIONS)
+        e = g("Map Enable"); self.assertIn("MapOn", js(e)); self.assertTrue(calls(e, "Save Settings")); self.assertTrue(calls(e, "Map Open"))
+        o = js(g("Map Open"))
+        for x in ("Clear Map Enable", "Add Map Enable", "MapEnable", "Map_Enable"): self.assertIn(x, o, x)
+        for k in ("Map_Enable", "Hint_MapEnable"):
+            self.assertEqual(len(STRINGS[k]), len(LANGS), k); self.assertIn(k, strings_fr.FR, k)
+        w = json.load(open(os.path.join(H, "..", "..", "assets", "40_widgets.json")))["assets"]
+        panel = json.dumps([a for a in w if a["path"].endswith("/W_AltUI")][0]["widget_tree"])
+        for x in ('"MapArea"', '"MapOffBox"', '"MapEnableBtn"', '"HintMapEnable"'): self.assertIn(x, panel, x)
+        self.assertLess(panel.index('"MapArea"'), panel.index('"NavMap"')); self.assertLess(panel.index('"NavMap"'), panel.index('"MapOffBox"'))
 
     def test_options_category(self):
         import gen_widgets as gw
         self.assertIn("Map", gw.OPT_CATS)
-        self.assertEqual(gw.OPT_CAT_ROWS["Map"], ["RowMapOn", "HintMapOn", "RowMapLegend", "RowMapOneStyle", "HintMapOneStyle", "RowMiniOn", "RowMiniCorner", "RowMiniShape", "RowMiniSize", "RowMiniMargin", "RowMiniZoom"])
+        self.assertEqual(gw.OPT_CAT_ROWS["Map"], ["RowMapOn", "HintMapOn", "RowMapLegend", "RowMapOneStyle", "HintMapOneStyle", "RowMiniOn", "RowMiniHideFree", "RowMiniHidePhoto", "RowMiniHideRag", "RowMiniCorner", "RowMiniShape", "RowMiniSize", "RowMiniMargin", "RowMiniZoom"])
         self.assertTrue(calls(g("Rebuild Options Body"), "Rebuild Map Options"))
         self.assertTrue(calls(g("Select SubTab"), "Select Mini Corner")); self.assertIn("MiniCorner", js(g("Select SubTab")))
         r = g("Rebuild Map Options"); self.assertEqual(sum(1 for n in r["nodes"] if n.get("function") == "Add MiniCorner Chip"), 4)

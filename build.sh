@@ -3,6 +3,7 @@
 set -e; cd "$(dirname "$0")"; source ./config.sh; mkdir -p "$BUILD"
 [[ " $* " == *" --full "* ]] && export FULL=1
 [[ " $* " == *" --no-bpgen "* ]] || scripts/quickmenu/material.sh   # sector material (Wine only after material.py changed)
+[[ " $* " == *" --no-bpgen "* ]] || scripts/quickmenu/ringmesh.sh   # the rotation rings' mesh (Wine only after ringmesh.py changed)
 [[ " $* " == *" --no-bpgen "* ]] || { for g in assets/gen/gen_*.py; do python3 "$g"; done; scripts/bpgen.sh; }
 [[ " $* " == *" --no-cook "* ]]  || scripts/cook.sh
 scripts/pak.sh

@@ -1003,6 +1003,34 @@ def f_twist():
     g.chain("entry", "ap"); return fn("Twist", [param("deg", "float")], graph=g)
 
 
+def f_ring_begin():
+    """Rotation rings (rings.py): `bone` is the joint the rings turn - Begin Turn at the joint itself (the pose held, the parent's frame,
+    the limb's long axis); the long axis is kept apart from the right drag's (RingAxisLocal), for Ring Frame."""
+    g = G(); g.get("gb", "Body"); g.call("wl", E_SCENEC, "GetSocketLocation", inp={"self": "@gb.Body", "InSocketName": "@entry.bone"})
+    g.n("bt", "call_self", function="Begin Turn", inp={"bone": "@entry.bone", "point": "@wl.ReturnValue"})
+    g.set("sb", "RingBone", inp={"RingBone": "@entry.bone"}); g.get("gal", "TurnAxisLocal"); g.set("sa", "RingAxisLocal", inp={"RingAxisLocal": "@gal.TurnAxisLocal"})
+    g.link("bt.ok", "return.ok"); g.chain("entry", "bt", "sb", "sa", "return")
+    return fn("Ring Begin", [param("bone", "name")], [param("ok", "bool")], graph=g)
+
+
+def f_ring_frame():
+    """Where the rings of RingBone stand now: the joint, and three unit axes in the world - long = the limb's long axis (a bone
+    without a child joint: its own X), side = long x a reference axis of the bone (its X, or its Y when the long axis lies along X),
+    front = long x side. side x front = long: a right-handed triad whichever way the bone points."""
+    g = G(); g.get("gb", "Body"); g.get("gbn", "RingBone"); g.call("wr", E_SCENEC, "GetSocketRotation", inp={"self": "@gb.Body", "InSocketName": "@gbn.RingBone"})
+    g.call("wl", E_SCENEC, "GetSocketLocation", inp={"self": "@gb.Body", "InSocketName": "@gbn.RingBone"})
+    g.get("gal", "RingAxisLocal"); g.call("ln", K_MATH, "VSize", inp={"A": "@gal.RingAxisLocal"}); g.call("ok", K_MATH, "Greater_FloatFloat", inp={"A": "@ln.ReturnValue", "B": "0.5"})
+    g.call("al", K_MATH, "SelectVector", inp={"A": "@gal.RingAxisLocal", "B": "(X=1,Y=0,Z=0)", "bPickA": "@ok.ReturnValue"})
+    g.call("ba", K_MATH, "BreakVector", inp={"InVec": "@al.ReturnValue"}); g.call("ax", K_MATH, "Abs", inp={"A": "@ba.X"}); g.call("nx", K_MATH, "Less_FloatFloat", inp={"A": "@ax.ReturnValue", "B": "0.9"})
+    g.call("ref", K_MATH, "SelectVector", inp={"A": "(X=1,Y=0,Z=0)", "B": "(X=0,Y=1,Z=0)", "bPickA": "@nx.ReturnValue"})
+    g.call("cs", K_MATH, "Cross_VectorVector", inp={"A": "@al.ReturnValue", "B": "@ref.ReturnValue"}); g.call("sd", K_MATH, "Normal", inp={"A": "@cs.ReturnValue", "Tolerance": "0.0001"})
+    g.call("fr", K_MATH, "Cross_VectorVector", inp={"A": "@al.ReturnValue", "B": "@sd.ReturnValue"})
+    for k, v in (("long", "@al.ReturnValue"), ("side", "@sd.ReturnValue"), ("front", "@fr.ReturnValue")):
+        g.call("w" + k, K_MATH, "GreaterGreater_VectorRotator", inp={"A": v, "B": "@wr.ReturnValue"}); g.link("w%s.ReturnValue" % k, "return." + k)
+    g.link("wl.ReturnValue", "return.center")
+    return fn("Ring Frame", [], [param("center", S_VEC), param("long", S_VEC), param("side", S_VEC), param("front", S_VEC)], graph=g, pure=True)
+
+
 def f_hit_jolt():
     """A zombie's hit: active - an impulse on that bone (locked joints hold); frozen - the pose is kept aside at the first hit (HitPose),
     the chain from RAG_HIT_ROOT[bone] simulates without gravity (Loosen Below) and gets the impulse; Hit Back after RAG_HIT_BACK from the
@@ -1092,14 +1120,14 @@ def build():
                                  var("DetailPose", "struct:" + S_POSE), var("ThumbSpread", "float", "array"), var("GazeSide", "float"), var("GazeUp", "float"),
                                  var("GazeSet", "bool"), var("LidL", "float"), var("LidR", "float"), var("TmpGaze", S_VEC),
                                  var("TurnPose", "struct:" + S_POSE), var("TurnIdx", "int"), var("TurnRot", S_ROT), var("TurnJoint", S_VEC), var("TurnParent", S_TF),
-                                 var("TurnPointLocal", S_VEC), var("TurnAxisLocal", S_VEC), var("TurnFar", S_VEC), var("TurnFarDist", "float"),
+                                 var("TurnPointLocal", S_VEC), var("TurnAxisLocal", S_VEC), var("RingBone", "name"), var("RingAxisLocal", S_VEC), var("TurnFar", S_VEC), var("TurnFarDist", "float"),
                                  var("TmpTurnDelta", S_ROT), var("TmpTurnWorld", S_ROT), var("TmpTurnLocal", S_ROT),
                                  # attackable (ragproxy.py): zombies attack it through an invisible proxy figure; HitPose / HitUntil / HitActive: a frozen figure's jolt
                                  var("Attackable", "bool"), var("HitPose", "struct:" + S_POSE), var("HitUntil", "float"), var("HitActive", "bool")],
                       functions=[f_setup_body(), f_load_path(), f_collect_mats(), f_apply_mats(), f_collect_parts(), f_build_from_parts(), f_copy_from(), f_set_pose(), f_activate(), f_freeze(), f_toggle_joint(), f_lock_all(), f_free_all(), f_toggle_loose(), f_loose_root(), f_loosen_below(), f_drop_lock(), f_make_lock(),
                                  f_floor_below(), f_lowest_bone(), f_pose_data(), f_merge_rotations(), f_root_local(), f_apply_pose_data(),
                                  f_make_pin(), f_pin(), f_unpin(), f_clear_pins(), f_unpin_all(), f_build_markers(), f_show_markers(), f_refresh_markers(), f_set_joint_states(), f_has_detail(), f_detail_kind(), f_finger_of(), f_finger_tip_base(), f_build_detail_markers(), f_show_details(), f_detail_tick(), f_detail_begin(), f_detail_put(), f_detail_commit(), f_curl_rot(), f_lid_rot(), f_curl_finger(), f_finger_curl_of(), f_apply_hand_pose(), f_apply_lids(), f_eye_lids_step(), f_gaze_from_target(), f_set_gaze(), f_look_at(), f_reset_eyes(),
-                                 f_turn_delta(), f_turn_local(), f_begin_turn(), f_apply_turn(), f_turn_toward(), f_twist(), f_hit_jolt(), f_hit_back()],
+                                 f_turn_delta(), f_turn_local(), f_begin_turn(), f_apply_turn(), f_turn_toward(), f_twist(), f_ring_begin(), f_ring_frame(), f_hit_jolt(), f_hit_back()],
                       event_graph=test_events())]
 
 
