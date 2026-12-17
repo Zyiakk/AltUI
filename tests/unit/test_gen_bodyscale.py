@@ -5,6 +5,8 @@ import bodyscale_groups as bg
 import footik
 import pose_bones as pb
 import ext_bones as eb
+import lookat
+import face_shape as fsh
 
 
 class GenBodyScale(unittest.TestCase):
@@ -14,11 +16,15 @@ class GenBodyScale(unittest.TestCase):
         self.a = next(a for a in assets if a["type"] == "animblueprint"); self.stubs = [a for a in assets if a["type"] == "animsequence_stub"]
         # the custom pose (pose_bones.py): its nodes in front of the chain, its variables behind the others - taken off here, the
         # tests below look at the rest as before
+        self.all_nodes = list(self.a["nodes"]); self.all_vars = list(self.a["variables"])   # complete, for the look-at order tests
         n = len(pb.abp_nodes()); self.pose_nodes = self.a["nodes"][:n]; self.a["nodes"] = self.a["nodes"][n:]
         k = len(pb.ABP_VARS); e = len(eb.ABP_VARS)
         # the rotations for other mods (ext_bones.py): nodes right behind the custom pose, variables at the very end - taken off too
         m = len(eb.abp_nodes()); self.ext_nodes = self.a["nodes"][:m]; self.a["nodes"] = self.a["nodes"][m:]
+        # BenenG47's look-at (lookat.py): 7 nodes right behind the Ext block, 8 variables behind everything - taken off too
+        l = len(lookat.abp_nodes()); self.look_nodes = self.a["nodes"][:l]; self.a["nodes"] = self.a["nodes"][l:]
         h = len(eb.hand_nodes()); self.ext_hands = self.a["nodes"][-h:]; self.a["nodes"] = self.a["nodes"][:-h]   # their hand targets: last
+        lv = len(lookat.ABP_VARS); self.look_vars = self.a["variables"][-lv:]; self.a["variables"] = self.a["variables"][:-lv]
         self.ext_vars = self.a["variables"][-e:]; self.a["variables"] = self.a["variables"][:-e]
         self.pose_vars = self.a["variables"][-k:]; self.a["variables"] = self.a["variables"][:-k]
 
@@ -34,12 +40,35 @@ class GenBodyScale(unittest.TestCase):
         self.assertEqual(self.ext_hands, eb.hand_nodes())   # behind Foot IK
         self.assertFalse([n for n in self.a["nodes"] if n.get("effector_space")])
 
+    def test_look_at_after_ext(self):
+        """Look-at (2026-12-12): BenenG47's 7 nodes directly after the Ext block (Scoot / Flight lean and she looks)."""
+        n0 = len(pb.abp_nodes()) + len(eb.abp_nodes())
+        self.assertEqual(self.all_nodes[n0:n0 + 7], lookat.abp_nodes())
+        self.assertEqual(self.look_nodes, lookat.abp_nodes())
+
+    def test_nothing_turns_head_chain_after_look_at(self):
+        """README section 3.1: the driver takes its own last turn off the shown head - a later turn of these bones breaks that."""
+        n0 = len(pb.abp_nodes()) + len(eb.abp_nodes()) + 7
+        late = [x for x in self.all_nodes[n0:] if x["bone"] in lookat.TURNED and x.get("kind", "scale") != "scale"]
+        self.assertEqual(late, [])
+
+    def test_look_at_vars_zero(self):
+        names = {v["name"]: v for v in self.all_vars}
+        for n, t, d in lookat.ABP_VARS:
+            self.assertIn(n, names); self.assertEqual(names[n]["type"], t)
+            if d is None: self.assertNotIn("default", names[n])   # his rule A3: rotators without default text
+            else: self.assertEqual(names[n]["default"], d)
+        self.assertEqual([v["name"] for v in self.look_vars], [n for n, _, _ in lookat.ABP_VARS])   # behind everything
+
     def test_asset(self):
         self.assertEqual(self.a["type"], "animblueprint"); self.assertEqual(self.a["path"], bg.ABP_PATH)
         self.assertEqual(self.a["skeleton"], "/Game/Project/Character/Jodi/Body/Female_Skeleton")
         variables = self.a["variables"][:-len(footik.ABP_VARS)]
-        self.assertEqual([v["name"] for v in variables], [v for v, _, _ in bg.GROUPS] + [v for v, _ in bg.SHIFTS] + [v for v, _ in bg.LATE_SHIFTS] + [v for v, _ in bg.ROTATIONS] + ["EyeClosedL", "EyeClosedR"])
+        self.assertEqual([v["name"] for v in variables], [v for v, _, _ in bg.GROUPS] + [v for v, _ in bg.SHIFTS] + [v for v, _ in bg.LATE_SHIFTS] + [v for v, _ in bg.ROTATIONS] + ["EyeClosedL", "EyeClosedR"] + [n for n, _, _ in fsh.ABP_VARS])
+        fv = {n: (t, d) for n, t, d in fsh.ABP_VARS}
         for v in variables:
+            if v["name"] in fv:
+                self.assertEqual((v["type"], v["default"]), fv[v["name"]]); continue
             if v["name"] in ("EyeClosedL", "EyeClosedR"):
                 self.assertEqual((v["type"], v["default"]), ("float", "0.0")); continue
             if v["name"] in dict(bg.ROTATIONS):
@@ -52,7 +81,8 @@ class GenBodyScale(unittest.TestCase):
         n = len(footik.abp_nodes())
         self.assertEqual(n, 15)
         self.assertEqual(self.a["nodes"][-n:], footik.abp_nodes())
-        self.assertEqual(self.a["nodes"][-n - len(bg.ROTATIONS) * 2:-n], [{"bone": b, "kind": "rotate", "var": v} for v, bs in bg.ROTATIONS for b in bs])
+        self.assertEqual(self.a["nodes"][-n - len(fsh.abp_nodes()):-n], fsh.abp_nodes())   # face shape: the lid bones, right before Foot IK
+        self.assertEqual(self.a["nodes"][-n - len(fsh.abp_nodes()) - len(bg.ROTATIONS) * 2:-n - len(fsh.abp_nodes())], [{"bone": b, "kind": "rotate", "var": v} for v, bs in bg.ROTATIONS for b in bs])
         ik = {v["name"]: v for v in self.a["variables"][-len(footik.ABP_VARS):]}
         self.assertEqual([(k, v["type"], v["default"]) for k, v in ik.items()], footik.ABP_VARS)
         self.assertTrue(all(d in ("(X=0,Y=0,Z=0)", "(P=0,Y=0,R=0)", "0.0") for _, _, d in footik.ABP_VARS))
@@ -67,7 +97,7 @@ class GenBodyScale(unittest.TestCase):
 
     def test_nodes(self):
         # floor compensation first, then the scale nodes (23), the leg shift, the rotation nodes (4)
-        nodes = self.a["nodes"][:-15]; late = nodes[-len(bg.ROTATIONS) * 2 - 2:-len(bg.ROTATIONS) * 2]
+        nodes = self.a["nodes"][:-15 - len(fsh.abp_nodes())]; late = nodes[-len(bg.ROTATIONS) * 2 - 2:-len(bg.ROTATIONS) * 2]
         self.assertEqual(late, [{"bone": "thigh_l", "kind": "translate", "var": "LegShiftL"}, {"bone": "thigh_r", "kind": "translate", "var": "LegShiftR"}])   # behind pelvis' scale, which would scale the shift
         nodes = [n for n in nodes if n not in late]; shifts = [n for n in nodes if n.get("kind") == "translate"]; rots = [n for n in nodes if n.get("kind") == "rotate"]
         scales = [n for n in nodes if n.get("kind") not in ("translate", "rotate")]

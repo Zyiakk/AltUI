@@ -6,8 +6,9 @@ from bpdsl import M, write
 T_ROUNDBOX = M + "/T_RoundBox"
 T_ROUNDFRAME = M + "/T_RoundFrame"   # the round box's outline only (frame over a see-through surface: a filled frame would tint it)
 T_CHECK_ON = M + "/T_CheckOn"
-T_UNDO = M + "/T_Undo"; T_REDO = M + "/T_Redo"
+T_UNDO = M + "/T_Undo"; T_REDO = M + "/T_Redo"; T_BURGER = M + "/T_Burger"   # burger: the Poses status bar's menu (measure, record; 2026-12-16)
 T_LIGHT = M + "/T_Light"; T_POWER = M + "/T_Power"; T_SWATCH = M + "/T_Swatch"   # camera light: button, on/off, colour
+T_KEEP_OFF = M + "/T_KeepOff"; T_KEEP_ON = M + "/T_KeepOn"   # camera light: "keep on with panel closed" (empty ring / ring with tick)
 T_INF_LIFE = M + "/T_InfLife"; T_INF_AMMO = M + "/T_InfAmmo"   # followers' chips: invulnerable, infinite ammo (2:1)
 T_CHECK_OFF = M + "/T_CheckOff"
 T_CHECK_FILL = M + "/T_CheckFill"; T_CHECK_INNER = M + "/T_CheckInner"; T_CHECK_ON_HOVER = M + "/T_CheckOnHover"   # 2026-10-19: the check box in layers, each tinted by the theme
@@ -15,6 +16,7 @@ T_SCROLL_THUMB = M + "/T_ScrollThumb"; T_SCROLL_TRACK_V = M + "/T_ScrollTrackV";
 T_PLUS = M + "/T_Plus"; T_MINUS = M + "/T_Minus"; T_CAM = M + "/T_Cam"; T_PHOTO = M + "/T_Photo"; T_POSE = M + "/T_Pose"
 T_COLORIZE = M + "/T_Colorize"
 T_SOUND = M + "/T_Sound"; T_SOUND_OFF = M + "/T_SoundOff"
+T_ANIMPOSE = M + "/T_AnimPose"   # pose tile: "animated" (two light-blue loop arrows on a dark disc)
 T_AUTOITEM = M + "/T_AutoItem"   # inventory tile: "always auto-equip" (a loop arrow on a dark disc)
 TEX_PROPS = {"CompressionSettings": "TC_EditorIcon", "LODGroup": "TEXTUREGROUP_UI", "MipGenSettings": "TMGS_NoMipmaps",
              "NeverStream": True, "SRGB": True, "Filter": "TF_Bilinear"}
@@ -87,6 +89,14 @@ def scroll_track(path, vertical, size=16):
     im.save(path)
 
 
+def burger(path, size=48, ss=4):
+    """Three rounded bars (menu), white on transparent, the size of the undo / redo arrows in the status bar."""
+    S = size * ss; big = Image.new("RGBA", (S, S), (255, 255, 255, 0)); d = ImageDraw.Draw(big)
+    h = S * 0.11; x0, x1 = S * 0.18, S * 0.82
+    for cy in (0.28, 0.5, 0.72): d.rounded_rectangle((x0, S * cy - h / 2, x1, S * cy + h / 2), radius=h / 2, fill=(255, 255, 255, 255))
+    big.resize((size, size), Image.LANCZOS).save(path)
+
+
 def circle_arrow(path, clockwise, size=48, ss=4):
     """Circular arrow (undo/redo), white on transparent: arc 20..290 degrees, arrowhead at the end of the arc."""
     import math
@@ -148,6 +158,17 @@ def circle_power(path, size=64, ss=4):
     lw = int(S * 0.075); r = S * 0.20; c = S * 0.52
     d.arc((S / 2 - r, c - r, S / 2 + r, c + r), start=-50, end=230, fill=W, width=lw)
     d.line([(S / 2, S * 0.24), (S / 2, S * 0.50)], fill=W, width=lw)
+    big.resize((size, size), Image.LANCZOS).save(path)
+
+
+def circle_check(path, tick, size=64, ss=4):
+    """White ring, with a tick inside when `tick` (the light menu's "keep on with panel closed" switch, drawn like the round buttons)."""
+    S = size * ss; big = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(big); W = (255, 255, 255, 255)
+    w = int(S * 0.08); m = w // 2; d.ellipse((m, m, S - 1 - m, S - 1 - m), outline=W, width=w)
+    if tick:
+        lw = int(S * 0.085); pts = [(S * 0.29, S * 0.52), (S * 0.44, S * 0.67), (S * 0.72, S * 0.36)]
+        d.line(pts, fill=W, width=lw, joint="curve")
+        for x, y in (pts[0], pts[-1]): d.ellipse((x - lw / 2, y - lw / 2, x + lw / 2, y + lw / 2), fill=W)   # round ends
     big.resize((size, size), Image.LANCZOS).save(path)
 
 
@@ -259,6 +280,20 @@ def auto_glyph(path, size=48, ss=4):
     d.arc((cx - r, cy - r, cx + r, cy + r), start=30, end=end, fill=C, width=w)
     a = math.radians(end); ex, ey = cx + r * math.cos(a), cy + r * math.sin(a); tx, ty = -math.sin(a), math.cos(a); px, py = math.cos(a), math.sin(a); h = S * 0.17
     d.polygon([(ex + tx * h, ey + ty * h), (ex + px * h * 0.8, ey + py * h * 0.8), (ex - px * h * 0.8, ey - py * h * 0.8)], fill=C)
+    big.resize((size, size), Image.LANCZOS).save(path)
+
+
+def anim_glyph(path, size=48, ss=4):
+    """Two light-blue arrows chasing each other in a circle on a dark disc (reads on any tile picture): a custom pose that is an animation (loop)."""
+    import math
+    S = size * ss; big = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(big); C = (120, 215, 255, 255)
+    d.ellipse((0, 0, S - 1, S - 1), fill=(20, 20, 24, 215))
+    w = int(S * 0.11); cx = cy = S / 2; r = S * 0.27
+    for a0 in (0, 180):
+        end = a0 + 135
+        d.arc((cx - r, cy - r, cx + r, cy + r), start=a0 + 10, end=end, fill=C, width=w)
+        a = math.radians(end); ex, ey = cx + r * math.cos(a), cy + r * math.sin(a); tx, ty = -math.sin(a), math.cos(a); px, py = math.cos(a), math.sin(a); h = S * 0.19
+        d.polygon([(ex + tx * h, ey + ty * h), (ex + px * h * 0.85, ey + py * h * 0.85), (ex - px * h * 0.85, ey - py * h * 0.85)], fill=C)
     big.resize((size, size), Image.LANCZOS).save(path)
 
 
@@ -563,6 +598,16 @@ def tab_enemies(d, S, W, C):
     d.polygon(_pts(S, [(0.50, 0.52), (0.46, 0.60), (0.54, 0.60)]), fill=W)                       # nose
     for x in (0.42, 0.50, 0.58): d.line((S * x, S * 0.66, S * x, S * 0.84), fill=W, width=int(S * 0.035))   # teeth
 
+def tab_reactions(d, S, W, C):
+    """Reactions: an eye looking straight out (almond outline, iris ring, pupil) with three short "notice" strokes above it."""
+    lw = int(S * 0.06)
+    d.arc((S * -0.05, S * 0.30, S * 1.05, S * 1.40), start=215, end=325, fill=W, width=lw)          # upper lid
+    d.arc((S * -0.05, S * -0.33, S * 1.05, S * 0.77), start=35, end=145, fill=W, width=lw)         # lower lid
+    d.ellipse((S * 0.37, S * 0.40, S * 0.63, S * 0.66), outline=W, width=lw)                         # iris
+    d.ellipse((S * 0.45, S * 0.48, S * 0.55, S * 0.58), fill=W)                                      # pupil
+    for x0, x1 in ((0.20, 0.28), (0.50, 0.50), (0.80, 0.72)): d.line((S * x0, S * 0.04, S * x1, S * 0.18), fill=W, width=int(S * 0.05))
+
+
 def altui_panel(d, S, W, C):
     """The AltUI panel, stylised: frame, tab bar with the chosen tab underlined, category list on the left, tile grid on the right."""
     d.rounded_rectangle((S * 0.04, S * 0.10, S * 0.96, S * 0.90), radius=int(S * 0.08), outline=W, width=int(S * 0.06))
@@ -577,7 +622,7 @@ def altui_panel(d, S, W, C):
 
 
 TAB_ICON_DRAW = {"Clothes": tab_clothes, "Outfits": tab_outfits, "Looks": tab_looks, "Bag": tab_bag, "Inventory": tab_inventory, "Hair": tab_hair, "Weapons": tab_weapons,
-                 "Look": tab_look, "Body": tab_body, "Face": tab_face, "Mods": tab_mods, "Options": tab_options, "Actions": tab_actions, "Manage": tab_manage, "Ragdolls": tab_ragdolls, "Enemies": tab_enemies, "Navigation": tab_navigation, "Followers": tab_followers, "Kodex": tab_kodex, "TV": tab_tv, "Objects": tab_objects}
+                 "Look": tab_look, "Body": tab_body, "Face": tab_face, "Reactions": tab_reactions, "Mods": tab_mods, "Options": tab_options, "Actions": tab_actions, "Manage": tab_manage, "Ragdolls": tab_ragdolls, "Enemies": tab_enemies, "Navigation": tab_navigation, "Followers": tab_followers, "Kodex": tab_kodex, "TV": tab_tv, "Objects": tab_objects}
 T_ALTUI = M + "/T_AltUI"
 TAB_ICONS = dict({k: M + "/T_Tab" + k for k in TAB_ICON_DRAW}, Poses=T_POSE)   # page -> texture; Poses uses the pose tiles' stick figure
 
@@ -654,11 +699,13 @@ def build(assets_dir):
     scroll_thumb(os.path.join(assets_dir, "tex", "scroll_thumb.png"))
     scroll_track(os.path.join(assets_dir, "tex", "scroll_track_v.png"), True); scroll_track(os.path.join(assets_dir, "tex", "scroll_track_h.png"), False)
     circle_arrow(os.path.join(assets_dir, "tex", "undo.png"), False); circle_arrow(os.path.join(assets_dir, "tex", "redo.png"), True)
+    burger(os.path.join(assets_dir, "tex", "burger.png"))
     circle_glyph(os.path.join(assets_dir, "tex", "plus.png"), True); circle_glyph(os.path.join(assets_dir, "tex", "minus.png"), False)
     color_glyph(os.path.join(assets_dir, "tex", "colorize.png"))
-    speaker_glyph(os.path.join(assets_dir, "tex", "sound.png")); speaker_off_glyph(os.path.join(assets_dir, "tex", "sound_off.png")); auto_glyph(os.path.join(assets_dir, "tex", "autoitem.png"))
+    speaker_glyph(os.path.join(assets_dir, "tex", "sound.png")); speaker_off_glyph(os.path.join(assets_dir, "tex", "sound_off.png")); auto_glyph(os.path.join(assets_dir, "tex", "autoitem.png")); anim_glyph(os.path.join(assets_dir, "tex", "animpose.png"))
     circle_cam(os.path.join(assets_dir, "tex", "cam.png")); circle_photo(os.path.join(assets_dir, "tex", "photo.png")); circle_ragdoll(os.path.join(assets_dir, "tex", "ragmode.png"))
     circle_light(os.path.join(assets_dir, "tex", "light.png")); circle_power(os.path.join(assets_dir, "tex", "power.png")); circle_swatch(os.path.join(assets_dir, "tex", "swatch.png"))
+    circle_check(os.path.join(assets_dir, "tex", "keepoff.png"), False); circle_check(os.path.join(assets_dir, "tex", "keepon.png"), True)
     stick_figure(os.path.join(assets_dir, "tex", "pose.png"))
     inf_heart(os.path.join(assets_dir, "tex", "inf_life.png")); inf_ammo(os.path.join(assets_dir, "tex", "inf_ammo.png"))
     for k, f in TAB_ICON_DRAW.items(): _glyph(os.path.join(assets_dir, "tex", "tab_%s.png" % k.lower()), f)
@@ -684,12 +731,15 @@ def build(assets_dir):
             {"type": "texture", "path": T_SOUND, "file": "tex/sound.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_SOUND_OFF, "file": "tex/sound_off.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_AUTOITEM, "file": "tex/autoitem.png", "props": TEX_PROPS},
+            {"type": "texture", "path": T_ANIMPOSE, "file": "tex/animpose.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_CAM, "file": "tex/cam.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_PHOTO, "file": "tex/photo.png", "props": TEX_PROPS},
             {"type": "texture", "path": M + "/T_RagMode", "file": "tex/ragmode.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_LIGHT, "file": "tex/light.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_POWER, "file": "tex/power.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_SWATCH, "file": "tex/swatch.png", "props": TEX_PROPS},
+            {"type": "texture", "path": T_KEEP_OFF, "file": "tex/keepoff.png", "props": TEX_PROPS},
+            {"type": "texture", "path": T_KEEP_ON, "file": "tex/keepon.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_POSE, "file": "tex/pose.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_INF_LIFE, "file": "tex/inf_life.png", "props": TEX_PROPS},
             {"type": "texture", "path": T_INF_AMMO, "file": "tex/inf_ammo.png", "props": TEX_PROPS},
@@ -703,6 +753,7 @@ def build(assets_dir):
             {"type": "texture", "path": M + "/T_ArrowFar", "file": "tex/arrow_far.png", "props": TEX_PROPS},
             {"type": "texture", "path": M + "/T_ArrowNear", "file": "tex/arrow_near.png", "props": TEX_PROPS},
             {"type": "texture", "path": M + "/T_FoldOpen", "file": "tex/fold_open.png", "props": TEX_PROPS},
+            {"type": "texture", "path": T_BURGER, "file": "tex/burger.png", "props": TEX_PROPS},
             {"type": "texture", "path": M + "/T_FoldClosed", "file": "tex/fold_closed.png", "props": TEX_PROPS},
             {"type": "texture", "path": M + "/T_CamDist", "file": "tex/camdist.png", "props": TEX_PROPS}] + \
            [{"type": "texture", "path": M + "/T_Tab" + k, "file": "tex/tab_%s.png" % k.lower(), "props": TEX_PROPS} for k in TAB_ICON_DRAW] + \

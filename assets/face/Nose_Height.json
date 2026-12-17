@@ -1,0 +1,3 @@
+{"area": "Nose", "kind": "Height", "note": "lower nose (tip, wings, nostrils) higher (+) / lower (-) in the face; the bridge root and the lips stay",
+ "pos": [{"center": [4.0, 11.6, 0.0], "radius": [2.4, 2.4, 3.4], "mirror": false, "move": [0.45, 0.0, 0.0]}],
+ "neg": [{"center": [4.0, 11.6, 0.0], "radius": [2.4, 2.4, 3.4], "mirror": false, "move": [-0.45, 0.0, 0.0]}]}

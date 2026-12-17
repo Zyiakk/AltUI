@@ -1,0 +1,5 @@
+{"area": "Nose", "kind": "Length", "note": "nose sticks out further (+) / less (-): tip forward, the bridge follows in a straight line",
+ "pos": [{"center": [4.3, 12.0, 0.0], "radius": [2.4, 2.4, 2.4], "mirror": false, "move": [0.0, 0.45, 0.0]},
+         {"center": [6.0, 11.6, 0.0], "radius": [1.8, 1.5, 1.6], "mirror": false, "move": [0.0, 0.15, 0.0]}],
+ "neg": [{"center": [4.3, 12.0, 0.0], "radius": [2.4, 2.4, 2.4], "mirror": false, "move": [0.0, -0.4, 0.0]},
+         {"center": [6.0, 11.6, 0.0], "radius": [1.8, 1.5, 1.6], "mirror": false, "move": [0.0, -0.12, 0.0]}]}

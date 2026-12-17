@@ -236,6 +236,19 @@
   },
   {
    "type": "texture",
+   "path": "/Game/Mod/AltUI/T_AnimPose",
+   "file": "tex/animpose.png",
+   "props": {
+    "CompressionSettings": "TC_EditorIcon",
+    "LODGroup": "TEXTUREGROUP_UI",
+    "MipGenSettings": "TMGS_NoMipmaps",
+    "NeverStream": true,
+    "SRGB": true,
+    "Filter": "TF_Bilinear"
+   }
+  },
+  {
+   "type": "texture",
    "path": "/Game/Mod/AltUI/T_Cam",
    "file": "tex/cam.png",
    "props": {
@@ -303,6 +316,32 @@
    "type": "texture",
    "path": "/Game/Mod/AltUI/T_Swatch",
    "file": "tex/swatch.png",
+   "props": {
+    "CompressionSettings": "TC_EditorIcon",
+    "LODGroup": "TEXTUREGROUP_UI",
+    "MipGenSettings": "TMGS_NoMipmaps",
+    "NeverStream": true,
+    "SRGB": true,
+    "Filter": "TF_Bilinear"
+   }
+  },
+  {
+   "type": "texture",
+   "path": "/Game/Mod/AltUI/T_KeepOff",
+   "file": "tex/keepoff.png",
+   "props": {
+    "CompressionSettings": "TC_EditorIcon",
+    "LODGroup": "TEXTUREGROUP_UI",
+    "MipGenSettings": "TMGS_NoMipmaps",
+    "NeverStream": true,
+    "SRGB": true,
+    "Filter": "TF_Bilinear"
+   }
+  },
+  {
+   "type": "texture",
+   "path": "/Game/Mod/AltUI/T_KeepOn",
+   "file": "tex/keepon.png",
    "props": {
     "CompressionSettings": "TC_EditorIcon",
     "LODGroup": "TEXTUREGROUP_UI",
@@ -483,6 +522,19 @@
   },
   {
    "type": "texture",
+   "path": "/Game/Mod/AltUI/T_Burger",
+   "file": "tex/burger.png",
+   "props": {
+    "CompressionSettings": "TC_EditorIcon",
+    "LODGroup": "TEXTUREGROUP_UI",
+    "MipGenSettings": "TMGS_NoMipmaps",
+    "NeverStream": true,
+    "SRGB": true,
+    "Filter": "TF_Bilinear"
+   }
+  },
+  {
+   "type": "texture",
    "path": "/Game/Mod/AltUI/T_FoldClosed",
    "file": "tex/fold_closed.png",
    "props": {
@@ -628,6 +680,19 @@
    "type": "texture",
    "path": "/Game/Mod/AltUI/T_TabFace",
    "file": "tex/tab_face.png",
+   "props": {
+    "CompressionSettings": "TC_EditorIcon",
+    "LODGroup": "TEXTUREGROUP_UI",
+    "MipGenSettings": "TMGS_NoMipmaps",
+    "NeverStream": true,
+    "SRGB": true,
+    "Filter": "TF_Bilinear"
+   }
+  },
+  {
+   "type": "texture",
+   "path": "/Game/Mod/AltUI/T_TabReactions",
+   "file": "tex/tab_reactions.png",
    "props": {
     "CompressionSettings": "TC_EditorIcon",
     "LODGroup": "TEXTUREGROUP_UI",

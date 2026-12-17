@@ -4,10 +4,11 @@
 game animation (assets/anim/anims.py without modifier) is also compared with the game's original. Needs COOKED (config.sh)."""
 import os, sys, json, subprocess
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [os.path.join(W, "scripts"), os.path.join(W, "assets", "gen"), os.path.join(W, "assets", "anim")]
+EX = os.environ.get("EXTRACTED") or os.path.join(W, "build", "extracted")   # game extracts (config.sh)
 import animcurves, gen_anims
 from anims import ANIMS
 COOKED = os.environ["COOKED"]
-SRC = os.path.join(W, "build", "anim", "src", "TheKillingAntidote", "Content", "Project", "Character", "Jodi", "Animations")
+SRC = os.path.join(EX, "anim", "src", "TheKillingAntidote", "Content", "Project", "Character", "Jodi", "Animations")
 
 
 def props(ua, name):

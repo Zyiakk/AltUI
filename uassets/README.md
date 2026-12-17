@@ -1,6 +1,6 @@
 # Editor assets
 
-Thirteen assets from `AltUI.pak` to build a mod against in the Unreal Editor, so it arrives ready for AltUI without
+Nineteen assets from `AltUI.pak` to build a mod against in the Unreal Editor, so it arrives ready for AltUI without
 going through the converters. They are needed while you build only: in the finished game they are loaded from
 `AltUI.pak`, which the player has installed.
 
@@ -9,10 +9,13 @@ going through the converters. They are needed while you build only: in the finis
 | `S_BodyScale.uasset`, `ABP_BodyScale.uasset` | a body for the **Body Shape** tab, without `bodypak.pyz` |
 | `S_WeaponSkin.uasset`, `S_WeaponModel.uasset`, `S_WeaponSound.uasset` | a weapon skin, model or shot sound for the **Weapons** tab, without `weaponpak.pyz` |
 | `S_AltUIModEntry.uasset`, `S_AltUIModField.uasset`, `BPI_AltUIMod.uasset` | your mod's settings in the **Mods** tab - see [MOD_UI.md](../MOD_UI.md) |
+| `BPI_AltUIModFigure.uasset` | a Mods tab page with settings per figure (Jodi and each follower) - see [MOD_UI.md](../MOD_UI.md#settings-per-figure-perfigure-bpi_altuimodfigure) |
 | `S_AltUIModAction.uasset` | actions of your mod for the **quick menu** (`AltUI_Actions`) - see [MOD_UI.md](../MOD_UI.md#the-quick-menu) |
 | `S_AltUIModPreset.uasset` | presets your mod ships for its pages in the **Mods** tab (`AltUI_Presets`) - see [MOD_UI.md](../MOD_UI.md#presets) |
 | `S_AltUIModEnemy.uasset` | enemies your mod adds to the **Enemies** tab (`AltUI_Enemies`) - see [MOD_UI.md](../MOD_UI.md#your-own-enemies-in-the-enemies-tab) |
 | `S_AltUIModVehicle.uasset`, `BPI_AltUIVehicle.uasset` | a vehicle your mod offers to the followers (`AltUI_Vehicles` and the interface of the vehicle) - see [MOD_UI.md](../MOD_UI.md#your-vehicle-for-followers) |
+| `BPI_AltUIPoses.uasset`, `S_JodiPose.uasset`, `S_PoseProp.uasset`, `S_PosePartner.uasset` | an animated pose your mod hands to the **Poses** tab, and the interface to save, play and record it - see [MOD_UI.md](../MOD_UI.md#animated-poses-for-jodi-bpi_altuiposes) |
+| `BPI_AltUIMapView.uasset` | a map selection screen that shows AltUI's map of a level in the main menu - see [MOD_UI.md](../MOD_UI.md#map-view-for-map-selection-mods-bpi_altuimapview) |
 
 Bodies come first below, weapons after. The Mods tab has a guide of its own, [MOD_UI.md](../MOD_UI.md): its
 assets (with `S_AltUIModAction` for the quick menu) go to `Content/Mod/AltUI/` in your project and stay out of your pak, like all the others here.
@@ -42,7 +45,7 @@ every such mod a chip in the Body Shape tab and loads three things from it:
 
 ## `S_BodyScale.uasset`
 
-A User Defined Struct with one `Vector` per bone group, and no references besides engine types – it opens in any
+A User Defined Struct with one `Vector` per bone group and four gaze angles, and no references besides engine types – it opens in any
 Unreal Engine 4.27 project.
 
 **Where the file goes:** `Content/Mod/AltUI/S_BodyScale.uasset`, that exact path. The struct's internal member names
@@ -83,6 +86,10 @@ then start from the mesh as it is.
 | `Waist` | `Morph_Waist` (the game's own waist morph bone) |
 | `Pelvis` | `pelvis` (hip width: only the sideways axis is used) |
 | `PelvisSpine` | `spine_01` (keeps the upper body when the hip width changes; leave at `1,1,1`) |
+
+Behind the vectors come four floats for the look-at: `GazeLeftDeg`, `GazeRightDeg`, `GazeUpDeg`, `GazeDownDeg`, the degrees
+one full gaze morph (`Face_Eye2Left`, `Face_Eye2Right`, `Face_Eye2Up`, `Face_Eye2Down`) turns the eyeballs on your body,
+averaged over both eyes. `bodypak` measures them; by hand, leave them at `0` and AltUI uses the game body's values.
 
 The members and their order are part of the struct: a table written with an edited or reordered copy cannot be read
 back. Use the file as it is.

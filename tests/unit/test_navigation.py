@@ -84,7 +84,7 @@ class Teleport(unittest.TestCase):
 
     def test_teleport(self):
         t = g("Nav Teleport"); f = fns(t)
-        for c in ("Stop Free Cam", "Stop Pose", "End Idle Pose", "Nav Spot For Bed", "Nav Follow", "Close Panel"): self.assertTrue(calls(t, c), c)
+        for c in ("Stop Free Cam", "Stop Pose Now", "End Idle Pose", "Nav Spot For Bed", "Nav Follow", "Close Panel"): self.assertTrue(calls(t, c), c)
         for c in ("K2_TeleportTo", "K2_SetActorLocation", "StopMovementImmediately", "SetControlRotation", "GetScaledCapsuleHalfHeight", "FindLookAtRotation"): self.assertIn(c, f, c)
         self.assertGreaterEqual(f.count("K2_TeleportTo"), 2); self.assertIn("SelectVector", f)   # navmesh place, else room found by the engine, else onto the bed
         self.assertEqual(sum(1 for n in t["nodes"] if n.get("function") == "Nav Spot For Bed"), 2)   # hers, and the followers' one

@@ -1,0 +1,5 @@
+{"area": "Nose", "kind": "Bridge", "note": "nose bridge (dorsum) higher and straighter (+) / lower and softer (-); the tip stays",
+ "pos": [{"center": [7.1, 11.0, 0.0], "radius": [2.3, 1.5, 1.3], "mirror": false, "move": [0.0, 0.36, 0.0]},
+         {"center": [5.6, 11.8, 0.0], "radius": [1.5, 1.0, 1.1], "mirror": false, "move": [0.0, 0.24, 0.0]}],
+ "neg": [{"center": [7.1, 11.0, 0.0], "radius": [2.3, 1.5, 1.3], "mirror": false, "move": [0.0, -0.32, 0.0]},
+         {"center": [5.6, 11.8, 0.0], "radius": [1.5, 1.0, 1.1], "mirror": false, "move": [0.0, -0.19, 0.0]}]}

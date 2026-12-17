@@ -1,0 +1,3 @@
+{"area": "Lips", "kind": "Corners", "note": "mouth corners turned up, a slight smile (+) / turned down (-); lips stay closed",
+ "pos": [{"center": [1.5, 9.8, 2.4], "radius": [1.1, 1.2, 1.3], "move": [0.2, -0.04, 0.03]}],
+ "neg": [{"center": [1.5, 9.8, 2.4], "radius": [1.1, 1.2, 1.3], "move": [-0.18, 0.036, -0.027]}]}

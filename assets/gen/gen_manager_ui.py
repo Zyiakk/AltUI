@@ -3,22 +3,28 @@ import os, json, math, sys; sys.path.insert(0, os.path.dirname(__file__)); sys.p
 from bpdsl import *
 import storysave as ss
 import bodyscale_groups as bg
+import lookat
 from bodyscale_ui import factor_text
 import weapon_skins as ws
 import modui as mu
+import reactions as rx
 import vehicles as vh
 import face as fc
+import face_shape as fsh
+import facemorph as fm
 import body_presets as bp
 import share_bp as sbp
 import share_format as sf
-from rag_detail import RAG_CURL_PX, RAG_LID_STEP, HAND_POSES
+from rag_detail import RAG_CURL_PX, RAG_LID_STEP, HAND_POSES, vec_lit as rd_vec_lit
 import mutation as mutn
-from gen_manager import S_PRESETCOL, S_NAMES
+from gen_manager import S_PRESETCOL, S_NAMES, BPI_POSES
 import vlist as vl
 from gen_manager import COLORLOG, MATLOG, pop, text_from_str, S_ITEM, T_ITEM, S_COLSLOTS, S_MATS, MGR, S_SNAP, SG, S_LOOK, SG_LOOKS, LOOKS_SLOT, SG_LOG, LOG_SLOT, LOG_MAX
 from strings import LANGS, LIST_CAP
 from gen_move import MOVE, WALK_STYLES, RUN_STYLES, IDLE_STYLES
 from gen_footik import FOOTIK
+from gen_lookat import LOOKAT
+from gen_flight import FLIGHT
 from gen_hand import HAND, RANGE_MIN as HAND_RANGE_MIN, RANGE_MAX as HAND_RANGE_MAX, BATCH_MIN as HAND_BATCH_MIN, BATCH_MAX as HAND_BATCH_MAX
 import idle_mods, walk_mods
 from gen_follower import FOLLOWER
@@ -29,8 +35,11 @@ from gen_manager import S_THEMEP, sg_get, KODEX_DEFAULT, S_RAGFIG, S_RAGPRE, SG_
 import manual
 import menuscene
 import navmap
+import flight_ui as flu
+import chipskins as cs
 import playlists as pl
 import cposes as cp
+import posepartner as ppt
 import slotmove as sm
 import sheer as shr
 import script as scr
@@ -41,7 +50,7 @@ from gen_manager import LAYOUTS, LAYOUT_FRACTIONS, BSEARCH_STEPS
 
 W_ROW = M + "/W_MenuRow"; W_MENU = M + "/W_ContextMenu"
 P_PAL = "/Game/Project/UserInterface/PaletteUI"; P_PALR = "/Game/Project/UserInterface/Widgets/Paletter"
-W_TOP = M + "/W_TopTab"; W_KODEXTILE = M + "/W_KodexTile"; W_RAGTILE = M + "/W_RagTile"; W_OUTFIT = M + "/W_OutfitButton"; W_LOOK = M + "/W_LookButton"; W_SECTION = M + "/W_ContentSection"; W_VALROW = M + "/W_ValueRow"; W_TXT = M + "/W_TextButton"; T_UNDO = M + "/T_Undo"; T_REDO = M + "/T_Redo"; SC = 1.9; CAMMOD = M + "/CM_AltUICam"; OUTFIT_SLOT = "Outfits"
+W_TOP = M + "/W_TopTab"; W_KODEXTILE = M + "/W_KodexTile"; W_RAGTILE = M + "/W_RagTile"; W_OUTFIT = M + "/W_OutfitButton"; W_LOOK = M + "/W_LookButton"; W_SECTION = M + "/W_ContentSection"; W_VALROW = M + "/W_ValueRow"; W_TXT = M + "/W_TextButton"; T_UNDO = M + "/T_Undo"; T_REDO = M + "/T_Redo"; T_BURGER = M + "/T_Burger"; SC = 1.9; CAMMOD = M + "/CM_AltUICam"; OUTFIT_SLOT = "Outfits"
 E_PCM = "/Script/Engine.PlayerCameraManager"; E_CAMA = "/Script/Engine.CameraActor"; E_CAMC = "/Script/Engine.CameraComponent"
 W_PANEL = M + "/W_AltUI"; W_HEAD = M + "/W_GroupHeader"; W_TAB = M + "/W_SlotTab"; W_BTN = M + "/W_ClothesButton"; W_SUB = M + "/W_SubTab"; W_SWATCH = M + "/W_ColorSwatch"; W_NAMEROW = M + "/W_NameRow"; W_HSWATCH = M + "/W_HairSwatch"; W_CONFLICT = M + "/W_ConflictRow"; W_KODEXLOCK = M + "/W_KodexLockRow"; W_MANSEC = M + "/W_ManualSection"
 
@@ -396,20 +405,23 @@ def f_open():
     g.get("gplm", "Player"); g.get("gmcm", "Mesh", cls=E_CHARACTER); g.link("gplm.Player", "gmcm.self")
     g.get("grr", "RelativeRotation", cls=E_SCENECOMP); g.link("gmcm.Mesh", "grr.self")
     g.set("smr", "JodiMeshRot", inp={"JodiMeshRot": "@grr.RelativeRotation"}); g.set("sjd", "JodiDrag", inp={"JodiDrag": "false"})
+    # Jodi's Flight: while she flies or leans, the saved turn is her upright one (Close Panel writes it back), not the tilted mesh's
+    g.get("gfl0", "Flight"); g.call("vfl0", K_SYS, "IsValid", inp={"Object": "@gfl0.Flight"}); g.branch("bfl0", "@vfl0.ReturnValue")
+    g.get("gfl1", "Flight"); g.call("ur", FLIGHT, "Upright Rot", inp={"self": "@gfl1.Flight", "cur": "@grr.RelativeRotation"}); g.set("smr1", "JodiMeshRot", inp={"JodiMeshRot": "@ur.rot"})
     g.get("gss", "ShareSel"); g.call("css", K_ARR, "Array_Clear", inp={"TargetArray": "@gss.ShareSel"})   # Manage > Share: no ticks from the last time
     g.chain("entry", "css", "b", "atv"); g.n("abi0", "call_self", function="Apply Button Image", inp={"rebuild": "false"})   # before any tile or tab is made
     g.n("abs", "call_self", function="Apply Body Support")   # a new panel: body-only rows greyed out as the body is now
     g.chain("b:else", "abi0", "cw_cr", "sp", "sm", "sft", "slof", "slow", "solo", "ibt", "aps", "ath", "abs", "atv")
     g.set("slm0", "LightMenuOpen", inp={"LightMenuOpen": "false"}); g.n("rlm0", "call_self", function="Refresh Light Menu")   # camera light: submenu shut, button state
-    g.chain("atv", "so", "omd", "slm0", "rlm0", "smr", "sjd", "cur", "im", "bl", "epc", "rs"); g.chain("bl:else", "di", "rs")
+    g.chain("atv", "so", "omd", "slm0", "rlm0", "bfl0", "smr1", "sjd", "cur", "im", "bl", "epc", "rs"); g.chain("bfl0:else", "smr", "sjd"); g.chain("bl:else", "di", "rs")
     g.n("rst", "call_self", function="Rebuild Status")
     g.n("uf", "call_self", function="Update Focus")
     # the tab it was left on (kept in the settings): read before Page goes to Clothes, switched to once the clothes page is built;
     # a kept Mods tab without any registered mod, or a switched-off tab, opens the first tab the bar shows
     g.get("gpk", "Page"); g.set("sopk", "OpenPage", inp={"OpenPage": "@gpk.Page"})
     g.get("gop", "OpenPage")
-    g.call("opm", K_MATH, "EqualEqual_NameName", inp={"A": "@gop.OpenPage", "B": "Mods"}); g.get("gmk", "ModEntryKeys")
-    g.call("mkl", K_ARR, "Array_Length", inp={"TargetArray": "@gmk.ModEntryKeys"}); g.call("mke", K_MATH, "EqualEqual_IntInt", inp={"A": "@mkl.ReturnValue", "B": "0"})
+    g.call("opm", K_MATH, "EqualEqual_NameName", inp={"A": "@gop.OpenPage", "B": "Mods"}); g.n("mpk", "call_self", function="Fill Mod Page Keys", inp={"page": "Mods"}); g.get("gmk", "ModPageKeys")   # other mods' entries only (AltUI's: Reactions)
+    g.call("mkl", K_ARR, "Array_Length", inp={"TargetArray": "@gmk.ModPageKeys"}); g.call("mke", K_MATH, "EqualEqual_IntInt", inp={"A": "@mkl.ReturnValue", "B": "0"})
     g.call("dead", K_MATH, "BooleanAND", inp={"A": "@opm.ReturnValue", "B": "@mke.ReturnValue"}); g.call("alive", K_MATH, "Not_PreBool", inp={"A": "@dead.ReturnValue"})
     # a switched-off tab (or a dead Mods tab) is not opened: the first tab the bar shows instead
     g.get("ghp", "HiddenTabs"); g.call("ohid", K_ARR, "Array_Contains", inp={"TargetArray": "@ghp.HiddenTabs", "ItemToFind": "@gop.OpenPage"}); g.call("onh", K_MATH, "Not_PreBool", inp={"A": "@ohid.ReturnValue"})
@@ -420,7 +432,7 @@ def f_open():
     g.chain("uf", "bop", "sel"); g.chain("bokp:else", "fvp", "sopf", "spo")
     # Clothes switched off: its page is not built (Select Page builds the tab that opens)
     g.get("ghc", "HiddenTabs"); g.call("chid", K_ARR, "Array_Contains", inp={"TargetArray": "@ghc.HiddenTabs", "ItemToFind": g.lit_name("lclo", "Clothes")}); g.branch("bclh", "@chid.ReturnValue")
-    g.chain("rs", "ews", "aws", "aicO", "aecO", "amcO", *probe, "lo", "lp", "ao", "sopk", "bokp", "spo", "svo", "svl", "svp", "svf", "spg", "rtt", "rst", "csl", "cx_cr", "smx", "xi", "asl", "cslc", "cxc_cr", "smxc", "xic", "aslc", "bclh"); # the clothes page only when it is the one that opens - Select Page builds any other (with "show unlimited" the clothes list alone
+    g.chain("rs", "ews", "aws", "aicO", "aecO", "amcO", *probe, "lo", "lp", "ao", "sopk", "mpk", "bokp", "spo", "svo", "svl", "svp", "svf", "spg", "rtt", "rst", "csl", "cx_cr", "smx", "xi", "asl", "cslc", "cxc_cr", "smxc", "xic", "aslc", "bclh"); # the clothes page only when it is the one that opens - Select Page builds any other (with "show unlimited" the clothes list alone
     # took ~2 s on every open, whatever page it was left on)
     g.get("gop4", "OpenPage"); g.call("opcl", K_MATH, "EqualEqual_NameName", inp={"A": "@gop4.OpenPage", "B": "Clothes"}); g.branch("bocl", "@opcl.ReturnValue")
     g.chain("bclh:else", "bs", "bsl", "scs", "bocl"); g.chain("bclh", "kf"); g.chain("bs:else", "bocl"); g.chain("bsl:else", "bocl"); g.chain("bocl", "rcd", "rl", "rt", "rli", "kf", "uf"); g.chain("bocl:else", "kf")
@@ -782,7 +794,7 @@ def f_select_slot():
     g.n("swp", "call_self", function="Select Weapon", inp={"name": "@entry.name"})
     g.get("gpg4", "Page"); g.call("isps2", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg4.Page", "B": "Poses"}); g.branch("bpps2", "@isps2.ReturnValue")
     g.n("spc", "call_self", function="Select Pose Cat", inp={"name": "@entry.name"})
-    g.get("gpg5", "Page"); g.call("ismd", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg5.Page", "B": "Mods"}); g.branch("bpmd", "@ismd.ReturnValue")
+    g.get("gpg5", "Page"); g.n("ismd", "call_self", function="Is Mod Page", inp={"page": "@gpg5.Page"}); g.branch("bpmd", "@ismd.yes")
     g.n("smd", "call_self", function="Select Mod Entry", inp={"name": "@entry.name"})
     g.get("gpg6", "Page"); g.call("isfg", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg6.Page", "B": "Face"}); g.branch("bpfg", "@isfg.ReturnValue")
     g.n("sfg", "call_self", function="Select Face Group", inp={"name": "@entry.name"})
@@ -807,7 +819,7 @@ def f_take_off_slot():
     g.call("ok", K_MATH, "BooleanAND", inp={"A": "@neq.ReturnValue", "B": "@nall.ReturnValue"}); g.branch("b", "@ok.ReturnValue")
     g.n("to", "call_self", function="Take Off", inp={"name": "@win.name"})
     g.n("rl", "call_self", function="Rebuild Left"); g.n("rli", "call_self", function="Rebuild List")
-    g.get("gpg", "Page"); g.call("ismd", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg.Page", "B": "Mods"}); g.branch("bmd", "@ismd.ReturnValue")
+    g.get("gpg", "Page"); g.n("ismd", "call_self", function="Is Mod Page", inp={"page": "@gpg.Page"}); g.branch("bmd", "@ismd.yes")
     g.n("mec", "call_self", function="Mod Entry Context", inp={"name": "@entry.name"})   # the Mods tab's list: its entries' menu
     g.n("plx", "call_self", function="Playlist Slot Context", inp={"name": "@entry.name"}); g.branch("bplx", "@plx.handled")   # a playlist in the Poses / TV sidebar: its menu (playlists.py)
     g.chain("entry", "plx", "bplx"); g.chain("bplx:else", "bmd", "mec"); g.chain("bmd:else", "win", "b", "to", "rl", "rli"); return fn("Take Off Slot", [param("name", "name")], graph=g)
@@ -1030,18 +1042,23 @@ def f_quick_context_toggle():
     g.chain("entry", "b", "rm"); g.chain("b:else", "ad"); return fn("Quick Context Toggle", graph=g)
 
 
-def simple_menu(name, rows, pre=None, cond=None):
+def simple_menu(name, rows, pre=None, cond=None, post=None, post_before=None):
     """Context menu with fixed rows [(action, caption)]; pre(g) may create nodes and returns exec ids that run before the menu.
     cond = {action: "Item Mod"}: that row appears only when Item Mod(entry.name) is found (the menu function has a `name` parameter);
     a value starting with "@" is a bool pin (made in pre) that the row needs instead.
     A row that is skipped continues at the next row - with several conditional rows in a run, wiring the skip to the next
-    *unconditional* row swallowed every row in between (2026-09-25: the eye rows ate the reset row and the lash rows)."""
+    *unconditional* row swallowed every row in between (2026-09-25: the eye rows ate the reset row and the lash rows).
+    post(g) may add rows of its own (e.g. a slider) and returns their exec ids: they go in before the row post_before (else at the end)."""
     g = G(); head = ["entry"] + (pre(g) if pre else [])
     g.get("gm", "Menu"); g.call("iv", K_SYS, "IsValid", inp={"Object": "@gm.Menu"}); g.branch("b", "@iv.ReturnValue")
     mw = create_widget(g, "cm", W_MENU); g.set("sm", "Menu", inp={"Menu": mw}); set_manager(g, "smm", W_MENU, mw)
     g.get("gm2", "Menu"); g.call("clr", W_MENU, "Clear Rows", inp={"self": "@gm2.Menu"})
     tail = ["clr"]; joins = []
+    def add_post():
+        nonlocal tail, joins
+        ids = post(g); g.chain(*tail, ids[0]); [g.chain(j, ids[0]) for j in joins]; g.chain(*ids); joins = []; tail = [ids[-1]]
     for i, (action, cap) in enumerate(rows):
+        if post and action == post_before: add_post()
         row = menu_row(g, i, action, cap if cap.startswith("@") else tt(g, "t%d" % i, cap))   # cap = key of the Strings table or a text pin
         if cond and action in cond:
             if cond[action].startswith("@"): g.branch("cb%d" % i, cond[action])
@@ -1050,6 +1067,7 @@ def simple_menu(name, rows, pre=None, cond=None):
             joins = ["cb%d:else" % i]; tail = [row[-1]]   # the skip goes to the NEXT row, not to the next unconditional one
         else:
             g.chain(*tail, row[0]); [g.chain(j, row[0]) for j in joins]; joins = []; tail = row
+    if post and post_before not in [a for a, _ in rows]: add_post()
     g.get("gm6", "Menu"); g.call("atv", E_USERWIDGET, "AddToViewport", inp={"self": "@gm6.Menu", "ZOrder": "110"})
     g.call("mp", "/Script/UMG.WidgetLayoutLibrary", "GetMousePositionOnViewport")
     g.get("gm7", "Menu"); g.call("spv", W_MENU, "Place At", inp={"self": "@gm7.Menu", "pos": "@mp.ReturnValue"})
@@ -1115,6 +1133,22 @@ def f_apply_foot_ik():
     g = G(); g.get("gf", "FootIK"); g.call("vf", K_SYS, "IsValid", inp={"Object": "@gf.FootIK"}); g.branch("bf", "@vf.ReturnValue")
     g.call("wk", FOOTIK, "Wake", inp={"self": "@gf.FootIK"})
     g.chain("entry", "bf", "wk"); return fn("Apply Foot IK", graph=g)
+
+
+def f_apply_gaze():
+    """Reactions > Gaze ("Jodi looks at the camera" and its values): BP_AltUILookAt reads GazeOn / GazeValues from its Manager in Load
+    Values, then is woken (switched off it lets go and stops ticking by itself). Called at BeginPlay and by the driver's On AltUI Changed."""
+    g = G(); g.get("gl", "LookAt"); g.call("vl", K_SYS, "IsValid", inp={"Object": "@gl.LookAt"}); g.branch("bl", "@vl.ReturnValue")
+    g.call("lv", LOOKAT, "Load Values", inp={"self": "@gl.LookAt"}); g.call("wk", LOOKAT, "Wake", inp={"self": "@gl.LookAt"})
+    g.chain("entry", "bl", "lv", "wk"); return fn("Apply Gaze", graph=g)
+
+
+def f_apply_flight():
+    """Jodi's Flight (Options > Fly): BP_AltUIFlight reads the Fly... options from its Manager in Load Values, then is woken (switched
+    off it lets go and goes to sleep by itself). Called at BeginPlay and by every change of those options."""
+    g = G(); g.get("gf", "Flight"); g.call("vf", K_SYS, "IsValid", inp={"Object": "@gf.Flight"}); g.branch("bf", "@vf.ReturnValue")
+    g.call("lv", FLIGHT, "Load Values", inp={"self": "@gf.Flight"}); g.call("wk", FLIGHT, "Wake", inp={"self": "@gf.Flight"})
+    g.chain("entry", "bf", "lv", "wk"); return fn("Apply Flight", graph=g)
 
 
 def f_apply_nude():
@@ -1498,7 +1532,8 @@ def f_rebuild_options():
     # values and checks always (cheap); the chip / swatch / conflict blocks only for the category that is shown (OptionsCat)
     cut = {k: tail.index(k) for k in ("cl", "clk", "cts", "rcf", "rtc", "cml", "chl", "wstcl")}
     segs = [("General", tail[cut["cl"]:cut["clk"]]), ("Controls", tail[cut["clk"]:cut["cts"]]), ("Theme", tail[cut["cts"]:cut["rcf"]]), ("Conflicts", ["rcf"]), ("Tabs", ["rtc"]),
-            ("Move", tail[cut["cml"]:cut["chl"]] + tail[cut["wstcl"]:]), ("Hand", tail[cut["chl"]:cut["wstcl"]]), ("Map", ["rmo"])]   # the hand's reset link is built for Hand, not Move
+            ("Move", tail[cut["cml"]:cut["chl"]] + tail[cut["wstcl"]:]), ("Hand", tail[cut["chl"]:cut["wstcl"]]), ("Fly", ["rfo"]), ("Map", ["rmo"])]   # the hand's reset link is built for Hand, not Move
+    g.n("rfo", "call_self", function="Rebuild Fly Options")   # Options > Fly (flight_ui.py)
     g.n("rmo", "call_self", function="Rebuild Map Options")   # Options > Map (navmap.py)
     g.n("rfto", "call_self", function="Rebuild Fav Top Option")   # Options > Tiles "Show favourites on top of everything"
     g.chain(*tail[:cut["cl"]], "rfto"); exits = ["rfto"]   # rfto in every category: Poll Fav Top Option reads the check whatever category is open
@@ -1773,7 +1808,7 @@ def f_mutate_mesh():
     Originals first (Mutation Orig Of, per skin instance; the story variant's instance takes those of the first skin, else of `base`
     - her own instance while the story variant is on): colour > 0 draws the first original MainTex opaque into `rt` (made when invalid,
     size x size), Mutations_D over it at alpha = colour - without any skin on the mesh (a follower's target: Mutation Skin Tex) the
-    diffuse of the row mut.Skin. MainTex = the target or the original, NormalTex = Mutations_N (veins) or the original, EmissiveTex
+    diffuse of the row mut.Skin - on a body chip its own version (Chip Skin Row with MutChipBody). MainTex = the target or the original, NormalTex = Mutations_N (veins) or the original, EmissiveTex
     Mutations_E with EmissiveColor (GLOW_RED * glow, 0, 0) on the story variant only - Jodi's own variant has no emissive texture
     and would glow all over (ui-test-126 round 2), the glow layer does it there. No mutation: the originals, i.e. nothing changes
     (round 4: a skin of a body mod was overwritten with the skin table's). Eyes on: an instance of Eyes_Jodi_Mutanted."""
@@ -1792,7 +1827,10 @@ def f_mutate_mesh():
     g.n("row", "get_row", table=P_SKIN_T, inp={"RowName": "@bm.Skin"}, miss="ignore"); g.brk("br", P_SKIN_S, "@row.OutRow")
     g.set("rf", "TmpBool", inp={"TmpBool": "true"}); g.set("rn", "TmpBool", inp={"TmpBool": "false"})
     g.get("gbs", "MutBase"); g.brk("bb", mutn.S_ORIG, "@gbs.MutBase"); g.get("ghb", "MutHasBase")
-    g.call("bsel", K_MATH, "SelectObject", inp={"A": "@bb.Main", "B": "@br.diffusetexture", "bSelectA": "@ghb.MutHasBase"}); g.cast("bselt", MU_TEX, "@bsel.ReturnValue")
+    # a follower's skin target (no mesh): on a body chip the chip's own version of the row (MutChipBody, set by Mutation Skin Tex)
+    g.get("cs_gb", "MutChipBody"); g.n("cs_r", "call_self", function="Chip Skin Row", inp={"body": "@cs_gb.MutChipBody", "skin": "@bm.Skin"})
+    g.call("cs_d", K_MATH, "SelectObject", inp={"A": "@cs_r.diffuse", "B": "@br.diffusetexture", "bSelectA": "@cs_r.ok"})
+    g.call("bsel", K_MATH, "SelectObject", inp={"A": "@bb.Main", "B": "@cs_d.ReturnValue", "bSelectA": "@ghb.MutHasBase"}); g.cast("bselt", MU_TEX, "@bsel.ReturnValue")
     g.call("bvt", K_SYS, "IsValid", inp={"Object": "@bselt.AsTexture"}); g.get("gtb", "TmpBool"); g.call("bor", K_MATH, "BooleanOR", inp={"A": "@ghb.MutHasBase", "B": "@gtb.TmpBool"})
     g.call("cgt", K_MATH, "Greater_FloatFloat", inp={"A": "@bm.Color", "B": "0.0"}); g.call("cok0", K_MATH, "BooleanAND", inp={"A": "@cgt.ReturnValue", "B": "@bvt.ReturnValue"})
     g.call("cok", K_MATH, "BooleanAND", inp={"A": "@cok0.ReturnValue", "B": "@bor.ReturnValue"}); g.set("sco", "MutColorOn", inp={"MutColorOn": "@cok.ReturnValue"}); g.branch("bc", "@cok.ReturnValue")
@@ -1837,7 +1875,7 @@ def f_mutate_mesh():
     g.chain("entry", "la", "srt", "shb", "bme"); g.chain("bme", la); g.chain("bme:else", "row")
     g.chain(la, "agtp", "abs", "aoo", "abh"); g.chain("abh:else", "abse", "ahbt")
     g.chain(la + ":Completed", "bub", "boo", "bbse", "bhbt", "row"); g.chain("bub:else", "row")
-    g.chain("row", "rf", "sco", "bc"); g.chain("row:Row Not Found", "rn", "sco")
+    g.chain("row", "cs_r", "rf", "sco", "bc"); g.chain("row:Row Not Found", "rn", "sco")
     g.chain("bc", "bvr", "beg"); g.chain("bvr:else", "crt", "snr", "beg"); g.chain("beg", "d1", "d2", "end", "bme2"); g.chain("bc:else", "bme2")
     g.call("vme2", K_SYS, "IsValid", inp={"Object": "@entry.mesh"}); g.branch("bme2", "@vme2.ReturnValue"); g.chain("bme2", lb); g.chain("bme2:else", "return")
     g.chain(lb, "bgtp", "bbs", "bsvm", "smt", "bsvn"); g.chain("bsvm:else", "bsvn"); g.chain("bsvn", "snt", "bst"); g.chain("bsvn:else", "bst"); g.chain("bst", "set", "sec")
@@ -1904,6 +1942,7 @@ def f_mutation_watch():
     mutation: leave it. Cheap: a few reads."""
     g = G(); g.get("gmu", "Mutation"); g.n("act", "call_self", function="Mutation Active", inp={"mut": "@gmu.Mutation"}); g.branch("ba", "@act.yes")
     g.n("oil", "call_self", function="Apply Skin Oil")   # oiled skin rides on the same second
+    g.n("csw", "call_self", function="Chip Skin Watch")   # own skins of body chips ride on the same second (before the mutation: it takes the chip's skin as its original)
     g.get("gw", "Wearer"); g.call("vw", K_SYS, "IsValid", inp={"Object": "@gw.Wearer"}); g.branch("bvw", "@vw.ReturnValue")
     g.get("gm", "Mesh", cls=E_CHARACTER); g.link("gw.Wearer", "gm.self")
     g.call("m0", MU_PRIMC, "GetMaterial", inp={"self": "@gm.Mesh", "ElementIndex": "0"}); g.cast("c0", MU_MID, "@m0.ReturnValue")
@@ -1933,7 +1972,7 @@ def f_mutation_watch():
     g.branch("bsm", "@sso.ReturnValue"); g.get("gbm", "Body Material", cls=P_CPB); g.link("gw.Wearer", "gbm.self")
     g.call("gmt", MU_MID, "K2_GetVectorParameterValue", inp={"self": "@gbm.Body Material", "ParameterName": "MaskThreshold"})
     g.call("smt", MU_MID, "SetVectorParameterValue", inp={"self": "@gsm.MutStoryMID", "ParameterName": "MaskThreshold", "Value": "@gmt.ReturnValue"})
-    g.chain("entry", "oil", "ba", "bvw", "la", "bdyn", "mt", "eb", "mb", "bany", "ap", "bsm", "gmt", "smt"); g.chain("bany:else", "bsm")   # GetBaseMaterial / GetTextureParameterValue are impure
+    g.chain("entry", "oil", "csw", "ba", "bvw", "la", "bdyn", "mt", "eb", "mb", "bany", "ap", "bsm", "gmt", "smt"); g.chain("bany:else", "bsm")   # GetBaseMaterial / GetTextureParameterValue are impure
     return fn("Mutation Watch", graph=g)
 
 
@@ -2126,10 +2165,11 @@ def f_mutation_skin_tex():
     eyes are plain parameters and come back with them."""
     g = G(); g.brk("bm", mutn.S_MUT, "@entry.mut"); g.call("c", K_MATH, "Greater_FloatFloat", inp={"A": "@bm.Color", "B": "0.0"}); g.branch("bc", "@c.ReturnValue")
     g.set("sn", "MutTmpRT", inp={"MutTmpRT": "None"})
+    g.set("scb", "MutChipBody", inp={"MutChipBody": "@entry.body"}); g.set("rcb", "MutChipBody", inp={"MutChipBody": "None"})
     g.n("mm", "call_self", function="Mutate Mesh", inp={"mesh": "None", "mut": "@entry.mut", "rt": "None", "size": str(mutn.MUT_COPY_RT_SIZE), "base": "None"}); g.set("so", "MutTmpRT", inp={"MutTmpRT": "@mm.out"})
     g.get("gr", "MutTmpRT"); g.link("gr.MutTmpRT", "return.tex")
-    g.chain("entry", "sn", "bc", "mm", "so", "return"); g.chain("bc:else", "return")
-    return fn("Mutation Skin Tex", [param("mut", "struct:" + mutn.S_MUT)], [param("tex", "object:" + MU_RT)], graph=g)
+    g.chain("entry", "sn", "bc", "scb", "mm", "so", "rcb", "return"); g.chain("bc:else", "return")
+    return fn("Mutation Skin Tex", [param("mut", "struct:" + mutn.S_MUT), param("body", "name")], [param("tex", "object:" + MU_RT)], graph=g)
 
 
 def f_spawn_ragdoll_copy():
@@ -2148,6 +2188,9 @@ def f_spawn_ragdoll_copy():
     g.call("tf", K_MATH, "MakeTransform", inp={"Location": "@loc.ReturnValue", "Rotation": "@rot.ReturnValue", "Scale": "(X=1,Y=1,Z=1)"})
     g.n("sp", "spawn", cls=RAGDOLL, inp={"SpawnTransform": "@tf.ReturnValue"})
     g.get("gpl3", "Player"); g.call("cf", RAGDOLL, "Copy From", inp={"self": "@sp.ReturnValue", "source": "@gpl3.Player"})
+    gz = []   # her body's gaze angles (Apply Body Gaze): the copy's Gaze From Target turns its eyes by them (the ragdoll cannot reach the manager)
+    for k in bg.GAZE_MEMBERS:
+        g.get("gg" + k, "Body" + k); g.n("sg" + k, "set", var="Body" + k, cls=RAGDOLL, inp={"self": "@sp.ReturnValue", "Body" + k: "@gg%s.Body%s" % (k, k)}); gz.append("sg" + k)
     g.get("gcbd", "Body", cls=RAGDOLL); g.link("sp.ReturnValue", "gcbd.self"); g.n("omk", "call_self", function="Own Makeup Copy", inp={"mesh": "@gcbd.Body"})   # else it shows Jodi's make-up
     g.get("gmut", "Mutation"); g.n("omu", "call_self", function="Mutate Copy", inp={"mesh": "@gcbd.Body", "mut": "@gmut.Mutation"})   # else it shares Jodi's skin target
     g.get("gpl4", "Player"); g.get("gmc4", "Mesh", cls=E_CHARACTER); g.link("gpl4.Player", "gmc4.self"); g.get("grp", "RagPose")
@@ -2162,7 +2205,7 @@ def f_spawn_ragdoll_copy():
     g.n("sdn", "set", var="DisplayName", cls=RAGDOLL, inp={"self": "@sp.ReturnValue", "DisplayName": "@nm.ReturnValue"}); g.set("cnn", "RagNextName", inp={"RagNextName": ""})
     g.n("tsn", "call_self", function="Take Snapshot"); g.get("glk", "RagLooks"); g.call("alk", K_MAP, "Map_Add", inp={"TargetMap": "@glk.RagLooks", "Key": "@sp.ReturnValue", "Value": "@tsn.snap"})   # its look, for presets
     g.n("rr", "call_self", function="Rag Refresh")
-    g.chain("entry", "bpv", "sp", "cf", "omk", "omu", "snp", "gr", "ad", "scn", "sdn", "cnn", "tsn", "alk", "rr"); return fn("Spawn Ragdoll Copy", graph=g)
+    g.chain("entry", "bpv", "sp", "cf", "omk", "omu", *gz, "snp", "gr", "ad", "scn", "sdn", "cnn", "tsn", "alk", "rr"); return fn("Spawn Ragdoll Copy", graph=g)
 
 
 def f_apply_rag_markers():
@@ -2743,6 +2786,20 @@ def f_reset_hand():
     g.n("ah", "call_self", function="Apply Hand"); g.n("sv", "call_self", function="Save Settings"); g.n("ro", "call_self", function="Rebuild Options")
     g.chain("entry", "sr", "sb", "sn", "ah", "sv", "ro")
     return fn("Reset Hand", graph=g)
+
+
+def f_fly_context_menu():
+    """Right click on "Fly / Land": the flight settings as rows (the state in words), the quick menu row, "More options..." (Options > Fly)."""
+    def pre(g):
+        for i, (act, var_, key) in enumerate((("FlyCtxLook", "FlyLook", "Menu_FlyLook"), ("FlyCtxSteer", "FlyMouseSteer", "Menu_FlySteer"), ("FlyCtxTap", "FlyDoubleTap", "Menu_FlyTap"))):
+            g.get("fv%d" % i, var_); g.call("fs%d" % i, K_MATH, "SelectString", inp={"A": ts(g, "fa%d" % i, key + "On"), "B": ts(g, "fb%d" % i, key + "Off"), "bPickA": "@fv%d.%s" % (i, var_)})
+            g.call("ft%d" % i, K_TXT, "Conv_StringToText", inp={"InString": "@fs%d.ReturnValue" % i})
+        g.get("fvh", "FlyHairFloat"); g.get("fvc", "FlyClothFloat"); g.call("fbo", K_MATH, "BooleanAND", inp={"A": "@fvh.FlyHairFloat", "B": "@fvc.FlyClothFloat"})
+        g.call("fs3", K_MATH, "SelectString", inp={"A": ts(g, "fa3", "Menu_FlyFloatOn"), "B": ts(g, "fb3", "Menu_FlyFloatOff"), "bPickA": "@fbo.ReturnValue"}); g.call("ft3", K_TXT, "Conv_StringToText", inp={"InString": "@fs3.ReturnValue"})
+        ex, _ = quick_ctx(g, "qc", "fly"); return ex
+    g = simple_menu("Fly Context Menu", [("FlyCtxLook", "@ft0.ReturnValue"), ("FlyCtxSteer", "@ft1.ReturnValue"), ("FlyCtxTap", "@ft2.ReturnValue"), ("FlyCtxFloat", "@ft3.ReturnValue"),
+                                         ("QuickCtx", "@qcct.ReturnValue"), ("FlyCtxMore", "Menu_FlyMore"), ("Cancel", "Menu_Cancel")], pre)
+    return fn("Fly Context Menu", graph=g)
 
 
 def f_toggle_hand():
@@ -3781,7 +3838,7 @@ def f_nav_teleport():
     g.call("bv", K_SYS, "IsValid", inp={"Object": "@bed.Item"}); g.branch("bbv", "@bv.ReturnValue")
     g.n("sfc", "call_self", function="Stop Free Cam")   # does nothing outside free camera / ragdolls mode
     g.n("fst", "call_self", function="Fly Stop", inp={"mode": "1"})   # flying: she stands at the bed
-    g.n("eip", "call_self", function="End Idle Pose"); g.n("sp", "call_self", function="Stop Pose")
+    g.n("eip", "call_self", function="End Idle Pose"); g.n("sp", "call_self", function="Stop Pose Now")
     g.call("bl", E_ACTOR, "K2_GetActorLocation", inp={"self": "@bed.Item"})
     g.n("spot", "call_self", function="Nav Spot For Bed", inp={"bed": "@bed.Item", "avoid": "@bl.ReturnValue", "gap": "0.0"}); g.branch("bf", "@spot.found")
     g.get("gpl", "Player"); g.get("gcap", "CapsuleComponent", cls=E_CHARACTER); g.link("gpl.Player", "gcap.self")
@@ -4420,7 +4477,11 @@ def f_veh_board_one():
     g.get("gpc", "FolPoseCtrl"); g.call("held", K_MAP, "Map_Contains", inp={"TargetMap": "@gpc.FolPoseCtrl", "Key": fid}); g.call("nh", K_MATH, "Not_PreBool", inp={"A": "@held.ReturnValue"})
     g.get("gof", "VehOnFoot"); g.call("onf", K_ARR, "Array_Contains", inp={"TargetArray": "@gof.VehOnFoot", "ItemToFind": fid})
     g.call("skip", K_MATH, "BooleanAND", inp={"A": "@onf.ReturnValue", "B": "@nc.ReturnValue"}); g.call("nc", K_MATH, "Not_PreBool", inp={"A": "@entry.command"})
-    g.call("ns", K_MATH, "Not_PreBool", inp={"A": "@skip.ReturnValue"})
+    g.call("ns0", K_MATH, "Not_PreBool", inp={"A": "@skip.ReturnValue"})
+    # 2026-12-15: by itself never while she fights (VehFighting, Veh Fight); a command takes her anyway (and ends that fight below)
+    g.get("gfi", "VehFighting"); g.call("fgt", K_ARR, "Array_Contains", inp={"TargetArray": "@gfi.VehFighting", "ItemToFind": fid})
+    g.call("fsk", K_MATH, "BooleanAND", inp={"A": "@fgt.ReturnValue", "B": "@nc.ReturnValue"}); g.call("nfs", K_MATH, "Not_PreBool", inp={"A": "@fsk.ReturnValue"})
+    g.call("ns", K_MATH, "BooleanAND", inp={"A": "@ns0.ReturnValue", "B": "@nfs.ReturnValue"})
     g.call("c1", K_MATH, "BooleanAND", inp={"A": rec + "Active", "B": "@isf.ReturnValue"}); g.call("c2", K_MATH, "BooleanAND", inp={"A": "@c1.ReturnValue", "B": "@nf.ReturnValue"})
     g.call("c3", K_MATH, "BooleanAND", inp={"A": "@c2.ReturnValue", "B": ok}); g.call("c4", K_MATH, "BooleanAND", inp={"A": "@c3.ReturnValue", "B": "@nh.ReturnValue"})
     g.call("c5", K_MATH, "BooleanAND", inp={"A": "@c4.ReturnValue", "B": "@ns.ReturnValue"})
@@ -4431,6 +4492,7 @@ def f_veh_board_one():
     g.call("nfo", K_MATH, "Not_PreBool", inp={"A": "@isfo.ReturnValue"}); g.call("wcm", K_MATH, "BooleanAND", inp={"A": "@entry.command", "B": "@nfo.ReturnValue"}); g.branch("bwo", "@wcm.ReturnValue")
     g.n("fo", "call_self", function="Fol Order", inp={"index": "@entry.index", "order": ORDER_FOLLOW})   # visible and saved, like the Follow chip
     g.branch("bcm", "@entry.command"); g.get("gof2", "VehOnFoot"); g.call("rof", K_ARR, "Array_RemoveItem", inp={"TargetArray": "@gof2.VehOnFoot", "Item": fid})
+    g.get("gfi2", "VehFighting"); g.call("rfi", K_ARR, "Array_RemoveItem", inp={"TargetArray": "@gfi2.VehFighting", "Item": fid})   # a command: her fight is over for AltUI (a threat starts a new one)
     g.n("ck", "call_self", function="Veh Choice Key", inp={"index": "@entry.index", "command": "@entry.command"})
     g.call("hk", K_MATH, "NotEqual_NameName", inp={"A": "@ck.key", "B": "None"}); g.branch("bk", "@hk.ReturnValue")
     # its parked vehicle of the same row, near: board it again
@@ -4457,7 +4519,7 @@ def f_veh_board_one():
     # aboard (arriving): out of the formation until it follows again, the AI held, the flow on
     g.get("gfo", "VehFollowing"); g.call("rfo", K_ARR, "Array_RemoveItem", inp={"TargetArray": "@gfo.VehFollowing", "Item": fid})
     hold = fol_hold_ai(g, "h", fid, act); g.n("fe", "call_self", function="Veh Flow Ensure"); g.link("lt.ReturnValue", "return.ok"); g.call("lt", K_SYS, "MakeLiteralBool", inp={"Value": "true"})
-    g.chain("entry", "bc"); g.chain("bc:else", "r0"); g.chain("bc", "bcm"); g.chain("bcm", "rof", "ck"); g.chain("bcm:else", "ck"); g.chain("ck", "bk"); g.chain("bk:else", "r0")
+    g.chain("entry", "bc"); g.chain("bc:else", "r0"); g.chain("bc", "bcm"); g.chain("bcm", "rof", "rfi", "ck"); g.chain("bcm:else", "ck"); g.chain("ck", "bk"); g.chain("bk:else", "r0")
     g.chain("bk", "bwo"); g.chain("bwo", "fo", "bm"); g.chain("bwo:else", "bm"); g.chain("bm", st, "ba"); g.chain("ba", "bd", "ms0", "rfo"); g.chain("ba:else", "dm"); g.chain("bm:else", "dm")
     g.chain("dm", "vc", "bvc"); g.chain("bvc:else", "r0"); g.chain("bvc", "sp", "bsv"); g.chain("bsv:else", "r0"); g.chain("bsv", "bdi"); g.chain("bdi:else", "dx1", "mok", "r0")
     g.chain("bdi", "sm", "bacc"); g.chain("bacc:else", "dx2", "r0"); g.chain("bacc", "ma", "mk", "ms", "rfo"); g.chain("rfo", *hold, "fe", "return")
@@ -4481,14 +4543,17 @@ def veh_release(g, p, id_pin):
 
 
 def veh_forget(g, p, id_pin):
-    """Head exec id: a follower's vehicle entries gone (VehActors, VehKeys, VehSince, VehFollowing; the vehicle itself untouched), the
+    """Head exec id: a follower's vehicle entries gone (VehActors, VehKeys, VehSince, VehFollowing, VehFighting, VehFightAt; the vehicle itself untouched), the
     formation due (VehFormNeed), then veh_release. Ends there."""
     ids = []
     for k, v in (("a", "VehActors"), ("k", "VehKeys"), ("s", "VehSince")):
         g.get(p + "g" + k, v); g.call(p + "r" + k, K_MAP, "Map_Remove", inp={"TargetMap": "@%sg%s.%s" % (p, k, v), "Key": id_pin}); ids.append(p + "r" + k)
     g.get(p + "gf", "VehFollowing"); g.call(p + "rf", K_ARR, "Array_RemoveItem", inp={"TargetArray": "@%sgf.VehFollowing" % p, "Item": id_pin})
+    g.get(p + "gx", "VehFighting"); g.call(p + "rx", K_ARR, "Array_RemoveItem", inp={"TargetArray": "@%sgx.VehFighting" % p, "Item": id_pin})   # 2026-12-15
+    g.get(p + "gy", "VehFightAt"); g.call(p + "ry", K_MAP, "Map_Remove", inp={"TargetMap": "@%sgy.VehFightAt" % p, "Key": id_pin})
+    g.get(p + "gb", "FolBringAt"); g.call(p + "rb", K_MAP, "Map_Remove", inp={"TargetMap": "@%sgb.FolBringAt" % p, "Key": id_pin})   # 2026-12-16
     g.set(p + "fn", "VehFormNeed", inp={"VehFormNeed": "true"})   # one vehicle less: the others close up (Veh Flow, once per tick)
-    g.chain(*ids, p + "rf", p + "fn", veh_release(g, p + "x", id_pin)); return ids[0]
+    g.chain(*ids, p + "rf", p + "rx", p + "ry", p + "rb", p + "fn", veh_release(g, p + "x", id_pin)); return ids[0]
 
 
 def f_veh_release():
@@ -4572,9 +4637,47 @@ def f_veh_formation():
     return fn("Veh Formation", graph=g)
 
 
+def f_veh_fight():
+    """Veh Flow, every follower with a vehicle (riding: her AI is held, so her own enemy search does not run; parked: the vehicle may still
+    keep her busy, e.g. a board she carries plays a montage and the game's Update Action skips the fight then). Would she fight
+    (vehicles.threat)? The game's own test of Npc_Controller.Search Zombie: TKA_GameState.Trace Zombie Target(her transform, FIGHT_RANGE),
+    the nearest available enemy in sight within 12 m - or her target (Zombie in front of me: on Under Attack, Fol Defend, her search) still
+    standing, alive, within FIGHT_RANGE. vehicles.fight_step: a threat sets VehFightAt[id] = now and, newly, VehFighting and AltUI Vehicle
+    Fight(true) (a vehicle that lets her fight on foot sets her down and parks: Veh Flow gives her AI back); FIGHT_CALM s without one:
+    out of VehFighting, AltUI Vehicle Fight(false). Veh Board One boards no fighting follower by itself (DeadSk8 play test 2026-12-15)."""
+    g = G(); act = "@entry.actor"; fid = "@entry.id"
+    g.call("gs", K_GS, "GetGameState"); g.cast("cgs", P_GS2, "@gs.ReturnValue"); g.call("tf", E_ACTOR, "GetTransform", inp={"self": act})
+    g.call("tz", P_GS2, "Trace Zombie Target", inp={"self": "@cgs.AsTKA Game State", "character transform": "@tf.ReturnValue", "Distance": str(vh.FIGHT_RANGE)})
+    g.call("tzv", K_SYS, "IsValid", inp={"Object": "@tz.zombie"}); g.set("st0", "VehThreat", inp={"VehThreat": "@tzv.ReturnValue"})
+    # her target, only when there is one (no Accessed None)
+    g.cast("cpb", P_CPB, act); g.get("gt", "Zombie in front of me", cls=P_CPB); g.link("cpb.AsCharacter Player Base", "gt.self")
+    g.call("tv", K_SYS, "IsValid", inp={"Object": "@gt.Zombie in front of me"}); g.branch("btv", "@tv.ReturnValue")
+    g.get("th", "Health", cls=P_CB); g.link("gt.Zombie in front of me", "th.self"); g.call("al", K_MATH, "Greater_FloatFloat", inp={"A": "@th.Health", "B": "0.0"})
+    g.call("rg", P_CB, "Is Ragdoll ?", inp={"self": "@gt.Zombie in front of me"}); g.call("nrg", K_MATH, "Not_PreBool", inp={"A": "@rg.yes"})
+    g.call("dt", E_ACTOR, "GetDistanceTo", inp={"self": act, "OtherActor": "@gt.Zombie in front of me"})
+    g.call("nr", K_MATH, "LessEqual_FloatFloat", inp={"A": "@dt.ReturnValue", "B": str(vh.FIGHT_RANGE)})
+    g.call("a1", K_MATH, "BooleanAND", inp={"A": "@al.ReturnValue", "B": "@nrg.ReturnValue"}); g.call("a2", K_MATH, "BooleanAND", inp={"A": "@a1.ReturnValue", "B": "@nr.ReturnValue"})
+    g.get("gt0", "VehThreat"); g.call("o", K_MATH, "BooleanOR", inp={"A": "@gt0.VehThreat", "B": "@a2.ReturnValue"}); g.set("st1", "VehThreat", inp={"VehThreat": "@o.ReturnValue"})
+    # fight_step
+    g.get("gth", "VehThreat"); g.branch("bth", "@gth.VehThreat"); g.call("now", K_SYS, "GetGameTimeInSeconds")
+    g.get("gfa", "VehFightAt"); g.call("fa", K_MAP, "Map_Add", inp={"TargetMap": "@gfa.VehFightAt", "Key": fid, "Value": "@now.ReturnValue"})
+    g.get("gf1", "VehFighting"); g.call("in1", K_ARR, "Array_Contains", inp={"TargetArray": "@gf1.VehFighting", "ItemToFind": fid}); g.branch("bnew", "@in1.ReturnValue")
+    g.get("gf2", "VehFighting"); g.call("add", K_ARR, "Array_AddUnique", inp={"TargetArray": "@gf2.VehFighting", "NewItem": fid})
+    g.n("fon", "message", cls=vh.BPI, function=vh.FN_FIGHT, inp={"self": "@entry.veh", "Fight": "true"})
+    g.get("gf3", "VehFighting"); g.call("in3", K_ARR, "Array_Contains", inp={"TargetArray": "@gf3.VehFighting", "ItemToFind": fid})
+    g.get("gfa2", "VehFightAt"); g.call("ff", K_MAP, "Map_Find", inp={"TargetMap": "@gfa2.VehFightAt", "Key": fid}); g.call("now2", K_SYS, "GetGameTimeInSeconds")
+    g.call("age", K_MATH, "Subtract_FloatFloat", inp={"A": "@now2.ReturnValue", "B": "@ff.Value"}); g.call("calm", K_MATH, "Greater_FloatFloat", inp={"A": "@age.ReturnValue", "B": str(vh.FIGHT_CALM)})
+    g.call("over", K_MATH, "BooleanAND", inp={"A": "@in3.ReturnValue", "B": "@calm.ReturnValue"}); g.branch("bov", "@over.ReturnValue")
+    g.get("gf4", "VehFighting"); g.call("rm", K_ARR, "Array_RemoveItem", inp={"TargetArray": "@gf4.VehFighting", "Item": fid})
+    g.n("foff", "message", cls=vh.BPI, function=vh.FN_FIGHT, inp={"self": "@entry.veh", "Fight": "false"})
+    g.chain("entry", "tz", "st0", "btv"); g.chain("btv", "st1", "bth"); g.chain("btv:else", "bth")
+    g.chain("bth", "fa", "bnew"); g.chain("bnew:else", "add", "fon"); g.chain("bth:else", "bov"); g.chain("bov", "rm", "foff")
+    return fn("Veh Fight", [param("id", "name"), param("actor", "object:/Script/Engine.Actor"), param("veh", "object:/Script/Engine.Actor")], graph=g)
+
+
 def f_veh_flow():
     """Timer (FLOW_TICK, Veh Flow Ensure), every follower vehicle: gone (invalid, state 4) -> forgotten, not destroyed (Veh Forget);
-    the follower dead or out of the world -> dismissed; parked (3) -> its AI back, it walks (its order is still follow), and while Jodi
+    the follower dead or out of the world -> dismissed; would she fight (Veh Fight, 2026-12-15); parked (3) -> its AI back, it walks (its order is still follow), and while Jodi
     rides it boards again at once (Veh Board One); arriving (0) for longer than SUMMON_TIMEOUT -> dismissed; newly following (1,
     VehFollowing) or one gone (VehFormNeed, set by veh_forget too, also outside the tick) -> the formation anew, once per tick.
     Jodi's vehicle gone -> Veh Jodi Out.
@@ -4586,6 +4689,8 @@ def f_veh_flow():
     act, ok = fol_actor(g, "fa", fid); g.branch("bok", ok)
     g.get("hp", "Health", cls=P_CB); g.link("fa.Value", "hp.self"); g.call("alive", K_MATH, "Greater_FloatFloat", inp={"A": "@hp.Health", "B": "0.0"}); g.branch("bal", "@alive.ReturnValue")
     g.n("dd", "call_self", function="Veh Dismiss", inp={"id": fid})
+    # 2026-12-15: would she fight? (Veh Fight: AltUI Vehicle Fight to the vehicle; no boarding by herself while she fights)
+    g.n("vft", "call_self", function="Veh Fight", inp={"id": fid, "actor": act, "veh": veh})
     # parked: walks
     g.call("is3", K_MATH, "EqualEqual_IntInt", inp={"A": stv, "B": str(vh.ST_PARKED)}); g.branch("b3", "@is3.ReturnValue")
     g.n("rl", "call_self", function="Veh Release", inp={"id": fid}); g.get("gfo", "VehFollowing"); g.call("rfo", K_ARR, "Array_RemoveItem", inp={"TargetArray": "@gfo.VehFollowing", "Item": fid})
@@ -4594,6 +4699,10 @@ def f_veh_flow():
     # (automatic: not after "get out" (VehOnFoot), only with the order follow) takes its parked vehicle again
     g.get("gjr", "JodiVehicle"); g.call("jr", K_SYS, "IsValid", inp={"Object": "@gjr.JodiVehicle"}); g.branch("bjr", "@jr.ReturnValue")
     g.n("fi3", "call_self", function="Fol Index", inp={"id": fid}); g.n("bo3", "call_self", function="Veh Board One", inp={"index": "@fi3.index", "command": "false"})
+    # "come to me" waited for her to get out (Fol Here At, 2026-12-16): now she is on foot - to the place, the entry gone
+    g.get("gbr", "FolBringAt"); g.call("fbr", K_MAP, "Map_Find", inp={"TargetMap": "@gbr.FolBringAt", "Key": fid}); g.branch("bbr", "@fbr.ReturnValue")
+    g.call("rbr", K_MAP, "Map_Remove", inp={"TargetMap": "@gbr.FolBringAt", "Key": fid})
+    g.n("fib", "call_self", function="Fol Index", inp={"id": fid}); g.n("hab", "call_self", function="Fol Here At", inp={"index": "@fib.index", "tf": "@fbr.Value"})
     # arriving too long
     g.call("is0", K_MATH, "EqualEqual_IntInt", inp={"A": stv, "B": str(vh.ST_ARRIVING)}); g.call("now", K_SYS, "GetGameTimeInSeconds")
     g.get("gs", "VehSince"); g.call("fs", K_MAP, "Map_Find", inp={"TargetMap": "@gs.VehSince", "Key": fid})
@@ -4605,7 +4714,7 @@ def f_veh_flow():
     g.call("known", K_ARR, "Array_Contains", inp={"TargetArray": "@gfo2.VehFollowing", "ItemToFind": fid}); g.call("nk", K_MATH, "Not_PreBool", inp={"A": "@known.ReturnValue"})
     g.call("new", K_MATH, "BooleanAND", inp={"A": "@is1.ReturnValue", "B": "@nk.ReturnValue"}); g.branch("bn", "@new.ReturnValue")
     g.get("gfo3", "VehFollowing"); g.call("afo", K_ARR, "Array_Add", inp={"TargetArray": "@gfo3.VehFollowing", "NewItem": fid}); g.set("sf1", "VehFormNeed", inp={"VehFormNeed": "true"})
-    g.chain("entry", "ks", "si", "fk"); g.chain("fk", "bv", st, "b4", "fg"); g.chain("bv:else", "fg"); g.chain("b4:else", "bok", "bal", "b3", "rl", "rfo", "sf3", "bjr", "fi3", "bo3")
+    g.chain("entry", "ks", "si", "fk"); g.chain("fk", "bv", st, "b4", "fg"); g.chain("bv:else", "fg"); g.chain("b4:else", "bok", "bal", "vft", "b3", "rl", "rfo", "sf3", "bbr", "rbr", "fib", "hab", "bjr", "fi3", "bo3"); g.chain("bbr:else", "bjr")
     g.chain("bok:else", "dd"); g.chain("bal:else", "dd"); g.chain("b3:else", "bto", "dt"); g.chain("bto:else", "bn", "afo", "sf1")
     # after the loop: the formation, Jodi's vehicle gone, the timer
     g.get("gfn", "VehFormNeed"); g.branch("bfn", "@gfn.VehFormNeed"); g.n("fm", "call_self", function="Veh Formation"); g.set("sf0", "VehFormNeed", inp={"VehFormNeed": "false"})
@@ -7310,7 +7419,7 @@ def f_rebuild_theme_presets():
 
 def f_subtab_context():
     """Right click on a chip: a saved colour scheme gets its menu (apply / delete), one of the user's pictures with previews on gets
-    "redo preview"; every other chip does what a click does."""
+    "redo preview", a body chip with own skins gets its switch; every other chip does what a click does."""
     g = None
     def pre(gg):
         gg.call("ns", K_STR, "Conv_NameToString", inp={"InName": "@entry.name"}); gg.call("isp0", K_STR, "StartsWith", inp={"SourceString": "@ns.ReturnValue", "InPrefix": "ThemeP:", "SearchCase": "CaseSensitive"}); gg.call("isr0", K_STR, "StartsWith", inp={"SourceString": "@ns.ReturnValue", "InPrefix": "RagP", "SearchCase": "CaseSensitive"}); gg.call("isob0", K_STR, "StartsWith", inp={"SourceString": "@ns.ReturnValue", "InPrefix": "ObjS:", "SearchCase": "CaseSensitive"}); gg.call("isob1", K_STR, "StartsWith", inp={"SourceString": "@ns.ReturnValue", "InPrefix": "ObjPl:", "SearchCase": "CaseSensitive"}); gg.call("isob", K_MATH, "BooleanOR", inp={"A": "@isob0.ReturnValue", "B": "@isob1.ReturnValue"}); gg.call("isp1", K_MATH, "BooleanOR", inp={"A": "@isp0.ReturnValue", "B": "@isr0.ReturnValue"}); gg.call("isp", K_MATH, "BooleanOR", inp={"A": "@isp1.ReturnValue", "B": "@isob.ReturnValue"})
@@ -7319,7 +7428,15 @@ def f_subtab_context():
         gg.call("iun", K_STR, "StartsWith", inp={"SourceString": "@ns.ReturnValue", "InPrefix": "ImgBtn:f:", "SearchCase": "CaseSensitive"})
         gg.call("iuo", K_MATH, "BooleanOR", inp={"A": "@iub.ReturnValue", "B": "@iun.ReturnValue"}); gg.get("gith", "ImgThumbs")
         gg.call("isit", K_MATH, "BooleanAND", inp={"A": "@iuo.ReturnValue", "B": "@gith.ImgThumbs"}); gg.call("ismenu", K_MATH, "BooleanOR", inp={"A": "@isp.ReturnValue", "B": "@isit.ReturnValue"})
-        gg.branch("bisp", "@ismenu.ReturnValue"); gg.set("sci", "ContextItem", inp={"ContextItem": "@entry.name"})
+        # a body chip with own skins (bodypak --skins, chipskins.py): its switch - the text names what a click does next
+        gg.get("gcsm", "ChipSkinMods"); gg.call("hcs", K_ARR, "Array_Contains", inp={"TargetArray": "@gcsm.ChipSkinMods", "ItemToFind": "@entry.name"})
+        gg.get("gpcs", "Page"); gg.call("pcs", K_MATH, "EqualEqual_NameName", inp={"A": "@gpcs.Page", "B": "Body"})
+        gg.call("iscs", K_MATH, "BooleanAND", inp={"A": "@hcs.ReturnValue", "B": "@pcs.ReturnValue"})
+        gg.get("gcso", "ChipSkinsOff"); gg.call("cso", K_ARR, "Array_Contains", inp={"TargetArray": "@gcso.ChipSkinsOff", "ItemToFind": "@entry.name"})
+        gg.call("csc", K_MATH, "SelectString", inp={"A": ts(gg, "csn", cs.STR_ON), "B": ts(gg, "csf", cs.STR_OFF), "bPickA": "@cso.ReturnValue"})
+        gg.call("cst", K_TXT, "Conv_StringToText", inp={"InString": "@csc.ReturnValue"})
+        gg.call("ismenu2", K_MATH, "BooleanOR", inp={"A": "@ismenu.ReturnValue", "B": "@iscs.ReturnValue"})
+        gg.branch("bisp", "@ismenu2.ReturnValue"); gg.set("sci", "ContextItem", inp={"ContextItem": "@entry.name"})
         gg.n("sst", "call_self", function="Select SubTab", inp={"name": "@entry.name"}); gg.chain("bisp:else", "sst")
         # a shot-sound button of the weapons tab gets the weapon menu
         gg.call("issd", K_STR, "StartsWith", inp={"SourceString": "@ns.ReturnValue", "InPrefix": "sound:", "SearchCase": "CaseSensitive"})
@@ -7332,10 +7449,13 @@ def f_subtab_context():
         gg.call("ismp", K_STR, "StartsWith", inp={"SourceString": "@ns.ReturnValue", "InPrefix": "MatSlot:", "SearchCase": "CaseSensitive"}); gg.call("nmp", K_MATH, "Not_PreBool", inp={"A": "@ismp.ReturnValue"})
         gg.branch("bnmp", "@nmp.ReturnValue")
         gg.n("jrc", "call_self", function="Jodi Rag Pose Chip", inp={"row": "@entry.name"})   # a saved pose of a Jodi copy: "use for Jodi" (cposes.py)
-        return ["bnmp", "bndw", "bnsd", "bisp", "sci", "jrc"]
+        # a picture chip of a mod page's Picture field (2026-12-14): its preview drawn again, no menu
+        gg.call("ismpic", K_STR, "StartsWith", inp={"SourceString": "@ns.ReturnValue", "InPrefix": mu.PIC_CHIP, "SearchCase": "CaseSensitive"}); gg.call("nmpic", K_MATH, "Not_PreBool", inp={"A": "@ismpic.ReturnValue"})
+        gg.branch("bnmpic", "@nmpic.ReturnValue"); gg.n("mprd", "call_self", function="Mod Pic Redo", inp={"name": "@entry.name"}); gg.chain("bnmpic:else", "mprd")
+        return ["bnmpic", "bnmp", "bndw", "bnsd", "bisp", "sci", "jrc"]
     # the menu id must not start with "Rag": On Menu Action hands every "Rag..." name to Ragdoll Action first (ui-test-221 1.4: the entry did nothing)
-    g = simple_menu("SubTab Context", [("ThemePApply", "Menu_Apply"), ("ThemePDelete", "Menu_Delete"), ("CPoseTakeRag", "Menu_PoseTake"), ("ImgThumbRedo", "Menu_ThumbRedo"), ("Cancel", "Menu_Cancel")], pre,
-                    cond={"ThemePApply": "@isp.ReturnValue", "ThemePDelete": "@isp.ReturnValue", "CPoseTakeRag": "@jrc.found", "ImgThumbRedo": "@isit.ReturnValue"})
+    g = simple_menu("SubTab Context", [("ThemePApply", "Menu_Apply"), ("ThemePDelete", "Menu_Delete"), ("CPoseTakeRag", "Menu_PoseTake"), ("ImgThumbRedo", "Menu_ThumbRedo"), (cs.MENU_ACTION, "@cst.ReturnValue"), ("Cancel", "Menu_Cancel")], pre,
+                    cond={"ThemePApply": "@isp.ReturnValue", "ThemePDelete": "@isp.ReturnValue", "CPoseTakeRag": "@jrc.found", "ImgThumbRedo": "@isit.ReturnValue", cs.MENU_ACTION: "@iscs.ReturnValue"})
     return fn("SubTab Context", [param("name", "name")], graph=g)
 
 
@@ -8015,6 +8135,8 @@ def f_cam_tick():
     g.n("wd", "call_self", function="Wheel Dist", inp={"dt": "@entry.dt"}); g.n("pz", "call_self", function="Play Zoom"); g.n("tlt", "call_self", function="Tilt Tick")   # every camera mode: it ends the wheel mode itself
     g.n("pw", "call_self", function="Poll Weapons"); g.n("pinv", "call_self", function="Poll Inventory"); g.n("mt", "call_self", function="Measure Tick", inp={"dt": "@entry.dt"}); g.n("ipt", "call_self", function="Idle Pose Tick", inp={"dt": "@entry.dt"}); g.n("cpkt", "call_self", function="Custom Pose Tick", inp={"dt": "@entry.dt"}); g.n("ppst", "call_self", function="Pose Prop Sweep Tick", inp={"dt": "@entry.dt"}); g.n("plpt", "call_self", function="Pl Play Tick", inp={"dt": "@entry.dt"}); g.n("pmt", "call_self", function="Pose Mute Tick"); g.n("tvet", "call_self", function="Tv End Tick"); g.n("tvlt", "call_self", function="Tv Log Tick"); g.n("plt", "call_self", function="Pose Loop Tick"); g.n("tft", "call_self", function="Top Fit Tick"); g.n("ntk", "call_self", function="Notice Tick"); g.n("flt", "call_self", function="Focus Log Tick"); g.n("fg", "call_self", function="Focus Guard"); g.n("alt", "call_self", function="Anim Log Tick"); g.n("sct", "call_self", function="Scan Tick", inp={"dt": "@entry.dt"})
     g.n("owu", "call_self", function="Ofl Window Update"); g.n("cwu", "call_self", function="Clo Window Update"); g.n("qwu", "call_self", function="Qa Window Update")
+    crec = cp.rec_tick_hook(g)   # the recorder (cposes.py, BPI_AltUIPoses Record Pose): one bool check per frame while it is idle
+    if crec: g.chain(crec[0] + ":else", "plpt")
     if PERFLOG:   # a frame over 0.25 s: its length, the page and whether the panel is open (the frame after Toggle Panel = its Slate work)
         # real time since the previous tick (dt is capped at 0.4 s; 2026-11-14: the wait after a level load), wrap of rt_stamp at 1000 s
         g.get("pfl", "PerfFrameT"); g.call("pfd", K_MATH, "Subtract_FloatFloat", inp={"A": rt_stamp(g, "pft"), "B": "@pfl.PerfFrameT"})
@@ -8058,9 +8180,9 @@ def f_cam_tick():
         log(g, "lsh", ["lst stamps try init=", fnum(g, "lsh0", "@lh0.HkT0"), " spawned=", fnum(g, "lsh1", "@lh1.HkT1"), " BeginPlay=", fnum(g, "lshb", "@lbp.LstT0"), " first tick start=", fnum(g, "lshk", "@lbk.LstTk0")])
         g.chain("lsset", "lsgb", "lsgs", "lsgc", "lsgm2", "lsb2"); g.chain("lsgb:else", "lsb2")
         g.chain("lsb2", "lglsw", "lglst", "lsoff", "pfb"); g.chain("lsb:else", "pfb"); g.chain("lsb2:else", "pfb")
-        g.chain("entry", "pz", "tlt", "ppst", "cpkt", "plpt", "plt", "pmt", "tvet", "tvlt", "tft", "ntk", "lsb"); g.chain("pfb", "lgpf", "pfSet", "b1"); g.chain("pfb:else", "pfSet")
+        g.chain("entry", "pz", "tlt", "ppst", "cpkt", *crec, "plpt", "plt", "pmt", "tvet", "tvlt", "tft", "ntk", "lsb"); g.chain("pfb", "lgpf", "pfSet", "b1"); g.chain("pfb:else", "pfSet")
     else:
-        g.chain("entry", "pz", "tlt", "ppst", "cpkt", "plpt", "plt", "pmt", "tvet", "tvlt", "tft", "ntk", "b1")   # poses repeat in every camera mode (free camera, photo mode: that is where one wants them)
+        g.chain("entry", "pz", "tlt", "ppst", "cpkt", *crec, "plpt", "plt", "pmt", "tvet", "tvlt", "tft", "ntk", "b1")   # poses repeat in every camera mode (free camera, photo mode: that is where one wants them)
     g.chain("b1", "st"); g.n("rcg", "call_self", function="Rag Cursor Guard"); g.chain("b1:else", "b3", "st3", "rms", "rcg"); g.chain("b3:else", "b2", "cgs", "ipm", "bp"); g.chain("bp:else", "ep"); g.chain("b2:else", "wd", "pw", "pinv", "mt", "ipt", "alt", "sct", "owu", "cwu", "qwu", "flt", "fg")
     return fn("Cam Tick", [param("dt", "float")], graph=g)
 
@@ -8297,32 +8419,25 @@ def f_rebuild_status():
         sl += ["sl_w%d_cr" % i, "sl_m%d" % i, "sl_i%d" % i, "sl_a%d" % i, hslot_pad(g, "sl_sp%d" % i, lw, 0, 24)]
     g.get("gpg", "Page")
     g.call("isps", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg.Page", "B": "Poses"}); g.branch("bps", "@isps.ReturnValue")
-    # poses: stop the pose and repeat on the right; "Import…" and measure every one of them on the left - while the run is going the
-    # link shows its progress and cancels
-    pw = create_widget(g, "pstop", W_TXT); set_manager(g, "smp", W_TXT, pw)
-    g.call("pii", W_TXT, "Init", inp={"self": pw, "action": "PoseStop", "caption": tt(g, "plt", "Btn_StopPose")})
-    g.get("gpp", "Panel"); g.call("apl", W_PANEL, "Add Status Right", inp={"self": "@gpp.Panel", "widget": pw})
+    # poses (owner, 2026-12-16: the bar got too full, the links ran into undo / redo): on the left "Repeat poses" and "Stop pose", on the
+    # right "Import…" and the burger (Pose Tools Menu: measure all, recording, its length)
     lpw = create_widget(g, "plp", W_TXT); set_manager(g, "smlp", W_TXT, lpw); g.get("gplo", "PoseLoop")
     g.call("plc", K_MATH, "SelectString", inp={"A": ts(g, "plon", "Btn_PoseLoopOn"), "B": ts(g, "ploff", "Btn_PoseLoopOff"), "bPickA": "@gplo.PoseLoop"}); g.call("plct", K_TXT, "Conv_StringToText", inp={"InString": "@plc.ReturnValue"})
     g.call("pli", W_TXT, "Init", inp={"self": lpw, "action": "PoseLoop", "caption": "@plct.ReturnValue"})
-    g.get("gpp2", "Panel"); g.call("apl2", W_PANEL, "Add Status Right", inp={"self": "@gpp2.Panel", "widget": lpw})
-    g.get("gsc", "Scanning"); g.call("cts", K_TXT, "Conv_TextToString", inp={"InText": tt(g, "ct1", "Btn_ScanCancel")})
-    g.get("gsi", "ScanIndex"); g.call("i2s", K_STR, "Conv_IntToString", inp={"InInt": "@gsi.ScanIndex"})
-    g.get("gsr", "ScanRows"); g.call("slen", K_ARR, "Array_Length", inp={"TargetArray": "@gsr.ScanRows"}); g.call("l2s", K_STR, "Conv_IntToString", inp={"InInt": "@slen.ReturnValue"})
-    g.call("p1", K_STR, "Concat_StrStr", inp={"A": "@cts.ReturnValue", "B": " ("}); g.call("p2", K_STR, "Concat_StrStr", inp={"A": "@p1.ReturnValue", "B": "@i2s.ReturnValue"})
-    g.call("p3", K_STR, "Concat_StrStr", inp={"A": "@p2.ReturnValue", "B": "/"}); g.call("p4", K_STR, "Concat_StrStr", inp={"A": "@p3.ReturnValue", "B": "@l2s.ReturnValue"})
-    g.call("p5a", K_STR, "Concat_StrStr", inp={"A": "@p4.ReturnValue", "B": "): "}); g.get("gstt", "ScanTitle")   # "Cancel (3/120): <pose being measured>"
-    g.call("p5", K_STR, "Concat_StrStr", inp={"A": "@p5a.ReturnValue", "B": "@gstt.ScanTitle"}); g.call("sts", K_TXT, "Conv_TextToString", inp={"InText": tt(g, "ct2", "Btn_ScanPoses")})
-    g.call("csel", K_MATH, "SelectString", inp={"A": "@p5.ReturnValue", "B": "@sts.ReturnValue", "bPickA": "@gsc.Scanning"}); g.call("ctxt", K_TXT, "Conv_StringToText", inp={"InString": "@csel.ReturnValue"})
-    g.call("asel", K_MATH, "SelectString", inp={"A": "PoseScanStop", "B": "PoseScan", "bPickA": "@gsc.Scanning"}); g.call("an", K_STR, "Conv_StringToName", inp={"InString": "@asel.ReturnValue"})
-    sw = create_widget(g, "csw", W_TXT); set_manager(g, "smsw", W_TXT, sw)
-    g.call("sli", W_TXT, "Init", inp={"self": sw, "action": "@an.ReturnValue", "caption": "@ctxt.ReturnValue"})
-    # "Import…" and "Measure all" sit in the left-hand zone on this page (2026-11-25: the right one got too full); the link that
-    # grows while a run is going ("Cancel (3/120): <pose>") comes last, so nothing moves under the mouse
+    g.get("gpp2", "Panel"); g.call("apl2", W_PANEL, "Add Status Left", inp={"self": "@gpp2.Panel", "widget": lpw}); hslot_pad(g, "plpsp", lpw, 0, 24)
+    pw = create_widget(g, "pstop", W_TXT); set_manager(g, "smp", W_TXT, pw)
+    g.call("pii", W_TXT, "Init", inp={"self": pw, "action": "PoseStop", "caption": tt(g, "plt", "Btn_StopPose")})
+    g.get("gpp", "Panel"); g.call("apl", W_PANEL, "Add Status Left", inp={"self": "@gpp.Panel", "widget": pw}); hslot_pad(g, "pstsp", pw, 0, 24)
     piw = create_widget(g, "pimp", W_TXT); set_manager(g, "smpi", W_TXT, piw)
     g.call("pimi", W_TXT, "Init", inp={"self": piw, "action": "ShareImport", "caption": tt(g, "pimt", "Btn_ShareImport")})
-    g.get("gppi", "Panel"); g.call("apim", W_PANEL, "Add Status Left", inp={"self": "@gppi.Panel", "widget": piw}); hslot_pad(g, "pimsp", piw, 0, 24)
-    g.get("gp5", "Panel"); g.call("al2", W_PANEL, "Add Status Left", inp={"self": "@gp5.Panel", "widget": sw}); hslot_pad(g, "cswsp", sw, 0, 24)
+    g.get("gppi", "Panel"); g.call("apim", W_PANEL, "Add Status Right", inp={"self": "@gppi.Panel", "widget": piw})
+    bgw = create_widget(g, "pbg", W_TXT); set_manager(g, "smbg", W_TXT, bgw)
+    g.call("pbgi", W_TXT, "Init", inp={"self": bgw, "action": cp.REC_MENU_ACTION, "caption": "", "icon": T_BURGER})
+    # its tooltip in AltUI's style (W_Tooltip, as the tiles and round buttons; the engine's plain one looked foreign - owner, 2026-12-17)
+    ttw = create_widget(g, "pbgtw", M + "/W_Tooltip"); set_manager(g, "pbgtm", M + "/W_Tooltip", ttw)
+    g.call("pbgti", M + "/W_Tooltip", "Init", inp={"self": ttw, "text": tt(g, "pbgtt", "Tip_PoseTools")})
+    g.call("pbgt", E_WIDGET, "SetToolTip", inp={"self": bgw, "Widget": ttw})
+    g.get("gpbg", "Panel"); g.call("apbg", W_PANEL, "Add Status Right", inp={"self": "@gpbg.Panel", "widget": bgw})
     # weapons: take the tile pictures of this weapon again - the rendered ones are kept as files and never redone by themselves
     g.get("gpg2", "Page"); g.call("isw", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg2.Page", "B": "Weapons"}); g.branch("bws", "@isw.ReturnValue")
     rw = create_widget(g, "rfw", W_TXT); set_manager(g, "smr", W_TXT, rw)
@@ -8341,7 +8456,7 @@ def f_rebuild_status():
     g.get("gpbs", "Panel"); g.call("abs", W_PANEL, "Add Status Right", inp={"self": "@gpbs.Panel", "widget": bw})
     # pages with something to share as JSON: "Import…" bottom right (Poses: bottom left, in its own branch below)
     g.get("gpsh", "Page"); cond = None
-    for i, page in enumerate(("Looks", "Outfits", "Face", "Look", "Body", "Mods")):
+    for i, page in enumerate(("Looks", "Outfits", "Face", "Look", "Body", "Mods", rx.PAGE)):
         g.call("issh%d" % i, K_MATH, "EqualEqual_NameName", inp={"A": "@gpsh.Page", "B": page}); c = "@issh%d.ReturnValue" % i
         if cond is None: cond = c
         else: g.call("orsh%d" % i, K_MATH, "BooleanOR", inp={"A": cond, "B": c}); cond = "@orsh%d.ReturnValue" % i
@@ -8363,7 +8478,7 @@ def f_rebuild_status():
     g.get("gpls1", "Panel"); g.call("als", W_PANEL, "Add Status Right", inp={"self": "@gpls1.Panel", "widget": lsw})
     g.chain(*tail, "clr", "rg_b", "rg_w_cr", "rg_m", "rg_i", "rg_a", "sl_c", "sl_b"); g.chain("rg_b:else", "sl_c"); g.chain("sl_b:else", "bbd", "bsr_cr", "smbs", "bsi", "abs", "bsh"); g.chain("sl_b", *sl, "bbd"); g.chain("bbd:else", "bsh"); g.chain("bls", "lsw_cr", "smls", "lsi", "als", "shr_cr"); g.chain("bls:else", "shr_cr"); g.chain("bsh", "bshx", "shx_cr", "smshx", "shxi", "ashx", "bls"); g.chain("bshx:else", "bls"); g.chain("shr_cr", "smsh", "shi", "ash", "bth"); g.chain("bsh:else", "bth")
     g.chain("bth", "trw_cr", "smtr", "tri", "atr", "bps"); g.chain("bth:else", "bps")
-    g.chain("bps", "pstop_cr", "smp", "pii", "apl", "plp_cr", "smlp", "pli", "apl2", "pimp_cr", "smpi", "pimi", "apim", "pimsp", "csw_cr", "smsw", "sli", "al2", "cswsp", "brgs")
+    g.chain("bps", "plp_cr", "smlp", "pli", "apl2", "plpsp", "pstop_cr", "smp", "pii", "apl", "pstsp", "pimp_cr", "smpi", "pimi", "apim", "pbg_cr", "smbg", "pbgi", "pbgtw_cr", "pbgtm", "pbgti", "pbgt", "apbg", "brgs")
     g.chain("bps:else", "brgs")
     # Ragdolls: joint spheres on / off and remove all (spec 2026-10-17)
     g.get("gpgr", "Page"); g.call("isrg", K_MATH, "EqualEqual_NameName", inp={"A": "@gpgr.Page", "B": "Ragdolls"}); g.branch("brgs", "@isrg.ReturnValue")
@@ -8599,7 +8714,7 @@ def f_finish_apply_snapshot():
     g.set("sfv9", "FaceValues", inp={"FaceValues": "@bs.Face"}); g.n("afc9", "call_self", function="Apply Face"); set_oil(g, "oil9", "@bs.OilOn", "@bs.Oil"); g.n("svf9", "call_self", function="Save Settings")   # an empty map (look from before the face tab) = the game's face
     g.set("smu9", "Mutation", inp={"Mutation": "@bs.Mutation"})   # the look's mutation: Apply Eye Colors puts it on (Apply Jodi Mutation, after the eyes)
     g.get("gplC", "Player"); g.call("ues", P_JODI, "Update Eyes Style", inp={"self": "@gplC.Player"})
-    g.n("aecS", "call_self", function="Apply Eye Colors")
+    g.n("aecS", "call_self", function="Apply Eye Colors"); g.n("acsS", "call_self", function="Apply Chip Skin")   # the worn chip's own version of this skin (chipskins.py)
     g.n("amcS", "call_self", function="Apply Makeup Colors")
     g.get("gplD", "Player"); reset_cloth(g, "rcp", "@gplD.Player")
     g.n("aicA", "call_self", function="Apply All Item Colors")
@@ -8631,7 +8746,7 @@ def f_finish_apply_snapshot():
     # inside the underwear loop of the Apply Snapshot that called Wear Queue Step - a recursion that refilled its loop array
     g.chain("entry", "spp", "md", "smd", "sbo", "swa", "shi", "cb2", "cw2", "sbc", "bsk", "cs", "bh"); g.chain("bsk:else", "bh")
     g.chain("bh", "hrow", "bho", "ch", "chc"); g.chain("bho:else", "hpop", "chc"); g.chain("bh:else", "chc"); g.chain("hrow:Row Not Found", "chc")   # hairstyle gone (mod removed) -> keep going
-    g.chain("chc", "svh", "umt", "wkc", "rdc", "wkm", "rdm", "ssm9", "ccs9", "wks", "ssh9", "ssc9", "sec9", "smc9", "sfa9", "sfv9", "afc9", "oil9s", "oil9a", "svf9", "smu9", "ues", "aecS", "amcS", "rcp", "aicA", "sa", "sd", "bb", "ab", "bsc", "ssf", "sbv", "svs", "bpmo"); g.chain("bpmo:else", "mkk", "fmk"); g.chain("bpmo", "snt"); g.chain("fmk", "fms"); g.chain("fms", "mxe", "mxm", "bmx"); g.chain("bmx:else", "mxa"); g.chain("fmk:Completed", "snt", "bms"); g.chain("bsc:else", "sbv"); g.chain("bb:else", "bsc"); g.chain("bms", "rs2"); g.chain("bms:else", "mpop", "rs2"); g.chain("rs2", "sp")
+    g.chain("chc", "svh", "umt", "wkc", "rdc", "wkm", "rdm", "ssm9", "ccs9", "wks", "ssh9", "ssc9", "sec9", "smc9", "sfa9", "sfv9", "afc9", "oil9s", "oil9a", "svf9", "smu9", "ues", "acsS", "aecS", "amcS", "rcp", "aicA", "sa", "sd", "bb", "ab", "bsc", "ssf", "sbv", "svs", "bpmo"); g.chain("bpmo:else", "mkk", "fmk"); g.chain("bpmo", "snt"); g.chain("fmk", "fms"); g.chain("fms", "mxe", "mxm", "bmx"); g.chain("bmx:else", "mxa"); g.chain("fmk:Completed", "snt", "bms"); g.chain("bsc:else", "sbv"); g.chain("bb:else", "bsc"); g.chain("bms", "rs2"); g.chain("bms:else", "mpop", "rs2"); g.chain("rs2", "sp")
     return fn("Finish Apply Snapshot", graph=g)
 
 
@@ -8942,8 +9057,11 @@ def f_defer_shot():
     g.call("wf", K_MATH, "Conv_IntToFloat", inp={"InInt": "@entry.width"}); g.call("hf", K_MATH, "Conv_IntToFloat", inp={"InInt": "@entry.height"})
     g.call("hf1", K_MATH, "FMax", inp={"A": "@hf.ReturnValue", "B": "1.0"}); g.call("asp", K_MATH, "Divide_FloatFloat", inp={"A": "@wf.ReturnValue", "B": "@hf1.ReturnValue"})
     g.call("ini", W_SHOTF, "Init", inp={"self": ww, "aspect": "@asp.ReturnValue"})
+    # a map picture (navmap.THUMB_KIND, AltMapsUI): its own hint - Esc cancels it, there is no front photo instead
+    g.get("gsk", "ShotKind"); g.call("ism", K_MATH, "EqualEqual_NameName", inp={"A": "@gsk.ShotKind", "B": navmap.THUMB_KIND}); g.branch("bmt", "@ism.ReturnValue")
+    g.call("sh", W_SHOTF, "Set Hint", inp={"self": ww, "hint": tt(g, "mht", "Hint_MapThumbFrame")})
     g.call("atv", E_USERWIDGET, "AddToViewport", inp={"self": ww, "ZOrder": "100"})
-    g.chain(*tail, "sk", "sn", "sf", "rpv", "rpf", "sp", "sfc", "cw_cr", "sw", "smw", "ini", "atv")
+    g.chain(*tail, "sk", "sn", "sf", "rpv", "rpf", "sp", "sfc", "cw_cr", "sw", "smw", "ini", "bmt", "sh", "atv"); g.chain("bmt:else", "atv")
     return fn("Defer Shot", [param("target", S_VEC), param("distance", "float"), param("rise", "float"), param("width", "int"), param("height", "int"), param("dir", "string"), param("file", "string")], graph=g)
 
 
@@ -8982,12 +9100,14 @@ def f_take_shot():
 
 
 def f_shot_fallback():
-    """The free cam ended without the click (Esc, B): the kept job as a front photo - the values were saved with the click on the tile."""
+    """The free cam ended without the click (Esc, B): the kept job as a front photo - the values were saved with the click on the tile.
+    A map picture (navmap.THUMB_KIND) is cancelled, not replaced by a front photo."""
     g = G(); g.get("gp", "ShotPending"); g.branch("b", "@gp.ShotPending"); g.set("sp", "ShotPending", inp={"ShotPending": "false"})
     g.n("esf", "call_self", function="End Shot Frame")
+    g.get("gsk", "ShotKind"); g.call("ism", K_MATH, "EqualEqual_NameName", inp={"A": "@gsk.ShotKind", "B": navmap.THUMB_KIND}); g.branch("bmt", "@ism.ReturnValue")
     rs, inp = shot_restore(g, "r"); g.set("pf", "PhotoFree", inp={"PhotoFree": "false"}); g.set("pv", "PhotoView", inp={"PhotoView": "false"})
     g.n("cap", "call_self", function="Capture Photo", inp=inp)
-    g.chain("entry", "b", "sp", "esf", *rs, "pf", "pv", "cap")
+    g.chain("entry", "b", "sp", "esf", "bmt"); g.chain("bmt:else", *rs, "pf", "pv", "cap")
     return fn("Shot Fallback", graph=g)
 
 
@@ -9083,7 +9203,10 @@ def f_finish_photo():
     g.get("gkb", "PhotoKind"); g.call("isbp", K_MATH, "EqualEqual_NameName", inp={"A": "@gkb.PhotoKind", "B": bp.PHOTO_KIND}); g.branch("bbp", "@isbp.ReturnValue")
     g.get("gbi", "BodyPresetIcons"); g.get("gin5", "IconNumber"); g.call("brm", K_MAP, "Map_Remove", inp={"TargetMap": "@gbi.BodyPresetIcons", "Key": "@gin5.IconNumber"})
     g.n("rbp", "call_self", function="Rebuild Body Presets")
-    g.chain("bl", "lrm", "rls"); g.chain("bl:else", "bf", "frm", "rfp"); g.chain("bf:else", "bm", "mrm", "rmp"); g.chain("bm:else", "bbp", "brm", "rbp"); g.chain("bbp:else", "prm", "rl"); return fn("Finish Photo", graph=g)
+    g.chain("bl", "lrm", "rls"); g.chain("bl:else", "bf", "frm", "rfp"); g.chain("bf:else", "bm", "mrm", "rmp"); g.chain("bm:else", "bbp", "brm", "rbp")
+    # a map picture (navmap.THUMB_KIND, AltMapsUI): only written - without this it fell into the preset icon below (PresetIcons, Rebuild Look)
+    g.get("gkt", "PhotoKind"); g.call("ismt", K_MATH, "EqualEqual_NameName", inp={"A": "@gkt.PhotoKind", "B": navmap.THUMB_KIND}); g.branch("bmt", "@ismt.ReturnValue")
+    g.chain("bbp:else", "bmt"); g.chain("bmt:else", "prm", "rl"); return fn("Finish Photo", graph=g)
 
 
 def f_look_icon():
@@ -9223,14 +9346,14 @@ MENU_ACTIONS = [
     ("LookRename", "Start Look Rename", "ContextLook"), ("LookUpdate", "Update Look Front", "ContextLook"), ("LookUpdateView", "Update Look View", "ContextLook"), ("LookUpdateKeep", "Update Look Keep", "ContextLook"), ("LookDelete", "Delete Look", "ContextLook"),
     ("PresetApply", "Preset Clicked", "ContextPreset"), ("PresetUpdate", "Update Preset Front", "ContextPreset"), ("PresetUpdateView", "Update Preset View", "ContextPreset"), ("PresetUpdateKeep", "Update Preset Keep", "ContextPreset"), ("PresetDelete", "Preset Delete", "ContextPreset"),
     ("OutfitView", "Open Outfit Content", "ContextOutfit"), ("QuickCtx", "Quick Context Toggle", None), ("LookView", "Open Look Content", "ContextLook"), ("PresetView", "Open Preset Content", "ContextPreset"),
-    ("ContentBack", "Close Content", None), ("MatClose", "Close Mat Picker", None), ("ThemeSave", "Theme Save", None), ("ClearManageChipSearch", "Clear Manage Chip Search Text", None), ("ThemePApply", "Context Chip Apply", "ContextItem"), ("ThemePDelete", "Context Chip Delete", "ContextItem"), ("CPoseTakeRag", "Take Rag Pose", "ContextItem"), *cp.MENU_ACTIONS, ("ImgThumbRedo", "Redo User Thumb", "ContextItem"), ("GoTo", "Go To Item", "ContextItem"), ("ContentUse", "Content Use", "ContextItem"),
+    ("ContentBack", "Close Content", None), ("MatClose", "Close Mat Picker", None), ("ThemeSave", "Theme Save", None), ("ClearManageChipSearch", "Clear Manage Chip Search Text", None), ("ThemePApply", "Context Chip Apply", "ContextItem"), ("ThemePDelete", "Context Chip Delete", "ContextItem"), ("CPoseTakeRag", "Take Rag Pose", "ContextItem"), (cs.MENU_ACTION, "Toggle Chip Skins", "ContextItem"), *cp.MENU_ACTIONS, ("ImgThumbRedo", "Redo User Thumb", "ContextItem"), ("GoTo", "Go To Item", "ContextItem"), ("ContentUse", "Content Use", "ContextItem"),
     ("OnlyGroup", "Show Only Group", "ContextItem"), ("ModContent", "Open Mod Content Of Item", "ContextItem"),
     ("Rename", "Start Item Rename", "ContextItem"), ("LookFav", "Toggle Look Favorite", "ContextItem"), ("LookHide", "Toggle Look Hidden", "ContextItem"), ("LookOnlyMod", "Look Only Mod", "ContextItem"), ("PoseFav", "Toggle Pose Favorite", "ContextItem"), ("PoseHide", "Toggle Pose Hidden", "ContextItem"), ("PoseOnlyMod", "Pose Only Mod", "ContextItem"), ("PoseReset", "Reset Pose Measurement", "ContextItem"), ("PoseIdle", "Toggle Idle Pose", "ContextItem"), ("PoseMute", "Toggle Pose Muted", "ContextItem"), ("PoseSetStand", "Pose Set Stand", "ContextItem"), ("PoseSetSit", "Pose Set Sit", "ContextItem"), ("PoseSetLie", "Pose Set Lie", "ContextItem"), ("PoseSetMove", "Toggle Pose Moving", "ContextItem"), ("SkinFav", "Toggle Skin Favorite", "ContextItem"), ("SkinHide", "Toggle Skin Hidden", "ContextItem"), ("SkinOnlyMod", "Skin Only Mod", "ContextItem"), ("ModelFav", "Toggle Model Favorite", "ContextItem"), ("ModelHide", "Toggle Model Hidden", "ContextItem"), ("ModelOnlyMod", "Model Only Mod", "ContextItem"), ("SoundFav", "Toggle Sound Favorite", "ContextItem"), ("SoundHide", "Toggle Sound Hidden", "ContextItem"), ("SoundOnlyMod", "Sound Only Mod", "ContextItem"), ("ModelOwnIcon", "Toggle Model Own Icon", "ContextItem"), ("ModelForceSkin", "Toggle Model Force Skin", "ContextItem"), ] + [("ModelSkip" + p, "Toggle Model Skip " + p, "ContextItem") for p, _, _, _, _, _ in WEAPON_PARTS] + [
- ("PoseStop", "Stop Pose", None), ("PlPlay", "Pl Play Shown", None), ("PlStop", "Stop Pose", None), ("TvRepeat", "Tv Toggle Repeat", None),
+ ("PoseStop", "Stop Pose Now", None), ("PlPlay", "Pl Play Shown", None), ("PlStop", "Stop Pose Now", None), ("TvRepeat", "Tv Toggle Repeat", None),
                 *[("TvSkip%s%d" % ("B" if n < 0 else "F", abs(n)), "Tv Skip %s %d" % ("Back" if n < 0 else "On", abs(n)), None) for n in pl.SKIPS], ("PoseLoop", "Toggle Pose Loop", None), ("PoseScan", "Start Pose Scan", None), ("PoseScanStop", "Stop Pose Scan", None), ("WeaponIconsRedo", "Redo Weapon Icons", None), ("WeaponIconsMode", "Toggle Rendered Icons", None), ("VerContinue", "Version Continue", None), ("VerOff", "Version Off", None), ("DropWarnCancel", "Drop Warn Cancel", None), ("DropWarnDestroy", "Drop Warn Destroy", None), ("DropWarnDrop", "Drop Warn Drop", None), ("RenameMod", "Rename Mod Of Item", "ContextItem"), ("SkinRenameMod", "Rename Skin Mod", "ContextItem"), ("ModelRenameMod", "Rename Model Mod", "ContextItem"), ("SoundRenameMod", "Rename Sound Mod", "ContextItem"), ("RenameGroup", "Rename Group Of Item", "ContextItem"),
     ("HairNatural", "Toggle Hair Swatches", None), ("FaceAllFixed", "Face All Fixed", None), ("FaceAllGame", "Face All Game", None), ("FaceAddToggle", "Toggle Face Add", None), ("MutReset", "Mutation Reset", None),
     ("FaceApply", "Apply Saved Face", "ContextFace"), ("FaceRename", "Start Face Rename", "ContextFace"), ("FaceUpdate", "Update Face Front", "ContextFace"), ("FaceUpdateView", "Update Face View", "ContextFace"), ("FaceUpdateKeep", "Update Face Keep", "ContextFace"), ("FaceDelete", "Delete Face", "ContextFace"), ("FaceView", "Open Face Content", "ContextFace"),
-    ("FreeCam", "Start Free Cam", None), ("PhotoMode", "Start Photo Mode", None), ("ModeRagdoll", "Start Ragdoll Mode", None), ("LightMenu", "Toggle Light Menu", None), ("LightPower", "Toggle Light", None), ("LightColor", "Open Light Color", None), ("SpeedReset", "Reset Move Speeds", None), ("HandReset", "Reset Hand", None),   # not "Rag...": that prefix goes to Ragdoll Action
+    ("FreeCam", "Start Free Cam", None), ("PhotoMode", "Start Photo Mode", None), ("ModeRagdoll", "Start Ragdoll Mode", None), ("LightMenu", "Toggle Light Menu", None), ("LightPower", "Toggle Light", None), ("LightColor", "Open Light Color", None), ("LightKeep", "Toggle Light Keep", None), ("SpeedReset", "Reset Move Speeds", None), ("HandReset", "Reset Hand", None),   # not "Rag...": that prefix goes to Ragdoll Action
     ("Undo", "Undo", None), ("Redo", "Redo", None), ("KodexBack", "Kodex Back", None), ("KodexRefresh", "Rebuild Kodex", None), ("TvOn", "Tv On", None), ("TvOff", "Tv Off", None), ("NavFly", "Fly Toggle", None), ("ObjRemoveAll", "Obj Remove All", None), ("ObjMore", "Obj More", None), ("ObjFav", "Toggle Obj Favorite", "ContextItem"), ("ObjSpawnPhys", "Obj Spawn Phys", "ContextItem"), ("ObjSelPhys", "Obj Sel Phys", None), ("ObjSceneSave", "Obj Scene Save Click", None), ("ObjSelFloor", "Obj Sel Floor", None), ("ObjSelCopy", "Obj Sel Copy", None), ("ObjSelRemove", "Obj Sel Remove", None), ("ObjSelNone", "Obj Sel None", None), ("ObjRescan", "Obj Rescan", None), ("ModRescan", "Mod Rescan", None), ("ObjScanAll", "Obj Scan All", None), ("LookRagdoll", "Spawn Look Ragdoll", "ContextLook"),
     ("LookFollower", "Spawn Look As Follower", "ContextLook"), ("LookNpc", "Spawn Look As Npc", "ContextLook"), ("LookEnemy", "Spawn Look As Enemy", "ContextLook"), ("LookClean", "Look Clean Copy", "ContextLook"),
     ("ModPresetApply", "Apply Mod Preset", "ContextModPreset"), ("ModPresetRename", "Start Mod Preset Rename", "ContextModPreset"),
@@ -9238,6 +9361,7 @@ MENU_ACTIONS = [
     ("ModPresetPhoto", "Update Mod Preset Front", "ContextModPreset"), ("ModPresetPhotoView", "Update Mod Preset View", "ContextModPreset"), ("ModPresetView", "Open Mod Preset Content", "ContextModPreset"),
     ("FolRestoreAll", "Fol Restore All Outfits", None), ("RandomOutfit", "Random Outfit", None), ("LooksSort", "Open Looks Sort Menu", None),
     ("ModPresetHide", "Hide Mod Preset", "ContextModPreset"), ("ModPresetRestore", "Restore Mod Presets", None), ("ModPresetsFold", "Toggle Mod Presets Folded", None)]
+MENU_ACTIONS += flu.MENU_ACTIONS   # right-click menu of "Fly / Land" (flight_ui.py)
 MENU_ACTIONS += [(a, f, None) for a, f in navmap.ACTIONS]
 MENU_ACTIONS += [("ModPreset" + d, "ModPreset Move " + d, "ContextModPreset") for d in ("Left", "Right", "First", "Last")]
 MENU_ACTIONS += [("Tab" + d, "Tab Move " + d, "ContextItem") for d in ("Left", "Right", "First", "Last")]
@@ -9398,7 +9522,11 @@ def f_on_menu_action():
     g.n("afl", "call_self", function="Act Filter"); g.n("arac", "call_self", function="Rebuild Act Cats"); g.get("gpat", "Panel"); g.call("atop", W_PANEL, "Act Scroll Top", inp={"self": "@gpat.Panel"})
     g.n("crm_h", "call_self", function="Push History"); g.get("crm_c", "ContextItem"); g.n("crm_r", "call_self", function="Item Reset Mats", inp={"name": "@crm_c.ContextItem"})   # "Material zurücksetzen": one undo step, like the picker's ✕
     g.n("cms_c", "call_self", function="Clear Mod Search"); g.n("cms_r", "call_self", function="Rebuild Mod Fields"); g.get("cms_p", "Panel"); g.call("cms_t", W_PANEL, "Mod Scroll Top", inp={"self": "@cms_p.Panel"})   # the x of a mod page's search box
-    special = {"ClearModSearch": ["cms_c", "cms_r", "cms_t"], "ClothesResetMat": ["crm_h", "crm_r"], "ClearSearch": ["pcs", "osc"], "ClearHairSearch": ["phs", "shst", "hrk"], "ClearObjSearch": ["pos", "sost", "sosl", "ort"], "ClearActSearch": ["pas", "sast", "armk", "afl", "arac", "atop"], "ClearChipSearch": ["pcsc", "scst", "crt"], "ClearManageSearch": ["pms", "smst", "mrc", "mrr"], "ClearLookSearch": ["pls", "slst", "lrc", "lrk"], "ClearLookChipSearch": ["plcs", "slcst", "lcrc"], "ClearPoseSearch": ["pps", "spst", "prc", "prk", "prcat"], "ClearWeaponSearch": ["pws", "swst", "wrc", "wrk", "wrm2"], "ClearInvSearch": ["pis", "sist", "irc"], "ThemeReset": ["ftr", "ftr2", "ftr3", "ftr4"],
+    # face shape block: "Reset this area" (FaceGroup = FS_<area>) / "Reset face shape" (area None = all)
+    g.get("fsr_g", "FaceGroup"); g.call("fsr_s", K_STR, "Conv_NameToString", inp={"InName": "@fsr_g.FaceGroup"})
+    g.call("fsr_a", K_STR, "GetSubstring", inp={"SourceString": "@fsr_s.ReturnValue", "StartIndex": str(len(fsh.GROUP_PREFIX)), "Length": "1000"}); g.call("fsr_n", K_STR, "Conv_StringToName", inp={"InString": "@fsr_a.ReturnValue"})
+    g.n("fsr_r", "call_self", function="Face Shape Reset", inp={"area": "@fsr_n.ReturnValue"}); g.n("fsa_r", "call_self", function="Face Shape Reset", inp={"area": "None"})
+    special = {"FaceShapeResetArea": ["fsr_r"], "FaceShapeResetAll": ["fsa_r"], "ClearModSearch": ["cms_c", "cms_r", "cms_t"], "ClothesResetMat": ["crm_h", "crm_r"], "ClearSearch": ["pcs", "osc"], "ClearHairSearch": ["phs", "shst", "hrk"], "ClearObjSearch": ["pos", "sost", "sosl", "ort"], "ClearActSearch": ["pas", "sast", "armk", "afl", "arac", "atop"], "ClearChipSearch": ["pcsc", "scst", "crt"], "ClearManageSearch": ["pms", "smst", "mrc", "mrr"], "ClearLookSearch": ["pls", "slst", "lrc", "lrk"], "ClearLookChipSearch": ["plcs", "slcst", "lcrc"], "ClearPoseSearch": ["pps", "spst", "prc", "prk", "prcat"], "ClearWeaponSearch": ["pws", "swst", "wrc", "wrk", "wrm2"], "ClearInvSearch": ["pis", "sist", "irc"], "ThemeReset": ["ftr", "ftr2", "ftr3", "ftr4"],
                "ConflictsFreeAll": ["cff_a"], "ConflictsReset": ["cff_r"]}
     # one-call actions from the table; the branches form an else-chain (a name-comparison chain, ~25 compares per click)
     for i, (action, func, ctx) in enumerate([(a, None, None) for a in special] + MENU_ACTIONS):
@@ -9628,7 +9756,10 @@ def f_finish_look_follower():
     g.n("rmt", "call_self", function="Fol Makeup Tex", inp={"rows": "@gfmr.FolMkRows", "colors": "@gfmc.FolMkColors", "kept": "true"})
     g.cast("rcfl", FOLLOWER, act, pure=False, miss="ignore"); rfl = "@rcfl.AsBP Alt UIFollower"   # FolActors holds Character_NPCs (Jason too)
     g.n("rsmt", "set", var="LookMakeupTex", cls=FOLLOWER, inp={"self": rfl, "LookMakeupTex": "@rmt.tex"})
-    g.get("gfmu2", "FolMutation"); g.n("rmst", "call_self", function="Mutation Skin Tex", inp={"mut": "@gfmu2.FolMutation"})
+    g.get("gfmu2", "FolMutation")
+    g.call("cs_rp0", K_ARR, "Array_Get", inp={"TargetArray": "@gfp.FolParts", "Index": "0"}); g.brk("cs_rb0", S_RAGPART, "@cs_rp0.Item")
+    g.n("cs_rbm", "call_self", function="Body Of Mesh Path", inp={"path": "@cs_rb0.Mesh"})   # the figure's chip: its own skin under the mutation
+    g.n("rmst", "call_self", function="Mutation Skin Tex", inp={"mut": "@gfmu2.FolMutation", "body": "@cs_rbm.body"})
     g.n("rsst", "set", var="LookSkinTex", cls=FOLLOWER, inp={"self": rfl, "LookSkinTex": "@rmst.tex"})
     g.n("rsbo", "set", var="breasts size", cls=P_NPCF, inp={"self": rfl, "breasts size": "@gfbo.FolBoobs"})
     g.n("rswa", "set", var="waist adjust", cls=P_NPCF, inp={"self": rfl, "waist adjust": "@gfwa.FolWaist"})
@@ -9787,7 +9918,9 @@ def f_fol_spawn():
     g.n("sol", "set", var="Order Location", cls=P_NPCF, inp={"self": "@sp.ReturnValue", "Order Location": "@loc.Location"})
     g.n("fmt", "call_self", function="Fol Makeup Tex", inp={"rows": rec + "MakeupRows", "colors": rec + "MakeupColors", "kept": rec + "MakeupKept"})
     g.n("smt", "set", var="LookMakeupTex", cls=FOLLOWER, inp={"self": "@sp.ReturnValue", "LookMakeupTex": "@fmt.tex"})
-    g.n("mst", "call_self", function="Mutation Skin Tex", inp={"mut": rec + "Mutation"})   # mutation look: its own skin target (None without colour)
+    g.call("cs_p0", K_ARR, "Array_Get", inp={"TargetArray": rec + "Parts", "Index": "0"}); g.brk("cs_b0", S_RAGPART, "@cs_p0.Item")
+    g.n("cs_bm", "call_self", function="Body Of Mesh Path", inp={"path": "@cs_b0.Mesh"})   # the figure's chip: its own skin under the mutation
+    g.n("mst", "call_self", function="Mutation Skin Tex", inp={"mut": rec + "Mutation", "body": "@cs_bm.body"})   # mutation look: its own skin target (None without colour)
     g.n("sst", "set", var="LookSkinTex", cls=FOLLOWER, inp={"self": "@sp.ReturnValue", "LookSkinTex": "@mst.tex"})
     g.n("sbo", "set", var="breasts size", cls=P_NPCF, inp={"self": "@sp.ReturnValue", "breasts size": rec + "Boobs"})   # its anim: Get Boobs Size / Get Waist Adjust
     g.n("swa", "set", var="waist adjust", cls=P_NPCF, inp={"self": "@sp.ReturnValue", "waist adjust": rec + "Waist"})
@@ -9845,11 +9978,15 @@ def f_fol_spawn():
     g.brk("ggb", P_GUN_S, "@fgg.Array Element"); g.call("ggl", K_MATH, "EqualEqual_NameName", inp={"A": "@ggb.GunName", "B": "Glock"}); g.call("ggj", K_MATH, "BooleanAND", inp={"A": "@isj.ReturnValue", "B": "@ggl.ReturnValue"})
     g.call("ggn", K_MATH, "Not_PreBool", inp={"A": "@ggj.ReturnValue"}); g.branch("bgg", "@ggn.ReturnValue"); g.n("awl", "call_self", function="Apply Weapon Look On", inp={"weapon": "@ggb.GunName", "actor": "@gg.gun"})
     g.get("gam", "FolActors"); g.get("a9", "FolActor"); g.call("ma", K_MAP, "Map_Add", inp={"TargetMap": "@gam.FolActors", "Key": rec + "Id", "Value": "@a9.FolActor"})
+    # 2026-12-14 the actor tag AltUI.Figure.<id> (the id On AltUI Figure names): another mod finds the settings of this figure by it (MOD_UI.md)
+    g.call("tgi", K_STR, "Conv_NameToString", inp={"InName": rec + "Id"}); g.call("tgs", K_STR, "Concat_StrStr", inp={"A": mu.FIGURE_TAG, "B": "@tgi.ReturnValue"})
+    g.call("tgn", K_STR, "Conv_StringToName", inp={"InString": "@tgs.ReturnValue"}); g.get("a15", "FolActor"); g.get("gtg", "Tags", cls=E_ACTOR); g.link("a15.FolActor", "gtg.self")
+    g.call("tga", K_ARR, "Array_AddUnique", inp={"TargetArray": "@gtg.Tags", "NewItem": "@tgn.ReturnValue"})
     g.chain("entry", "bnv", pv, "svv", "lvl"); g.chain("bnv:else", "lvl")
     g.chain("lvl", "fr", "bkj", "spj", "saj", "bvj", "jfg"); g.chain("jfg", "bjg", "jgn"); g.chain("jfg:Completed", "jst", "jnw", "jia", "josr", "jdmg", "jnt", "jct", "jsm", "jcho", "jcol", "cgn"); g.chain("jct:CastFailed", "cgn")
     g.chain("bkj:else", "sp", "sa", "bv", "sid", "snn", "sso", "sol", "fmt", "smt", "mst", "sst", "sbo", "swa", "sm_ls", "sm_sl", "sl", "dmg", "sia", "slp", "snt", "bfm", "ct", "sm", "osr", "ct2", "cho", "col", "abs", "asm", "ash", "asc", "cgn"); g.chain("bfm:else", "osr"); g.chain("ct:CastFailed", "osr")
     g.chain("ct2:CastFailed", "abs")
-    g.chain("cgn", "fg"); g.chain("fg", "agn"); g.chain("fg:Completed", "bjk", "agj", "ik"); g.chain("bjk:else", "ik"); g.chain("ik", "fi"); g.chain("fi", "big"); g.chain("big:else", "bic", "pt"); g.chain("fi:Completed", "fgg"); g.chain("fgg", "bgg", "gg", "awl"); g.chain("fgg:Completed", "ma")
+    g.chain("cgn", "fg"); g.chain("fg", "agn"); g.chain("fg:Completed", "bjk", "agj", "ik"); g.chain("bjk:else", "ik"); g.chain("ik", "fi"); g.chain("fi", "big"); g.chain("big:else", "bic", "pt"); g.chain("fi:Completed", "fgg"); g.chain("fgg", "bgg", "gg", "awl"); g.chain("fgg:Completed", "ma", "tga")
     # 2026-11-16: one follower's spawn was 849 ms of a level start - which step (the engine calls too)
     # 2026-11-16: the steps inside measured (rounds 13-15); Fol Level Start's mark gives the whole
     return fn("Fol Spawn", [param("index", "int")], graph=g)
@@ -10212,9 +10349,9 @@ def f_fol_level_start():
     g.get("vpr_g", "FolPoseCtrl"); g.call("vpr", K_MAP, "Map_Remove", inp={"TargetMap": "@vpr_g.FolPoseCtrl", "Key": "@vpf.Array Element"}); g.chain("vpf", "vpr")
     g.self_("vfme"); g.call("vft", K_SYS, "K2_ClearTimer", inp={"Object": "@vfme.self", "FunctionName": "Veh Flow"}); g.set("vfo", "VehFlowOn", inp={"VehFlowOn": "false"})
     vclr = ["vft", "vfo"]
-    for i, v in enumerate(("VehOnFoot", "VehFollowing")):
+    for i, v in enumerate(("VehOnFoot", "VehFollowing", "VehFighting")):
         g.get("vca%d_g" % i, v); g.call("vca%d" % i, K_ARR, "Array_Clear", inp={"TargetArray": "@vca%d_g.%s" % (i, v)}); vclr.append("vca%d" % i)
-    for i, v in enumerate(("VehActors", "VehKeys", "VehSince")):
+    for i, v in enumerate(("VehActors", "VehKeys", "VehSince", "VehFightAt")):
         g.get("vcm%d_g" % i, v); g.call("vcm%d" % i, K_MAP, "Map_Clear", inp={"TargetMap": "@vcm%d_g.%s" % (i, v)}); vclr.append("vcm%d" % i)
     g.self_("vbme"); g.call("vbd", K_SYS, "K2_SetTimer", inp={"Object": "@vbme.self", "FunctionName": "Veh Bind", "Time": "0.01", "bLooping": "false"})   # a custom event: by name, like Start AltUI
     g.chain("fe", "bgo", "sp"); g.chain("fe:Completed", "tm", "tw", "tg", "th", "vpk", "vpf"); g.chain("vpf:Completed", "svb", "sjv", "sjk", "svl", *vclr, "vbd", "aia")
@@ -10828,8 +10965,17 @@ def f_fol_here():
 
 def f_fol_here_at():
     """The figure to tf (teleport; where it does not fit, to the place right in front of Jodi); a waiting one then waits there. Not in
-    the world (waiting in another level): its record moves here (tf, this level) and it is spawned, with its order."""
-    g = G(); rec = fol_get(g, "r", "@entry.index"); act, ok = fol_actor(g, "fa", rec + "Id"); g.branch("bok", ok)
+    the world (waiting in another level): its record moves here (tf, this level) and it is spawned, with its order.
+    On a vehicle that is not parked (riding, arriving, landing): it gets out first (Veh Disembark) and tf waits in FolBringAt; Veh Flow
+    teleports it once the vehicle is parked (owner, 2026-12-16: "all followers: come to me" left a follower on her skateboard)."""
+    g = G(); rec = fol_get(g, "r", "@entry.index"); act, ok = fol_actor(g, "fa", rec + "Id")
+    g.get("gva", "VehActors"); g.call("hva", K_MAP, "Map_Contains", inp={"TargetMap": "@gva.VehActors", "Key": rec + "Id"}); g.branch("bhv", "@hva.ReturnValue")
+    veh, vok = veh_find(g, "vf", rec + "Id"); g.branch("bvv", vok); st, stv = veh_state(g, "vst", veh)
+    g.call("prk", K_MATH, "EqualEqual_IntInt", inp={"A": stv, "B": str(vh.ST_PARKED)}); g.branch("bpk", "@prk.ReturnValue")
+    g.n("vde", "call_self", function="Veh Disembark", inp={"id": rec + "Id"})
+    g.get("gba", "FolBringAt"); g.call("aba", K_MAP, "Map_Add", inp={"TargetMap": "@gba.FolBringAt", "Key": rec + "Id", "Value": "@entry.tf"})
+    g.chain("entry", "bhv", "bvv", st, "bpk", "bok"); g.chain("bhv:else", "bok"); g.chain("bvv:else", "bok"); g.chain("bpk:else", "vde", "aba")
+    g.branch("bok", ok)
     g.call("bt", K_MATH, "BreakTransform", inp={"InTransform": "@entry.tf"})
     g.call("tp", E_ACTOR, "K2_TeleportTo", inp={"self": act, "DestLocation": "@bt.Location", "DestRotation": "@bt.Rotation"}); g.branch("btp", "@tp.ReturnValue")
     g.n("fr", "call_self", function="Fol Front"); g.call("bfr", K_MATH, "BreakTransform", inp={"InTransform": "@fr.tf"})
@@ -10839,7 +10985,7 @@ def f_fol_here_at():
     rec2 = fol_get(g, "r2", "@entry.index"); g.call("lvl", K_GS, "GetCurrentLevelName", inp={"bRemovePrefixString": "true"})
     mv = fol_put(g, "mv", "@entry.index", rec2, Where="@entry.tf", Level="@lvl.ReturnValue"); g.n("sp", "call_self", function="Fol Spawn", inp={"index": "@entry.index"})
     g.n("sv", "call_self", function="Save Fol Save")
-    g.chain("entry", "bok", "tp", "btp", "bst", "od"); g.chain("btp:else", "fr", "tp2", "bst"); g.chain("bok:else", "lvl", mv, "sp", "sv")
+    g.chain("bok", "tp", "btp", "bst", "od"); g.chain("btp:else", "fr", "tp2", "bst"); g.chain("bok:else", "lvl", mv, "sp", "sv")
     return fn("Fol Here At", [param("index", "int"), param("tf", "struct:/Script/CoreUObject.Transform")], graph=g)
 
 
@@ -11641,7 +11787,7 @@ def f_save_outfits():
     g.chain("entry", "sv"); return fn("Save Outfits", graph=g)
 
 
-TOP_TABS = ["Clothes", "Outfits", "Looks", "Bag", "Inventory", "Weapons", "Poses", "Hair", "Look", "Body", "Face", "Mods", "Options", "Actions", "Manage", "Ragdolls", "Enemies", "Navigation", "Objects", "Followers", "Kodex", "TV"]   # every tab, and the default tab bar order (TabOrder: the user's own); Options can not be hidden
+TOP_TABS = ["Clothes", "Outfits", "Looks", "Bag", "Inventory", "Weapons", "Poses", "Hair", "Look", "Body", "Face", "Reactions", "Mods", "Options", "Actions", "Manage", "Ragdolls", "Enemies", "Navigation", "Objects", "Followers", "Kodex", "TV"]   # every tab, and the default tab bar order (TabOrder: the user's own); Options can not be hidden
 
 
 def f_tab_shown():
@@ -11753,9 +11899,9 @@ def f_add_top_tab():
             g.chain("bp%d" % i, *make); continue
         g.n("sh%d" % i, "call_self", function="Tab Shown", inp={"page": page}); g.branch("bs%d" % i, "@sh%d.yes" % i); g.chain("bp%d" % i, "bs%d" % i)
         if page == "Mods":   # only when another mod registered something
-            g.n("msc", "call_self", function="Scan Mod Entries"); g.get("gmk", "ModEntryKeys")
-            g.call("mln", K_ARR, "Array_Length", inp={"TargetArray": "@gmk.ModEntryKeys"}); g.call("many", K_MATH, "Greater_IntInt", inp={"A": "@mln.ReturnValue", "B": "0"}); g.branch("bmods", "@many.ReturnValue")
-            g.chain("bs%d" % i, "msc", "bmods", *make)
+            g.n("msc", "call_self", function="Scan Mod Entries"); g.n("mpk", "call_self", function="Fill Mod Page Keys", inp={"page": "Mods"}); g.get("gmk", "ModPageKeys")   # AltUI's own entries are the Reactions tab's
+            g.call("mln", K_ARR, "Array_Length", inp={"TargetArray": "@gmk.ModPageKeys"}); g.call("many", K_MATH, "Greater_IntInt", inp={"A": "@mln.ReturnValue", "B": "0"}); g.branch("bmods", "@many.ReturnValue")
+            g.chain("bs%d" % i, "msc", "mpk", "bmods", *make)
         elif page == "TV":   # only with a TV in the level, or "always show the TV tab"
             g.n("ftv", "call_self", function="Find TV"); g.get("gtva", "TvActor"); g.call("tvv", K_SYS, "IsValid", inp={"Object": "@gtva.TvActor"})
             g.get("gtal", "TvAlways"); g.call("tvo", K_MATH, "BooleanOR", inp={"A": "@tvv.ReturnValue", "B": "@gtal.TvAlways"}); g.branch("btv", "@tvo.ReturnValue")
@@ -13380,7 +13526,7 @@ def f_select_page():
     g.call("isfc", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "Face"}); g.branch("bfc", "@isfc.ReturnValue"); g.n("rfc", "call_self", function="Rebuild Face Page")
     g.call("iso2", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "Options"}); g.branch("bop", "@iso2.ReturnValue"); g.n("rop", "call_self", function="Rebuild Options")
     g.get("gpoc", "Panel"); g.get("goc", "OptionsCat"); g.call("soc", W_PANEL, "Set Option Cat", inp={"self": "@gpoc.Panel", "cat": "@goc.OptionsCat"}); g.n("roc", "call_self", function="Rebuild Option Cats")
-    g.call("ismd", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "Mods"}); g.branch("bmd", "@ismd.ReturnValue"); g.n("rmd", "call_self", function="Rebuild Mod Page")
+    g.n("ismd", "call_self", function="Is Mod Page", inp={"page": "@entry.name"}); g.branch("bmd", "@ismd.yes"); g.n("rmd", "call_self", function="Rebuild Mod Page")   # Mods and Reactions
     g.call("isM", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "Manage"}); g.branch("bM", "@isM.ReturnValue")
     g.call("isRg", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "Ragdolls"}); g.branch("bRg", "@isRg.ReturnValue"); g.n("rrg", "call_self", function="Rebuild Ragdolls")
     g.call("isK", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "Kodex"}); g.branch("bK", "@isK.ReturnValue"); g.n("rkc", "call_self", function="Rebuild Kodex Cats"); g.n("rkx", "call_self", function="Rebuild Kodex"); g.set("skxo", "KodexOpen", inp={"KodexOpen": "-1"})
@@ -13895,10 +14041,11 @@ def f_random_candidates():
 
 
 def f_on_link_context():
-    """Right click on a text link (W_TextButton): "Random outfit" opens its slot table, every other link acts as on a left click."""
+    """Right click on a text link (W_TextButton): "Random outfit" opens its slot table, "Fly / Land" opens its own settings menu (Fly Context Menu), every other link acts as on a left click."""
     g = G(); g.call("isr", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "RandomOutfit"}); g.branch("b", "@isr.ReturnValue")
     g.n("orm", "call_self", function="Open Random Menu"); g.n("oma", "call_self", function="On Menu Action", inp={"name": "@entry.name"})
-    g.chain("entry", "b", "orm"); g.chain("b:else", "oma")   # "Sort: …" (LooksSort) acts as on a left click: On Menu Action opens its menu
+    g.call("isf", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "NavFly"}); g.branch("bf", "@isf.ReturnValue"); g.n("fcm", "call_self", function="Fly Context Menu")   # "Fly / Land": its settings menu
+    g.chain("entry", "b", "orm"); g.chain("b:else", "bf", "fcm"); g.chain("bf:else", "oma")   # "Sort: …" (LooksSort) acts as on a left click: On Menu Action opens its menu
     return fn("On Link Context", [param("name", "name")], graph=g)
 
 
@@ -14580,7 +14727,7 @@ def f_start_pose_scan():
 
 def f_stop_pose_scan():
     g = G(); g.set("ss", "Scanning", inp={"Scanning": "false"}); g.get("gs", "ScanRows"); g.call("clr", K_ARR, "Array_Clear", inp={"TargetArray": "@gs.ScanRows"})
-    g.n("sp", "call_self", function="Stop Pose"); g.n("rl", "call_self", function="Rebuild Pose Links"); g.n("rc", "call_self", function="Rebuild Pose Cats"); g.n("rp", "call_self", function="Rebuild Poses")
+    g.n("sp", "call_self", function="Stop Pose Now"); g.n("rl", "call_self", function="Rebuild Pose Links"); g.n("rc", "call_self", function="Rebuild Pose Cats"); g.n("rp", "call_self", function="Rebuild Poses")
     g.chain("entry", "ss", "clr", "sp", "rl", "rc", "rp")
     return fn("Stop Pose Scan", graph=g)
 
@@ -14925,8 +15072,8 @@ def f_pose_clicked():
     g.call("eq", K_MATH, "EqualEqual_NameName", inp={"A": "@gnx.Action Animation Name Next", "B": "@entry.name"})
     g.call("isn", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "None"})   # the default tile only stops
     g.call("stp", K_MATH, "BooleanOR", inp={"A": "@eq.ReturnValue", "B": "@isn.ReturnValue"}); g.branch("bs", "@stp.ReturnValue")
-    g.n("sp0", "call_self", function="Stop Pose")   # own node: with one shared Stop Pose both branches went on to play the pose (ui-test-158)
-    g.n("sp", "call_self", function="Stop Pose")
+    g.n("sp0", "call_self", function="Stop Pose Now")   # own node: with one shared Stop Pose both branches went on to play the pose (ui-test-158)
+    g.n("sp", "call_self", function="Stop Pose Now")
     g.n("imd", "call_self", function="Pose Mod", inp={"row": "@entry.name"})   # pure; a vanilla pose has no mod -> None
     g.set("spm", "PoseMod", inp={"PoseMod": "@imd.mod"})
     g.get("gpm", "PoseMod"); g.n("pa", "call_self", function="Pose Actors", inp={"mod": "@gpm.PoseMod"}); g.set("spk", "PoseKnown", inp={"PoseKnown": "@pa.actors"})
@@ -14989,7 +15136,7 @@ def f_stop_pose():
     g.n("rp", "call_self", function="Refresh Pose Marks")
     g.n("scpz", "call_self", function="Stop Custom Pose")   # a custom pose too (cposes.py): it blends out
     g.chain("entry", "plq", "scpz", "stop", "sa", "bsw", "swk", "swm", "swm2", "swt", "kp", "cmr"); g.chain("bsw:else", "cmr"); g.chain("cmr", "cpm", "cpm2", "clr", "rp")
-    return fn("Stop Pose", graph=g)
+    return fn("Stop Pose Now", graph=g)
 
 
 def f_kill_pose_props():
@@ -15184,16 +15331,21 @@ def thumb_file(g, p, file_pin):
     g.call(p, K_STR, "Concat_StrStr", inp={"A": "@%sr.ReturnValue" % p, "B": ".png"}); return "@%s.ReturnValue" % p
 
 
-def f_write_user_thumb():
-    """The preview of one of the user's pictures (src, already loaded): the middle cut to the chip's aspect, drawn at 2^THUMB_STEPS x the preview
-    size and halved down to it, saved as Thumbs/<file>.png and loaded back (a small texture of its own; the render targets are reused).
-    Cached as "f:<file>" in ThumbCache. kind from the name (Button_ -> button)."""
-    g = G(); g.n("rts", "call_self", function="Thumb RTs")
-    g.call("ib", K_STR, "StartsWith", inp={"SourceString": "@entry.file", "InPrefix": "Button_", "SearchCase": "IgnoreCase"}); g.call("kd", K_MATH, "SelectInt", inp={"A": "1", "B": "0", "bPickA": "@ib.ReturnValue"})
+THUMB_PROBES = [(0.5, 0.5), (0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)]   # where thumb_core looks whether the drawn preview is empty
+THUMB_EMPTY = 0.01   # sum of the alpha over the probes below this: nothing visible was drawn (the picture imported empty or garbled)
+
+
+def thumb_core(g, btn_pin, src_pin, dir_pin, name_pin, key_pin):
+    """The body of a preview writer (Write User Thumb, Write Thumb To): src's middle cut to the chip's aspect (btn_pin: square, else 16:9),
+    drawn at 2^THUMB_STEPS x the preview size and halved down to it, exported as dir/name, loaded back and cached under key in ThumbCache.
+    Returns the exec ids from "rts" up to the emptiness check "bemp" (wired on inside: empty -> ThumbBad, "return"; else the export, the
+    import and "r1", which returns the texture; a failed import ends at "return" (biv:else))."""
+    g.n("rts", "call_self", function="Thumb RTs")
+    g.call("kd", K_MATH, "SelectInt", inp={"A": "1", "B": "0", "bPickA": btn_pin})
     (bw, bh), (nw, nh) = ti.THUMB_PX["bg"], ti.THUMB_PX["btn"]
-    g.call("asp", K_MATH, "SelectFloat", inp={"A": str(nw / nh), "B": str(bw / bh), "bPickA": "@ib.ReturnValue"})
+    g.call("asp", K_MATH, "SelectFloat", inp={"A": str(nw / nh), "B": str(bw / bh), "bPickA": btn_pin})
     # the middle: uw = min(1, A * sy / sx), uh = min(1, sx / (A * sy))
-    g.call("sx", E_TEX2D, "Blueprint_GetSizeX", inp={"self": "@entry.src"}); g.call("sy", E_TEX2D, "Blueprint_GetSizeY", inp={"self": "@entry.src"})
+    g.call("sx", E_TEX2D, "Blueprint_GetSizeX", inp={"self": src_pin}); g.call("sy", E_TEX2D, "Blueprint_GetSizeY", inp={"self": src_pin})
     g.call("fx", K_MATH, "Conv_IntToFloat", inp={"InInt": "@sx.ReturnValue"}); g.call("fy", K_MATH, "Conv_IntToFloat", inp={"InInt": "@sy.ReturnValue"})
     g.call("ay", K_MATH, "Multiply_FloatFloat", inp={"A": "@asp.ReturnValue", "B": "@fy.ReturnValue"}); g.call("ay1", K_MATH, "FMax", inp={"A": "@ay.ReturnValue", "B": "1.0"}); g.call("fx1", K_MATH, "FMax", inp={"A": "@fx.ReturnValue", "B": "1.0"})
     g.call("uw0", K_MATH, "Divide_FloatFloat", inp={"A": "@ay.ReturnValue", "B": "@fx1.ReturnValue"}); g.call("uw", K_MATH, "FMin", inp={"A": "@uw0.ReturnValue", "B": "1.0"})
@@ -15206,18 +15358,56 @@ def f_write_user_thumb():
     def rt(st):
         g.call("ix%d" % st, K_MATH, "Add_IntInt", inp={"A": "@base.ReturnValue", "B": str(st)}); g.get("ga%d" % st, "ThumbRTs")
         g.call("rt%d" % st, K_ARR, "Array_Get", inp={"TargetArray": "@ga%d.ThumbRTs" % st, "Index": "@ix%d.ReturnValue" % st}); return "@rt%d.Item" % st
-    tail = ["entry", "rts"]; top = ti.THUMB_STEPS
-    tail += draw_rt(g, "d%d" % top, rt(top), "@entry.src", "@uvp.ReturnValue", "@uvs.ReturnValue")
+    tail = ["rts"]; top = ti.THUMB_STEPS
+    tail += draw_rt(g, "d%d" % top, rt(top), src_pin, "@uvp.ReturnValue", "@uvs.ReturnValue")
     for st in range(top - 1, -1, -1):
         tail += draw_rt(g, "d%d" % st, rt(st), "@rt%d.Item" % (st + 1), "@zero.ReturnValue", "@one.ReturnValue")
-    g.call("dir", K_STR, "Concat_StrStr", inp={"A": img_dir(g, "idir"), "B": ti.THUMB_DIR}); tf = thumb_file(g, "tf", "@entry.file")
-    g.call("ex", K_REND, "ExportRenderTarget", inp={"TextureRenderTarget": "@rt0.Item", "FilePath": "@dir.ReturnValue", "FileName": tf})
-    g.call("full", K_STR, "Concat_StrStr", inp={"A": "@dir.ReturnValue", "B": tf}); g.call("imp", K_REND, "ImportFileAsTexture2D", inp={"Filename": "@full.ReturnValue"})
+    # a picture the engine imports empty or garbled (a 16-bit PNG: ImportFileAsTexture2D gives a valid texture, all zero (ui-test-238,
+    # 2026-12-15) or with only the green channel filled and alpha 0 (owner, 2026-12-16 - the colours alone fooled the first check))
+    # draws nothing visible: five pixels read back, their alpha summed; all transparent -> no preview file (it would stay empty for good), the key into
+    # ThumbBad (the chip names the cause in its tooltip), None returned. Read fine -> the key out of ThumbBad (the file was fixed).
+    (bw2, bh2), (nw2, nh2) = ti.THUMB_PX["bg"], ti.THUMB_PX["btn"]; sums = []
+    for i, (fx, fy) in enumerate(THUMB_PROBES):
+        g.call("px%d" % i, K_MATH, "SelectInt", inp={"A": str(int(nw2 * fx)), "B": str(int(bw2 * fx)), "bPickA": btn_pin})
+        g.call("py%d" % i, K_MATH, "SelectInt", inp={"A": str(int(nh2 * fy)), "B": str(int(bh2 * fy)), "bPickA": btn_pin})
+        g.call("rp%d" % i, K_REND, "ReadRenderTargetRawPixel", inp={"TextureRenderTarget": "@rt0.Item", "X": "@px%d.ReturnValue" % i, "Y": "@py%d.ReturnValue" % i})
+        g.call("bc%d" % i, K_MATH, "BreakColor", inp={"InColor": "@rp%d.ReturnValue" % i})
+        g.call("ab%dA" % i, K_MATH, "Abs", inp={"A": "@bc%d.A" % i}); sums.append("@ab%dA.ReturnValue" % i)
+    tot = sums[0]
+    for i, sp in enumerate(sums[1:]):
+        g.call("tot%d" % i, K_MATH, "Add_FloatFloat", inp={"A": tot, "B": sp}); tot = "@tot%d.ReturnValue" % i
+    g.call("emp", K_MATH, "Less_FloatFloat", inp={"A": tot, "B": str(THUMB_EMPTY)}); g.branch("bemp", "@emp.ReturnValue")
+    g.get("gbd", "ThumbBad"); g.call("abd", K_ARR, "Array_AddUnique", inp={"TargetArray": "@gbd.ThumbBad", "NewItem": key_pin})
+    g.get("gbd2", "ThumbBad"); g.call("rbd", K_ARR, "Array_RemoveItem", inp={"TargetArray": "@gbd2.ThumbBad", "Item": key_pin})
+    tail += ["rp%d" % i for i in range(len(THUMB_PROBES))] + ["bemp"]; g.chain("bemp", "abd", "return")
+    g.call("ex", K_REND, "ExportRenderTarget", inp={"TextureRenderTarget": "@rt0.Item", "FilePath": dir_pin, "FileName": name_pin})
+    g.call("full", K_STR, "Concat_StrStr", inp={"A": dir_pin, "B": name_pin}); g.call("imp", K_REND, "ImportFileAsTexture2D", inp={"Filename": "@full.ReturnValue"})
     g.call("iv", K_SYS, "IsValid", inp={"Object": "@imp.ReturnValue"}); g.branch("biv", "@iv.ReturnValue")
-    g.call("key", K_STR, "Concat_StrStr", inp={"A": "f:", "B": "@entry.file"}); g.get("gc", "ThumbCache"); g.call("add", K_MAP, "Map_Add", inp={"TargetMap": "@gc.ThumbCache", "Key": "@key.ReturnValue", "Value": "@imp.ReturnValue"})
+    g.get("gc", "ThumbCache"); g.call("add", K_MAP, "Map_Add", inp={"TargetMap": "@gc.ThumbCache", "Key": key_pin, "Value": "@imp.ReturnValue"})
     g.n("r1", "return_new"); g.link("imp.ReturnValue", "r1.tex")
-    tail += ["ex", "imp", "biv", "add", "r1"]; g.chain(*tail); g.chain("biv:else", "return")
+    g.chain("bemp:else", "rbd", "ex", "imp", "biv", "add", "r1"); g.chain("biv:else", "return")
+    return tail
+
+
+def f_write_user_thumb():
+    """The preview of one of the user's pictures (src, already loaded): the middle cut to the chip's aspect, drawn at 2^THUMB_STEPS x the preview
+    size and halved down to it, saved as Thumbs/<file>.png and loaded back (a small texture of its own; the render targets are reused).
+    Cached as "f:<file>" in ThumbCache. kind from the name (Button_ -> button)."""
+    g = G()
+    g.call("ib", K_STR, "StartsWith", inp={"SourceString": "@entry.file", "InPrefix": "Button_", "SearchCase": "IgnoreCase"})
+    g.call("dir", K_STR, "Concat_StrStr", inp={"A": img_dir(g, "idir"), "B": ti.THUMB_DIR}); tf = thumb_file(g, "tf", "@entry.file")
+    g.call("key", K_STR, "Concat_StrStr", inp={"A": "f:", "B": "@entry.file"})
+    g.chain("entry", *thumb_core(g, "@ib.ReturnValue", "@entry.src", "@dir.ReturnValue", tf, "@key.ReturnValue"))
     return fn("Write User Thumb", [param("file", "string"), param("src", "object:" + E_TEX2D)], [param("tex", "object:/Script/Engine.Texture")], graph=g)
+
+
+def f_write_thumb_to():
+    """A preview of any picture (Picture fields of mod pages, 2026-12-14): kind 1 square, 0 the background's 16:9; written to dir/name, cached
+    under key."""
+    g = G(); g.call("ib", K_MATH, "EqualEqual_IntInt", inp={"A": "@entry.kind", "B": "1"})
+    g.chain("entry", *thumb_core(g, "@ib.ReturnValue", "@entry.src", "@entry.dir", "@entry.name", "@entry.key"))
+    return fn("Write Thumb To", [param("src", "object:" + E_TEX2D), param("kind", "int"), param("dir", "string"), param("name", "string"), param("key", "string")],
+              [param("tex", "object:/Script/Engine.Texture")], graph=g)
 
 
 def f_thumb_tex():
@@ -15288,7 +15478,12 @@ def f_chip_thumb():
     # no picture ("none": thumb "", or a file that cannot be read): the chip keeps its caption but stands as tall as the previews
     g.call("ne", K_STR, "IsEmpty", inp={"InString": "@entry.thumb"}); g.branch("bne", "@ne.ReturnValue")
     g.call("sth", W_SUB, "Set Thumb Size", inp={"self": "@entry.chip", "width": "@w.ReturnValue", "height": "@h.ReturnValue"})
-    g.chain("entry", "bo", "bne", "sth"); g.chain("bne:else", "tt", "bv", "st", "tip"); g.chain("bv:else", "sth")
+    # a picture that cannot be read (ThumbBad, thumb_core): the tooltip says so
+    g.get("gbd", "ThumbBad"); g.call("hbd", K_ARR, "Array_Contains", inp={"TargetArray": "@gbd.ThumbBad", "ItemToFind": "@entry.thumb"}); g.branch("bbd", "@hbd.ReturnValue")
+    g.call("bcs", K_TXT, "Conv_TextToString", inp={"InText": "@entry.caption"}); g.call("bc1", K_STR, "Concat_StrStr", inp={"A": "@bcs.ReturnValue", "B": " - "})
+    g.call("bc2", K_STR, "Concat_StrStr", inp={"A": "@bc1.ReturnValue", "B": ts(g, "tun", "Lbl_PicUnreadable")}); g.call("bct", K_TXT, "Conv_StringToText", inp={"InString": "@bc2.ReturnValue"})
+    g.call("btp", W_SUB, "Set Tip", inp={"self": "@entry.chip", "tip": "@bct.ReturnValue"})
+    g.chain("entry", "bo", "bne", "sth"); g.chain("bne:else", "tt", "bv", "st", "tip"); g.chain("bv:else", "sth", "bbd", "btp")
     return fn("Chip Thumb", [param("chip", "object:" + W_SUB), param("thumb", "string"), param("kind", "int"), param("caption", "text")], graph=g)
 
 
@@ -15388,7 +15583,7 @@ def f_pose_loop_tick():
         if f is None: f = pin; continue
         g.call("e%d" % i, K_MATH, "BooleanAND", inp={"A": f, "B": pin}); f = "@e%d.ReturnValue" % i
     g.branch("bend", f); g.get("glr2", "LoopRow"); g.set("skeep", "LoopKeep", inp={"LoopKeep": "@glr2.LoopRow"})
-    g.n("sp", "call_self", function="Stop Pose"); g.get("gk", "LoopKeep"); g.get("gpl2", "Player")
+    g.n("sp", "call_self", function="Stop Pose Now"); g.get("gk", "LoopKeep"); g.get("gpl2", "Player")
     g.call("play", P_JODI, "Change Next Action Animation", inp={"self": "@gpl2.Player", "Next Action Name": "@gk.LoopKeep"}); g.set("srow", "LoopRow", inp={"LoopRow": "@gk.LoopKeep"})
     g.set("plb1", "ListPlayBusy", inp={"ListPlayBusy": "true"}); g.set("plb0", "ListPlayBusy", inp={"ListPlayBusy": "false"})   # the entry of a playing playlist starts again: its Stop Pose does not end the playlist
     g.chain("entry", "b0", "bours", "bend", "skeep", "plb1", "sp", "plb0", "play", "srow"); g.chain("bours:else", "sclr")
@@ -15807,7 +16002,8 @@ def f_scan_mod_entries():
     key = mod_key(g, "ek", "@fm.Array Element", "@fr.Array Element")
     g.n("pos", "call_self", function="Mod Entry Pos", inp={"order": "@br.Order"})
     g.get("gk2", "ModEntryKeys"); g.call("ins", K_ARR, "Array_Insert", inp={"TargetArray": "@gk2.ModEntryKeys", "NewItem": key, "Index": "@pos.index"})
-    g.get("ge2", "ModEntries"); g.call("add", K_MAP, "Map_Add", inp={"TargetMap": "@ge2.ModEntries", "Key": key, "Value": "@row.OutRow"})
+    g.n("etr", "call_self", function="Mod Entry Tr", inp={"pak": "@fm.Array Element", "entry": "@row.OutRow"})   # AltUI's own: caption through T
+    g.get("ge2", "ModEntries"); g.call("add", K_MAP, "Map_Add", inp={"TargetMap": "@ge2.ModEntries", "Key": key, "Value": "@etr.out"})
     # fields, once the mod's entries are known
     fld, fck, ftbl = mod_table_load(g, "f", "@fm.Array Element", mu.FIELDS_TABLE)
     g.call("fr2", K_DT, "GetDataTableRowNames", inp={"Table": ftbl}); g.foreach("ff", "@fr2.OutRowNames")
@@ -15816,10 +16012,13 @@ def f_scan_mod_entries():
     g.n("val", "call_self", function="Mod Field Valid", inp={"field": "@frow.OutRow"})
     g.get("ge3", "ModEntries"); g.call("has", K_MAP, "Map_Contains", inp={"TargetMap": "@ge3.ModEntries", "Key": fkey})
     g.call("ok", K_MATH, "BooleanAND", inp={"A": "@val.yes", "B": "@has.ReturnValue"}); g.branch("bok", "@ok.ReturnValue")
-    g.n("amf", "call_self", function="Add Mod Field", inp={"key": fkey, "field": "@frow.OutRow"})
-    g.chain("entry", "bs"); g.chain("bs:else", "ss", "ck", "ce", "cf", "cfcn", "pck", "pcs", elst, "fm")
-    g.chain("fm", ld); g.chain(ck, "er", "fr"); g.chain("fr", "row", "pos", "ins", "add")
-    g.chain("fr:Completed", fld); g.chain(fck, "fr2", "ff"); g.chain("ff", "frow", "bok", "amf")
+    g.n("ftr", "call_self", function="Mod Field Tr", inp={"pak": "@fm.Array Element", "field": "@frow.OutRow"})   # AltUI's own: label and options through T
+    g.n("amf", "call_self", function="Add Mod Field", inp={"key": fkey, "field": "@ftr.out"})
+    # AltUI's own entries (the Reactions tab, reactions.py) always: a Mod File Index kept from before they existed does not list them
+    g.get("gaf", "ModFilesEntries"); g.call("aua", K_ARR, "Array_AddUnique", inp={"TargetArray": "@gaf.ModFilesEntries", "NewItem": g.lit_name("lau", rx.PAK)})
+    g.chain("entry", "bs"); g.chain("bs:else", "ss", "ck", "ce", "cf", "cfcn", "pck", "pcs", elst, "aua", "fm")
+    g.chain("fm", ld); g.chain(ck, "er", "fr"); g.chain("fr", "row", "etr", "pos", "ins", "add")
+    g.chain("fr:Completed", fld); g.chain(fck, "fr2", "ff"); g.chain("ff", "frow", "bok", "ftr", "amf")
     g.n("fmf", "call_self", function="Flush Mod Fields")   # the mod's buffered fields sorted into ModFields
     g.chain("ff:Completed", "fmf", "pt_bx"); g.chain(fld + ":else", "pt_bx"); g.chain(fck + ":CastFailed", "pt_bx")   # shipped presets of this mod (below)
     # quick menu actions (AltUI_Actions) - a loop of their own: a mod may bring actions without any entry
@@ -15853,6 +16052,72 @@ def f_scan_mod_entries():
     g.get("pgs2", "ModShipped"); g.call("padd", K_MAP, "Map_Add", inp={"TargetMap": "@pgs2.ModShipped", "Key": "@pkn.ReturnValue", "Value": "@prow.OutRow"})
     g.chain(pck, "prr", "pfr"); g.chain("pfr", "prow", "pbh", "ppos", "pins", "padd")
     return fn("Scan Mod Entries", graph=g)
+
+
+def tr_text(g, p, text_pin):
+    """T(<text as a key>) as a text pin; an empty text stays empty (T would give "None")."""
+    g.call(p + "s", K_TXT, "Conv_TextToString", inp={"InText": text_pin}); g.call(p + "e", K_STR, "IsEmpty", inp={"InString": "@%ss.ReturnValue" % p})
+    g.call(p + "n", K_STR, "Conv_StringToName", inp={"InString": "@%ss.ReturnValue" % p}); g.n(p + "t", "call_self", function="T", inp={"key": "@%sn.ReturnValue" % p})
+    g.call(p + "ts", K_TXT, "Conv_TextToString", inp={"InText": "@%st.text" % p})
+    g.call(p + "sel", K_MATH, "SelectString", inp={"A": "@%ss.ReturnValue" % p, "B": "@%sts.ReturnValue" % p, "bPickA": "@%se.ReturnValue" % p})
+    g.call(p + "o", K_TXT, "Conv_StringToText", inp={"InString": "@%ssel.ReturnValue" % p}); return "@%so.ReturnValue" % p
+
+
+def f_mod_field_tr():
+    """A row of AltUI_Fields as the page shows it: of pak AltUI (reactions.py) its label and choice options are string keys and go
+    through T; any other mod's row stays as it is."""
+    g = G(); g.call("isa", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.pak", "B": rx.PAK}); g.branch("ba", "@isa.ReturnValue")
+    g.set("sk", "TrField", inp={"TrField": "@entry.field"})
+    g.brk("bf", mu.FIELD_STRUCT, "@entry.field")
+    g.get("go", "TrOpts"); g.call("co", K_ARR, "Array_Clear", inp={"TargetArray": "@go.TrOpts"})
+    g.foreach("fo", "@bf.Options"); g.get("go2", "TrOpts"); g.call("ao", K_ARR, "Array_Add", inp={"TargetArray": "@go2.TrOpts", "NewItem": tr_text(g, "to", "@fo.Array Element")})
+    g.get("go3", "TrOpts")
+    g.make("mk", mu.FIELD_STRUCT, Entry="@bf.Entry", Key="@bf.Key", Type="@bf.Type", Label=tr_text(g, "tl", "@bf.Label"), Min="@bf.Min", Max="@bf.Max",
+           Step="@bf.Step", Options="@go3.TrOpts", Order="@bf.Order", NoQuickMenu="@bf.NoQuickMenu", PicFolder="@bf.PicFolder", PicPrefix="@bf.PicPrefix",
+           PicCount="@bf.PicCount", PicDefault="@bf.PicDefault")
+    g.set("st", "TrField", inp={"TrField": "@mk.S_AltUIModField"})
+    g.get("gr", "TrField"); g.link("gr.TrField", "return.out")
+    g.chain("entry", "ba", "co", "fo"); g.chain("fo", "ao"); g.chain("fo:Completed", "st", "return"); g.chain("ba:else", "sk", "return")
+    return fn("Mod Field Tr", [param("pak", "name"), param("field", "struct:" + mu.FIELD_STRUCT)], [param("out", "struct:" + mu.FIELD_STRUCT)], graph=g)
+
+
+def f_mod_entry_tr():
+    """A row of AltUI_Entries as the list shows it: of pak AltUI its caption is a string key (through T); any other mod's as it is."""
+    g = G(); g.call("isa", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.pak", "B": rx.PAK}); g.branch("ba", "@isa.ReturnValue")
+    g.set("sk", "TrEntry", inp={"TrEntry": "@entry.entry"})
+    g.brk("be", mu.ENTRY_STRUCT, "@entry.entry")
+    g.make("mk", mu.ENTRY_STRUCT, Caption=tr_text(g, "tc", "@be.Caption"), Actor="@be.Actor", Order="@be.Order", PerFigure="@be.PerFigure")
+    g.set("st", "TrEntry", inp={"TrEntry": "@mk.S_AltUIModEntry"})
+    g.get("gr", "TrEntry"); g.link("gr.TrEntry", "return.out")
+    g.chain("entry", "ba", "st", "return"); g.chain("ba:else", "sk", "return")
+    return fn("Mod Entry Tr", [param("pak", "name"), param("entry", "struct:" + mu.ENTRY_STRUCT)], [param("out", "struct:" + mu.ENTRY_STRUCT)], graph=g)
+
+
+def f_fill_mod_page_keys():
+    """ModPageKeys = the entries (ModEntryKeys, in their order) that `page` lists: Reactions the ones of pak AltUI, Mods every other."""
+    g = G(); g.get("gk", "ModPageKeys"); g.call("ck", K_ARR, "Array_Clear", inp={"TargetArray": "@gk.ModPageKeys"})
+    g.call("isr", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.page", "B": rx.PAGE})
+    g.get("ge", "ModEntryKeys"); g.foreach("fe", "@ge.ModEntryKeys")
+    g.n("ks", "call_self", function="Mod Key Split", inp={"key": "@fe.Array Element"}); g.call("isa", K_MATH, "EqualEqual_NameName", inp={"A": "@ks.pak", "B": rx.PAK})
+    g.call("eq", K_MATH, "EqualEqual_BoolBool", inp={"A": "@isa.ReturnValue", "B": "@isr.ReturnValue"}); g.branch("b", "@eq.ReturnValue")
+    g.get("gk2", "ModPageKeys"); g.call("ad", K_ARR, "Array_Add", inp={"TargetArray": "@gk2.ModPageKeys", "NewItem": "@fe.Array Element"})
+    g.chain("entry", "ck", "fe"); g.chain("fe", "b", "ad")
+    return fn("Fill Mod Page Keys", [param("page", "name")], graph=g)
+
+
+def f_on_mod_page():
+    """yes = `page` is built by the mod page builder: Mods or Reactions."""
+    g = G(); g.call("a", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.page", "B": "Mods"}); g.call("b", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.page", "B": rx.PAGE})
+    g.call("o", K_MATH, "BooleanOR", inp={"A": "@a.ReturnValue", "B": "@b.ReturnValue"}); g.link("o.ReturnValue", "return.yes"); g.chain("entry", "return")
+    return fn("Is Mod Page", [param("page", "name")], [param("yes", "bool")], graph=g, pure=True)
+
+
+def f_mod_entry_page():
+    """The tab that lists entry `key` ("<pak>/<row>"): Reactions for pak AltUI, else Mods."""
+    g = G(); g.n("ks", "call_self", function="Mod Key Split", inp={"key": "@entry.key"}); g.call("isa", K_MATH, "EqualEqual_NameName", inp={"A": "@ks.pak", "B": rx.PAK})
+    g.call("sel", K_MATH, "SelectString", inp={"A": rx.PAGE, "B": "Mods", "bPickA": "@isa.ReturnValue"}); g.call("n", K_STR, "Conv_StringToName", inp={"InString": "@sel.ReturnValue"})
+    g.link("n.ReturnValue", "return.page"); g.chain("entry", "return")
+    return fn("Mod Entry Page", [param("key", "name")], [param("page", "name")], graph=g, pure=True)
 
 
 W_MODFIELD = M + "/W_ModField"; W_MODSECTION = M + "/W_ModSection"
@@ -15915,8 +16180,8 @@ def f_cancel_key_capture():
 def f_capturing_key():
     """A field waits for a key - only while the panel is open on the Mods page (the field is on screen)."""
     g = G(); g.get("go", "KeyCapture"); g.call("iv", K_SYS, "IsValid", inp={"Object": "@go.KeyCapture"})
-    g.get("gpo", "PanelOpen"); g.get("gpg", "Page"); g.call("ism", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg.Page", "B": "Mods"})
-    g.call("a1", K_MATH, "BooleanAND", inp={"A": "@iv.ReturnValue", "B": "@gpo.PanelOpen"}); g.call("a2", K_MATH, "BooleanAND", inp={"A": "@a1.ReturnValue", "B": "@ism.ReturnValue"})
+    g.get("gpo", "PanelOpen"); g.get("gpg", "Page"); g.n("ism", "call_self", function="Is Mod Page", inp={"page": "@gpg.Page"})
+    g.call("a1", K_MATH, "BooleanAND", inp={"A": "@iv.ReturnValue", "B": "@gpo.PanelOpen"}); g.call("a2", K_MATH, "BooleanAND", inp={"A": "@a1.ReturnValue", "B": "@ism.yes"})
     # the quick key link of the Actions tab waits too
     g.get("gqc", "QuickCapture"); g.call("iso", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg.Page", "B": "Actions"}); g.call("q1", K_MATH, "BooleanAND", inp={"A": "@gqc.QuickCapture", "B": "@gpo.PanelOpen"})
     g.call("q2", K_MATH, "BooleanAND", inp={"A": "@q1.ReturnValue", "B": "@iso.ReturnValue"}); g.call("a3", K_MATH, "BooleanOR", inp={"A": "@a2.ReturnValue", "B": "@q2.ReturnValue"})
@@ -15938,15 +16203,22 @@ def f_open_mod_color():
 
 
 def f_rebuild_mod_entries():
-    """Sidebar of the Mods page: one entry per registered list item (caption, number of fields - ModFieldCount, without the rows that
-    only structure the page); ModEntry is kept valid."""
+    """Sidebar of the Mods page and of the Reactions page (same builder): one entry per registered list item the page lists (Fill Mod
+    Page Keys: Reactions the entries of pak AltUI, Mods every other) - caption, number of fields (ModFieldCount, without the rows that
+    only structure the page). ModEntry = the entry shown, kept valid; ReactEntry = the one the other of the two pages showed last: an
+    entry of the other page in ModEntry (the page changed) swaps the two, so each page comes back to its own entry."""
     g = G(); g.n("scan", "call_self", function="Scan Mod Entries")
-    g.get("gp", "Panel"); g.call("cl", W_PANEL, "Clear Mod Entries", inp={"self": "@gp.Panel"})
-    g.get("gk", "ModEntryKeys"); g.get("ge", "ModEntry"); g.call("has", K_ARR, "Array_Contains", inp={"TargetArray": "@gk.ModEntryKeys", "ItemToFind": "@ge.ModEntry"})
-    g.call("len", K_ARR, "Array_Length", inp={"TargetArray": "@gk.ModEntryKeys"}); g.call("any", K_MATH, "Greater_IntInt", inp={"A": "@len.ReturnValue", "B": "0"})
-    g.call("nh", K_MATH, "Not_PreBool", inp={"A": "@has.ReturnValue"}); g.call("fix", K_MATH, "BooleanAND", inp={"A": "@nh.ReturnValue", "B": "@any.ReturnValue"}); g.branch("bf", "@fix.ReturnValue")
-    g.get("gk0", "ModEntryKeys"); g.call("first", K_ARR, "Array_Get", inp={"TargetArray": "@gk0.ModEntryKeys", "Index": "0"}); g.set("sf", "ModEntry", inp={"ModEntry": "@first.Item"})
-    g.get("gk2", "ModEntryKeys"); g.foreach("fe", "@gk2.ModEntryKeys")
+    g.get("gpg", "Page"); g.n("fpk", "call_self", function="Fill Mod Page Keys", inp={"page": "@gpg.Page"})
+    g.get("gk", "ModPageKeys"); g.get("ge", "ModEntry"); g.call("has", K_ARR, "Array_Contains", inp={"TargetArray": "@gk.ModPageKeys", "ItemToFind": "@ge.ModEntry"})
+    g.branch("bsw", "@has.ReturnValue")
+    g.get("gsw0", "ModEntry"); g.set("sw0", "ModEntrySwap", inp={"ModEntrySwap": "@gsw0.ModEntry"}); g.get("gsw1", "ReactEntry"); g.set("sw1", "ModEntry", inp={"ModEntry": "@gsw1.ReactEntry"})
+    g.get("gsw2", "ModEntrySwap"); g.set("sw2", "ReactEntry", inp={"ReactEntry": "@gsw2.ModEntrySwap"})
+    g.get("gkv", "ModPageKeys"); g.get("gev", "ModEntry"); g.call("hasv", K_ARR, "Array_Contains", inp={"TargetArray": "@gkv.ModPageKeys", "ItemToFind": "@gev.ModEntry"})
+    g.call("len", K_ARR, "Array_Length", inp={"TargetArray": "@gkv.ModPageKeys"}); g.call("any", K_MATH, "Greater_IntInt", inp={"A": "@len.ReturnValue", "B": "0"})
+    g.call("nh", K_MATH, "Not_PreBool", inp={"A": "@hasv.ReturnValue"}); g.branch("bf", "@nh.ReturnValue")   # the swapped-in entry may belong to no entry of this page: never shown
+    g.branch("bany", "@any.ReturnValue"); g.set("sne", "ModEntry", inp={"ModEntry": "None"})   # a page without entries: nothing (never an entry of the other page)
+    g.get("gk0", "ModPageKeys"); g.call("first", K_ARR, "Array_Get", inp={"TargetArray": "@gk0.ModPageKeys", "Index": "0"}); g.set("sf", "ModEntry", inp={"ModEntry": "@first.Item"})
+    g.get("gk2", "ModPageKeys"); g.foreach("fe", "@gk2.ModPageKeys")
     g.get("gme", "ModEntries"); g.call("f", K_MAP, "Map_Find", inp={"TargetMap": "@gme.ModEntries", "Key": "@fe.Array Element"}); g.brk("be", mu.ENTRY_STRUCT, "@f.Value")
     g.get("gmf", "ModFieldCount"); g.call("n", K_MAP, "Map_Find", inp={"TargetMap": "@gmf.ModFieldCount", "Key": "@fe.Array Element"})   # fields only (Flush Mod Fields); an entry without fields: 0
     g.get("ge2", "ModEntry"); g.call("sel", K_MATH, "EqualEqual_NameName", inp={"A": "@ge2.ModEntry", "B": "@fe.Array Element"})
@@ -15954,7 +16226,8 @@ def f_rebuild_mod_entries():
     g.call("ti", W_TAB, "Init", inp={"self": tw, "slot": "@fe.Array Element", "caption": "@be.Caption", "count": "@n.Value", "worn icon": "None",
                                      "selected": "@sel.ReturnValue", "has items": "true", "filtered": "-1", "indent": "false"})
     g.get("gp2", "Panel"); g.call("aa", W_PANEL, "Add Mod Entry", inp={"self": "@gp2.Panel", "widget": tw})
-    g.chain("entry", "scan", "cl", "bf", "sf", "fe"); g.chain("bf:else", "fe"); g.chain("fe", "ct_cr", "sm", "ti", "aa")
+    g.get("gp", "Panel"); g.call("cl", W_PANEL, "Clear Mod Entries", inp={"self": "@gp.Panel"})
+    g.chain("entry", "scan", "fpk", "cl", "bsw"); g.chain("bsw:else", "sw0", "sw1", "sw2", "bf"); g.chain("bsw", "bf"); g.chain("bf", "bany"); g.chain("bany", "sf", "fe"); g.chain("bany:else", "sne", "fe"); g.chain("bf:else", "fe"); g.chain("fe", "ct_cr", "sm", "ti", "aa")
     return fn("Rebuild Mod Entries", graph=g)
 
 
@@ -15969,6 +16242,9 @@ def f_rebuild_mod_fields():
     g.get("gpp", "Panel"); g.call("clp", W_PANEL, "Clear Mod Pre", inp={"self": "@gpp.Panel"})
     g.get("gpt", "Panel"); g.call("clt", W_PANEL, "Clear Mod Tab Chips", inp={"self": "@gpt.Panel"})
     g.get("gpx", "Panel"); g.call("clx", W_PANEL, "Clear Mod Fixed", inp={"self": "@gpx.Panel"}); g.get("gpxt", "Panel"); g.call("cltf", W_PANEL, "Clear Mod Tab Chips Fixed", inp={"self": "@gpxt.Panel"})
+    # 2026-12-14 the figure row: emptied and hidden here, Mod Figure Row fills it on a PerFigure page (internal design notes)
+    g.get("gpfc", "Panel"); g.call("clfc", W_PANEL, "Clear Mod Figure Chips", inp={"self": "@gpfc.Panel"}); g.get("gpfb", "Panel"); g.call("hfb", W_PANEL, "Set Mod Figure Bar", inp={"self": "@gpfb.Panel", "label": ""})
+    g.get("gmpd", "ModPicDirs"); g.call("cmpd", K_MAP, "Map_Clear", inp={"TargetMap": "@gmpd.ModPicDirs"})
     g.get("gw", "ModFieldWidgets"); g.call("cw", K_ARR, "Array_Clear", inp={"TargetArray": "@gw.ModFieldWidgets"})
     g.set("sa0", "ModActor", inp={"ModActor": "None"}); g.set("skc", "KeyCapture", inp={"KeyCapture": "None"})   # the field widgets are rebuilt: no capture left over
     g.get("gme", "ModEntries"); g.get("ge", "ModEntry"); g.call("f", K_MAP, "Map_Find", inp={"TargetMap": "@gme.ModEntries", "Key": "@ge.ModEntry"}); g.branch("bf", "@f.ReturnValue")
@@ -15976,6 +16252,7 @@ def f_rebuild_mod_fields():
     g.call("ld", K_SYS, "LoadClassAsset_Blocking", inp={"AssetClass": "@be.Actor"})
     g.n("cc", "class_cast", pure=True, cls=E_ACTOR, inp={"Class": "@ld.ReturnValue"})
     g.call("ga", K_GS, "GetActorOfClass", inp={"ActorClass": "@cc.AsActor"}); g.set("sa", "ModActor", inp={"ModActor": "@ga.ReturnValue"})
+    g.n("mfr", "call_self", function="Mod Figure Row", inp={"per": "@be.PerFigure"})   # the figure row, the figure announced before any value is read
     g.get("gmf", "ModFields"); g.get("ge2", "ModEntry"); g.call("ff", K_MAP, "Map_Find", inp={"TargetMap": "@gmf.ModFields", "Key": "@ge2.ModEntry"}); g.brk("bl", mu.LIST_STRUCT, "@ff.Value")
     g.set("sl", "ModFieldsTmp", inp={"ModFieldsTmp": "@bl.Fields"}); g.n("lay", "call_self", function="Mod Page Layout")
     g.set("sta0", "ModTabArea", inp={"ModTabArea": "None"}); g.set("scs0", "ModCurSec", inp={"ModCurSec": "None"}); g.set("sci0", "ModCurSecId", inp={"ModCurSecId": "None"})
@@ -16000,6 +16277,11 @@ def f_rebuild_mod_fields():
     g.get("gt", "ModFieldsTmp"); g.call("fg", K_ARR, "Array_Get", inp={"TargetArray": "@gt.ModFieldsTmp", "Index": "@fe.Array Element"})
     fw = create_widget(g, "cf", W_MODFIELD); set_manager(g, "smf", W_MODFIELD, fw)
     g.call("fi", W_MODFIELD, "Init", inp={"self": fw, "field": "@fg.Item"})
+    g.n("mpc", "call_self", function="Mod Pic Chips", inp={"widget": fw, "field": "@fg.Item"})   # a Picture field: its chips (other types: nothing)
+    # AltUI's own entry (Reactions page): a greyed row tells why - only with converted bodies (W_ModField OwnHint, Apply Enabled)
+    g.get("gohe", "ModEntry"); g.n("ohks", "call_self", function="Mod Key Split", inp={"key": "@gohe.ModEntry"})
+    g.call("ohis", K_MATH, "EqualEqual_NameName", inp={"A": "@ohks.pak", "B": rx.PAK})
+    g.n("ohst", "set", var="OwnHint", cls=W_MODFIELD, inp={"self": fw, "OwnHint": "@ohis.ReturnValue"})
     g.get("gsf", "ModShowFold"); g.call("fld", K_ARR, "Array_Get", inp={"TargetArray": "@gsf.ModShowFold", "Index": "@fe.Array Index"})
     g.get("gss", "ModShowSec"); g.call("sec", K_ARR, "Array_Get", inp={"TargetArray": "@gss.ModShowSec", "Index": "@fe.Array Index"})
     g.call("hfd", K_MATH, "GreaterEqual_IntInt", inp={"A": "@fld.Item", "B": "0"}); g.branch("bfd", "@hfd.ReturnValue")
@@ -16029,10 +16311,10 @@ def f_rebuild_mod_fields():
     g.get("gp4", "Panel"); g.call("h2", W_PANEL, "Set Mod Hint", inp={"self": "@gp4.Panel", "text": ""})
     g.get("gp5", "Panel"); g.call("h3", W_PANEL, "Set Mod Hint", inp={"self": "@gp5.Panel", "text": tt(g, "tin", "Lbl_ModInactive")})
     g.n("poll", "call_self", function="Poll Mods"); g.n("rmp", "call_self", function="Rebuild Mod Presets")
-    g.chain("entry", "cl", "clp", "clt", "clx", "cltf", "cw", "sa0", "skc", "bf", "ld", "ga", "sa", "sl", "lay", "sta0", "scs0", "sci0", "sct0", "fe")
+    g.chain("entry", "cl", "clp", "clt", "clx", "cltf", "clfc", "hfb", "cmpd", "cw", "sa0", "skc", "bf", "ld", "ga", "sa", "mfr", "sl", "lay", "sta0", "scs0", "sci0", "sct0", "fe")
     g.chain("bf:else", "sl")
     g.chain("fe", "bnt", "bsr", "nr_cr", "snr", "nri", "nra", "ta_cr", "stam", "tai", "taa", "sta", "sct", "scs1", "sci1", "cf_cr"); g.chain("bsr:else", "ta_cr"); g.chain("bnt:else", "cf_cr")
-    g.chain("cf_cr", "smf", "fi", "bfd", "bf2", "sfd", "cs_cr", "scsm", "csi", "csl", "csf", "scs", "sci", "csh", "fen", "aw"); g.chain("bf2:else", "cs_cr")
+    g.chain("cf_cr", "smf", "fi", "mpc", "ohst", "bfd", "bf2", "sfd", "cs_cr", "scsm", "csi", "csl", "csf", "scs", "sci", "csh", "fen", "aw"); g.chain("bf2:else", "cs_cr")
     g.chain("bfd:else", "bin", "csb", "fen"); g.chain("bin:else", "fll", "fen")
     # the tab chips (none: the row is hidden)
     g.get("gtk", "ModTabKeys"); g.call("ntk", K_ARR, "Array_Length", inp={"TargetArray": "@gtk.ModTabKeys"}); g.call("htk", K_MATH, "Greater_IntInt", inp={"A": "@ntk.ReturnValue", "B": "0"})
@@ -16352,7 +16634,8 @@ def f_poll_mods():
     g.get("gk", "Key", cls=W_MODFIELD); g.link("fe.Array Element", "gk.self"); g.get("gt", "Type", cls=W_MODFIELD); g.link("fe.Array Element", "gt.self")
     g.call("isc", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": "Color"}); g.branch("bc", "@isc.ReturnValue")
     g.call("ist", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": "Text"}); g.call("isi", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": "Info"})
-    g.call("istx", K_MATH, "BooleanOR", inp={"A": "@ist.ReturnValue", "B": "@isi.ReturnValue"}); g.branch("bt", "@istx.ReturnValue")
+    g.call("istx0", K_MATH, "BooleanOR", inp={"A": "@ist.ReturnValue", "B": "@isi.ReturnValue"}); g.call("isp", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": mu.PICTURE})
+    g.call("istx", K_MATH, "BooleanOR", inp={"A": "@istx0.ReturnValue", "B": "@isp.ReturnValue"}); g.branch("bt", "@istx.ReturnValue")   # a Picture: the chosen file name (2026-12-14)
     g.get("ga2", "ModActor"); g.n("m", "message", cls=mu.INTERFACE, function=mu.GET_VALUE, inp={"self": "@ga2.ModActor", "Key": "@gk.Key"})
     g.call("sv", W_MODFIELD, "Set Value", inp={"self": "@fe.Array Element", "value": "@m.Value"})
     g.get("ga3", "ModActor"); g.n("mc", "message", cls=mu.INTERFACE, function=mu.GET_COLOR, inp={"self": "@ga3.ModActor", "Key": "@gk.Key"})
@@ -16380,12 +16663,234 @@ def f_poll_mods():
 def f_select_mod_entry():
     g = G(); g.set("s", "ModEntry", inp={"ModEntry": "@entry.name"}); g.n("sv", "call_self", function="Save Settings"); g.n("r", "call_self", function="Rebuild Mod Page")
     g.n("cms", "call_self", function="Clear Mod Search")   # the search belongs to the page it was typed on
-    g.chain("entry", "s", "cms", "sv", "r"); return fn("Select Mod Entry", [param("name", "name")], graph=g)
+    g.set("sfg", "ModFigure", inp={"ModFigure": ""})   # another entry starts with Jodi (2026-12-14)
+    g.chain("entry", "s", "cms", "sfg", "sv", "r"); return fn("Select Mod Entry", [param("name", "name")], graph=g)
 
 
 def f_rebuild_mod_page():
     g = G(); g.n("re", "call_self", function="Rebuild Mod Entries"); g.n("rf", "call_self", function="Rebuild Mod Fields"); g.chain("entry", "re", "rf")
     return fn("Rebuild Mod Page", graph=g)
+
+
+# ---------------- Picture fields and the figure row of mod pages (internal design notes) ----------------
+def f_mod_pic_dir():
+    """<Saved>/SaveGames/<folder>/ - the folder of a Picture field's files (ends with a slash)."""
+    g = G(); g.call("sd", K_PATHS, "ProjectSavedDir"); g.call("c1", K_STR, "Concat_StrStr", inp={"A": "@sd.ReturnValue", "B": "SaveGames/"})
+    g.call("c2", K_STR, "Concat_StrStr", inp={"A": "@c1.ReturnValue", "B": "@entry.folder"}); g.call("c3", K_STR, "Concat_StrStr", inp={"A": "@c2.ReturnValue", "B": "/"})
+    g.link("c3.ReturnValue", "return.dir"); g.chain("entry", "return")
+    return fn("Mod Pic Dir", [param("folder", "string")], [param("dir", "string")], graph=g, pure=True)
+
+
+def f_mod_pic_files():
+    """ModPicFiles = the files of a Picture field that exist: <prefix><n><ext> for n = 1..count (clamped to PIC_MAX), ext in PIC_EXT, in that
+    order (mu.pic_files). Blueprints cannot list a folder: every name is probed with FileExists, as the theme pictures are."""
+    g = G(); g.get("gl", "ModPicFiles"); g.call("cl", K_ARR, "Array_Clear", inp={"TargetArray": "@gl.ModPicFiles"})
+    g.n("dir", "call_self", function="Mod Pic Dir", inp={"folder": "@entry.folder"})
+    g.call("cc", K_MATH, "Clamp", inp={"Value": "@entry.count", "Min": "0", "Max": str(mu.PIC_MAX)})
+    g.n("fl", "macro", name="ForLoop", inp={"First Index": "1", "Last Index": "@cc.ReturnValue"})
+    g.call("ns", K_STR, "Conv_IntToString", inp={"InInt": "@fl.Index"}); g.call("pn", K_STR, "Concat_StrStr", inp={"A": "@entry.prefix", "B": "@ns.ReturnValue"})
+    g.chain("entry", "cl", "fl"); prev = ["fl"]
+    for i, ext in enumerate(mu.PIC_EXT):
+        g.call("nm%d" % i, K_STR, "Concat_StrStr", inp={"A": "@pn.ReturnValue", "B": ext}); g.call("fp%d" % i, K_STR, "Concat_StrStr", inp={"A": "@dir.dir", "B": "@nm%d.ReturnValue" % i})
+        g.call("fx%d" % i, K_PATHS, "FileExists", inp={"InPath": "@fp%d.ReturnValue" % i}); g.branch("b%d" % i, "@fx%d.ReturnValue" % i)
+        g.get("ga%d" % i, "ModPicFiles"); g.call("a%d" % i, K_ARR, "Array_Add", inp={"TargetArray": "@ga%d.ModPicFiles" % i, "NewItem": "@nm%d.ReturnValue" % i})
+        for e in prev: g.chain(e, "b%d" % i)
+        g.chain("b%d" % i, "a%d" % i); prev = ["a%d" % i, "b%d:else" % i]
+    return fn("Mod Pic Files", [param("folder", "string"), param("prefix", "string"), param("count", "int")], graph=g)
+
+
+def pic_thumb_key(g, p, folder_pin, file_pin):
+    """The cache key "m:<folder>/<file>" alone (also ThumbBad's key), as a string pin."""
+    g.call(p + "f1", K_STR, "Concat_StrStr", inp={"A": folder_pin, "B": "/"}); g.call(p + "f2", K_STR, "Concat_StrStr", inp={"A": "@%sf1.ReturnValue" % p, "B": file_pin})
+    g.call(p + "k", K_STR, "Concat_StrStr", inp={"A": "m:", "B": "@%sf2.ReturnValue" % p})
+    return "@%sk.ReturnValue" % p
+
+
+def pic_thumb_paths(g, p, folder_pin, file_pin):
+    """(cache key "m:<folder>/<file>", the preview folder <Saved>/SaveGames/AltUI/ModThumbs/, the preview's name mu.pic_thumb_name) as string pins."""
+    pic_thumb_key(g, p, folder_pin, file_pin)
+    g.call(p + "sd", K_PATHS, "ProjectSavedDir"); g.call(p + "td", K_STR, "Concat_StrStr", inp={"A": "@%ssd.ReturnValue" % p, "B": mu.PIC_THUMB_DIR})
+    g.call(p + "r1", K_STR, "Replace", inp={"SourceString": "@%sf2.ReturnValue" % p, "From": "/", "To": "_", "SearchCase": "CaseSensitive"})
+    g.call(p + "r2", K_STR, "Replace", inp={"SourceString": "@%sr1.ReturnValue" % p, "From": ".", "To": "_", "SearchCase": "CaseSensitive"})
+    g.call(p + "tn", K_STR, "Concat_StrStr", inp={"A": "@%sr2.ReturnValue" % p, "B": ".png"})
+    return "@%sk.ReturnValue" % p, "@%std.ReturnValue" % p, "@%stn.ReturnValue" % p
+
+
+def f_mod_pic_thumb():
+    """The preview of a Picture field's file: from ThumbCache, else its preview file in ModThumbs/, else drawn from the picture (square, Write
+    Thumb To) and kept there. None when the picture cannot be read."""
+    g = G(); g.set("s0", "ModPicTmp", inp={"ModPicTmp": "None"}); key, tdir, tname = pic_thumb_paths(g, "tp", "@entry.folder", "@entry.file")
+    g.get("gc", "ThumbCache"); g.call("fc", K_MAP, "Map_Find", inp={"TargetMap": "@gc.ThumbCache", "Key": key}); g.branch("bc", "@fc.ReturnValue"); g.set("sc", "ModPicTmp", inp={"ModPicTmp": "@fc.Value"})
+    g.call("tf", K_STR, "Concat_StrStr", inp={"A": tdir, "B": tname}); g.call("tx", K_PATHS, "FileExists", inp={"InPath": "@tf.ReturnValue"}); g.branch("btx", "@tx.ReturnValue")
+    g.call("ti", K_REND, "ImportFileAsTexture2D", inp={"Filename": "@tf.ReturnValue"}); g.call("vt", K_SYS, "IsValid", inp={"Object": "@ti.ReturnValue"}); g.branch("bvt", "@vt.ReturnValue")
+    g.get("gc2", "ThumbCache"); g.call("at", K_MAP, "Map_Add", inp={"TargetMap": "@gc2.ThumbCache", "Key": key, "Value": "@ti.ReturnValue"}); g.set("st", "ModPicTmp", inp={"ModPicTmp": "@ti.ReturnValue"})
+    # no preview yet: the picture itself, once
+    g.n("dir", "call_self", function="Mod Pic Dir", inp={"folder": "@entry.folder"}); g.call("fp", K_STR, "Concat_StrStr", inp={"A": "@dir.dir", "B": "@entry.file"})
+    g.call("fi", K_REND, "ImportFileAsTexture2D", inp={"Filename": "@fp.ReturnValue"}); g.call("vf", K_SYS, "IsValid", inp={"Object": "@fi.ReturnValue"}); g.branch("bvf", "@vf.ReturnValue")
+    g.n("wt", "call_self", function="Write Thumb To", inp={"src": "@fi.ReturnValue", "kind": "1", "dir": tdir, "name": tname, "key": key}); g.set("sw", "ModPicTmp", inp={"ModPicTmp": "@wt.tex"})
+    g.chain("entry", "s0", "bc", "sc", "return"); g.chain("bc:else", "btx", "ti", "bvt", "at", "st", "return"); g.chain("btx:else", "fi", "bvf", "wt", "sw", "return")
+    g.chain("bvt:else", "fi"); g.chain("bvf:else", "return")
+    g.get("gr", "ModPicTmp"); g.link("gr.ModPicTmp", "return.tex")
+    return fn("Mod Pic Thumb", [param("folder", "string"), param("file", "string")], [param("tex", "object:/Script/Engine.Texture")], graph=g)
+
+
+def pic_chip(g, p, widget_pin, group_pin, caption_pin, tex_pin, tip_pin=None):
+    """A W_SubTab chip into the Picture field widget_pin: group, caption (also its tooltip), the preview tex_pin (none: a chip as large as the
+    previews, the caption in it). Returns the exec ids."""
+    cw = create_widget(g, p + "w", W_SUB); set_manager(g, p + "sm", W_SUB, cw)
+    g.call(p + "ci", W_SUB, "Init", inp={"self": cw, "group": group_pin, "caption": caption_pin, "selected": "false"})
+    w_, h_ = ti.THUMB_UNITS["btn"]
+    g.call(p + "vs", "/Script/UMG.WidgetLayoutLibrary", "GetViewportScale"); g.call(p + "rr", K_MATH, "Multiply_FloatFloat", inp={"A": "@%svs.ReturnValue" % p, "B": "4.0"})
+    g.call(p + "vt", K_SYS, "IsValid", inp={"Object": tex_pin}); g.branch(p + "bv", "@%svt.ReturnValue" % p)
+    g.call(p + "st", W_SUB, "Set Thumb", inp={"self": cw, "tex": tex_pin, "width": str(float(sz(w_))), "height": str(float(sz(h_))), "radius": "@%srr.ReturnValue" % p,
+                                              "hue": "0.0", "sepia": "0.0", "invert": "0.0"})
+    g.call(p + "sz", W_SUB, "Set Thumb Size", inp={"self": cw, "width": str(float(sz(w_))), "height": str(float(sz(h_)))})
+    g.call(p + "tp", W_SUB, "Set Tip", inp={"self": cw, "tip": tip_pin or caption_pin})
+    g.call(p + "ad", W_MODFIELD, "Add Pic Chip", inp={"self": widget_pin, "widget": cw})
+    g.chain(p + "bv", p + "st", p + "tp"); g.chain(p + "bv:else", p + "sz", p + "tp")
+    return [p + "w_cr", p + "sm", p + "ci", p + "bv"], p + "tp", p + "ad"
+
+
+def f_mod_pic_chips():
+    """Rebuild Mod Fields, for every field widget: a Picture field gets its chips - the default picture (value "", caption "Default") and the
+    files that exist (Mod Pic Files), each with its preview - and the hint where the player's own pictures go. Other types: nothing."""
+    g = G(); g.brk("bf", mu.FIELD_STRUCT, "@entry.field"); g.call("ip", K_MATH, "EqualEqual_NameName", inp={"A": "@bf.Type", "B": mu.PICTURE}); g.branch("bp", "@ip.ReturnValue")
+    g.cast("cw", W_MODFIELD, "@entry.widget"); wpin = "@cw.AsW_ModField"
+    g.get("gpd", "ModPicDirs"); g.call("apd", K_MAP, "Map_Add", inp={"TargetMap": "@gpd.ModPicDirs", "Key": "@bf.Key", "Value": "@bf.PicFolder"})
+    g.call("ks", K_STR, "Conv_NameToString", inp={"InName": "@bf.Key"}); g.call("k1", K_STR, "Concat_StrStr", inp={"A": mu.PIC_CHIP, "B": "@ks.ReturnValue"})
+    g.call("k2", K_STR, "Concat_StrStr", inp={"A": "@k1.ReturnValue", "B": "|"})
+    # the default picture: the texture itself is the preview
+    g.call("dn", K_STR, "Conv_StringToName", inp={"InString": "@k2.ReturnValue"})
+    g.call("dl", K_SYS, "LoadAsset_Blocking", inp={"Asset": "@bf.PicDefault"}); g.cast("dt", E_TEX2D, "@dl.ReturnValue", pure=True)
+    d_head, d_tail, d_add = pic_chip(g, "d", wpin, "@dn.ReturnValue", tt(g, "tdf", "Lbl_PicDefault"), "@dt.AsTexture2D")
+    # the files
+    g.n("pf", "call_self", function="Mod Pic Files", inp={"folder": "@bf.PicFolder", "prefix": "@bf.PicPrefix", "count": "@bf.PicCount"})
+    g.get("gpf", "ModPicFiles"); g.foreach("fe", "@gpf.ModPicFiles")
+    g.call("fk", K_STR, "Concat_StrStr", inp={"A": "@k2.ReturnValue", "B": "@fe.Array Element"}); g.call("fn", K_STR, "Conv_StringToName", inp={"InString": "@fk.ReturnValue"})
+    g.call("fc", K_TXT, "Conv_StringToText", inp={"InString": "@fe.Array Element"})
+    g.n("th", "call_self", function="Mod Pic Thumb", inp={"folder": "@bf.PicFolder", "file": "@fe.Array Element"})
+    # a file that cannot be read (ThumbBad, thumb_core: a 16-bit PNG): its tooltip says so (the chip shows the name instead of a preview)
+    bkey = pic_thumb_key(g, "bk", "@bf.PicFolder", "@fe.Array Element")
+    g.get("gbd", "ThumbBad"); g.call("hbd", K_ARR, "Array_Contains", inp={"TargetArray": "@gbd.ThumbBad", "ItemToFind": bkey})
+    g.call("bc1", K_STR, "Concat_StrStr", inp={"A": "@fe.Array Element", "B": " - "}); g.call("bc2", K_STR, "Concat_StrStr", inp={"A": "@bc1.ReturnValue", "B": ts(g, "tun", "Lbl_PicUnreadable")})
+    g.call("bsel", K_MATH, "SelectString", inp={"A": "@bc2.ReturnValue", "B": "@fe.Array Element", "bPickA": "@hbd.ReturnValue"}); g.call("bct", K_TXT, "Conv_StringToText", inp={"InString": "@bsel.ReturnValue"})
+    f_head, f_tail, f_add = pic_chip(g, "f", wpin, "@fn.ReturnValue", "@fc.ReturnValue", "@th.tex", tip_pin="@bct.ReturnValue")
+    # the hint: %a ... %b (the first and the last name as .png) into %s (the folder); none without a prefix or a count
+    g.call("pe", K_STR, "IsEmpty", inp={"InString": "@bf.PicPrefix"}); g.call("pne", K_MATH, "Not_PreBool", inp={"A": "@pe.ReturnValue"})
+    g.call("cp", K_MATH, "Greater_IntInt", inp={"A": "@bf.PicCount", "B": "0"}); g.call("hh", K_MATH, "BooleanAND", inp={"A": "@pne.ReturnValue", "B": "@cp.ReturnValue"}); g.branch("bh", "@hh.ReturnValue")
+    g.call("ha", K_STR, "Concat_StrStr", inp={"A": "@bf.PicPrefix", "B": "1.png"})
+    g.call("hc", K_MATH, "Clamp", inp={"Value": "@bf.PicCount", "Min": "0", "Max": str(mu.PIC_MAX)}); g.call("hcs", K_STR, "Conv_IntToString", inp={"InInt": "@hc.ReturnValue"})
+    g.call("hb0", K_STR, "Concat_StrStr", inp={"A": "@bf.PicPrefix", "B": "@hcs.ReturnValue"}); g.call("hb", K_STR, "Concat_StrStr", inp={"A": "@hb0.ReturnValue", "B": ".png"})
+    g.n("hd", "call_self", function="Mod Pic Dir", inp={"folder": "@bf.PicFolder"})
+    g.call("r1", K_STR, "Replace", inp={"SourceString": ts(g, "tph", "Lbl_PicHint"), "From": "%a", "To": "@ha.ReturnValue", "SearchCase": "CaseSensitive"})
+    g.call("r2", K_STR, "Replace", inp={"SourceString": "@r1.ReturnValue", "From": "%b", "To": "@hb.ReturnValue", "SearchCase": "CaseSensitive"})
+    g.call("r3", K_STR, "Replace", inp={"SourceString": "@r2.ReturnValue", "From": "%s", "To": "@hd.dir", "SearchCase": "CaseSensitive"})
+    g.call("htx", K_TXT, "Conv_StringToText", inp={"InString": "@r3.ReturnValue"})
+    g.call("sh1", W_MODFIELD, "Set Pic Hint", inp={"self": wpin, "text": "@htx.ReturnValue"}); g.call("sh0", W_MODFIELD, "Set Pic Hint", inp={"self": wpin, "text": ""})
+    g.get("grt", "ThumbRTs"); g.call("frt", K_ARR, "Array_Clear", inp={"TargetArray": "@grt.ThumbRTs"})   # previews drawn: the render targets can go
+    g.chain("entry", "bp", "apd", "dl", *d_head); g.chain(d_tail, d_add, "pf", "fe"); g.chain("fe", "th", *f_head); g.chain(f_tail, f_add)
+    g.chain("fe:Completed", "bh", "sh1", "frt"); g.chain("bh:else", "sh0", "frt")
+    return fn("Mod Pic Chips", [param("widget", "object:/Script/UMG.UserWidget"), param("field", "struct:" + mu.FIELD_STRUCT)], graph=g)
+
+
+def pic_chip_parse(g, p, name_pin):
+    """A chip MPic:<key>|<file> -> (key name pin, file string pin)."""
+    g.call(p + "s", K_STR, "Conv_NameToString", inp={"InName": name_pin}); g.call(p + "rc", K_STR, "RightChop", inp={"SourceString": "@%ss.ReturnValue" % p, "Count": str(len(mu.PIC_CHIP))})
+    g.call(p + "sp", K_STR, "Split", inp={"SourceString": "@%src.ReturnValue" % p, "InStr": "|", "SearchCase": "CaseSensitive", "SearchDir": "FromStart"})
+    g.call(p + "kn", K_STR, "Conv_StringToName", inp={"InString": "@%ssp.LeftS" % p}); return "@%skn.ReturnValue" % p, "@%ssp.RightS" % p
+
+
+def f_mod_pic_chosen():
+    """A chip of a Picture field clicked: its file ("" for the default) to the mod (On AltUI Text Changed), then the page reads the values
+    again (Poll Mods: Get AltUI Text marks the chip the mod took)."""
+    g = G(); k, f = pic_chip_parse(g, "pc", "@entry.name")
+    g.get("ga", "ModActor"); g.call("iv", K_SYS, "IsValid", inp={"Object": "@ga.ModActor"}); g.branch("b", "@iv.ReturnValue")
+    g.get("ga2", "ModActor"); g.n("m", "message", cls=mu.INTERFACE, function=mu.ON_TEXT, inp={"self": "@ga2.ModActor", "Key": k, "Text": f})
+    g.n("pl", "call_self", function="Poll Mods"); g.chain("entry", "b", "m", "pl")
+    return fn("Mod Pic Chosen", [param("name", "name")], graph=g)
+
+
+def f_mod_pic_redo():
+    """Right click on a file chip of a Picture field: its preview drawn anew from the file as it is now, the page again. The default chip: nothing."""
+    g = G(); k, f = pic_chip_parse(g, "pc", "@entry.name"); g.call("fe", K_STR, "IsEmpty", inp={"InString": f}); g.branch("bfe", "@fe.ReturnValue")
+    g.get("gpd", "ModPicDirs"); g.call("fd", K_MAP, "Map_Find", inp={"TargetMap": "@gpd.ModPicDirs", "Key": k})
+    key, tdir, tname = pic_thumb_paths(g, "tp", "@fd.Value", f)
+    g.get("gtc", "ThumbCache"); g.call("rtc", K_MAP, "Map_Remove", inp={"TargetMap": "@gtc.ThumbCache", "Key": key})
+    g.n("dir", "call_self", function="Mod Pic Dir", inp={"folder": "@fd.Value"}); g.call("fp", K_STR, "Concat_StrStr", inp={"A": "@dir.dir", "B": f})
+    g.call("imp", K_REND, "ImportFileAsTexture2D", inp={"Filename": "@fp.ReturnValue"}); g.call("iv", K_SYS, "IsValid", inp={"Object": "@imp.ReturnValue"}); g.branch("biv", "@iv.ReturnValue")
+    g.n("wt", "call_self", function="Write Thumb To", inp={"src": "@imp.ReturnValue", "kind": "1", "dir": tdir, "name": tname, "key": key})
+    g.get("grt", "ThumbRTs"); g.call("frt", K_ARR, "Array_Clear", inp={"TargetArray": "@grt.ThumbRTs"}); g.n("rmf", "call_self", function="Rebuild Mod Fields")
+    g.chain("entry", "bfe"); g.chain("bfe:else", "rtc", "imp", "biv", "wt", "frt", "rmf"); g.chain("biv:else", "rmf")
+    return fn("Mod Pic Redo", [param("name", "name")], graph=g)
+
+
+def f_mod_chip():
+    """Select SubTab for the chips of mod pages: MPic:<key>|<file> a picture, MFig:<id> a figure."""
+    g = G(); g.call("s", K_STR, "Conv_NameToString", inp={"InName": "@entry.name"})
+    g.call("ip", K_STR, "StartsWith", inp={"SourceString": "@s.ReturnValue", "InPrefix": mu.PIC_CHIP, "SearchCase": "CaseSensitive"}); g.branch("b", "@ip.ReturnValue")
+    g.n("pc", "call_self", function="Mod Pic Chosen", inp={"name": "@entry.name"}); g.n("fc", "call_self", function="Mod Figure Chosen", inp={"name": "@entry.name"})
+    g.chain("entry", "b", "pc"); g.chain("b:else", "fc")
+    return fn("Mod Chip", [param("name", "name")], graph=g)
+
+
+def f_mod_figure_list():
+    """ModFigIds / ModFigNames = the followers a PerFigure page offers: records in follower mode, active and not fallen, in the save's order
+    (mu.figure_rows)."""
+    g = G()
+    for v in ("ModFigIds", "ModFigNames"): g.get("c" + v, v); g.call("x" + v, K_ARR, "Array_Clear", inp={"TargetArray": "@c%s.%s" % (v, v)})
+    g.n("ld", "call_self", function="Load Fol Save"); g.foreach("fe", fol_list(g, "l")); g.brk("b", S_FOL, "@fe.Array Element")
+    g.call("isf", K_MATH, "EqualEqual_IntInt", inp={"A": "@b.Mode", "B": str(MODE_FOLLOWER)}); g.call("nf", K_MATH, "Not_PreBool", inp={"A": "@b.Fallen"})
+    g.call("a1", K_MATH, "BooleanAND", inp={"A": "@isf.ReturnValue", "B": "@b.Active"}); g.call("a2", K_MATH, "BooleanAND", inp={"A": "@a1.ReturnValue", "B": "@nf.ReturnValue"}); g.branch("bk", "@a2.ReturnValue")
+    g.call("is", K_STR, "Conv_NameToString", inp={"InName": "@b.Id"})
+    g.get("gi", "ModFigIds"); g.call("ai", K_ARR, "Array_Add", inp={"TargetArray": "@gi.ModFigIds", "NewItem": "@is.ReturnValue"})
+    g.get("gn", "ModFigNames"); g.call("an", K_ARR, "Array_Add", inp={"TargetArray": "@gn.ModFigNames", "NewItem": "@b.Name"})
+    g.chain("entry", "xModFigIds", "xModFigNames", "ld", "fe"); g.chain("fe", "bk", "ai", "an")
+    return fn("Mod Figure List", graph=g)
+
+
+def fig_chip(g, p, id_pin, caption_pin):
+    """A figure chip MFig:<id> into the figure row, selected when it is ModFigure. Returns the exec ids."""
+    g.call(p + "gs", K_STR, "Concat_StrStr", inp={"A": mu.FIG_CHIP, "B": id_pin}); g.call(p + "gn", K_STR, "Conv_StringToName", inp={"InString": "@%sgs.ReturnValue" % p})
+    g.get(p + "gf", "ModFigure"); g.call(p + "eq", K_STR, "EqualEqual_StrStr", inp={"A": "@%sgf.ModFigure" % p, "B": id_pin})
+    cw = create_widget(g, p + "w", W_SUB); set_manager(g, p + "sm", W_SUB, cw)
+    g.call(p + "ci", W_SUB, "Init", inp={"self": cw, "group": "@%sgn.ReturnValue" % p, "caption": caption_pin, "selected": "@%seq.ReturnValue" % p})
+    g.get(p + "gp", "Panel"); g.call(p + "ad", W_PANEL, "Add Mod Figure Chip", inp={"self": "@%sgp.Panel" % p, "widget": cw})
+    return [p + "w_cr", p + "sm", p + "ci", p + "ad"]
+
+
+def f_mod_figure_row():
+    """Rebuild Mod Fields, after the actor is known: on a PerFigure page (per) the figure row - Jodi and the followers (Mod Figure List;
+    hidden while there is none), the chosen one is ModFigure ("" Jodi; a figure no longer offered falls back to Jodi) - and the figure is
+    announced to the mod's actor (BPI_AltUIModFigure.On AltUI Figure; an actor without the interface ignores it) before the values are read.
+    Not PerFigure: ModFigure = "" and no row."""
+    g = G(); g.branch("bp", "@entry.per"); g.set("s0", "ModFigure", inp={"ModFigure": ""})
+    g.n("fl", "call_self", function="Mod Figure List")
+    g.get("gi", "ModFigIds"); g.get("gf", "ModFigure"); g.call("has", K_ARR, "Array_Contains", inp={"TargetArray": "@gi.ModFigIds", "ItemToFind": "@gf.ModFigure"})
+    g.call("nh", K_MATH, "Not_PreBool", inp={"A": "@has.ReturnValue"}); g.branch("bnh", "@nh.ReturnValue"); g.set("s1", "ModFigure", inp={"ModFigure": ""})
+    g.get("gi2", "ModFigIds"); g.call("ln", K_ARR, "Array_Length", inp={"TargetArray": "@gi2.ModFigIds"}); g.call("any", K_MATH, "Greater_IntInt", inp={"A": "@ln.ReturnValue", "B": "0"}); g.branch("ba", "@any.ReturnValue")
+    jodi = fig_chip(g, "j", "", tt(g, "tj", "Lbl_FigJodi"))
+    g.get("gi3", "ModFigIds"); g.foreach("fe", "@gi3.ModFigIds"); g.get("gn", "ModFigNames"); g.call("nm", K_ARR, "Array_Get", inp={"TargetArray": "@gn.ModFigNames", "Index": "@fe.Array Index"})
+    g.call("nt", K_TXT, "Conv_StringToText", inp={"InString": "@nm.Item"}); fol = fig_chip(g, "f", "@fe.Array Element", "@nt.ReturnValue")
+    g.get("gp", "Panel"); g.call("sb1", W_PANEL, "Set Mod Figure Bar", inp={"self": "@gp.Panel", "label": tt(g, "tff", "Lbl_FigFor")})
+    g.get("gp0", "Panel"); g.call("sb0", W_PANEL, "Set Mod Figure Bar", inp={"self": "@gp0.Panel", "label": ""})
+    # the figure to the mod's actor (also with the row hidden: "" = Jodi), then Rebuild Mod Fields reads the values
+    g.get("ga", "ModActor"); g.call("iv", K_SYS, "IsValid", inp={"Object": "@ga.ModActor"}); g.branch("bv", "@iv.ReturnValue")
+    g.get("ga2", "ModActor"); g.get("gf2", "ModFigure"); g.n("m", "message", cls=mu.FIGURE_INTERFACE, function=mu.ON_FIGURE, inp={"self": "@ga2.ModActor", "Figure": "@gf2.ModFigure"})
+    g.chain("entry", "bp", "fl", "bnh", "s1", "ba"); g.chain("bnh:else", "ba"); g.chain("bp:else", "s0")
+    g.chain("ba", *jodi, "fe"); g.chain("fe", *fol); g.chain("fe:Completed", "sb1", "bv"); g.chain("ba:else", "sb0", "bv"); g.chain("bv", "m")
+    return fn("Mod Figure Row", [param("per", "bool")], graph=g)
+
+
+def f_mod_figure_chosen():
+    """A figure chip MFig:<id> clicked: ModFigure = id ("" Jodi), the page again (Mod Figure Row announces it, the fields read the values)."""
+    g = G(); g.call("s", K_STR, "Conv_NameToString", inp={"InName": "@entry.name"}); g.call("rc", K_STR, "RightChop", inp={"SourceString": "@s.ReturnValue", "Count": str(len(mu.FIG_CHIP))})
+    g.set("sf", "ModFigure", inp={"ModFigure": "@rc.ReturnValue"}); g.n("r", "call_self", function="Rebuild Mod Fields"); g.chain("entry", "sf", "r")
+    return fn("Mod Figure Chosen", [param("name", "name")], graph=g)
+
+
+def mod_picture_functions():
+    return [f_mod_pic_dir(), f_mod_pic_files(), f_mod_pic_thumb(), f_mod_pic_chips(), f_mod_pic_chosen(), f_mod_pic_redo(), f_mod_chip(), f_mod_figure_list(),
+            f_mod_figure_row(), f_mod_figure_chosen(), f_write_thumb_to()]
 
 
 # ---------------- Mod presets (internal design notes) ----------------
@@ -17160,12 +17665,13 @@ def f_prescan_mod_entries():
     held in MtHeld) - first the weapon mods' tables (skins, models, sounds: they bring their meshes, materials and sounds; the first
     weapon dressed loaded them blocking, ~0.8 s of a level start with a follower, 2026-11-16), then the AltUI tables (entries,
     fields, presets, actions; ~285 ms). Once all are there: Ensure Weapon Scans and Scan Mod Entries find them in memory.
-    Mods switched off: no AltUI tables and no scan (quick menu actions and the like scan when they need it)."""
+    Mods and Reactions both switched off: no AltUI tables and no scan (quick menu actions and the like scan when they need it)."""
     g = G()
     g.get("gp", "MtPaths"); g.call("cp", K_ARR, "Array_Clear", inp={"TargetArray": "@gp.MtPaths"})
     g.get("gh", "MtHeld"); g.call("ch", K_ARR, "Array_Clear", inp={"TargetArray": "@gh.MtHeld"}); g.set("si", "MtIdx", inp={"MtIdx": "0"})
     g.set("sdn", "MtDone", inp={"MtDone": "0"}); g.set("sbz", "MtBusy", inp={"MtBusy": "true"})
-    g.n("tofG", "call_self", function="Tab Off", inp={"page": "Mods"}); g.call("mon", K_MATH, "Not_PreBool", inp={"A": "@tofG.off"}); g.set("sms", "MtScan", inp={"MtScan": "@mon.ReturnValue"})
+    g.n("tofG", "call_self", function="Tab Off", inp={"page": "Mods"}); g.n("tofR", "call_self", function="Tab Off", inp={"page": "Reactions"})   # AltUI's own entries are the Reactions tab's: scanned when either tab is on
+    g.call("mon", K_MATH, "Not_PreBool", inp={"A": "@tofG.off"}); g.call("ron", K_MATH, "Not_PreBool", inp={"A": "@tofR.off"}); g.call("eon", K_MATH, "BooleanOR", inp={"A": "@mon.ReturnValue", "B": "@ron.ReturnValue"}); g.set("sms", "MtScan", inp={"MtScan": "@eon.ReturnValue"})
     def add(p, pak_pin, table, check):   # "/Game/Mod/<pak>/<table>.<table>" into MtPaths (check: only if the file is in a pak)
         g.call(p + "n", K_STR, "Conv_NameToString", inp={"InName": pak_pin})
         g.call(p + "c1", K_STR, "Concat_StrStr", inp={"A": "/Game/Mod/", "B": "@%sn.ReturnValue" % p})
@@ -19572,6 +20078,7 @@ def f_look_clicked():
     g.n("pix", "call_self", function="Preset Index", inp={"name": "@entry.name"}); g.n("pcl", "call_self", function="Preset Clicked", inp={"index": "@pix.index"})
     g.get("glc", "LookCat"); g.call("iss", K_MATH, "EqualEqual_NameName", inp={"A": "@glc.LookCat", "B": "Skin"}); g.branch("bs", "@iss.ReturnValue")
     g.get("gpl", "Player"); g.call("cs", P_JODI, "Change Skin", inp={"self": "@gpl.Player", "SkinName": "@entry.name"})
+    g.n("acsL", "call_self", function="Apply Chip Skin")   # the worn chip's own version of this skin (chipskins.py)
     g.n("ajms", "call_self", function="Apply Jodi Mutation")   # mutation look: the colour is mixed on the new skin row
     # type info
     g.get("glc2", "LookCat"); g.n("trow", "get_row", table=P_MTYPE_T, inp={"RowName": "@glc2.LookCat"}, miss="ignore"); g.brk("bt", P_MTYPE_S, "@trow.OutRow")   # unknown category -> nothing (no history entry)
@@ -19617,7 +20124,7 @@ def f_look_clicked():
     # finish
     g.set("sd", "MakeupDirty", inp={"MakeupDirty": "true"}); g.n("rl", "call_self", function="Rebuild Look")
     g.n("ph", "call_self", function="Push History")
-    g.chain("entry", "svc", "ba", "lto", "bln"); g.chain("bln:else", "slc", "bp"); g.chain("ba:else", "bp"); g.chain("bp", "pix", "pcl"); g.chain("bp:else", "md", "bs", "ph", "cs", "ajms", "sd"); g.chain("bs:else", "trow", "ph2", "sel", "be", "bes", "erm", "ues"); g.chain("bes:else", "eclr", "eadd", "eset", "ues"); g.chain("ues", "aec", "amc", "sd")
+    g.chain("entry", "svc", "ba", "lto", "bln"); g.chain("bln:else", "slc", "bp"); g.chain("ba:else", "bp"); g.chain("bp", "pix", "pcl"); g.chain("bp:else", "md", "bs", "ph", "cs", "acsL", "ajms", "sd"); g.chain("bs:else", "trow", "ph2", "sel", "be", "bes", "erm", "ues"); g.chain("bes:else", "eclr", "eadd", "eset", "ues"); g.chain("ues", "aec", "amc", "sd")
     g.chain("be:else", "sl", "bms", "beb", "sd"); g.chain("beb:else", "mrm", "bgt"); g.chain("bms:else", "bsg", "mclr", "madd", "bgt"); g.chain("bsg:else", "madd")
     g.chain("bgt", "mset", "srow"); g.chain("bgt:else", "mrem", "srow"); g.chain("srow", "ban", "pm", "umt"); g.chain("ban:else", "umt"); g.chain("srow:Row Not Found", "umt"); g.chain("umt", "amc2", "sd"); g.chain("sd", "rlc", "rl")
     return fn("Look Clicked", [param("name", "name")], graph=g)
@@ -20205,7 +20712,7 @@ def f_select_subtab():
     g = G(); g.set("s", "CurrentGroup", inp={"CurrentGroup": "@entry.name"}); g.n("rt", "call_self", function="Rebuild SubTabs"); g.n("rli", "call_self", function="Rebuild List")
     g.get("gpg", "Page"); g.call("iso", K_MATH, "EqualEqual_NameName", inp={"A": "@gpg.Page", "B": "Options"}); g.branch("bo", "@iso.ReturnValue")
     g.call("n2s", K_STR, "Conv_NameToString", inp={"InName": "@entry.name"}); g.call("isl", K_STR, "StartsWith", inp={"SourceString": "@n2s.ReturnValue", "InPrefix": "Lang", "SearchCase": "CaseSensitive"}); g.branch("bl", "@isl.ReturnValue")
-    g.call("sub", K_STR, "GetSubstring", inp={"SourceString": "@n2s.ReturnValue", "StartIndex": "4", "Length": "1"}); g.call("s2i", K_STR, "Conv_StringToInt", inp={"InString": "@sub.ReturnValue"})
+    g.call("sub", K_STR, "GetSubstring", inp={"SourceString": "@n2s.ReturnValue", "StartIndex": "4", "Length": "2"}); g.call("s2i", K_STR, "Conv_StringToInt", inp={"InString": "@sub.ReturnValue"})
     g.n("slg", "call_self", function="Select Language", inp={"choice": "@s2i.ReturnValue"})
     g.call("isk", K_STR, "StartsWith", inp={"SourceString": "@n2s.ReturnValue", "InPrefix": "Key", "SearchCase": "CaseSensitive"}); g.branch("bk", "@isk.ReturnValue")
     g.n("sk", "call_self", function="Select Key", inp={"name": "@entry.name"})
@@ -20277,7 +20784,12 @@ def f_select_subtab():
     g.n("smmc", "call_self", function="Select Mini Corner", inp={"name": "@entry.name"})   # minimap corner chip (Options > Map, navmap.py)
     g.call("ismsh", K_STR, "StartsWith", inp={"SourceString": "@n2s.ReturnValue", "InPrefix": "MiniShape", "SearchCase": "CaseSensitive"}); g.branch("bmsh", "@ismsh.ReturnValue")
     g.n("smsh", "call_self", function="Select Mini Shape", inp={"name": "@entry.name"})   # minimap shape chip (square / round, navmap.py)
-    g.chain("entry", "bmpc", "mpc"); g.chain("bmpc:else", "ben", "enm"); g.chain("ben:else", "bdw", "dwc"); g.chain("bdw:else", "batt", "wac"); g.chain("batt:else", "binv", "sig"); g.chain("binv:else", "bfolp", "fch"); g.chain("bfolp:else", "bsd", "wtc"); g.chain("bsd:else", "brq", "lrq"); g.chain("brq:else", "brp", "lrp"); g.chain("brp:else", "bos", "los"); g.chain("bos:else", "bop", "aop"); g.chain("bop:else", "bo", "bl", "slg"); g.chain("bl:else", "bk", "sk"); g.chain("bk:else", "bcf", "tcf"); g.chain("bcf:else", "bmsl", "tmsl"); g.chain("bmsl:else", "btp", "atp"); g.chain("btp:else", "bms", "sms"); g.chain("bms:else", "bun", "sun"); g.chain("bun:else", "bts", "sts"); g.chain("bts:else", "bim", "sic"); g.chain("bim:else", "bmmc", "smmc"); g.chain("bmmc:else", "bmsh", "smsh"); g.chain("bmsh:else", "btb", "ttb"); g.chain("btb:else", "sl"); g.chain("bo:else", "bmgp", "smg"); g.chain("bmgp:else", "bb", "sb"); g.chain("bb:else", "bps", "spg"); g.chain("bps:else", "bws", "ssg"); g.chain("bws:else", "blk", "slgp"); g.chain("blk:else", "bm", "scol", "svm", "rtm"); g.chain("bm:else", "hlc", "s", "rl", "rt", "rli")
+    # chips of mod pages (2026-12-14): MPic:<key>|<file> a picture of a Picture field, MFig:<id> the figure row
+    g.call("ismp0", K_STR, "StartsWith", inp={"SourceString": "@n2s.ReturnValue", "InPrefix": mu.PIC_CHIP, "SearchCase": "CaseSensitive"})
+    g.call("ismf0", K_STR, "StartsWith", inp={"SourceString": "@n2s.ReturnValue", "InPrefix": mu.FIG_CHIP, "SearchCase": "CaseSensitive"})
+    g.call("ismc", K_MATH, "BooleanOR", inp={"A": "@ismp0.ReturnValue", "B": "@ismf0.ReturnValue"}); g.branch("bmch", "@ismc.ReturnValue")
+    g.n("mch", "call_self", function="Mod Chip", inp={"name": "@entry.name"})
+    g.chain("entry", "bmch", "mch"); g.chain("bmch:else", "bmpc", "mpc"); g.chain("bmpc:else", "ben", "enm"); g.chain("ben:else", "bdw", "dwc"); g.chain("bdw:else", "batt", "wac"); g.chain("batt:else", "binv", "sig"); g.chain("binv:else", "bfolp", "fch"); g.chain("bfolp:else", "bsd", "wtc"); g.chain("bsd:else", "brq", "lrq"); g.chain("brq:else", "brp", "lrp"); g.chain("brp:else", "bos", "los"); g.chain("bos:else", "bop", "aop"); g.chain("bop:else", "bo", "bl", "slg"); g.chain("bl:else", "bk", "sk"); g.chain("bk:else", "bcf", "tcf"); g.chain("bcf:else", "bmsl", "tmsl"); g.chain("bmsl:else", "btp", "atp"); g.chain("btp:else", "bms", "sms"); g.chain("bms:else", "bun", "sun"); g.chain("bun:else", "bts", "sts"); g.chain("bts:else", "bim", "sic"); g.chain("bim:else", "bmmc", "smmc"); g.chain("bmmc:else", "bmsh", "smsh"); g.chain("bmsh:else", "btb", "ttb"); g.chain("btb:else", "sl"); g.chain("bo:else", "bmgp", "smg"); g.chain("bmgp:else", "bb", "sb"); g.chain("bb:else", "bps", "spg"); g.chain("bps:else", "bws", "ssg"); g.chain("bws:else", "blk", "slgp"); g.chain("blk:else", "bm", "scol", "svm", "rtm"); g.chain("bm:else", "hlc", "s", "rl", "rt", "rli")
     return fn("Select SubTab", [param("name", "name")], graph=g)
 
 
@@ -20838,17 +21350,19 @@ def f_item_has_own_color():
     return fn("Item Has Own Color", [param("name", "name")], [param("found", "bool")], graph=g)
 
 
-def f_pop_notice():
+def f_pop_notice(info=False):
     """The game's notice (TKA_GameState_Base.Pop Attention). The game adds its notice widget to the player screen, which lies under every
-    viewport widget, so AltUI's panel hid it (ui-test-89 #15/#16): it goes to the viewport above the panel (ZOrder 117) first."""
+    viewport widget, so AltUI's panel hid it (ui-test-89 #15/#16): it goes to the viewport above the panel (ZOrder 117) first.
+    Its type picks icon, tint and click sound (AttentionPanel: 0 = warning triangle, 1 = the game's "i" of its tips). info: "Pop Info
+    Notice" with type 1, for messages that report success (ui-test-232 2026-12-15: "Imported ..." showed the warning triangle)."""
     g = G(); g.get("gnn", "NoNotices"); g.branch("bnn", "@gnn.NoNotices")   # option "no notices": AltUI's are not raised at all
     g.call("gs", K_GS, "GetGameState"); g.cast("c", P_GS, "@gs.ReturnValue", pure=False, miss="ignore"); gs = "@c.AsTKA Game State Base"
     g.call("au", P_GS, "Get Attention UI", inp={"self": gs}); g.call("v", K_SYS, "IsValid", inp={"Object": "@au.AttentionUI"}); g.branch("bv", "@v.ReturnValue")
     g.call("rp", "/Script/UMG.Widget", "RemoveFromParent", inp={"self": "@au.AttentionUI"})
     g.call("av", "/Script/UMG.UserWidget", "AddToViewport", inp={"self": "@au.AttentionUI", "ZOrder": "117"})
-    g.call("pa", P_GS, "Pop Attention", inp={"self": gs, "content": "@entry.content", "type": "0"})
+    g.call("pa", P_GS, "Pop Attention", inp={"self": gs, "content": "@entry.content", "type": "1" if info else "0"})
     g.chain("entry", "bnn"); g.chain("bnn:else", "c", "au", "bv", "rp", "av", "pa"); g.chain("bv:else", "pa")
-    return fn("Pop Notice", [param("content", "text")], graph=g)
+    return fn("Pop Info Notice" if info else "Pop Notice", [param("content", "text")], graph=g)
 
 
 def f_notice_tick():
@@ -21301,8 +21815,8 @@ def f_apply_saved_colors():
     g = G()
     g.n("lss", "call_self", function="Load Save Slot Colors")   # AltUI's colours of exactly this save
     g.n("nwg", "call_self", function="Note Worn Game Colors")   # the loaded save's game colours are the reference, not a mirror change
-    g.n("aic", "call_self", function="Apply All Item Colors"); g.n("aec", "call_self", function="Apply Eye Colors"); g.n("amc", "call_self", function="Apply Makeup Colors")
-    g.chain("entry", "lss", "nwg", "aic", "aec", "amc")
+    g.n("aic", "call_self", function="Apply All Item Colors"); g.n("acsC", "call_self", function="Apply Chip Skin"); g.n("aec", "call_self", function="Apply Eye Colors"); g.n("amc", "call_self", function="Apply Makeup Colors")
+    g.chain("entry", "lss", "nwg", "aic", "acsC", "aec", "amc")
     return fn("Apply Saved Colors", graph=g)
 
 
@@ -22175,6 +22689,7 @@ def f_apply_face():
         prev = [p + "set", p + "b:else"]
     g.n("aec", "call_self", function="Apply Eyes Closed")   # the entries that are no morph (eyelids)
     for t in prev: g.chain(t, "aec")
+    g.n("afs", "call_self", function="Apply Face Shape"); g.chain("aec", "afs")   # the face shape sliders (own morphs of a converted chip)
     return fn("Apply Face", graph=g)
 
 
@@ -22202,6 +22717,182 @@ def f_apply_eyes_closed():
     return fn("Apply Eyes Closed", graph=g)
 
 
+# ---------------- Face shape: the chip's own morphs AUIFace_* and the lid bones (face_shape.py, Face_Morphs of bodypak) ----------------
+def f_load_face_morphs_rows():
+    """The rows of a chip's table /Game/Mod/<name>/Face_Morphs (row struct S_FaceMorph; row name = morph -> lid move of an eye
+    morph, row Default = the version): empty for None (the standard body) or a chip without the table. Touches no face shape state
+    of the manager (FaceLidRows / FaceShapeVersion / FaceShapeOk) - Load Face Morphs takes it for Jodi, Apply Look Face of a
+    follower for the chip of its look. Built in FsTmpRows (no local variables in BPGen)."""
+    g = G()
+    g.get("gtr", "FsTmpRows"); g.call("clr", K_MAP, "Map_Clear", inp={"TargetMap": "@gtr.FsTmpRows"})
+    g.call("isn", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.name", "B": "None"}); g.branch("bn", "@isn.ReturnValue")
+    g.call("n2s", K_STR, "Conv_NameToString", inp={"InName": "@entry.name"})
+    g.call("c1", K_STR, "Concat_StrStr", inp={"A": "/Game/Mod/", "B": "@n2s.ReturnValue"}); g.call("c2", K_STR, "Concat_StrStr", inp={"A": "@c1.ReturnValue", "B": "/%s.%s" % (fm.TABLE_NAME, fm.TABLE_NAME)})
+    g.call("sp", K_SYS, "MakeSoftObjectPath", inp={"PathString": "@c2.ReturnValue"}); g.call("sr", K_SYS, "Conv_SoftObjPathToSoftObjRef", inp={"SoftObjectPath": "@sp.ReturnValue"})
+    g.call("ld", K_SYS, "LoadAsset_Blocking", inp={"Asset": "@sr.ReturnValue"}); g.cast("ct", E_DATATABLE, "@ld.ReturnValue", pure=False, miss="ignore")
+    g.call("rn", K_DT, "GetDataTableRowNames", inp={"Table": "@ct.AsData Table"}); g.foreach("fe", "@rn.OutRowNames")
+    # the row through a typed variable: the get_row's wildcard row pin takes the struct from it, Map_Add then gets a typed value
+    g.n("row", "get_row", inp={"DataTable": "@ct.AsData Table", "RowName": "@fe.Array Element"}, miss="ignore"); g.set("srw", "FsRow", inp={"FsRow": "@row.OutRow"})
+    g.get("gtr2", "FsTmpRows"); g.get("grw", "FsRow"); g.call("add", K_MAP, "Map_Add", inp={"TargetMap": "@gtr2.FsTmpRows", "Key": "@fe.Array Element", "Value": "@grw.FsRow"})
+    g.get("gtr3", "FsTmpRows"); g.link("gtr3.FsTmpRows", "return.rows")
+    g.chain("entry", "clr", "bn", "return"); g.chain("bn:else", "ld", "ct", "rn", "fe"); g.chain("ct:CastFailed", "return")
+    g.chain("fe", "row", "srw", "add"); g.chain("fe:Completed", "return")
+    return fn("Load Face Morphs Rows", [param("name", "name")], [param("rows", "name", "map", value_type="struct:" + fm.STRUCT_PATH)], graph=g)
+
+
+def f_load_face_morphs():
+    """With the body (Apply Body, after Apply Body Scales): FaceLidRows = Load Face Morphs Rows(CurrentBody), FaceShapeVersion from
+    its row Default (0 for the standard body, a chip without the table or without that row). FaceShapeOk = the sliders work: our
+    ABP (ScaleActive) and a chip with face morphs at all (version >= face_shape.MIN_SINCE); which rows work is per slider
+    (Face Shape Supported(since), Apply Face Shape On)."""
+    g = G()
+    g.set("sv0", "FaceShapeVersion", inp={"FaceShapeVersion": "0"})
+    g.get("gcb", "CurrentBody"); g.n("lr", "call_self", function="Load Face Morphs Rows", inp={"name": "@gcb.CurrentBody"})
+    g.set("slr", "FaceLidRows", inp={"FaceLidRows": "@lr.rows"})
+    g.get("glr3", "FaceLidRows"); g.call("mf", K_MAP, "Map_Find", inp={"TargetMap": "@glr3.FaceLidRows", "Key": g.lit_name("kd", fm.ROW_DEFAULT)}); g.branch("bf", "@mf.ReturnValue")
+    g.brk("bd", fm.STRUCT_PATH, "@mf.Value"); g.set("sv1", "FaceShapeVersion", inp={"FaceShapeVersion": "@bd.Version"})
+    g.get("gsa", "ScaleActive"); g.get("gfv", "FaceShapeVersion"); g.call("ge", K_MATH, "GreaterEqual_IntInt", inp={"A": "@gfv.FaceShapeVersion", "B": str(fsh.MIN_SINCE)})
+    g.call("and", K_MATH, "BooleanAND", inp={"A": "@gsa.ScaleActive", "B": "@ge.ReturnValue"}); g.set("sok", "FaceShapeOk", inp={"FaceShapeOk": "@and.ReturnValue"})
+    g.chain("entry", "sv0", "lr", "slr", "bf", "sv1", "sok"); g.chain("bf:else", "sok")
+    return fn("Load Face Morphs", graph=g)
+
+
+def f_fol_apply_look_face():
+    """BP_AltUIFollower.Apply Look Face (its head is in gen_follower.py; the body comes here, the follower is generated before the
+    manager): after Apply Look set the look's morph values (LookMorphN / LookMorphV, the AUIFace morphs of a chip among them),
+    the lid bones follow them - the manager's Apply Face Shape On(self, LookMorphN/V as a map, Load Face Morphs Rows(chip of the
+    look's body)). Like Jodi (Apply Face Shape) only while the chip has face morphs (Face_Morphs row Default, version >= MIN_SINCE;
+    the newer sliders are gated per slider in Apply Face Shape On);
+    otherwise (standard body, chip without Face_Morphs or of an older version) with LookFaceValues cleared: every AUIFace morph
+    off the list, the lid variables at their defaults."""
+    g = G()
+    g.call("gm", K_GS, "GetActorOfClass", inp={"ActorClass": MGR + ".BP_AltUIManager_C"}); g.cast("cm", MGR, "@gm.ReturnValue", pure=False, miss="ignore"); mgr = "@cm.AsBP Alt UIManager"
+    g.get("glp", "LookParts"); g.call("ln", K_ARR, "Array_Length", inp={"TargetArray": "@glp.LookParts"}); g.call("has", K_MATH, "Greater_IntInt", inp={"A": "@ln.ReturnValue", "B": "0"}); g.branch("bhas", "@has.ReturnValue")
+    g.get("gfv0", "LookFaceValues"); g.call("clr", K_MAP, "Map_Clear", inp={"TargetMap": "@gfv0.LookFaceValues"})
+    g.get("gmn", "LookMorphN"); g.foreach("fmn", "@gmn.LookMorphN"); g.get("gmv", "LookMorphV"); g.call("mv", K_ARR, "Array_Get", inp={"TargetArray": "@gmv.LookMorphV", "Index": "@fmn.Array Index"})
+    g.get("gfv1", "LookFaceValues"); g.call("add", K_MAP, "Map_Add", inp={"TargetMap": "@gfv1.LookFaceValues", "Key": "@fmn.Array Element", "Value": "@mv.Item"})
+    g.get("glp0", "LookParts"); g.call("p0", K_ARR, "Array_Get", inp={"TargetArray": "@glp0.LookParts", "Index": "0"}); g.brk("b0", S_RAGPART, "@p0.Item")
+    g.call("bm", MGR, "Body Of Mesh Path", inp={"self": mgr, "path": "@b0.Mesh"})
+    g.call("lr", MGR, "Load Face Morphs Rows", inp={"self": mgr, "name": "@bm.body"})
+    g.call("mf", K_MAP, "Map_Find", inp={"TargetMap": "@lr.rows", "Key": g.lit_name("kd", fm.ROW_DEFAULT)}); g.brk("bd", fm.STRUCT_PATH, "@mf.Value")
+    g.call("ge", K_MATH, "GreaterEqual_IntInt", inp={"A": "@bd.Version", "B": str(fsh.MIN_SINCE)})
+    g.call("vok", K_MATH, "BooleanAND", inp={"A": "@mf.ReturnValue", "B": "@ge.ReturnValue"}); g.branch("bok", "@vok.ReturnValue")
+    g.get("gfv3", "LookFaceValues"); g.call("clr2", K_MAP, "Map_Clear", inp={"TargetMap": "@gfv3.LookFaceValues"})
+    g.self_("me"); g.get("gfv2", "LookFaceValues")
+    g.call("on", MGR, "Apply Face Shape On", inp={"self": mgr, "char": "@me.self", "values": "@gfv2.LookFaceValues", "rows": "@lr.rows"})
+    g.chain("entry", "gm", "cm", "bhas", "clr", "fmn"); g.chain("fmn", "add"); g.chain("fmn:Completed", "lr", "bok", "on"); g.chain("bok:else", "clr2", "on")
+    return fn("Apply Look Face", graph=g)
+
+
+def f_apply_face_shape_on():
+    """The face shape sliders on a figure: each AUIFace morph (face_shape.MORPHS) at its weight in `values` (absent = 0;
+    bRemoveZeroWeight: a 0 takes the morph off the override list), and per lid bone the sum over the eye morphs of
+    weight x the morph's row in `rows` (absent = nothing) into ABP_BodyScale: FaceLidMove = sum of LidMove (head space cm),
+    FaceLidGrow = 1 + sum of LidGrow on all axes, FaceLidRoll = Pitch (about head +Y) = sum of LidRoll, FaceLidClose = the turn
+    by the sum of LidClose (degrees, + closes) about the lid's closing axis rag_detail.LID_AXIS (face shape v2, Eyes_Shape). Sums
+    in FsMove*/FsGrow*/FsRoll*/FsClose*. A mesh without ABP_BodyScale: only the morphs (which it does not have either).
+    Per slider (face shape v2): a weight counts only while the chip's version (row Default of `rows`, absent = 0) is at least
+    the slider's since (face_shape.ENTRIES) - a v1 chip keeps its 30 sliders, a value of a newer one stays off. Every weight is
+    clamped to 0..face_shape.RANGE first: all sources (FaceValues, looks, saved faces, presets, share imports, followers) pass
+    through here, so an imported 1.4 acts as 1.25 and nothing beyond the rows' range reaches the mesh."""
+    g = G()
+    g.call("iv", K_SYS, "IsValid", inp={"Object": "@entry.char"}); g.branch("bv", "@iv.ReturnValue")
+    g.get("gmc", "Mesh", cls=E_CHARACTER); g.link("entry.char", "gmc.self")
+    g.call("vdf", K_MAP, "Map_Find", inp={"TargetMap": "@entry.rows", "Key": g.lit_name("vdk", fm.ROW_DEFAULT)}); g.brk("vdb", fm.STRUCT_PATH, "@vdf.Value")
+    g.call("vdv", K_MATH, "SelectInt", inp={"A": "@vdb.Version", "B": "0", "bPickA": "@vdf.ReturnValue"})
+    since_ok = {}
+    for k in fsh.SINCES:
+        g.call("vge%d" % k, K_MATH, "GreaterEqual_IntInt", inp={"A": "@vdv.ReturnValue", "B": str(k)}); since_ok[k] = "@vge%d.ReturnValue" % k
+    since_of = {m: e[6] for e in fsh.ENTRIES for m in (e[3], e[4])}
+    tail = ["bv"]
+    for i, m in enumerate(fsh.MORPHS):
+        p = "m%d" % i
+        g.call(p + "f", K_MAP, "Map_Find", inp={"TargetMap": "@entry.values", "Key": g.lit_name(p + "k", m)})
+        g.call(p + "ok", K_MATH, "BooleanAND", inp={"A": "@%sf.ReturnValue" % p, "B": since_ok[since_of[m]]})
+        g.call(p + "c", K_MATH, "FClamp", inp={"Value": "@%sf.Value" % p, "Min": "0.0", "Max": repr(fsh.RANGE)})
+        g.call(p + "v", K_MATH, "SelectFloat", inp={"A": "@%sc.ReturnValue" % p, "B": "0.0", "bPickA": "@%sok.ReturnValue" % p})
+        g.call(p + "s", E_SKELMESHCOMP, "SetMorphTarget", inp={"self": "@gmc.Mesh", "MorphTargetName": m, "Value": "@%sv.ReturnValue" % p, "bRemoveZeroWeight": "true"}); tail.append(p + "s")
+    VEC0 = "(X=0,Y=0,Z=0)"
+    for s in "LR":
+        g.set("z" + "Move" + s, "FsMove" + s, inp={"FsMove" + s: VEC0}); g.set("zGrow" + s, "FsGrow" + s, inp={"FsGrow" + s: "0.0"}); g.set("zRoll" + s, "FsRoll" + s, inp={"FsRoll" + s: "0.0"})
+        g.set("zClose" + s, "FsClose" + s, inp={"FsClose" + s: "0.0"})
+        tail += ["zMove" + s, "zGrow" + s, "zRoll" + s, "zClose" + s]
+    g.chain("entry", *tail)
+    prev = [tail[-1]]
+    for j, e in enumerate(fsh.LID_ENTRIES):
+        for d, m in (("p", e[3]), ("n", e[4])):
+            q = "l%d%s" % (j, d)
+            g.call(q + "r", K_MAP, "Map_Find", inp={"TargetMap": "@entry.rows", "Key": g.lit_name(q + "rk", m)}); g.branch(q + "b", "@%sr.ReturnValue" % q)
+            g.brk(q + "br", fm.STRUCT_PATH, "@%sr.Value" % q)
+            g.call(q + "wf", K_MAP, "Map_Find", inp={"TargetMap": "@entry.values", "Key": g.lit_name(q + "wk", m)})
+            g.call(q + "wo", K_MATH, "BooleanAND", inp={"A": "@%swf.ReturnValue" % q, "B": since_ok[e[6]]})
+            g.call(q + "wc", K_MATH, "FClamp", inp={"Value": "@%swf.Value" % q, "Min": "0.0", "Max": repr(fsh.RANGE)})
+            g.call(q + "w", K_MATH, "SelectFloat", inp={"A": "@%swc.ReturnValue" % q, "B": "0.0", "bPickA": "@%swo.ReturnValue" % q}); w = "@%sw.ReturnValue" % q
+            steps = []
+            for s in "LR":
+                v = "FsMove" + s; g.get(q + "g" + v, v)
+                g.call(q + "x" + v, K_MATH, "Multiply_VectorFloat", inp={"A": "@%sbr.LidMove%s" % (q, s), "B": w})
+                g.call(q + "a" + v, K_MATH, "Add_VectorVector", inp={"A": "@%sg%s.%s" % (q, v, v), "B": "@%sx%s.ReturnValue" % (q, v)})
+                g.set(q + "s" + v, v, inp={v: "@%sa%s.ReturnValue" % (q, v)}); steps.append(q + "s" + v)
+                for k in ("Grow", "Roll", "Close"):
+                    v = "Fs%s%s" % (k, s); g.get(q + "g" + v, v)
+                    g.call(q + "x" + v, K_MATH, "Multiply_FloatFloat", inp={"A": "@%sbr.Lid%s%s" % (q, k, s), "B": w})
+                    g.call(q + "a" + v, K_MATH, "Add_FloatFloat", inp={"A": "@%sg%s.%s" % (q, v, v), "B": "@%sx%s.ReturnValue" % (q, v)})
+                    g.set(q + "s" + v, v, inp={v: "@%sa%s.ReturnValue" % (q, v)}); steps.append(q + "s" + v)
+            for t in prev: g.chain(t, q + "b")
+            g.chain(q + "b", *steps); prev = [steps[-1], q + "b:else"]
+    # onto the lid bones (ABP_BodyScale of a converted body)
+    g.get("gmc2", "Mesh", cls=E_CHARACTER); g.link("entry.char", "gmc2.self"); g.call("ppi", E_SKELMESHCOMP, "GetPostProcessInstance", inp={"self": "@gmc2.Mesh"})
+    g.cast("ck", P_ABP, "@ppi.ReturnValue", pure=False, miss="ignore")
+    for t in prev: g.chain(t, "ck")
+    out = ["ck"]
+    for s in "LR":
+        g.get("oMove" + s, "FsMove" + s); g.set("aMove" + s, "FaceLidMove" + s, cls=P_ABP, inp={"self": "@ck.AsABP Body Scale", "FaceLidMove" + s: "@oMove%s.FsMove%s" % (s, s)})
+        g.get("oGrow" + s, "FsGrow" + s); g.call("pGrow" + s, K_MATH, "Add_FloatFloat", inp={"A": "1.0", "B": "@oGrow%s.FsGrow%s" % (s, s)}); one = "@pGrow%s.ReturnValue" % s
+        g.call("vGrow" + s, K_MATH, "MakeVector", inp={"X": one, "Y": one, "Z": one})
+        g.set("aGrow" + s, "FaceLidGrow" + s, cls=P_ABP, inp={"self": "@ck.AsABP Body Scale", "FaceLidGrow" + s: "@vGrow%s.ReturnValue" % s})
+        g.get("oRoll" + s, "FsRoll" + s); g.call("rRoll" + s, K_MATH, "MakeRotator", inp={"Roll": "0.0", "Pitch": "@oRoll%s.FsRoll%s" % (s, s), "Yaw": "0.0"})   # about head +Y; sign to check in game
+        g.set("aRoll" + s, "FaceLidRoll" + s, cls=P_ABP, inp={"self": "@ck.AsABP Body Scale", "FaceLidRoll" + s: "@rRoll%s.ReturnValue" % s})
+        # the close turn about the blink's own axis (in the lid's parent space, as Female_EyeClosed and the ragdoll's Lid Rot)
+        g.get("oClose" + s, "FsClose" + s)
+        g.call("rClose" + s, K_MATH, "RotatorFromAxisAndAngle", inp={"Axis": rd_vec_lit(fsh.LID_AXIS["Eye_" + s]), "Angle": "@oClose%s.FsClose%s" % (s, s)})
+        g.set("aClose" + s, "FaceLidClose" + s, cls=P_ABP, inp={"self": "@ck.AsABP Body Scale", "FaceLidClose" + s: "@rClose%s.ReturnValue" % s})
+        out += ["aMove" + s, "aGrow" + s, "aRoll" + s, "aClose" + s]
+    g.chain(*out)
+    return fn("Apply Face Shape On", [param("char", "object:" + E_CHARACTER), param("values", "name", "map", value_type="float"),
+                                      param("rows", "name", "map", value_type="struct:" + fm.STRUCT_PATH)], graph=g)
+
+
+def f_apply_face_shape():
+    """Jodi's face shape (end of Apply Face): Apply Face Shape On(Wearer, FaceValues, FaceLidRows) while FaceShapeOk; otherwise
+    with the empty maps FsNoValues / FsNoRows - every AUIFace morph off the list, the lid variables at their defaults."""
+    g = G()
+    g.get("gw", "Wearer"); g.call("iv", K_SYS, "IsValid", inp={"Object": "@gw.Wearer"}); g.branch("bv", "@iv.ReturnValue")
+    g.get("gsa", "ScaleActive"); g.get("gfv0", "FaceShapeVersion"); g.call("ge", K_MATH, "GreaterEqual_IntInt", inp={"A": "@gfv0.FaceShapeVersion", "B": str(fsh.MIN_SINCE)})
+    g.call("and", K_MATH, "BooleanAND", inp={"A": "@gsa.ScaleActive", "B": "@ge.ReturnValue"}); g.set("sok", "FaceShapeOk", inp={"FaceShapeOk": "@and.ReturnValue"})
+    g.branch("bok", "@and.ReturnValue")
+    g.get("gw1", "Wearer"); g.get("gfv", "FaceValues"); g.get("glr", "FaceLidRows")
+    g.n("on1", "call_self", function="Apply Face Shape On", inp={"char": "@gw1.Wearer", "values": "@gfv.FaceValues", "rows": "@glr.FaceLidRows"})
+    g.get("gw0", "Wearer"); g.get("gnv", "FsNoValues"); g.get("gnr", "FsNoRows")
+    g.n("on0", "call_self", function="Apply Face Shape On", inp={"char": "@gw0.Wearer", "values": "@gnv.FsNoValues", "rows": "@gnr.FsNoRows"})
+    g.chain("entry", "bv", "sok", "bok", "on1"); g.chain("bok:else", "on0")
+    return fn("Apply Face Shape", graph=g)
+
+
+def f_face_shape_supported():
+    """Face tab, face shape block (greys a slider row): ok = ScaleActive and FaceShapeVersion >= since (the row's constant from
+    face_shape.ENTRIES: a v1 chip keeps its 30 sliders, the newer ones are grey); tip = why not - a converted body whose chip
+    has no face morphs of that version yet (ScaleActive) wants a reconversion, the standard body cannot have them."""
+    g = G()
+    g.get("gsa0", "ScaleActive"); g.get("gfv", "FaceShapeVersion")
+    g.call("ge", K_MATH, "GreaterEqual_IntInt", inp={"A": "@gfv.FaceShapeVersion", "B": "@entry.since"})
+    g.call("ok", K_MATH, "BooleanAND", inp={"A": "@gsa0.ScaleActive", "B": "@ge.ReturnValue"}); g.link("ok.ReturnValue", "return.ok")
+    g.get("gsa", "ScaleActive")
+    g.call("sel", K_MATH, "SelectString", inp={"A": ts(g, "tre", "Tip_FaceReconvert"), "B": ts(g, "tco", "Tip_ConvertedOnly"), "bPickA": "@gsa.ScaleActive"})
+    g.call("tx", K_TXT, "Conv_StringToText", inp={"InString": "@sel.ReturnValue"}); g.link("tx.ReturnValue", "return.tip")
+    return fn("Face Shape Supported", [param("since", "int")], [param("ok", "bool"), param("tip", "text")], graph=g, pure=True)
+
+
 def f_face_row_changed():
     """A row of the face tab changed (W_FaceRow): fixed -> the entry's morph(s) into FaceValues (gaze: the side of the
     value gets |value|, the other side 0), not fixed -> out of FaceValues. Apply at once; saved when the panel closes.
@@ -22213,6 +22904,25 @@ def f_face_row_changed():
     g.call("koil", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.key", "B": OIL_KEY}); g.branch("boil", "@koil.ReturnValue")   # the oiled-skin row shares the widget too
     g.n("orc", "call_self", function="Skin Oil Row Changed", inp={"key": "@entry.key", "fixed": "@entry.fixed", "value": "@entry.value"})
     g.chain("entry", "boil", "orc"); g.chain("boil:else", "bmu", "mrc")
+    # face shape rows (face_shape.ENTRIES, keys "FS_..."): not fixed (0) -> both morph keys out; else _Pos = max(v,0), _Neg = max(-v,0)
+    g.call("kfs", K_STR, "StartsWith", inp={"SourceString": "@ks.ReturnValue", "InPrefix": fsh.GROUP_PREFIX, "SearchCase": "IgnoreCase"}); g.branch("bfs", "@kfs.ReturnValue")
+    g.chain(prev, "bfs"); prev = "bfs:else"; fprev = "bfs"
+    g.call("fneg", K_MATH, "Multiply_FloatFloat", inp={"A": "@entry.value", "B": "-1.0"})
+    g.call("fvp", K_MATH, "FMax", inp={"A": "@entry.value", "B": "0.0"}); g.call("fvn", K_MATH, "FMax", inp={"A": "@fneg.ReturnValue", "B": "0.0"})
+    for i, e in enumerate(fsh.ENTRIES):
+        key, pos, neg = e[0], e[3], e[4]; p = "s%d" % i
+        g.call(p + "eq", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.key", "B": key}); g.branch(p + "b", "@%seq.ReturnValue" % p)
+        g.chain(fprev, p + "b"); fprev = p + "b:else"
+        g.get(p + "gw", "FaceValues"); g.call(p + "wp", K_MAP, "Map_Contains", inp={"TargetMap": "@%sgw.FaceValues" % p, "Key": g.lit_name(p + "kwp", pos)})
+        g.get(p + "gw2", "FaceValues"); g.call(p + "wn", K_MAP, "Map_Contains", inp={"TargetMap": "@%sgw2.FaceValues" % p, "Key": g.lit_name(p + "kwn", neg)})
+        g.call(p + "was", K_MATH, "BooleanOR", inp={"A": "@%swp.ReturnValue" % p, "B": "@%swn.ReturnValue" % p})
+        g.call(p + "flip", K_MATH, "NotEqual_BoolBool", inp={"A": "@%swas.ReturnValue" % p, "B": "@entry.fixed"}); g.set(p + "sf", "TmpBool", inp={"TmpBool": "@%sflip.ReturnValue" % p})
+        g.branch(p + "bf", "@entry.fixed"); on, off = [], []
+        for j, (m, v) in enumerate(((pos, "@fvp.ReturnValue"), (neg, "@fvn.ReturnValue"))):
+            g.get(p + "ga%d" % j, "FaceValues"); g.call(p + "add%d" % j, K_MAP, "Map_Add", inp={"TargetMap": "@%sga%d.FaceValues" % (p, j), "Key": g.lit_name(p + "ka%d" % j, m), "Value": v}); on.append(p + "add%d" % j)
+            g.get(p + "gr%d" % j, "FaceValues"); g.call(p + "rem%d" % j, K_MAP, "Map_Remove", inp={"TargetMap": "@%sgr%d.FaceValues" % (p, j), "Key": g.lit_name(p + "kr%d" % j, m)}); off.append(p + "rem%d" % j)
+        g.chain(p + "b", p + "sf", p + "bf", *on, "afs"); g.chain(p + "bf:else", *off, "afs")
+    g.n("afs", "call_self", function="Apply Face Shape"); g.chain("afs", "sd")   # only the face shape: the expressions stay as they are
     for i, e in enumerate(fc.ENTRIES):
         key, _, neg, pos = e; p = "e%d" % i
         g.call(p + "eq", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.key", "B": key}); g.branch(p + "b", "@%seq.ReturnValue" % p)
@@ -22262,11 +22972,33 @@ def f_toggle_face_add():
 
 
 def f_face_all_game():
-    """'All to the game': FaceValues empty - the game's own face."""
-    g = G(); g.get("gf", "FaceValues"); g.call("clr", K_MAP, "Map_Clear", inp={"TargetMap": "@gf.FaceValues"})
+    """'All to the game': every expression / gaze / mouth key (face.KEYS) out of FaceValues - the game's own face. The face shape
+    (face_shape.MORPHS) stays: it has its own reset links."""
+    g = G(); tail = ["entry"]
+    for i, m in enumerate(fc.KEYS):
+        g.get("gf%d" % i, "FaceValues"); g.call("rm%d" % i, K_MAP, "Map_Remove", inp={"TargetMap": "@gf%d.FaceValues" % i, "Key": g.lit_name("kr%d" % i, m)}); tail.append("rm%d" % i)
     g.n("af", "call_self", function="Apply Face"); g.n("sv", "call_self", function="Save Settings"); g.n("rp", "call_self", function="Rebuild Face Page")
-    g.chain("entry", "clr", "af", "sv", "rp")
+    g.chain(*tail, "af", "sv", "rp")
     return fn("Face All Game", graph=g)
+
+
+def f_face_shape_reset():
+    """Face shape links: "Reset this area" (area = the chosen group's area) / "Reset face shape" (area None): the AUIFace keys of that area
+    (or all, face_shape.MORPHS) out of FaceValues, then Apply Face Shape, save, redraw."""
+    g = G(); g.call("isn", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.area", "B": "None"}); prev = ["entry"]
+    for i, area in enumerate(fsh.AREAS):
+        p = "a%d" % i
+        g.call(p + "eq", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.area", "B": area}); g.call(p + "or", K_MATH, "BooleanOR", inp={"A": "@isn.ReturnValue", "B": "@%seq.ReturnValue" % p})
+        g.branch(p + "b", "@%sor.ReturnValue" % p)
+        for t in prev: g.chain(t, p + "b")
+        rm = []
+        for j, m in enumerate(x for e in fsh.ENTRIES if e[1] == area for x in (e[3], e[4])):
+            q = "%sm%d" % (p, j); g.get(q + "g", "FaceValues"); g.call(q, K_MAP, "Map_Remove", inp={"TargetMap": "@%sg.FaceValues" % q, "Key": g.lit_name(q + "k", m)}); rm.append(q)
+        g.chain(p + "b", *rm); prev = [rm[-1], p + "b:else"]
+    g.n("afs", "call_self", function="Apply Face Shape"); g.n("sv", "call_self", function="Save Settings"); g.n("rp", "call_self", function="Rebuild Face Page")
+    for t in prev: g.chain(t, "afs")
+    g.chain("afs", "sv", "rp")
+    return fn("Face Shape Reset", [param("area", "name")], graph=g)
 
 
 def faces_array(g, id):
@@ -22314,7 +23046,33 @@ def f_rebuild_face_groups():
                                              "selected": "@%ssel.ReturnValue" % p, "has items": "true", "filtered": "-1", "indent": "false"})
         g.get(p + "gp", "Panel"); g.call(p + "ad", W_PANEL, "Add Face Group", inp={"self": "@%sgp.Panel" % p, "widget": tw})
         g.chain(prev, p + "w_cr", p + "sm", p + "ti", p + "ad"); prev = p + "ad"
+        if grp == fc.GROUPS[-1]: prev = face_shape_groups(g, prev)
     return fn("Rebuild Face Groups", graph=g)
+
+
+def face_shape_groups(g, prev):
+    """Left column of the face page after the expression groups: the heading "Face shape" (W_GroupHeader, not clickable, like the
+    Objects / Manage headings), then one indented group FS_<area> per area with the number of its sliders that are not 0."""
+    hw = create_widget(g, "fsh", W_HEAD); set_manager(g, "fshm", W_HEAD, hw)
+    g.call("fshi", W_HEAD, "Init", inp={"self": hw, "caption": tt(g, "fsht", "Lbl_FaceShapeHead")})
+    g.get("fshp", "Panel"); g.call("fsha", W_PANEL, "Add Face Group", inp={"self": "@fshp.Panel", "widget": hw})
+    g.chain(prev, "fsh_cr", "fshm", "fshi", "fsha"); prev = "fsha"
+    for i, area in enumerate(fsh.AREAS):
+        p = "fs%d" % i; grp = fsh.group(area); cnt = "0"
+        for j, e in enumerate(x for x in fsh.ENTRIES if x[1] == area):
+            q = "%se%d" % (p, j)
+            g.get(q + "gv", "FaceValues"); g.call(q + "cp", K_MAP, "Map_Contains", inp={"TargetMap": "@%sgv.FaceValues" % q, "Key": g.lit_name(q + "kp", e[3])})
+            g.get(q + "gv2", "FaceValues"); g.call(q + "cn", K_MAP, "Map_Contains", inp={"TargetMap": "@%sgv2.FaceValues" % q, "Key": g.lit_name(q + "kn", e[4])})
+            g.call(q + "c", K_MATH, "BooleanOR", inp={"A": "@%scp.ReturnValue" % q, "B": "@%scn.ReturnValue" % q})
+            g.call(q + "i", K_MATH, "SelectInt", inp={"A": "1", "B": "0", "bPickA": "@%sc.ReturnValue" % q})
+            g.call(q + "s", K_MATH, "Add_IntInt", inp={"A": cnt, "B": "@%si.ReturnValue" % q}); cnt = "@%ss.ReturnValue" % q
+        tw = create_widget(g, p + "w", W_TAB); set_manager(g, p + "sm", W_TAB, tw)
+        g.get(p + "gg", "FaceGroup"); g.call(p + "sel", K_MATH, "EqualEqual_NameName", inp={"A": "@%sgg.FaceGroup" % p, "B": grp})
+        g.call(p + "ti", W_TAB, "Init", inp={"self": tw, "slot": grp, "caption": tt(g, p + "t", "Cat_" + grp), "count": cnt, "worn icon": "None",
+                                             "selected": "@%ssel.ReturnValue" % p, "has items": "true", "filtered": "-1", "indent": "true"})
+        g.get(p + "gp", "Panel"); g.call(p + "ad", W_PANEL, "Add Face Group", inp={"self": "@%sgp.Panel" % p, "widget": tw})
+        g.chain(prev, p + "w_cr", p + "sm", p + "ti", p + "ad"); prev = p + "ad"
+    return prev
 
 
 def face_link(g, id, action, key):
@@ -22327,7 +23085,9 @@ def face_link(g, id, action, key):
 
 def f_rebuild_face_right():
     """Right side of the face page: the saved faces (tiles), or for a slider group the links (fix all / all to the game), the note
-    (what a tick means - or that the current body has no face morphs) and one W_FaceRow per entry with its state from FaceValues."""
+    (what a tick means - or that the current body has no face morphs) and one W_FaceRow per entry with its state from FaceValues.
+    A face shape group (FS_<area>): its own links (reset this area / the whole face shape), its note, bipolar rows without a box,
+    greyed out with Face Shape Supported's tip while the body's chip has no face morphs of the row's version (since)."""
     g = G()
     g.get("gp", "Panel"); g.call("clk", W_PANEL, "Clear Face Links", inp={"self": "@gp.Panel"})
     g.get("gp1", "Panel"); g.call("clr", W_PANEL, "Clear Face Rows", inp={"self": "@gp1.Panel"})
@@ -22351,7 +23111,12 @@ def f_rebuild_face_right():
     g.call("has", K_ARR, "Array_Contains", inp={"TargetArray": "@mn.ReturnValue", "ItemToFind": g.lit_str("hsl", "Face_Smile")}); g.branch("bh", "@has.ReturnValue")
     g.get("gp4", "Panel"); g.call("h1", W_PANEL, "Set Face Hint", inp={"self": "@gp4.Panel", "text": tt(g, "th1", "Lbl_FaceHint")})
     g.get("gp5", "Panel"); g.call("h2", W_PANEL, "Set Face Hint", inp={"self": "@gp5.Panel", "text": tt(g, "th2", "Lbl_FaceNoMorphs")})
-    g.chain("entry", "clk", "clr", "clt", "cfr", "bs", "h0", "rf"); g.chain("bs:else", *links, "bh", "h1", "r0"); g.chain("bh:else", "h2", "r0")
+    # a face shape group: its links and note instead of the ones above
+    g.get("gg3", "FaceGroup"); g.call("fgs", K_STR, "Conv_NameToString", inp={"InName": "@gg3.FaceGroup"})
+    g.call("fgp", K_STR, "StartsWith", inp={"SourceString": "@fgs.ReturnValue", "InPrefix": fsh.GROUP_PREFIX, "SearchCase": "IgnoreCase"}); g.branch("bfs", "@fgp.ReturnValue")
+    fs_links = face_link(g, "l4", "FaceShapeResetArea", "Btn_FaceShapeResetArea") + face_link(g, "l5", "FaceShapeResetAll", "Btn_FaceShapeResetAll")
+    g.get("gp6", "Panel"); g.call("h3", W_PANEL, "Set Face Hint", inp={"self": "@gp6.Panel", "text": tt(g, "th3", "Lbl_FaceShapeHint")})
+    g.chain("entry", "clk", "clr", "clt", "cfr", "bs", "h0", "rf"); g.chain("bs:else", "bfs", *fs_links, "h3", "r0"); g.chain("bfs:else", *links, "bh", "h1", "r0"); g.chain("bh:else", "h2", "r0")
     # rows of the chosen group
     prev = "r0"
     for i, grp in enumerate(fc.GROUPS):
@@ -22376,6 +23141,33 @@ def f_rebuild_face_right():
             if pos in fc.ANIM_KEYS:   # the eye lids: ABP_BodyScale, converted bodies only
                 g.call(q + "mc", W_FACEROW, "Mark Converted Only", inp={"self": rw}); g.get(q + "gsa", "ScaleActive")
                 g.call(q + "su", W_FACEROW, "Set Supported", inp={"self": rw, "enabled": "@%sgsa.ScaleActive" % q}); tail += [q + "mc", q + "su"]
+        g.chain(*tail)
+    # face shape groups: one bipolar row per slider of the area, no box, value = _Pos - _Neg, greyed out unless the chip has the
+    # slider's version (one Face Shape Supported per since of face_shape.ENTRIES)
+    for k in fsh.SINCES:
+        g.n("fss%d" % k, "call_self", function="Face Shape Supported", inp={"since": str(k)})   # pure: ok + tip
+    for i, area in enumerate(fsh.AREAS):
+        k = len(fc.GROUPS) + i; grp = fsh.group(area)
+        g.get("rg%d" % k, "FaceGroup"); g.call("req%d" % k, K_MATH, "EqualEqual_NameName", inp={"A": "@rg%d.FaceGroup" % k, "B": grp}); g.branch("r%d" % k, "@req%d.ReturnValue" % k)
+        g.chain(prev, "r%d" % k); prev = "r%d:else" % k; tail = ["r%d" % k]
+        for j, e in enumerate(x for x in fsh.ENTRIES if x[1] == area):
+            key, pos, neg = e[0], e[3], e[4]; q = "f%de%d" % (i, j); fss = "fss%d" % e[6]
+            rw = create_widget(g, q + "w", W_FACEROW); set_manager(g, q + "sm", W_FACEROW, rw)
+            g.call(q + "in", W_FACEROW, "Init", inp={"self": rw, "key": key, "caption": tt(g, q + "t", "Face_" + key), "bipolar": "true"})
+            g.call(q + "ms", W_FACEROW, "Mark Shape", inp={"self": rw, "since": str(e[6])})
+            g.n(q + "rg", "set", var="Range", cls=W_FACEROW, inp={"self": rw, "Range": repr(fsh.RANGE)})   # -1.25..+1.25 (face shape v2), before Set State
+            g.get(q + "gv", "FaceValues"); g.call(q + "fp", K_MAP, "Map_Find", inp={"TargetMap": "@%sgv.FaceValues" % q, "Key": g.lit_name(q + "kp", pos)})
+            g.get(q + "gv2", "FaceValues"); g.call(q + "fn", K_MAP, "Map_Find", inp={"TargetMap": "@%sgv2.FaceValues" % q, "Key": g.lit_name(q + "kn", neg)})
+            g.call(q + "fx", K_MATH, "BooleanOR", inp={"A": "@%sfp.ReturnValue" % q, "B": "@%sfn.ReturnValue" % q})
+            g.call(q + "vl", K_MATH, "Subtract_FloatFloat", inp={"A": "@%sfp.Value" % q, "B": "@%sfn.Value" % q})
+            g.call(q + "vc", K_MATH, "FClamp", inp={"Value": "@%svl.ReturnValue" % q, "Min": repr(-fsh.RANGE), "Max": repr(fsh.RANGE)})   # an imported 1.4 shows as 1.25
+            g.call(q + "ss", W_FACEROW, "Set State", inp={"self": rw, "fixed": "@%sfx.ReturnValue" % q, "value": "@%svc.ReturnValue" % q})
+            g.get(q + "gp", "Panel"); g.call(q + "ad", W_PANEL, "Add Face Row", inp={"self": "@%sgp.Panel" % q, "widget": rw})
+            g.get(q + "ga", "FaceRows"); g.call(q + "aa", K_ARR, "Array_Add", inp={"TargetArray": "@%sga.FaceRows" % q, "NewItem": rw})
+            g.call(q + "mc", W_FACEROW, "Mark Converted Only", inp={"self": rw})
+            g.call(q + "st", W_FACEROW, "Set Support Tip", inp={"self": rw, "tip": "@%s.tip" % fss})   # before Set Supported: it builds the tooltip
+            g.call(q + "su", W_FACEROW, "Set Supported", inp={"self": rw, "enabled": "@%s.ok" % fss})
+            tail += [q + "w_cr", q + "sm", q + "in", q + "ms", q + "rg", q + "ss", q + "ad", q + "aa", q + "mc", q + "st", q + "su"]
         g.chain(*tail)
     return fn("Rebuild Face Right", graph=g)
 
@@ -22803,11 +23595,13 @@ def light_spot(g, p):
 
 def f_light_step():
     """Per frame, also paused (photo mode): the light shines where the game camera looks while it is on and the Jodi view is up
-    (panel open, free cam, photo mode, ragdolls mode); otherwise it is hidden. A level change takes the actor along - spawned anew."""
+    (panel open, free cam, photo mode, ragdolls mode) or LightKeep is set (the check in the light menu: also while playing with the
+    panel closed - the same light, unchanged, 2026-12-10); otherwise it is hidden. A level change takes the actor along - spawned anew."""
     g = G()
     g.get("gon", "LightOn"); g.get("gpo", "PanelOpen"); g.get("gcm", "CamMode")
     g.call("cm0", K_MATH, "NotEqual_IntInt", inp={"A": "@gcm.CamMode", "B": "0"}); g.call("view", K_MATH, "BooleanOR", inp={"A": "@gpo.PanelOpen", "B": "@cm0.ReturnValue"})
-    g.call("want", K_MATH, "BooleanAND", inp={"A": "@gon.LightOn", "B": "@view.ReturnValue"}); g.branch("bw", "@want.ReturnValue")
+    g.get("gkp", "LightKeep"); g.call("vk", K_MATH, "BooleanOR", inp={"A": "@view.ReturnValue", "B": "@gkp.LightKeep"})
+    g.call("want", K_MATH, "BooleanAND", inp={"A": "@gon.LightOn", "B": "@vk.ReturnValue"}); g.branch("bw", "@want.ReturnValue")
     g.get("ga", "LightActor"); g.call("iv", K_SYS, "IsValid", inp={"Object": "@ga.LightActor"}); g.branch("bv", "@iv.ReturnValue")
     g.call("tf0", K_MATH, "MakeTransform", inp={"Location": "(X=0,Y=0,Z=0)", "Rotation": "(Pitch=0,Yaw=0,Roll=0)", "Scale": "(X=1,Y=1,Z=1)"})
     g.n("sp", "spawn", cls=CAMLIGHT, inp={"SpawnTransform": "@tf0.ReturnValue"}); g.set("sa", "LightActor", inp={"LightActor": "@sp.ReturnValue"})
@@ -22840,8 +23634,8 @@ def f_light_apply():
 def f_refresh_light_menu():
     """The panel's light button, submenu and slider show the manager's light state."""
     g = G(); g.get("gp", "Panel"); g.call("iv", K_SYS, "IsValid", inp={"Object": "@gp.Panel"}); g.branch("bv", "@iv.ReturnValue")
-    g.get("gp2", "Panel"); g.get("gon", "LightOn"); g.get("gc", "LightColor"); g.get("gpw", "LightPower"); g.get("gmo", "LightMenuOpen")
-    g.call("u", W_PANEL, "Update Light Menu", inp={"self": "@gp2.Panel", "on": "@gon.LightOn", "color": "@gc.LightColor", "power": "@gpw.LightPower", "open": "@gmo.LightMenuOpen"})
+    g.get("gp2", "Panel"); g.get("gon", "LightOn"); g.get("gc", "LightColor"); g.get("gpw", "LightPower"); g.get("gmo", "LightMenuOpen"); g.get("gk", "LightKeep")
+    g.call("u", W_PANEL, "Update Light Menu", inp={"self": "@gp2.Panel", "on": "@gon.LightOn", "color": "@gc.LightColor", "power": "@gpw.LightPower", "open": "@gmo.LightMenuOpen", "keep": "@gk.LightKeep"})
     g.chain("entry", "bv", "u"); return fn("Refresh Light Menu", graph=g)
 
 
@@ -22849,6 +23643,13 @@ def f_toggle_light():
     g = G(); g.get("gon", "LightOn"); g.call("nt", K_MATH, "Not_PreBool", inp={"A": "@gon.LightOn"}); g.set("s", "LightOn", inp={"LightOn": "@nt.ReturnValue"})
     g.n("sv", "call_self", function="Save Settings"); g.n("rf", "call_self", function="Refresh Light Menu")
     g.chain("entry", "s", "sv", "rf"); return fn("Toggle Light", graph=g)
+
+
+def f_toggle_light_keep():
+    """BtnLightKeep (light menu, 2026-12-10): the light stays on with the panel closed (Light Step) - saved, the button lit + ticked."""
+    g = G(); g.get("gk", "LightKeep"); g.call("nt", K_MATH, "Not_PreBool", inp={"A": "@gk.LightKeep"}); g.set("s", "LightKeep", inp={"LightKeep": "@nt.ReturnValue"})
+    g.n("sv", "call_self", function="Save Settings"); g.n("rf", "call_self", function="Refresh Light Menu")
+    g.chain("entry", "s", "sv", "rf"); return fn("Toggle Light Keep", graph=g)
 
 
 def f_toggle_light_menu():
@@ -22880,7 +23681,7 @@ def f_poll_light():
 
 
 def light_functions():
-    return [f_light_step(), f_light_apply(), f_refresh_light_menu(), f_toggle_light(), f_toggle_light_menu(), f_close_light_menu(), f_open_light_color(), f_poll_light()]
+    return [f_light_step(), f_light_apply(), f_refresh_light_menu(), f_toggle_light(), f_toggle_light_keep(), f_toggle_light_menu(), f_close_light_menu(), f_open_light_color(), f_poll_light()]
 
 
 def f_apply_preview():
@@ -23057,7 +23858,7 @@ def f_update_look():
 SNAP_FIELDS = ["Worn", "Makeup", "Skin", "Hair", "Colors", "HairColor", "Boobs", "Waist", "Hip", "Body", "Scales", "SlotColors", "EyeColors", "MakeupColors", "Face", "FaceAdd", "Mutation", "OilOn", "Oil", "SlotMats", "Damage", "SlotSheer"]
 LOOK_CLEAN_VARS = [var("KeptDamageReady", "bool"), var("DmgChanged", "bool"), var("SnapDamageWorn", "bool"), var("SnapDamageKeys", "name", "array"), var("TmpDamage", "name", "map", value_type="float"), var("LcMats", "name", "map", value_type="string"), var("CsMats", "name", "map", value_type="string"), var("ShLkMats", "name", "map", value_type="string"), var("LcSlot", "name", "map", value_type=S_LINCOLOR), var("LcMk", "name", "map", value_type=S_LINCOLOR), var("LcRows", "name", "array"), var("SnapMerge", "bool"), var("PendingMerge", "bool"), var("NextMerge", "bool"), var("CsWorn", "name", "array"), var("CsGone", "name", "array"), var("CsColors", "name", "map", value_type=S_LINCOLOR), var("CsSlot", "name", "map", value_type=S_LINCOLOR),
                    var("CsMakeup", "name", "map", value_type="struct:" + P_MDATA_S), var("CsList", "name", "array"), var("CsN", "int"), var("CsSnap", "struct:" + S_SNAP),
-                   var("CsRT", "object:/Script/Engine.TextureRenderTarget2D"), var("CsHas", "bool"), var("FolLookIdx", "int", default="-1"), var("ScanTitle", "string"), var("LoopRow", "name"), var("LoopKeep", "name"), var("TopFitW", "float"), var("TopFitDirty", "bool"), var("ImgTmp", "object:" + E_TEX2D), var("ImgCache", "string", "map", value_type="object:" + E_TEX2D), var("ThumbCache", "string", "map", value_type="object:/Script/Engine.Texture"), var("ThumbTmp", "object:/Script/Engine.Texture"), var("ThumbRTs", "object:/Script/Engine.TextureRenderTarget2D", "array"), var("ImgFilesBg", "string", "array"), var("ImgFilesBtn", "string", "array"), var("ButtonMID", "object:/Script/Engine.MaterialInstanceDynamic"), var("BgMID", "object:/Script/Engine.MaterialInstanceDynamic"), var("RagRelTmp", "struct:/Script/CoreUObject.Transform")]
+                   var("ThumbBad", "string", "array"), var("CsRT", "object:/Script/Engine.TextureRenderTarget2D"), var("CsHas", "bool"), var("FolLookIdx", "int", default="-1"), var("ScanTitle", "string"), var("LoopRow", "name"), var("LoopKeep", "name"), var("TopFitW", "float"), var("TopFitDirty", "bool"), var("ImgTmp", "object:" + E_TEX2D), var("ImgCache", "string", "map", value_type="object:" + E_TEX2D), var("ThumbCache", "string", "map", value_type="object:/Script/Engine.Texture"), var("ThumbTmp", "object:/Script/Engine.Texture"), var("ThumbRTs", "object:/Script/Engine.TextureRenderTarget2D", "array"), var("ImgFilesBg", "string", "array"), var("ImgFilesBtn", "string", "array"), var("ButtonMID", "object:/Script/Engine.MaterialInstanceDynamic"), var("BgMID", "object:/Script/Engine.MaterialInstanceDynamic"), var("RagRelTmp", "struct:/Script/CoreUObject.Transform")]
 
 
 def snap_with(g, p, bs, **over):
@@ -23933,6 +24734,7 @@ PANEL_STRINGS += [("playwheelzoom", "Lbl_PlayWheelZoom"), ("tiltpaneloff", "Lbl_
 PANEL_STRINGS += [("handon", "Lbl_HandOn"), ("handnohand", "Lbl_HandNoHand"), ("handrange", "Lbl_HandRange"), ("handbatch", "Lbl_HandBatch")]   # 2026-10-25 invisible hand
 PANEL_STRINGS += [("mapenablehint", "Hint_MapEnable")]   # 2026-12-02 the map off by default (navmap.py Map Enable)
 PANEL_STRINGS += [("mapon", "Lbl_MapOn"), ("maponhint", "Hint_MapOn"), ("maplegend", "Lbl_MapLegend"), ("maponestyle", "Lbl_MapOneStyle"), ("maponestylehint", "Hint_MapOneStyle"), ("minion", "Lbl_MiniOn"), ("minihidefree", "Lbl_MiniHideFree"), ("minihidephoto", "Lbl_MiniHidePhoto"), ("minihiderag", "Lbl_MiniHideRag"), ("minicorner", "Lbl_MiniCorner"), ("minishape", "Lbl_MiniShape"), ("minisize", "Lbl_MiniSize"), ("minimargin", "Lbl_MiniMargin"), ("minizoom", "Lbl_MiniZoom")]   # Options > Map
+PANEL_STRINGS += [("flylook", "Lbl_FlyLook"), ("flydoubletap", "Lbl_FlyDoubleTap"), ("flydoubletaphint", "Hint_FlyDoubleTap"), ("flymousesteer", "Lbl_FlyMouseSteer"), ("flyhairfloat", "Lbl_FlyHairFloat"), ("flyclothfloat", "Lbl_FlyClothFloat"), ("flylooseness", "Lbl_FlyLooseness"), ("flylean", "Lbl_FlyLean")]   # Options > Fly (Jodi's Flight)
 PANEL_STRINGS += [("nonotices", "Lbl_NoNotices"), ("tvalways", "Lbl_TvAlways")]   # 2026-10-12 slow motion on / off (like PANEL_TEXTS)
 PANEL_STRINGS += [("hairfavorites", "Lbl_Favorites"), ("hairall", "Lbl_All")]   # 2026-10-15 Coiffure favourites block (like PANEL_TEXTS)
 PANEL_STRINGS += [("keybinds", "Lbl_KeyBinds")]   # 2026-10-15 own keys (like PANEL_TEXTS)
@@ -23958,7 +24760,8 @@ def f_select_language():
     g.n("sv", "call_self", function="Save Settings"); g.n("dl", "call_self", function="Detect Language"); g.n("ist", "call_self", function="Init Strings")
     g.n("aps", "call_self", function="Apply Strings"); g.n("rtt", "call_self", function="Rebuild TopTabs"); g.n("ro", "call_self", function="Rebuild Options")
     g.n("roc", "call_self", function="Rebuild Option Cats")
-    g.chain("entry", "s", "sv", "dl", "ist", "aps", "rtt", "roc", "ro"); return fn("Select Language", [param("choice", "int")], graph=g)
+    g.set("rms", "ModScanned", inp={"ModScanned": "false"})   # AltUI's own rows (Reactions) are put through T by Scan Mod Entries: scanned anew
+    g.chain("entry", "s", "sv", "dl", "ist", "rms", "aps", "rtt", "roc", "ro"); return fn("Select Language", [param("choice", "int")], graph=g)
 
 
 # ---------------- Body switcher (body mods = paks Body_<Name> with /Game/Mod/Body_<Name>/Female; list from the game loader's DLC_MainTable) ----------------
@@ -23972,6 +24775,7 @@ def f_scan_body_mods():
     g = G()
     g.get("gm", "BodyMods"); g.call("cl", K_ARR, "Array_Clear", inp={"TargetArray": "@gm.BodyMods"})
     g.get("gc", "BodyCaptions"); g.call("mc", K_MAP, "Map_Clear", inp={"TargetMap": "@gc.BodyCaptions"})
+    g.get("gcs0", "ChipSkinMods"); g.call("ccs", K_ARR, "Array_Clear", inp={"TargetArray": "@gcs0.ChipSkinMods"})
     g.call("rn", K_DT, "GetDataTableRowNames", inp={"Table": P_DLC_T})
     g.foreach("fe", "@rn.OutRowNames")
     g.call("n2s", K_STR, "Conv_NameToString", inp={"InName": "@fe.Array Element"})
@@ -23979,7 +24783,10 @@ def f_scan_body_mods():
     g.n("row", "get_row", table=P_DLC_T, inp={"RowName": "@fe.Array Element"}, miss="ignore"); g.brk("br", P_DLC_S, "@row.OutRow")   # row names of the same table
     g.get("gm2", "BodyMods"); g.call("add", K_ARR, "Array_Add", inp={"TargetArray": "@gm2.BodyMods", "NewItem": "@fe.Array Element"})
     g.get("gc2", "BodyCaptions"); g.call("ma", K_MAP, "Map_Add", inp={"TargetMap": "@gc2.BodyCaptions", "Key": "@fe.Array Element", "Value": "@br.Caption"})
-    g.chain("entry", "cl", "mc", "rn", "fe"); g.chain("fe", "b", "row", "add", "ma")
+    # a chip converted with own skins: its DLC row lists "Skin" (bodypak writes <chip>_Skins then) - its menu gets the switch (chipskins.py)
+    g.call("hsk", K_ARR, "Array_Contains", inp={"TargetArray": "@br.Tables", "ItemToFind": g.lit_name("hskn", "Skin")}); g.branch("bhsk", "@hsk.ReturnValue")
+    g.get("gcsm", "ChipSkinMods"); g.call("acsm", K_ARR, "Array_Add", inp={"TargetArray": "@gcsm.ChipSkinMods", "NewItem": "@fe.Array Element"})
+    g.chain("entry", "cl", "mc", "ccs", "rn", "fe"); g.chain("fe", "b", "row", "add", "ma", "bhsk", "acsm")
     # one further pass per legacy prefix, each skipping what the newer naming already brought in
     prev = "fe"
     for i, old in enumerate(bg.MOD_PREFIXES[1:]):
@@ -23996,7 +24803,9 @@ def f_scan_body_mods():
         g.get(q + "gm2", "BodyMods"); g.call(q + "add", K_ARR, "Array_Add", inp={"TargetArray": "@%sgm2.BodyMods" % q, "NewItem": "@%s.Array Element" % q})
         g.get(q + "gc2", "BodyCaptions"); g.call(q + "ma", K_MAP, "Map_Add", inp={"TargetMap": "@%sgc2.BodyCaptions" % q, "Key": "@%s.Array Element" % q, "Value": "@%sbr.Caption" % q})
         g.chain(prev + ":Completed", q)
-        g.chain(q, q + "b", q + "b2", q + "row", q + "add", q + "ma")
+        g.call(q + "hsk", K_ARR, "Array_Contains", inp={"TargetArray": "@%sbr.Tables" % q, "ItemToFind": g.lit_name(q + "hskn", "Skin")}); g.branch(q + "bhsk", "@%shsk.ReturnValue" % q)
+        g.get(q + "gcsm", "ChipSkinMods"); g.call(q + "acsm", K_ARR, "Array_Add", inp={"TargetArray": "@%sgcsm.ChipSkinMods" % q, "NewItem": "@%s.Array Element" % q})
+        g.chain(q, q + "b", q + "b2", q + "row", q + "add", q + "ma", q + "bhsk", q + "acsm")
         prev = q
     return fn("Scan Body Mods", graph=g)
 
@@ -24097,7 +24906,7 @@ def f_add_idle_mod_chips():
 
 def f_apply_body():
     """None = default mesh (remembered from Jodi on the first call: vanilla or ~mods override), otherwise load /Game/Mod/<name>/Female.Female.
-    Then vanilla `Load Player Makeup` (skin/eyes/lashes reliably re-applied), `Reset Clothes Physics`, `update body mask` and
+    Then vanilla `Load Player Makeup` (skin/eyes/lashes reliably re-applied), then the chip's own skin (`Apply Chip Skin`), `Reset Clothes Physics`, `update body mask` and
     `Enable Boobs Physics`: SetSkeletalMesh clears every morph curve the component carries (ClearMorphTargets), so the game's
     "Nipple" morph - the one that presses that part flat under clothing - is gone, and a different physics asset costs the jiggle bodies
     as well. Both are the game's own doing, it just has to be asked. Not loadable -> default + notice."""
@@ -24133,18 +24942,20 @@ def f_apply_body():
     g.call("sp2", K_SYS, "MakeSoftObjectPath", inp={"PathString": "@c3.ReturnValue"}); g.call("sr2", K_SYS, "Conv_SoftObjPathToSoftObjRef", inp={"SoftObjectPath": "@sp2.ReturnValue"})
     g.call("ld2", K_SYS, "LoadAsset_Blocking", inp={"Asset": "@sr2.ReturnValue"}); g.cast("ct", E_DATATABLE, "@ld2.ReturnValue", pure=False, miss="ignore")
     g.n("row", "get_row", inp={"DataTable": "@ct.AsData Table", "RowName": "Default"}, miss="ignore"); g.set("sdf", "BodyDefaults", inp={"BodyDefaults": "@row.ReturnValue"})
-    g.n("abs", "call_self", function="Apply Body Scales")
-    g.get("gpl2", "Wearer"); g.call("lpm", P_JODI_BASE, "Load Player Makeup", inp={"self": "@gpl2.Wearer"})
+    g.n("abg", "call_self", function="Apply Body Gaze")   # the gaze angles of BodyDefaults (m1 above has none: 0 -> the game body's)
+    g.n("abs", "call_self", function="Apply Body Scales"); g.n("lfm", "call_self", function="Load Face Morphs")   # after the scales: FaceShapeOk needs ScaleActive
+    g.n("cbsF", "call_self", function="Check Body Support")   # Apply Body Scales checked with the old chip's FaceShapeOk: the face shape rows follow the new one
+    g.get("gpl2", "Wearer"); g.call("lpm", P_JODI_BASE, "Load Player Makeup", inp={"self": "@gpl2.Wearer"}); g.n("acsB", "call_self", function="Apply Chip Skin")   # Load Player Makeup put the game's skin back
     g.get("gpl3", "Wearer"); reset_cloth(g, "rcp", "@gpl3.Wearer")
     g.get("gpl4", "Wearer"); g.call("ubm", P_CPB, "update body mask", inp={"self": "@gpl4.Wearer"})
     g.get("gpl5", "Wearer"); g.call("ebp", P_CB, "Enable Boobs Physics", inp={"self": "@gpl5.Wearer", "hip": "true"})
     g.n("afc", "call_self", function="Apply Face")   # SetSkeletalMesh emptied the component's morph list
     # the new mesh comes with fresh materials: our eye and make-up tints again (Load Player Makeup only restores the game's own)
     g.n("aecB", "call_self", function="Apply Eye Colors"); g.n("amcB", "call_self", function="Apply Makeup Colors")
-    g.chain("entry", "bv", "bn", "sm1", "sc1", "ssm", "wcb", "wab", "wcp", "wbv", "wat", "wsv", "wcg", "wmu", "sd1", "ld2", "ct", "row", "sdf", "abs", "lpm", "rcp", "ubm", "ebp", "afc", "aecB", "amcB"); g.chain("bv:else", "sst", "bn")
+    g.chain("entry", "bv", "bn", "sm1", "sc1", "ssm", "wcb", "wab", "wcp", "wbv", "wat", "wsv", "wcg", "wmu", "sd1", "ld2", "ct", "row", "sdf", "abg", "abs", "lfm", "cbsF", "lpm", "acsB", "rcp", "ubm", "ebp", "afc", "aecB", "amcB"); g.chain("bv:else", "sst", "bn")
     g.chain("wcb:CastFailed", "wcp"); g.chain("wcp:CastFailed", "sd1"); g.chain("wbv:else", "sd1"); g.chain("wcg:CastFailed", "sd1")
     g.chain("bn:else", "ld", "ck", "sm2", "sc2", "ssm"); g.chain("ck:CastFailed", "pop", "sm3", "sc3", "ssm")
-    g.chain("ct:CastFailed", "abs"); g.chain("row:Row Not Found", "abs")
+    g.chain("ct:CastFailed", "abg"); g.chain("row:Row Not Found", "abg")
     return fn("Apply Body", [param("name", "name")], graph=g)
 
 
@@ -24240,6 +25051,19 @@ def f_body_scale_factors():
     g.get("gr", "TmpFloats"); g.link("gr.TmpFloats", "return.factors")
     g.chain("entry", "b", "s1", first); g.chain("b:else", *ids, "return")
     return fn("Body Scale Factors", [param("name", "name")], outputs=[param("factors", "float", "array")], graph=g)
+
+
+def f_apply_body_gaze():
+    """BodyGaze*Deg (bodyscale_groups.GAZE_MEMBERS with "Body" before) from BodyDefaults: the degrees one full gaze morph turns the eyes
+    on Jodi's body, for the look-at driver and her ragdoll copies. A Body_Scale row from before 2026-12-12 has no gaze angles (0) - the
+    game body's are used (lookat.GAZE_DEFAULT_DEG); so does a body without Body_Scale (Apply Body's BodyDefaults has none)."""
+    g = G(); g.get("gd", "BodyDefaults"); g.brk("bd", S_BODYSCALE, "@gd.BodyDefaults"); sets = []
+    for i, (k, d) in enumerate(zip(bg.GAZE_MEMBERS, lookat.GAZE_DEFAULT_DEG)):
+        g.call("p%d" % i, K_MATH, "Greater_FloatFloat", inp={"A": "@bd." + k, "B": "0.0"})
+        g.call("v%d" % i, K_MATH, "SelectFloat", inp={"A": "@bd." + k, "B": repr(d), "bPickA": "@p%d.ReturnValue" % i})
+        g.set("s%d" % i, "Body" + k, inp={"Body" + k: "@v%d.ReturnValue" % i}); sets.append("s%d" % i)
+    g.chain("entry", *sets)
+    return fn("Apply Body Gaze", graph=g)
 
 
 def f_vector_or_one():
@@ -24388,19 +25212,34 @@ def f_apply_body_support():
     greyed out and not usable while Jodi's body is not converted, with the hint as tooltip (Nexus 2026-11-03: closing the eyes on the
     standard body did nothing and the slider looked usable). ScaleActive is what Apply Body Scales found."""
     g = G(); g.get("gsa", "ScaleActive"); g.set("sl", "BodySupportShown", inp={"BodySupportShown": "@gsa.ScaleActive"})
+    g.get("gfo", "FaceShapeOk"); g.set("sfo", "FaceShapeShown", inp={"FaceShapeShown": "@gfo.FaceShapeOk"})
+    g.get("gfvs", "FaceShapeVersion"); g.set("sfv", "FaceShapeShownVersion", inp={"FaceShapeShownVersion": "@gfvs.FaceShapeVersion"})
     g.get("gp", "Panel"); g.call("iv", K_SYS, "IsValid", inp={"Object": "@gp.Panel"}); g.branch("bv", "@iv.ReturnValue")
     g.get("gp2", "Panel"); g.get("gsa2", "ScaleActive"); g.call("sbe", W_PANEL, "Set Body Scales Enabled", inp={"self": "@gp2.Panel", "enabled": "@gsa2.ScaleActive"})
     g.get("gp3", "Panel"); g.get("gsa3", "ScaleActive"); g.call("sfe", W_PANEL, "Set Foot IK Enabled", inp={"self": "@gp3.Panel", "enabled": "@gsa3.ScaleActive"})
     g.get("gfr", "FaceRows"); g.foreach("fe", "@gfr.FaceRows"); g.get("gsa4", "ScaleActive")
     g.call("ss", W_FACEROW, "Set Supported", inp={"self": "@fe.Array Element", "enabled": "@gsa4.ScaleActive"})
-    g.chain("entry", "sl", "bv", "sbe", "sfe", "fe"); g.chain("fe", "ss")
+    # face shape rows (key FS_...): Face Shape Supported(the row's Since, set by Mark Shape) - ok and greyed-out tip (standard body / chip to reconvert)
+    g.get("gfk", "Key", cls=W_FACEROW); g.link("fe.Array Element", "gfk.self"); g.call("fks", K_STR, "Conv_NameToString", inp={"InName": "@gfk.Key"})
+    g.call("fkp", K_STR, "StartsWith", inp={"SourceString": "@fks.ReturnValue", "InPrefix": fsh.GROUP_PREFIX, "SearchCase": "IgnoreCase"}); g.branch("bfs", "@fkp.ReturnValue")
+    g.get("gsi", "Since", cls=W_FACEROW); g.link("fe.Array Element", "gsi.self")
+    g.n("fss", "call_self", function="Face Shape Supported", inp={"since": "@gsi.Since"})
+    g.call("fst", W_FACEROW, "Set Support Tip", inp={"self": "@fe.Array Element", "tip": "@fss.tip"})
+    g.call("fsu", W_FACEROW, "Set Supported", inp={"self": "@fe.Array Element", "enabled": "@fss.ok"})
+    g.chain("entry", "sl", "sfo", "sfv", "bv", "sbe", "sfe", "fe"); g.chain("fe", "bfs", "fst", "fsu"); g.chain("bfs:else", "ss")
     return fn("Apply Body Support", graph=g)
 
 
 def f_check_body_support():
-    """Apply Body Support when ScaleActive is not what the panel shows (Apply Body Scales runs often; the rows change only with the body)."""
+    """Apply Body Support when ScaleActive, FaceShapeOk or FaceShapeVersion is not what the panel shows (Apply Body Scales runs often;
+    the rows change only with the body; FaceShapeOk alone changes between two converted chips, one with and one without
+    Face_Morphs; the version alone between a v1 and a v2 chip - other sliders usable)."""
     g = G(); g.get("gsa", "ScaleActive"); g.get("gbs", "BodySupportShown"); g.call("ne", K_MATH, "NotEqual_BoolBool", inp={"A": "@gsa.ScaleActive", "B": "@gbs.BodySupportShown"})
-    g.branch("b", "@ne.ReturnValue"); g.n("a", "call_self", function="Apply Body Support"); g.chain("entry", "b", "a")
+    g.get("gfo", "FaceShapeOk"); g.get("gfs", "FaceShapeShown"); g.call("nef", K_MATH, "NotEqual_BoolBool", inp={"A": "@gfo.FaceShapeOk", "B": "@gfs.FaceShapeShown"})
+    g.get("gfv", "FaceShapeVersion"); g.get("gfsv", "FaceShapeShownVersion"); g.call("nev", K_MATH, "NotEqual_IntInt", inp={"A": "@gfv.FaceShapeVersion", "B": "@gfsv.FaceShapeShownVersion"})
+    g.call("neo", K_MATH, "BooleanOR", inp={"A": "@ne.ReturnValue", "B": "@nef.ReturnValue"})
+    g.call("nea", K_MATH, "BooleanOR", inp={"A": "@neo.ReturnValue", "B": "@nev.ReturnValue"})
+    g.branch("b", "@nea.ReturnValue"); g.n("a", "call_self", function="Apply Body Support"); g.chain("entry", "b", "a")
     return fn("Check Body Support", graph=g)
 
 
@@ -24515,8 +25354,9 @@ def f_body_scale_watch():
     g.call("ppi", E_SKELMESHCOMP, "GetPostProcessInstance", inp={"self": "@gmc.Mesh"})
     g.get("glp", "LastPostProcess"); g.call("ne", K_MATH, "NotEqual_ObjectObject", inp={"A": "@ppi.ReturnValue", "B": "@glp.LastPostProcess"}); g.branch("bne", "@ne.ReturnValue")
     g.n("abs", "call_self", function="Apply Body Scales")
+    g.n("afs", "call_self", function="Apply Face Shape"); g.n("aec", "call_self", function="Apply Eyes Closed")   # the new instance lost the lid / eye-closed ABP variables
     if BODYLOG: log(g, "w", ["body scales re-applied: new post-process instance"])
-    g.chain("entry", "bsa", "bv", "bne", *(["lgw"] if BODYLOG else []), "abs")
+    g.chain("entry", "bsa", "bv", "bne", *(["lgw"] if BODYLOG else []), "abs", "afs", "aec")
     return fn("Body Scale Watch", graph=g)
 
 
@@ -25287,10 +26127,11 @@ def have_existing(g, p, kind):
         g.foreach(p + "fe", arr); g.brk(p + "nb", fc.S_FACE if kind == "face" else bp.S_BODYPRESET, "@%sfe.Array Element" % p)
         h, t = share_canon(g, p + "c_", "Face" if kind == "face" else "BodyP", "@%sfe.Array Element" % p, "@%snb.Name" % p)
         g.chain(p + "fe", h); g.chain(t, have_add(g, p + "ad")); return p + "fe", p + "fe:Completed"
-    if kind == "pose":   # custom poses (cposes.py)
+    if kind == "pose":   # custom poses (cposes.py): no text written here - ShPoseIdx = saved pose name -> its place; Share Pose Same compares
+        g.get(p + "gm", "ShPoseIdx"); g.call(p + "cm", K_MAP, "Map_Clear", inp={"TargetMap": "@%sgm.ShPoseIdx" % p})
         g.n(p + "ld", "call_self", function="Load Pose Save"); g.foreach(p + "fe", cp.cp_arr(g, p + "pa")); g.brk(p + "nb", cp.S_JPOSE, "@%sfe.Array Element" % p)
-        h, t = share_canon(g, p + "c_", "JPose", "@%sfe.Array Element" % p, "@%snb.Name" % p)
-        g.chain(p + "ld", p + "fe"); g.chain(p + "fe", h); g.chain(t, have_add(g, p + "ad")); return p + "ld", p + "fe:Completed"
+        g.get(p + "gm2", "ShPoseIdx"); g.call(p + "am", K_MAP, "Map_Add", inp={"TargetMap": "@%sgm2.ShPoseIdx" % p, "Key": "@%snb.Name" % p, "Value": "@%sfe.Array Index" % p})
+        g.chain(p + "cm", p + "ld", p + "fe"); g.chain(p + "fe", p + "am"); return p + "cm", p + "fe:Completed"
     if kind == "outfit":
         g.foreach(p + "fe", outfits_arr(g, p + "oa")); g.n(p + "od", "call_self", function="Share Outfit Data", inp={"index": "@%sfe.Array Index" % p})
         g.brk(p + "ob", sbp.S_SHAREOUTFIT, "@%sod.v" % p); h, t = share_canon(g, p + "c_", "Outfit", "@%sod.v" % p, "@%sob.Name" % p); g.chain(p + "fe", p + "od", h); g.chain(t, have_add(g, p + "ad")); return p + "fe", p + "fe:Completed"
@@ -25339,8 +26180,11 @@ def f_share_drop_existing():
         eh, et = have_existing(g, p + "h_", kind)
         # the text's entries against them
         g.get(p + "gs2", var_); g.foreach(p + "fe", "@%sgs2.%s" % (p, var_)); g.brk(p + "eb", struct_, "@%sfe.Array Element" % p)
-        ch, ct = share_canon(g, p + "c_", writer, "@%seb.Snap" % p if kind == "look" else "@%sfe.Array Element" % p, "@%seb.Name" % p)
-        g.get(p + "gh2", "ShHave"); g.get(p + "gc", "ShCanon"); g.call(p + "has", K_ARR, "Array_Contains", inp={"TargetArray": "@%sgh2.ShHave" % p, "ItemToFind": "@%sgc.ShCanon" % p}); g.branch(p + "bh", "@%shas.ReturnValue" % p)
+        if kind == "pose":   # compared without writing a minute as text (cposes.f_share_pose_same)
+            g.n(p + "psm", "call_self", function="Share Pose Same", inp={"index": "@%sfe.Array Index" % p}); g.branch(p + "bh", "@%spsm.same" % p); ch, ct = p + "psm", p + "psm"
+        else:
+            ch, ct = share_canon(g, p + "c_", writer, "@%seb.Snap" % p if kind == "look" else "@%sfe.Array Element" % p, "@%seb.Name" % p)
+            g.get(p + "gh2", "ShHave"); g.get(p + "gc", "ShCanon"); g.call(p + "has", K_ARR, "Array_Contains", inp={"TargetArray": "@%sgh2.ShHave" % p, "ItemToFind": "@%sgc.ShCanon" % p}); g.branch(p + "bh", "@%shas.ReturnValue" % p)
         g.get(p + "gi2", "ShDupIdx"); g.call(p + "ai", K_ARR, "Array_Add", inp={"TargetArray": "@%sgi2.ShDupIdx" % p, "NewItem": "@%sfe.Array Index" % p})
         g.get(p + "gdn", "ShDupNames"); g.call(p + "adn", K_ARR, "Array_Add", inp={"TargetArray": "@%sgdn.ShDupNames" % p, "NewItem": "@%seb.Name" % p})
         g.call(p + "ne", K_STR, "IsEmpty", inp={"InString": "@%seb.Name" % p}); g.branch(p + "bne", "@%sne.ReturnValue" % p)   # an outfit without a name: not in the list shown
@@ -25352,7 +26196,8 @@ def f_share_drop_existing():
         g.get(p + "gi4", "ShDupIdx"); g.call(p + "nd", K_ARR, "Array_Length", inp={"TargetArray": "@%sgi4.ShDupIdx" % p})
         g.get(p + "gdc", "ShDupN"); g.call(p + "sdc", K_MAP, "Map_Add", inp={"TargetMap": "@%sgdc.ShDupN" % p, "Key": g.lit_name(p + "kn", kind), "Value": "@%snd.ReturnValue" % p})
         g.n(p + "j", "call_self", function="Sh Noop")
-        g.chain(prev, p + "b"); g.chain(p + "b", p + "ch", p + "ci", eh); g.chain(et, p + "fe"); g.chain(p + "fe", ch); g.chain(ct, p + "bh", p + "ai", p + "adn", p + "bne"); g.chain(p + "bne:else", p + "ads"); g.chain(p + "bh:else", p + "akn")
+        g.chain(prev, p + "b"); g.chain(p + "b", p + "ch", p + "ci", eh); g.chain(et, p + "fe"); g.chain(ct, p + "bh", p + "ai", p + "adn", p + "bne"); g.chain(p + "bne:else", p + "ads"); g.chain(p + "bh:else", p + "akn")
+        g.chain(p + "fe", ch)
         g.chain(p + "fe:Completed", p + "fr"); g.chain(p + "fr", p + "rm"); g.chain(p + "fr:Completed", p + "sdc", p + "j"); g.chain(p + "b:else", p + "j"); prev = p + "j"
     # references of dropped entries only
     g.get("rgi", "ShDupIdx"); g.call("rci", K_ARR, "Array_Clear", inp={"TargetArray": "@rgi.ShDupIdx"})
@@ -25580,7 +26425,7 @@ def share_save_part2(g):
 def share_redraw_part2(g):
     """The page shown, when it lists one of the part 2 kinds. Returns (head, tail)."""
     steps = []
-    for p, page, calls in (("rf2", "Face", ["Rebuild Face Page"]), ("rl2", "Look", ["Rebuild Look Cats", "Rebuild Look"]), ("rb2", "Body", ["Rebuild Body Presets"]), ("rm2", "Mods", ["Rebuild Mod Presets"]), ("rg2", "Manage", ["Rebuild Manage Cats", "Rebuild Manage"]), ("rp2", "Poses", ["CPose Refresh Tab"])):
+    for p, page, calls in (("rf2", "Face", ["Rebuild Face Page"]), ("rl2", "Look", ["Rebuild Look Cats", "Rebuild Look"]), ("rb2", "Body", ["Rebuild Body Presets"]), ("rm2", "Mods", ["Rebuild Mod Presets"]), ("rr2", rx.PAGE, ["Rebuild Mod Presets"]), ("rg2", "Manage", ["Rebuild Manage Cats", "Rebuild Manage"]), ("rp2", "Poses", ["CPose Refresh Tab"])):
         g.get(p + "_g", "Page"); g.call(p + "_e", K_MATH, "EqualEqual_NameName", inp={"A": "@%s_g.Page" % p, "B": page}); g.branch(p, "@%s_e.ReturnValue" % p); ids = []
         for i, f in enumerate(calls): g.n("%s_c%d" % (p, i), "call_self", function=f); ids.append("%s_c%d" % (p, i))
         g.n(p + "_j", "call_self", function="Sh Noop"); g.chain(p, *ids, p + "_j"); g.chain(p + ":else", p + "_j"); steps.append((p, p + "_j"))
@@ -25717,7 +26562,7 @@ def f_share_import_do(clean):
         g.get("gi_" + kind, "ShImpN"); g.call("fi_" + kind, K_MAP, "Map_Find", inp={"TargetMap": "@gi_%s.ShImpN" % kind, "Key": g.lit_name("ki_" + kind, kind)}); counts.append((kind, "@fi_%s.Value" % kind))
     ids, lst = share_count_parts(g, "cp_", counts)
     g.call("r1", K_STR, "Replace", inp={"SourceString": ts(g, "tm", "Share_Imported"), "From": "%list", "To": lst, "SearchCase": "CaseSensitive"})
-    g.call("rt", K_TXT, "Conv_StringToText", inp={"InString": "@r1.ReturnValue"}); pop(g, "pn", "@rt.ReturnValue"); g.n("fp", "call_self", function="Focus Panel")
+    g.call("rt", K_TXT, "Conv_StringToText", inp={"InString": "@r1.ReturnValue"}); pop(g, "pn", "@rt.ReturnValue", info=True); g.n("fp", "call_self", function="Focus Panel")
     g.chain("entry", "im", "hd", ids[0]); g.chain(ids[-1], "pn", "fp"); return fn("Share Import Clean" if clean else "Share Import All", graph=g)
 
 
@@ -26009,6 +26854,14 @@ def event_graph():
     # Foot IK: BP_AltUIFootIK reads the switches from its Manager on every tick, so Manager is set before the first wake
     g.n("sfk", "spawn", cls=FOOTIK, inp={"SpawnTransform": "@mvtf.ReturnValue"}); g.set("ssfk", "FootIK", inp={"FootIK": "@sfk.ReturnValue"})
     g.self_("fkme"); g.n("smfk", "set", var="Manager", cls=FOOTIK, inp={"self": "@sfk.ReturnValue", "Manager": "@fkme.self"}); g.n("afk", "call_self", function="Apply Foot IK")
+    # look-at (Reactions > Gaze): BP_AltUILookAt, the same way - Manager before Apply Gaze (Load Values + Wake)
+    g.n("sla", "spawn", cls=LOOKAT, inp={"SpawnTransform": "@mvtf.ReturnValue"}); g.set("ssla", "LookAt", inp={"LookAt": "@sla.ReturnValue"})
+    g.self_("lame"); g.n("smla", "set", var="Manager", cls=LOOKAT, inp={"self": "@sla.ReturnValue", "Manager": "@lame.self"}); g.n("ala", "call_self", function="Apply Gaze")
+    # Jodi's Flight (Options > Fly): BP_AltUIFlight, the same way - Manager before Apply Flight (Load Values + Wake)
+    g.n("sfl", "spawn", cls=FLIGHT, inp={"SpawnTransform": "@mvtf.ReturnValue"}); g.set("ssfl", "Flight", inp={"Flight": "@sfl.ReturnValue"})
+    g.self_("flme"); g.n("smfl", "set", var="Manager", cls=FLIGHT, inp={"self": "@sfl.ReturnValue", "Manager": "@flme.self"})
+    g.n("sffd", "set", var="FootDriver", cls=FLIGHT, inp={"self": "@sfl.ReturnValue", "FootDriver": "@sfk.ReturnValue"})   # its Foot IK pause (it cannot read our FootIK: compiled before that variable exists)
+    g.n("afl", "call_self", function="Apply Flight")
     g.self_("tvme"); g.call("tvas", K_SYS, "K2_SetTimer", inp={"Object": "@tvme.self", "FunctionName": "Tv Apply Sound", "Time": "1.0", "bLooping": "false"})   # the TVs of this level: saved volume and "repeat title" (playlists.py)
     g.self_("fme"); g.call("fls", K_SYS, "K2_SetTimer", inp={"Object": "@fme.self", "FunctionName": "Fol Level Start", "Time": str(fol.FOL_START_DELAY), "bLooping": "false"})   # followers of this level
     g.self_("gme"); g.call("pgc", K_SYS, "K2_SetTimer", inp={"Object": "@gme.self", "FunctionName": "Poll Game Colors", "Time": str(GAME_COLOR_POLL), "bLooping": "true"})   # mirror check while it happens
@@ -26029,7 +26882,7 @@ def event_graph():
         g.chain("bp", "mfi", "vgt", "bvg")
     g.chain("sta", "cpc")
     g.n("kpl", "call_self", function="Keep Loaded")   # the manager class stays loaded for the rest of the game (ItemTable row)
-    g.chain("bvg", "cpc", "kpl", "spc", "ei", "tkwp", "cj", "spl", "cjb", "swr", "mxl", "isg", "bcf", "lnm", "ldw", "bc", "lds", "bga", "apn", "aofj", "dl", "ist", "psm", "rs", "asb", "flu", "rmw", "sm_rsm", "kd_rs", "asc", "afc", "smv", "ssmv", "amv", "shd", "sshd", "ahd", "sfk", "ssfk", "smfk", "afk", "fls", "tvas", "pgc", "mwt")
+    g.chain("bvg", "cpc", "kpl", "spc", "ei", "tkwp", "cj", "spl", "cjb", "swr", "mxl", "isg", "bcf", "lnm", "ldw", "bc", "lds", "bga", "apn", "aofj", "dl", "ist", "psm", "rs", "asb", "flu", "rmw", "sm_rsm", "kd_rs", "asc", "afc", "smv", "ssmv", "amv", "shd", "sshd", "ahd", "sfk", "ssfk", "smfk", "afk", "sla", "ssla", "smla", "ala", "sfl", "ssfl", "smfl", "sffd", "afl", "fls", "tvas", "pgc", "mwt")
     perf_marks(g, "BeginPlay", heads={"bvg", "cj:CastFailed"})   # level start / main menu: one mark per step (log "mark BeginPlay/<fn>")
     # panel key (configurable): ONE "AnyKey" event without consume (no key is taken away from the game or other mods),
     # acts only if the key's display name equals ToggleKey and input is allowed
@@ -26088,10 +26941,10 @@ def event_graph():
     g.branch("tolb", "@tola.ReturnValue"); g.n("tols", "call_self", function="Set Obj Load Icons", inp={"yes": "@tolc.yes"})
     g.get("tco2", "ColorOpen"); g.branch("tbc", "@tco2.ColorOpen"); g.n("tap", "call_self", function="Apply Preview")
     g.get("tpg", "Page"); g.call("tib", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg.Page", "B": "Body"}); g.branch("tbb", "@tib.ReturnValue"); g.n("tpb", "call_self", function="Poll Body"); g.n("tpbs", "call_self", function="Poll Body Scales")
-    g.get("tpg2", "Page"); g.call("tio", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg2.Page", "B": "Options"}); g.branch("tbo", "@tio.ReturnValue"); g.n("tpo2", "call_self", function="Poll Options"); g.n("tpmo", "call_self", function="Poll Map Options"); g.n("tpft", "call_self", function="Poll Fav Top Option")
+    g.get("tpg2", "Page"); g.call("tio", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg2.Page", "B": "Options"}); g.branch("tbo", "@tio.ReturnValue"); g.n("tpo2", "call_self", function="Poll Options"); g.n("tpmo", "call_self", function="Poll Map Options"); g.n("tpfo", "call_self", function="Poll Fly Options"); g.n("tpft", "call_self", function="Poll Fav Top Option")
     g.get("tpg5", "Page"); g.call("tia", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg5.Page", "B": "Actions"}); g.branch("tbqa", "@tia.ReturnValue"); g.n("tpqa", "call_self", function="Poll Quick Alpha")
     g.get("tpg3", "Page"); g.call("tim", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg3.Page", "B": "Manage"}); g.branch("tbmg", "@tim.ReturnValue"); g.n("tpm", "call_self", function="Poll Manage")
-    g.get("tpg4", "Page"); g.call("timd", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg4.Page", "B": "Mods"}); g.branch("tbmd", "@timd.ReturnValue"); g.n("tpmd", "call_self", function="Poll Mods")
+    g.get("tpg4", "Page"); g.n("timd", "call_self", function="Is Mod Page", inp={"page": "@tpg4.Page"}); g.branch("tbmd", "@timd.yes"); g.n("tpmd", "call_self", function="Poll Mods")   # Mods and Reactions
     g.get("tpg6", "Page"); g.call("tinv", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg6.Page", "B": "Navigation"}); g.branch("tbnv", "@tinv.ReturnValue"); g.n("tpnv", "call_self", function="Poll Fly Speed"); g.n("tpmp", "call_self", function="Map Poll")
     g.get("tpg7", "Page"); g.call("tien", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg7.Page", "B": "Enemies"}); g.branch("tben", "@tien.ReturnValue"); g.n("tpen", "call_self", function="Poll Enemies")
     g.get("tpg8", "Page"); g.call("titv", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg8.Page", "B": "TV"}); g.branch("tbtv", "@titv.ReturnValue"); g.n("tptv", "call_self", function="Poll Tv")
@@ -26111,6 +26964,7 @@ def event_graph():
     g.call("tpr", W_BTN, "Poll Rename", inp={"self": "@trc.AsW_ClothesButton"}); g.branch("tba", "@tpr.active"); g.set("trs", "RenameTile", inp={"RenameTile": "None"})
     g.n("tmap", "call_self", function="Map Tick")   # Navigation map: one tile per second while Jodi plays (navmap.py)
     g.n("tmini", "call_self", function="Mini Tick")   # the minimap in its corner (navmap.py)
+    g.n("tmmt", "call_self", function="Map Menu Tick")   # AltUI's map of a level in the main menu (AltMapsUI, navmap.py Map Menu Open)
     g.n("trng", "call_self", function="Ring Tick")   # rotation rings on the part last touched (rings.py)
     # paused too (2026-11-22): the game's photo mode pauses, so the minimap kept the state it had before - shown when the panel stood on
     # Options > Map or the mode came from the game's pause menu, whatever "Hide in photo mode" said
@@ -26135,12 +26989,12 @@ def event_graph():
         g.chain("tkq:then_1", "tkb", "lgtkl")
     else:
         g.chain("tick", "tbpz", "tpzt", "tls0")
-    g.chain("tbpz:else", "ttik", "tstk", "tmap", "tmini", "trng", "tfly", "tct", "tls1", "tcat", "tssv", "tbp", "tbw", "tkcs", "twq", "tns", "tfpw", "tfg", "trpw", "tbr", "tpr", "tba", "tbsw"); g.chain("tba:else", "trs", "tbsw"); g.chain("tbr:else", "tbsw")
+    g.chain("tbpz:else", "ttik", "tstk", "tmap", "tmmt", "tmini", "trng", "tfly", "tct", "tls1", "tcat", "tssv", "tbp", "tbw", "tkcs", "twq", "tns", "tfpw", "tfg", "trpw", "tbr", "tpr", "tba", "tbsw"); g.chain("tba:else", "trs", "tbsw"); g.chain("tbr:else", "tbsw")
     g.chain("tbsw", "tsws", "tbswz", "tcws", "tbi"); g.chain("tbswz:else", "tbi"); g.chain("tbsw:else", "tbi")
     g.chain("tbi", "tis", "tbz", "tfi", "tb0"); g.chain("tbz:else", "tb0"); g.chain("tbi:else", "tb0")
     g.get("tpx", "Panel"); g.call("tsc", W_PANEL, "Sync Check Size", inp={"self": "@tpx.Panel"})
     g.n("tplg", "call_self", function="Poll Light")
-    g.chain("tb0", "tsc", "tplg", "tbb"); g.chain("tbb", "tpb", "tpbs", "tb1"); g.chain("tbb:else", "tbo", "tpo2", "tpmo", "tpft", "tb1"); g.chain("tbo:else", "tbqa", "tpqa", "tb1"); g.chain("tbqa:else", "tbmg", "tpm", "tb1"); g.chain("tbmg:else", "tbmd", "tpmd", "tb1"); g.chain("tbmd:else", "tbnv", "tpnv", "tpmp", "tb1"); g.chain("tbnv:else", "tben", "tpen", "tb1"); g.chain("tben:else", "tbtv", "tptv", "tb1"); g.chain("tbtv:else", "tb1"); g.chain("tb1", "trlf", "trl", "tsv"); g.chain("tb0:else", "tbc", "tap"); g.chain("tb1:else", "tlqb", "tlqs", "tlqv", "tlqc", "tlqk", "tlwb"); g.chain("tlqb:else", "tlwb")
+    g.chain("tb0", "tsc", "tplg", "tbb"); g.chain("tbb", "tpb", "tpbs", "tb1"); g.chain("tbb:else", "tbo", "tpo2", "tpmo", "tpfo", "tpft", "tb1"); g.chain("tbo:else", "tbqa", "tpqa", "tb1"); g.chain("tbqa:else", "tbmg", "tpm", "tb1"); g.chain("tbmg:else", "tbmd", "tpmd", "tb1"); g.chain("tbmd:else", "tbnv", "tpnv", "tpmp", "tb1"); g.chain("tbnv:else", "tben", "tpen", "tb1"); g.chain("tben:else", "tbtv", "tptv", "tb1"); g.chain("tbtv:else", "tb1"); g.chain("tb1", "trlf", "trl", "tsv"); g.chain("tb0:else", "tbc", "tap"); g.chain("tb1:else", "tlqb", "tlqs", "tlqv", "tlqc", "tlqk", "tlwb"); g.chain("tlqb:else", "tlwb")
     g.chain("tlwb", "tlws", "tlwv", "tlwc", "tlwk", "tolb"); g.chain("tlwb:else", "tolb"); g.chain("tolb", "tols", "tbc"); g.chain("tolb:else", "tbc")
     # test entry points (editor Python)
     # Test Build: always a fresh scan (an AltUI_ModScan.sav of an earlier run may come from other stub tables)
@@ -26237,7 +27091,10 @@ def event_graph():
     g.get("tdd_gt", "TmpDrawerItems"); g.get("tdd_gj2", "TmpDrawerJoin"); g.call("tdd_at", K_ARR, "Array_Add", inp={"TargetArray": "@tdd_gt.TmpDrawerItems", "NewItem": "@tdd_gj2.TmpDrawerJoin"})
     g.chain("tdd", *clr, "tdd_fe"); g.chain("tdd_fe", "tdd_ai", "tdd_an", "tdd_j0", "tdd_fi"); g.chain("tdd_fi", "tdd_j1"); g.chain("tdd_fi:Completed", "tdd_at")
     pl.test_hooks(g)   # playlists (tests/editor/test_playlists.py)
+    cp.iface_events(g)   # BPI_AltUIPoses: Stop Pose
+    navmap.iface_events(g)   # BPI_AltUIMapView: Map Show (AltMapsUI) -> Map Menu Open
     cp.test_hooks(g)   # custom poses (tests/editor/test_cposes.py)
+    ppt.manager_test_hooks(g)   # the pose partner played with Jodi (tests/editor/test_posepartner.py)
     sm.test_hooks(g); scr.test_hooks(g)   # pieces moved to another slot (tests/editor/test_slot_move.py)
     rg.test_hooks(g)   # rotation rings (tests/editor/test_rings.py)
     g.custom("tdra", "Test Drawer Action", [param("name", "name")]); g.n("tdra_c", "call_self", function="Drawer Menu Action", inp={"name": "@tdra.name"}); g.chain("tdra", "tdra_c")
@@ -26444,6 +27301,28 @@ def event_graph():
     g.n("tmg_m", "message", cls=mu.INTERFACE, function=mu.GET_GREYED, inp={"self": "@tmg.target", "Key": "@tmg.key"}); g.set("tmg_s", "TmpBool", inp={"TmpBool": "@tmg_m.Greyed"})
     g.n("tmg_v", "message", cls=mu.INTERFACE, function=mu.GET_VALUE, inp={"self": "@tmg.target", "Key": "@tmg.key"}); g.set("tmg_f", "TmpFloat", inp={"TmpFloat": "@tmg_v.Value"})
     g.chain("tmg", "tmg_m", "tmg_s", "tmg_v", "tmg_f")
+    # Picture fields and the figure row (tests/editor/test_modui_picture.py, 2026-12-14)
+    g.custom("tmpf", "Test Mod Pic Files", [param("folder", "string"), param("prefix", "string"), param("count", "int")])
+    g.n("tmpf_c", "call_self", function="Mod Pic Files", inp={"folder": "@tmpf.folder", "prefix": "@tmpf.prefix", "count": "@tmpf.count"}); g.chain("tmpf", "tmpf_c")
+    g.custom("tmfg", "Test Mod Figure", [param("target", "object:/Script/CoreUObject.Object"), param("figure", "string"), param("key", "name")])
+    g.n("tmfg_m", "message", cls=mu.FIGURE_INTERFACE, function=mu.ON_FIGURE, inp={"self": "@tmfg.target", "Figure": "@tmfg.figure"})
+    g.n("tmfg_t", "message", cls=mu.INTERFACE, function=mu.GET_TEXT, inp={"self": "@tmfg.target", "Key": "@tmfg.key"}); g.set("tmfg_s", "TmpStr", inp={"TmpStr": "@tmfg_t.Text"})
+    g.chain("tmfg", "tmfg_m", "tmfg_t", "tmfg_s")
+    g.custom("tmfl", "Test Mod Figure List"); g.n("tmfl_c", "call_self", function="Mod Figure List"); g.chain("tmfl", "tmfl_c")
+    # the scanned entry's PerFigure -> TmpBool; its first Picture field as "<folder>|<prefix>|<count>|<default>" -> TmpStr
+    g.custom("tmpe", "Test Mod Pic Entry", [param("key", "name")])
+    g.get("tmpe_e", "ModEntries"); g.call("tmpe_f", K_MAP, "Map_Find", inp={"TargetMap": "@tmpe_e.ModEntries", "Key": "@tmpe.key"}); g.brk("tmpe_b", mu.ENTRY_STRUCT, "@tmpe_f.Value")
+    g.set("tmpe_s", "TmpBool", inp={"TmpBool": "@tmpe_b.PerFigure"}); g.set("tmpe_z", "TmpStr", inp={"TmpStr": ""})
+    g.get("tmpe_m", "ModFields"); g.call("tmpe_ff", K_MAP, "Map_Find", inp={"TargetMap": "@tmpe_m.ModFields", "Key": "@tmpe.key"}); g.brk("tmpe_bl", mu.LIST_STRUCT, "@tmpe_ff.Value")
+    g.foreach("tmpe_fe", "@tmpe_bl.Fields"); g.brk("tmpe_bf", mu.FIELD_STRUCT, "@tmpe_fe.Array Element")
+    g.call("tmpe_ip", K_MATH, "EqualEqual_NameName", inp={"A": "@tmpe_bf.Type", "B": mu.PICTURE}); g.branch("tmpe_bp", "@tmpe_ip.ReturnValue")
+    g.call("tmpe_cs", K_STR, "Conv_IntToString", inp={"InInt": "@tmpe_bf.PicCount"})
+    g.call("tmpe_dl", K_SYS, "LoadAsset_Blocking", inp={"Asset": "@tmpe_bf.PicDefault"}); g.call("tmpe_dp", K_SYS, "GetPathName", inp={"Object": "@tmpe_dl.ReturnValue"})
+    parts = ["@tmpe_bf.PicFolder", "@tmpe_bf.PicPrefix", "@tmpe_cs.ReturnValue", "@tmpe_dp.ReturnValue"]; acc = parts[0]
+    for i, pt in enumerate(parts[1:]):
+        g.call("tmpe_a%d" % i, K_STR, "Concat_StrStr", inp={"A": acc, "B": "|"}); g.call("tmpe_b%d" % i, K_STR, "Concat_StrStr", inp={"A": "@tmpe_a%d.ReturnValue" % i, "B": pt}); acc = "@tmpe_b%d.ReturnValue" % i
+    g.set("tmpe_r", "TmpStr", inp={"TmpStr": acc})
+    g.chain("tmpe", "tmpe_s", "tmpe_z", "tmpe_fe"); g.chain("tmpe_fe", "tmpe_bp", "tmpe_dl", "tmpe_r")
     # Actions tab (tests/editor/test_actions_tab.py): catalogue, filter for a category + search, entry keys, anchors
     g.custom("tacb", "Test Act Catalog"); g.n("tacb_c", "call_self", function="Act Catalog Build"); g.chain("tacb", "tacb_c")
     g.custom("tafl", "Test Act Filter", [param("cat", "name"), param("search", "string")]); g.set("tafl_c", "ActCat", inp={"ActCat": "@tafl.cat"}); g.set("tafl_s", "ActSearchText", inp={"ActSearchText": "@tafl.search"})
@@ -27029,8 +27908,8 @@ def event_graph():
 # Items are strings "<kind>:<id>" (fixed ones without id); QuickItems = the wheel in order, QuickKey = the key held to open it.
 QUICK_MAX = 32          # sectors at most
 QUICK_INNER = 0.36      # dead zone / dark centre, share of the wheel radius (= Inner of M_QuickSector)
-QUICK_FIXED = ["freecam", "photo", "panel", "posestop", "ragdoll", "ragdolltoggle", "ragdollclear", "ragdollmode", "ragdollaim", "speedtoggle", "folfollow", "folwait", "folallfollow", "folallwait", "folbring", "slowmo", "freeze", "hidejodi", "hideui", "hand", "camheight", "folposestop", "tiltleft", "tiltright", "tiltreset", "camdist", "camtilt", "handtoggle", "fly", "mapfull", "cleanjodi", "dryjodi"] + vh.QUICK
-QUICK_FIXED_TEXT = {"camheight": "Quick_CamHeight", "tiltleft": "Quick_TiltLeft", "tiltright": "Quick_TiltRight", "tiltreset": "Quick_TiltReset", "camdist": "Quick_CamDist", "camtilt": "Quick_CamTilt", "folfollow": "Quick_FolFollow", "folwait": "Quick_FolWait", "folallfollow": "Quick_FolAllFollow", "folallwait": "Quick_FolAllWait", "folbring": "Quick_FolBringAll", "freecam": "Quick_FreeCam", "photo": "Quick_Photo", "panel": "Quick_Panel", "posestop": "Quick_PoseStop", "folposestop": "Quick_FolPoseStop", "ragdoll": "Quick_Ragdoll", "ragdolltoggle": "Quick_RagdollToggle", "ragdollclear": "Quick_RagdollClear", "ragdollmode": "Quick_RagdollMode", "ragdollaim": "Quick_RagdollAim", "speedtoggle": "Quick_SpeedToggle", "slowmo": "Quick_SlowMo", "freeze": "Quick_Freeze", "hidejodi": "Quick_HideJodi", "hideui": "Quick_HideUI", "hand": "Quick_Hand", "handtoggle": "Quick_HandToggle", "fly": "Quick_Fly", "mapfull": "Quick_MapFull", "cleanjodi": "Quick_CleanJodi", "dryjodi": "Quick_DryJodi", "vehcall": "Quick_VehCall", "vehout": "Quick_VehOut", "vehallcall": "Quick_VehAllCall", "vehallout": "Quick_VehAllOut"}
+QUICK_FIXED = ["freecam", "photo", "panel", "posestop", "ragdoll", "ragdolltoggle", "ragdollclear", "ragdollmode", "ragdollaim", "speedtoggle", "folfollow", "folwait", "folallfollow", "folallwait", "folbring", "slowmo", "freeze", "hidejodi", "hideui", "hand", "camheight", "folposestop", "tiltleft", "tiltright", "tiltreset", "camdist", "camtilt", "handtoggle", "fly", "flysteer", "mapfull", "cleanjodi", "dryjodi"] + vh.QUICK + [k for k, _, _ in cp.REC_QUICK]   # recording (2026-12-16)
+QUICK_FIXED_TEXT = {"camheight": "Quick_CamHeight", "tiltleft": "Quick_TiltLeft", "tiltright": "Quick_TiltRight", "tiltreset": "Quick_TiltReset", "camdist": "Quick_CamDist", "camtilt": "Quick_CamTilt", "folfollow": "Quick_FolFollow", "folwait": "Quick_FolWait", "folallfollow": "Quick_FolAllFollow", "folallwait": "Quick_FolAllWait", "folbring": "Quick_FolBringAll", "freecam": "Quick_FreeCam", "photo": "Quick_Photo", "panel": "Quick_Panel", "posestop": "Quick_PoseStop", "folposestop": "Quick_FolPoseStop", "ragdoll": "Quick_Ragdoll", "ragdolltoggle": "Quick_RagdollToggle", "ragdollclear": "Quick_RagdollClear", "ragdollmode": "Quick_RagdollMode", "ragdollaim": "Quick_RagdollAim", "speedtoggle": "Quick_SpeedToggle", "slowmo": "Quick_SlowMo", "freeze": "Quick_Freeze", "hidejodi": "Quick_HideJodi", "hideui": "Quick_HideUI", "hand": "Quick_Hand", "handtoggle": "Quick_HandToggle", "fly": "Quick_Fly", "flysteer": "Quick_FlySteer", "mapfull": "Quick_MapFull", "cleanjodi": "Quick_CleanJodi", "dryjodi": "Quick_DryJodi", "vehcall": "Quick_VehCall", "vehout": "Quick_VehOut", "vehallcall": "Quick_VehAllCall", "vehallout": "Quick_VehAllOut", **{k: t for k, t, _ in cp.REC_QUICK}}
 QUICK_MOD_KINDS = ["modfield", "modaction"]   # a mod's Button / Toggle field, a row of its AltUI_Actions
 
 
@@ -27049,7 +27928,7 @@ def quick_run_mod(g, br, id_pin, kind_pin):
     g.chain("qmb", "qgg", "qbg"); g.chain("qbg:else", "qbt", "qgv", "qoc"); g.chain("qbt:else", "qoc")
 
 
-QUICK_FIXED_ICON = {"camheight": M + "/T_CamHeight", "tiltleft": M + "/T_TiltLeft", "tiltright": M + "/T_TiltRight", "tiltreset": M + "/T_CamTilt", "camdist": M + "/T_CamDist", "camtilt": M + "/T_CamTilt", "folfollow": TAB_ICONS["Followers"], "folwait": TAB_ICONS["Followers"], "folallfollow": TAB_ICONS["Followers"], "folallwait": TAB_ICONS["Followers"], "folbring": TAB_ICONS["Followers"], "freecam": M + "/T_Cam", "photo": M + "/T_Photo", "panel": T_ALTUI, "posestop": M + "/T_Pose", "folposestop": M + "/T_Pose", "ragdoll": M + "/T_Pose", "ragdolltoggle": M + "/T_Pose", "ragdollclear": M + "/T_Pose", "ragdollmode": M + "/T_RagMode", "ragdollaim": M + "/T_TabRagdolls", "speedtoggle": M + "/T_Pose", "slowmo": M + "/T_Pose", "freeze": M + "/T_Pose", "hidejodi": TAB_ICONS["Look"], "hideui": M + "/T_Photo", "hand": TAB_ICONS["Inventory"], "handtoggle": TAB_ICONS["Inventory"], "fly": TAB_ICONS["Navigation"], "mapfull": TAB_ICONS["Navigation"], "cleanjodi": TAB_ICONS["Look"], "dryjodi": TAB_ICONS["Look"], **{k: TAB_ICONS["Followers"] for k in vh.QUICK}}
+QUICK_FIXED_ICON = {"camheight": M + "/T_CamHeight", "tiltleft": M + "/T_TiltLeft", "tiltright": M + "/T_TiltRight", "tiltreset": M + "/T_CamTilt", "camdist": M + "/T_CamDist", "camtilt": M + "/T_CamTilt", "folfollow": TAB_ICONS["Followers"], "folwait": TAB_ICONS["Followers"], "folallfollow": TAB_ICONS["Followers"], "folallwait": TAB_ICONS["Followers"], "folbring": TAB_ICONS["Followers"], "freecam": M + "/T_Cam", "photo": M + "/T_Photo", "panel": T_ALTUI, "posestop": M + "/T_Pose", "folposestop": M + "/T_Pose", "ragdoll": M + "/T_Pose", "ragdolltoggle": M + "/T_Pose", "ragdollclear": M + "/T_Pose", "ragdollmode": M + "/T_RagMode", "ragdollaim": M + "/T_TabRagdolls", "speedtoggle": M + "/T_Pose", "slowmo": M + "/T_Pose", "freeze": M + "/T_Pose", "hidejodi": TAB_ICONS["Look"], "hideui": M + "/T_Photo", "hand": TAB_ICONS["Inventory"], "handtoggle": TAB_ICONS["Inventory"], "fly": TAB_ICONS["Navigation"], "flysteer": TAB_ICONS["Navigation"], "mapfull": TAB_ICONS["Navigation"], "cleanjodi": TAB_ICONS["Look"], "dryjodi": TAB_ICONS["Look"], **{k: TAB_ICONS["Followers"] for k in vh.QUICK}, **{k: M + "/T_Pose" for k, _, _ in cp.REC_QUICK}}
 
 
 def f_quick_sector_at():
@@ -27253,7 +28132,7 @@ def f_run_quick_item():
     g.n("sfc", "call_self", function="Start Free Cam"); g.chain(br["freecam"], "ccp1", op("op1"), "sfc")
     g.n("spm", "call_self", function="Start Photo Mode"); g.chain(br["photo"], "ccp2", op("op2"), "spm")
     g.chain(br["panel"], op("op3"))
-    g.n("stp", "call_self", function="Stop Pose"); g.chain(br["posestop"], "stp")
+    g.n("stp", "call_self", function="Stop Pose Now"); g.chain(br["posestop"], "stp")
     g.n("fps", "call_self", function="Fol Pose Stop"); g.chain(br["folposestop"], "fps")   # figure in a pose: the looked-at one
     g.n("srg", "call_self", function="Spawn Ragdoll Copy"); g.chain(br["ragdoll"], "srg"); g.n("rrg", "call_self", function="Remove Ragdolls"); g.chain(br["ragdollclear"], "rrg")
     g.n("trg", "call_self", function="Toggle Ragdolls Active"); g.chain(br["ragdolltoggle"], "trg")
@@ -27263,6 +28142,7 @@ def f_run_quick_item():
     g.n("tmv", "call_self", function="Toggle Move"); g.chain(br["speedtoggle"], "tmv")
     g.n("thd", "call_self", function="Toggle Hand"); g.chain(br["handtoggle"], "thd")
     g.n("tfy", "call_self", function="Fly Toggle"); g.chain(br["fly"], "tfy")   # Navigation: fly / land
+    g.n("tfs", "call_self", function="Toggle Fly Steer"); g.chain(br["flysteer"], "tfs")   # Jodi's Flight: the mouse steers her / looks around freely
     g.n("tmf", "call_self", function="Map Full Toggle"); g.chain(br["mapfull"], "tmf")   # the fullscreen map (navmap.py)
     g.n("tsm", "call_self", function="Toggle Slow Mo"); g.chain(br["slowmo"], "tsm"); g.n("tfz", "call_self", function="Toggle Freeze"); g.chain(br["freeze"], "tfz")
     g.n("thj", "call_self", function="Toggle Hide Jodi"); g.chain(br["hidejodi"], "thj")
@@ -27280,11 +28160,13 @@ def f_run_quick_item():
     for k, al, out in (("vehcall", "false", "false"), ("vehout", "false", "true"), ("vehallcall", "true", "false"), ("vehallout", "true", "true")):
         g.n("vq_" + k, "call_self", function="Veh Quick", inp={"all": al, "out": out}); g.chain(br[k], "vq_" + k)   # vehicles of the followers: call / get out
     g.n("fba", "call_self", function="Fol Bring All"); g.chain(br["folbring"], "fba")   # all active followers to Jodi
+    for k, _, f in cp.REC_QUICK: g.n("rq_" + k, "call_self", function=f); g.chain(br[k], "rq_" + k)   # recording: start / with zombie / stop (cposes.py)
     g.call("pn", K_STR, "Conv_StringToName", inp={"InString": "@k.id"})
     g.n("spg", "call_self", function="Select Page", inp={"name": "@pn.ReturnValue"}); g.chain(br["tab"], op("op4"), "spg")   # a jump: a switched-off tab shows while it is open
     g.n("pcl", "call_self", function="Pose Clicked", inp={"name": "@pn.ReturnValue"}); g.chain(br["pose"], "pcl")
     g.n("fpo", "call_self", function="Fol Pose", inp={"name": "@pn.ReturnValue"}); g.chain(br["folpose"], "fpo")
-    g.n("spm2", "call_self", function="Select Page", inp={"name": "Mods"}); g.n("sme", "call_self", function="Select Mod Entry", inp={"name": "@pn.ReturnValue"})
+    g.n("mep", "call_self", function="Mod Entry Page", inp={"key": "@pn.ReturnValue"})   # AltUI's own entries are on Reactions
+    g.n("spm2", "call_self", function="Select Page", inp={"name": "@mep.page"}); g.n("sme", "call_self", function="Select Mod Entry", inp={"name": "@pn.ReturnValue"})
     g.chain(br["modentry"], op("op5"), "spm2", "sme")
     g.n("ooc", "call_self", function="On Outfit Clicked", inp={"index": "@f.index"}); g.chain(br["outfit"], "ooc")
     g.n("alk", "call_self", function="Apply Look", inp={"index": "@f.index", "keep": "true"}); g.chain(br["look"], "alk")
@@ -28491,25 +29373,25 @@ def drawer_functions():
             f_drawer_tab_menu(), f_drawer_submenu(), f_drawer_menu_action(), f_drawer_finish_rename()]
 
 
-assets = [bp_cam_input(), bp_height_input(), bp_fly_input(), blueprint(MGR, mode="augment", variables=[var("RandWorn", "name", "array"), var("WeaponScansDone", "bool"), var("WeaponAssetsDone", "bool"), var("SkinHasMat", "name", "array"), var("MtWeaponAll", "bool"), var("RandCands", "name", "array"), var("RandKept", "name", "array"), var("RandKeptSlots", "name", "array"), var("RandRowIdx", "int")] + OBJ_VARS + DRAWER_VARS + pl.VARS + cp.VARS + rg.VARS + INV_VARS + ATT_VARS + FOL_VARS + FOL_TAB_VARS + LOOK_CLEAN_VARS + menuscene.VARS + rp.VARS + [var("FootIK", "object:" + FOOTIK)] + navmap.VARS + [var("QuickWheel", "object:" + W_QUICK), var("TvRows", "object:" + W_NAVROW, "array"), var("TvShownIdx", "int"), var("TvShownOn", "bool"), var("QuickSectors", "object:" + W_QSECTOR, "array"), var("Panel", "object:" + W_PANEL), var("RagPoseBoxes", "int", "map", value_type="object:" + W_RAGPOSES), var("RagPoseCount", "int"), var("RagCard", "object:" + W_RAGCARD), var("RagStripe", "int"), var("Menu", "object:" + W_MENU), var("TmpItems2", T_ITEM, "array"),
+assets = [ppt.partner_stub(), bp_cam_input(), bp_height_input(), bp_fly_input(), blueprint(MGR, mode="augment", interfaces=[BPI_POSES, navmap.BPI_MAPVIEW], variables=[var("RandWorn", "name", "array"), var("WeaponScansDone", "bool"), var("WeaponAssetsDone", "bool"), var("SkinHasMat", "name", "array"), var("MtWeaponAll", "bool"), var("RandCands", "name", "array"), var("RandKept", "name", "array"), var("RandKeptSlots", "name", "array"), var("RandRowIdx", "int")] + OBJ_VARS + DRAWER_VARS + pl.VARS + cp.VARS + ppt.MGR_VARS + rg.VARS + INV_VARS + ATT_VARS + FOL_VARS + FOL_TAB_VARS + LOOK_CLEAN_VARS + menuscene.VARS + rp.VARS + [var("FootIK", "object:" + FOOTIK), var("LookAt", "object:" + LOOKAT), var("Flight", "object:" + FLIGHT)] + navmap.VARS + [var("QuickWheel", "object:" + W_QUICK), var("TvRows", "object:" + W_NAVROW, "array"), var("TvShownIdx", "int"), var("TvShownOn", "bool"), var("QuickSectors", "object:" + W_QSECTOR, "array"), var("Panel", "object:" + W_PANEL), var("RagPoseBoxes", "int", "map", value_type="object:" + W_RAGPOSES), var("RagPoseCount", "int"), var("RagCard", "object:" + W_RAGCARD), var("RagStripe", "int"), var("Menu", "object:" + W_MENU), var("TmpItems2", T_ITEM, "array"),
                                var("Palette", "object:" + P_PAL), var("MenuAmount", "int"), var("MenuAmountRows", "object:" + W_ROW, "array"), var("MenuAmountActs", "name", "array"), var("MenuAmountCaps", "string", "array"), var("ModFieldWidgets", "object:" + W_MODFIELD, "array"), var("FaceRows", "object:" + W_FACEROW, "array"), var("ColorItem", "name"), var("ColorOrig", S_LINCOLOR), var("ColorCur", S_LINCOLOR), var("ColorOpen", "bool"), var("HexBar", "object:" + W_HEX), var("VerWarn", "object:" + W_VERWARN), var("DropWarn", "object:" + W_VERWARN), var("DropWarnItem", "name"), var("InvDropN", "int"), var("ColorClip", S_LINCOLOR), var("HasColorClip", "bool"),
                                var("OptBgAlpha", "float"), var("OptTileAlpha", "float"), var("TmpSection", "object:" + W_SECTION), var("ModTabArea", "object:" + W_MODSECTION), var("ModCurSec", "object:" + W_MODSECTION), var("ModCurSecId", "name")],
                     functions=[f_slot_color_key(), f_open_slot_color(), f_item_has_own_color(), f_row_is("Eye"), f_row_is("Eyelashes"), f_row_is_makeup(), f_row_has_makeup_color(), f_eye_color_key(),
                                f_apply_makeup_colors(), f_open_makeup_color(), f_set_makeup_color(), f_makeup_reset_color(),
-                               *([f_makeup_probe()] if MAKEUPPROBE else []), f_apply_face(), f_apply_eyes_closed(), f_face_row_changed(), f_face_all_fixed(), f_face_all_game(), f_toggle_face_add(), f_select_face_group(), f_rebuild_face_page(), f_rebuild_face_groups(), f_rebuild_face_right(), f_load_faces(), f_save_faces(), f_add_face(), f_update_face(), f_delete_face(), f_face_name(), f_set_face_name(), f_apply_saved_face(), f_rebuild_faces(), f_on_face_clicked(), f_on_face_context(), f_start_face_rename(), f_capture_face_photo(), f_face_icon(), f_current_look_row(), f_apply_eye_colors(), f_open_eye_color(), f_set_eye_color(), f_eye_reset_colors(), f_pop_notice(), f_set_slot_color_on(), f_set_slot_color(), f_fol_apply_slot_colors(), f_fol_apply_slot_mats(), f_save_slot_color(), f_apply_item_colors(), f_game_color_of(), f_check_game_color(), f_note_game_color(), f_restore_piece_color(), f_relay_game_color(), f_apply_all_item_colors(), f_note_worn_game_colors(), f_poll_game_colors(), f_mats_drifted(), f_wearer_is_player(), f_load_save_slot_colors(), f_sync_save_slot_colors(), f_load_save_slot_mats(), f_sync_save_slot_mats(), f_apply_saved_colors(), f_slot_reset_color(), f_reset_item_colors(), f_item_mat_slots(), f_own_slot_mat(), f_mat_of_slot(), f_set_slot_mat_on(), f_apply_item_mats_on(), f_restore_slot_mat_on(), f_slot_set_mat(), f_slot_reset_mat(), f_item_reset_mats(), f_item_has_own_mat(), f_open_mat_picker(), f_mat_pick_end(), f_close_mat_picker(), f_rebuild_mat_pick_bar(), f_open_mat_pick_menu(), f_mat_pick_row(), f_menu_open(), f_reset_dropped_colors(), f_reset_dropped_mats(), f_look_colors(), f_look_mats(), f_commit_color(), f_close_color(), f_apply_preview(), *light_functions(), *hex_functions(), *time_functions(), *hand_functions(), *version_functions(), f_toggle(), f_open(), f_close(), f_rebuild_left(), f_rebuild_list(), f_chip_shown(), f_rebuild_subtabs(), f_select_slot(),
+                               *([f_makeup_probe()] if MAKEUPPROBE else []), f_apply_face(), f_apply_eyes_closed(), f_load_face_morphs_rows(), f_load_face_morphs(), f_apply_face_shape_on(), f_apply_face_shape(), f_face_shape_supported(), f_face_row_changed(), f_face_all_fixed(), f_face_all_game(), f_face_shape_reset(), f_toggle_face_add(), f_select_face_group(), f_rebuild_face_page(), f_rebuild_face_groups(), f_rebuild_face_right(), f_load_faces(), f_save_faces(), f_add_face(), f_update_face(), f_delete_face(), f_face_name(), f_set_face_name(), f_apply_saved_face(), f_rebuild_faces(), f_on_face_clicked(), f_on_face_context(), f_start_face_rename(), f_capture_face_photo(), f_face_icon(), f_current_look_row(), f_apply_eye_colors(), f_open_eye_color(), f_set_eye_color(), f_eye_reset_colors(), f_pop_notice(), f_pop_notice(info=True), f_set_slot_color_on(), f_set_slot_color(), f_fol_apply_slot_colors(), f_fol_apply_slot_mats(), f_save_slot_color(), f_apply_item_colors(), f_game_color_of(), f_check_game_color(), f_note_game_color(), f_restore_piece_color(), f_relay_game_color(), f_apply_all_item_colors(), f_note_worn_game_colors(), f_poll_game_colors(), f_mats_drifted(), f_wearer_is_player(), f_load_save_slot_colors(), f_sync_save_slot_colors(), f_load_save_slot_mats(), f_sync_save_slot_mats(), f_apply_saved_colors(), f_slot_reset_color(), f_reset_item_colors(), f_item_mat_slots(), f_own_slot_mat(), f_mat_of_slot(), f_set_slot_mat_on(), f_apply_item_mats_on(), f_restore_slot_mat_on(), f_slot_set_mat(), f_slot_reset_mat(), f_item_reset_mats(), f_item_has_own_mat(), f_open_mat_picker(), f_mat_pick_end(), f_close_mat_picker(), f_rebuild_mat_pick_bar(), f_open_mat_pick_menu(), f_mat_pick_row(), f_menu_open(), f_reset_dropped_colors(), f_reset_dropped_mats(), f_look_colors(), f_look_mats(), f_commit_color(), f_close_color(), f_apply_preview(), *light_functions(), *hex_functions(), *time_functions(), *hand_functions(), *version_functions(), f_toggle(), f_open(), f_close(), f_rebuild_left(), f_rebuild_list(), f_chip_shown(), f_rebuild_subtabs(), f_select_slot(),
                                f_take_off_slot(), f_on_item_clicked(), f_on_item_context(), f_close_menu(), f_on_menu_action(), f_select_subtab(), f_on_search_changed(), f_on_chip_search_changed(),
                                f_load_outfits(), f_save_outfits(), f_rebuild_top_tabs(), f_add_top_tab(), f_tab_order_now(), f_tab_order_done(), f_tab_move_step(), f_tab_move_end(), *tab_move_menu_fns(), f_select_page(), f_rebuild_catalog_if_dirty(), f_on_manage_search_changed(), f_name_matches(), f_manage_rows(), f_manage_count(), f_manage_sub_counts(), f_rebuild_manage_cats(), f_select_manage_cat(), f_manage_default(), f_manage_origin(), f_manage_icon(), f_build_name_dupes(), f_name_dupe_tip(), f_rebuild_manage(), f_usage_add(), f_usage_add_snap(), f_usage_place(), f_usage_mod_of(), f_scan_usage(), f_usage_lists(), f_usage_mod_caption(), f_usage_part_name(), f_usage_part_shown(), f_usage_mod_shown(), f_usage_name_add(), f_usage_run_flush(), f_usage_cat_flush(), f_usage_places(), f_usage_kind(), f_rebuild_usage(), f_focus_name_row(), f_refresh_manage_rows(), f_manage_search_for(), f_rename_kind(), f_start_item_rename(), f_finish_item_rename(), f_refresh_after_rename(), f_manage_rename(), f_manage_scroll_to_row(), f_manage_go_to(), f_rename_mod_of_item(), rename_weapon_mod("Skin", "Skin Mod"), rename_weapon_mod("Model", "Model Mod"), rename_weapon_mod("Sound", "Sound Mod"), f_rename_group_of_item(), f_rebuild_manage_links(), f_rebuild_manage_overview(), f_mod_rescan(), f_poll_manage(), f_show_only_group(), f_open_mod_content_of_item(), f_open_mod_content(), f_wpn_content_icon(), f_rebuild_mod_content(), f_on_look_item_context(), f_swatch_color(), f_rebuild_hair_swatches(), f_hair_swatch_clicked(), f_toggle_hair_swatches(), f_rebuild_outfits(), f_outfit_slot_key(), f_remember_outfit_colors(), f_outfit_slot_colors(), f_on_outfit_clicked(), f_random_outfit(), f_random_candidates(), f_on_link_context(), f_open_random_menu(), f_looks_sort_caption(), f_open_looks_sort_menu(), f_set_looks_sort(), f_random_slot_changed(), f_on_outfit_context(), f_delete_outfit(), f_delete_outfit_in_array(), f_ensure_outfit_ids(), f_outfit_id(), f_clear_outfit_ids(), f_outfit_ids_before_move(), f_move_outfit_keep_ids(), f_update_outfit(), f_replace_outfit_with_last(), f_rekey_outfit_ids(), f_migrate_outfit_ids(), *all_move_fns(),
                                f_in_bag(), f_can_wear(), f_is_damaged(), f_rebuild_bag(), f_bag_toggle_wear(), f_bag_remove(), f_bag_cleanup(), f_bag_all_worn(), f_bag_repair(), f_bag_to_wardrobe(), f_put_in_bag(), f_on_bag_item_context(),
                                f_speed_pct(), f_speed_slider(), f_apply_move(), f_reset_move_speeds(), f_toggle_move(), f_select_move_style(), f_hair_key(), f_is_hair_favorite(), f_toggle_hair_favorite(), f_rebuild_hair(), f_hair_matches(), f_on_hair_search_changed(), f_hair_clicked(), f_open_hair_color(), f_look_caption(), f_is_look_selected(), f_look_type_of(), f_look_key(), f_is_look_favorite(), f_is_look_hidden(), f_toggle_look_favorite(), f_toggle_look_hidden(), f_collect_look_rows(), f_look_row_passes(), f_look_groups(), f_look_chip_caption(), f_look_chip_shown(), f_rebuild_look_chips(), f_select_look_group(), f_look_only_mod(), f_look_matches(), f_on_look_search_changed(), f_on_look_chip_search_changed(), f_rebuild_look_links(), f_look_count(), f_rebuild_look_cats(), f_select_look_cat(), f_tab_shown(), f_first_visible_page(), f_toggle_tab_hidden(), f_quick_sector_at(), f_quick_item_kind(), f_quick_find(), f_quick_index_outfits(), f_quick_item_caption(), f_quick_item_icon(), f_start_next_snapshot(), f_quick_add(), f_quick_remove(), f_quick_move(), f_run_quick_item(), f_open_quick_wheel(), f_quick_lock(), f_quick_hover(), f_close_quick_wheel(), f_quick_release(), f_quick_cancel(), f_quick_item_live(), f_rebuild_quick_options(), f_act_avail(), f_quick_noop(), f_init_outfit_tile(), f_focus_panel(), f_quick_context_toggle(), f_bind_begin(), f_bind_key_captured(), f_bind_remove(), f_bind_run(), f_toggle_game_ui(), f_clean_jodi(), f_dry_jodi(), f_tab_context(), f_tab_context_menu(), f_mod_entry_context(), f_mod_field_context(), *outfit_list_fns(), *clo_list_fns(), *qa_list_fns(), f_act_catalog_build(), f_act_filter(), f_act_refresh(), f_show_quick_alpha(), f_poll_quick_alpha(), f_rebuild_act_cats(), f_select_act_cat(), f_on_act_search_changed(), f_act_entry_key(), f_act_anchor_save(), f_act_anchor_restore(), f_perf_mark(), f_perf_note(), f_quick_toggle(), f_quick_action(), f_quick_key_captured(), f_mod_action_pos(), f_mod_shipped_pos(), f_quick_mod_info(), f_quick_mod_actor(), *([f_select_page_timed()] if TABLOG else []), f_rebuild_option_cats(), f_select_option_cat(), f_rebuild_tab_chips(), f_select_tab_style(), f_preset_name_row(), f_preset_shown_name(), f_sort_chips(), f_weapon_count_text(), f_manage_row_group(), f_manage_row_in_group(), f_manage_groups(), f_rebuild_manage_chips(), f_select_manage_group(), f_on_manage_chip_search_changed(), f_clear_manage_chip_search(), scale_getter("Outfit Scale", "OutfitScale"), scale_getter("Look Scale", "LookScale"), scale_getter("Rag Scale", "RagScale"), f_inv_scale(), f_quick_alpha(), grid_getter("Outfit Cols", "OutfitCols"), grid_getter("Outfit Rows", "OutfitRows"), f_theme_save(), f_save_theme_preset(), f_apply_theme_preset(), f_delete_theme_preset(), f_rebuild_theme_presets(), f_subtab_context(),
-                               f_rebuild_look(), f_look_clicked(), f_rebuild_body(), f_poll_body(), f_save_appearance_data(), f_scan_body_mods(), f_scan_idle_mods(), f_add_idle_mod_chips(), f_scan_walk_mods(), f_add_walk_mod_chips(), f_apply_body(), f_apply_saved_body(), f_find_menu_wearer(), f_select_body(),
-                               f_apply_body_scales(), f_apply_body_scales(on=True), f_apply_body_support(), f_check_body_support(), f_apply_body_physics(), f_apply_cloth_fit(), f_body_physics_step(), f_body_scale_watch(), f_body_scale_factors(), f_vector_or_one(), f_set_body_scale_factors(), f_save_settings_soon(), f_settings_save_step(), f_reset_body_scales(), f_poll_body_scales(), f_log_line(), f_apply_strings(), f_select_language(), f_focus_code(), f_update_focus(),
-                               f_on_hair_context(), f_hair_reset_color(), f_open_theme_color(), f_apply_theme(), f_theme_edit_box(), f_theme_multi_edit_box(), f_theme_check_box(), f_theme_scroll_box(), f_select_key(), f_apply_nude(), f_apply_office_jump(), f_apply_foot_ik(), f_fix_loaded_underwear(), f_fix_menu_underwear(), f_restore_multi_worn(), *ss.functions(), f_start_outfit_rename(), f_join_names(), f_outfit_key(), f_outfit_old_key(), f_migrate_outfit_keys(), f_outfit_name_by_key(), f_outfit_name(), f_set_outfit_name_by_key(), f_set_outfit_name(), f_rebuild_options(), f_apply_options(), f_poll_options(),
+                               f_rebuild_look(), f_look_clicked(), f_rebuild_body(), f_poll_body(), f_save_appearance_data(), f_scan_body_mods(), f_scan_idle_mods(), f_add_idle_mod_chips(), f_scan_walk_mods(), f_add_walk_mod_chips(), f_apply_body(), f_apply_saved_body(), f_find_menu_wearer(), f_select_body(), *cs.functions(makeup_data, ts),
+                               f_apply_body_scales(), f_apply_body_scales(on=True), f_apply_body_gaze(), f_apply_body_support(), f_check_body_support(), f_apply_body_physics(), f_apply_cloth_fit(), f_body_physics_step(), f_body_scale_watch(), f_body_scale_factors(), f_vector_or_one(), f_set_body_scale_factors(), f_save_settings_soon(), f_settings_save_step(), f_reset_body_scales(), f_poll_body_scales(), f_log_line(), f_apply_strings(), f_select_language(), f_focus_code(), f_update_focus(),
+                               f_on_hair_context(), f_hair_reset_color(), f_open_theme_color(), f_apply_theme(), f_theme_edit_box(), f_theme_multi_edit_box(), f_theme_check_box(), f_theme_scroll_box(), f_select_key(), f_apply_nude(), f_apply_office_jump(), f_apply_foot_ik(), f_apply_gaze(), f_apply_flight(), f_fix_loaded_underwear(), f_fix_menu_underwear(), f_restore_multi_worn(), *ss.functions(), f_start_outfit_rename(), f_join_names(), f_outfit_key(), f_outfit_old_key(), f_migrate_outfit_keys(), f_outfit_name_by_key(), f_outfit_name(), f_set_outfit_name_by_key(), f_set_outfit_name(), f_rebuild_options(), f_apply_options(), f_poll_options(),
                                f_load_presets(), f_preset_icon(), f_preset_index(), f_preset_clicked(), f_preset_add(), f_preset_delete(), f_on_preset_context(), f_capture_photo(), f_defer_shot(), f_take_shot(), f_shot_fallback(), f_end_shot_frame(), f_shot_frame(), f_capture_preset_photo(), f_capture_look_photo(), f_finish_photo(), f_look_icon(),
                                f_load_looks(), f_save_looks(), f_looks_count(), f_now_stamp(), f_stamp_date(), f_look_date_tip(), f_add_look(), f_update_look(), f_clean_snap(), f_keep_missing(), f_look_clean_copy(), f_look_has_missing(), photo_mode_wrapper("Update Look Front", "Update Look", False), photo_mode_wrapper("Update Look View", "Update Look", True), photo_keep_wrapper("Update Look Keep", "Update Look"),
                                photo_mode_wrapper("Update Face Front", "Update Face", False), photo_mode_wrapper("Update Face View", "Update Face", True), photo_keep_wrapper("Update Face Keep", "Update Face"),
                                f_update_preset(), f_store_preset_colors(), photo_mode_wrapper("Update Preset Front", "Update Preset", False), photo_mode_wrapper("Update Preset View", "Update Preset", True), photo_keep_wrapper("Update Preset Keep", "Update Preset"), f_delete_look(), f_look_name(), f_set_look_name(), f_apply_look(), f_look_before(), f_look_order(), f_rebuild_looks(), f_on_look_clicked(), f_on_look_context(), f_start_look_rename(),
                                f_pose_path_mod(), f_kill_new_props(), f_kill_pose_props(), f_pose_prop_sweep_tick(), f_select_layout(), f_rebuild_fav_top_option(), f_poll_fav_top_option(), f_rebuild_conflicts(), f_rebuild_multi_slots(), f_toggle_multi_slot(), f_toggle_conflict(), f_free_slot(), f_free_all(), f_ensure_cam_mod(), f_set_view_shift(), f_start_free_cam(), f_stop_free_cam(), f_free_cam_look(), f_free_cam_wheel(), f_free_cam_step(), f_start_photo_mode(), f_end_photo_mode(), f_cam_tick(), f_wheel_dist(), f_play_zoom(), f_nudge_tilt(), f_tilt_tick(), f_start_play_wheel(), f_end_play_wheel(), f_begin_jodi_drag(), f_jodi_drag(), f_end_jodi_drag(), f_rag_pick(), f_rag_pin_grab(), f_apply_rag_markers(), f_toggle_rag_markers(), f_collect_pose_rows(), f_pose_section_caption(), f_pose_section_count(), f_pose_title(), f_pose_name(), f_pose_actors(), f_pose_kind(), f_is_pose_moving(), f_is_pose_manual(), f_set_pose_kind(), f_pelvis_height(), f_measure_tick(), f_start_pose_scan(), f_stop_pose_scan(), f_scan_tick(), f_pose_set_stand(), f_pose_set_sit(), f_pose_set_lie(), f_reset_pose_measurement(), f_set_pose_measurement(), f_toggle_pose_moving(), f_pose_cat_count(), f_rebuild_pose_cats(), f_select_pose_cat(), f_pose_key(), f_is_pose_favorite(), f_is_pose_hidden(), f_pose_matches(), f_pose_row_shown(), f_pose_row_passes(), f_bump_pose_count(), f_count_pose_cats(), f_pose_groups(), f_rebuild_pose_chips(), f_select_pose_group(), f_rebuild_poses(), f_refresh_pose_marks(), f_pose_has_sound(), f_pose_clicked(), f_stop_pose(), f_toggle_idle_pose(), f_end_idle_pose(), f_idle_pose_tick(), f_pose_loop_tick(), f_toggle_pose_loop(), f_top_fit_tick(), f_notice_tick(), f_image_tex(), f_scan_user_images(), f_apply_bg_image(), f_apply_button_image(), f_thumb_rts(), f_write_user_thumb(), f_thumb_tex(), f_chip_thumb(), f_redo_user_thumb(), f_rebuild_image_chips(), f_select_image_chip(), f_anim_log_tick(), f_rebuild_pose_links(), f_toggle_pose_favorite(), f_toggle_pose_hidden(), f_pose_only_mod(), f_on_pose_context(), f_on_pose_search_changed(), f_mod_field_valid(), f_keep_loaded(), f_merge_extra_tables(), f_mod_entry_pos(), f_add_mod_field(), f_flush_mod_fields(), f_scan_mod_entries(), f_mod_field_changed(), mod_forward("Mod Color Changed", mu.ON_COLOR, "color", S_LINCOLOR),
-                               mod_forward("Mod Key Changed", mu.ON_KEY, "pressed", mu.KEY_TYPE), f_begin_key_capture(), f_key_captured(), f_cancel_key_capture(), f_capturing_key(), mod_forward("Mod Text Changed", mu.ON_TEXT, "text", "string"), f_open_mod_color(), f_rebuild_mod_entries(), f_rebuild_mod_fields(), f_mod_add_to_level(), f_mod_item_id(), f_mod_section_folded(), f_mod_label_hit(), f_mod_search_hits(), f_mod_page_layout(), f_select_mod_tab(), f_clear_mod_search(), f_on_mod_search_changed(), f_mod_fold_flip(), f_toggle_mod_section(), f_poll_mods(), f_select_mod_entry(), f_rebuild_mod_page(), *mod_preset_functions(), *body_preset_functions(), *sbp.tokenizer_functions(), *sbp.primitive_functions(), *sbp.schema_functions(), *sbp.document_functions(), *share_export_functions(), *share_page_functions(), f_scan_weapon_skins(), f_ensure_weapon_scans(), f_ensure_weapon_assets(), f_weapon_chosen_assets(), f_mt_weapons_done(), f_prescan_mod_entries(), *perf_acc_fns(), f_tab_off(), f_scan_weapon_models(), f_scan_weapon_sounds(), f_sound_mod(), f_sounds_for_weapon(), f_weapon_rows(), f_skins_for_weapon(), f_skin_mod(), f_skin_paint(), f_skin_paint_fits(), f_skin_takes_key(), f_tile_skin(), f_skin_row(), f_model_mod(), f_models_for_weapon(), f_model_mesh(), f_material_takes_color(), f_item_color_slots(), f_apply_weapon_model(), f_apply_weapon_sound(), f_apply_weapon_look(), f_apply_weapon_look_main(), f_keep_scope_look(), f_apply_weapon_look(on=True), f_sync_weapon_paint(), f_apply_all_weapon_looks(), f_kodex_valid(), f_rebuild_kodex_cats(), f_select_kodex(), f_rebuild_kodex(), f_kodex_unlocked_rows(), f_kodex_archive_rows(), f_kodex_tile_clicked(), f_kodex_back(), f_kodex_noop_rename(), f_kodex_place_text(), f_collect_kodex_locks(), f_kodex_toggle_code(), f_find_tv(), f_rebuild_tv(), f_tv_status(), f_poll_tv(), f_tv_play(), f_tv_on(), f_tv_off(), *navmap.functions(ts, tt, create_widget, set_manager), *pl.functions(ts, tt, create_widget, set_manager, sys.modules[__name__]), *cp.functions(ts, tt, sys.modules[__name__]), *sm.functions(sys.modules[__name__]), *shr.functions(sys.modules[__name__]), *scr.functions(sys.modules[__name__]), *rg.functions(sys.modules[__name__]), f_nav_bed_rank(), f_rebuild_nav(), f_nav_spot_for_bed(), f_nav_free_spot(), f_nav_follow(), f_nav_teleport(), f_fly_speed_ms(), f_fly_start(), f_fly_stop(), f_fly_toggle(), f_fly_tick(), f_show_fly_speed(), f_poll_fly_speed(), f_rebuild_enemies(), f_poll_enemies(), f_enemy_prune(), f_enemy_alive_count(), f_enemy_mode_watch(), *([f_enemy_debug()] if ENEMYLOG else []), f_enemy_one_action(), f_enemy_kind_clicked(), f_enemy_apply_mode(), f_enemy_spawn_one(), f_enemy_spawn(), f_enemy_class(), f_mod_enemy_pos(), f_scan_mod_enemies(), f_mod_vehicle_pos(), f_veh_class(), f_scan_mod_vehicles(), f_veh_key_of(), f_veh_mode_changed(), f_veh_jodi_in(), f_veh_jodi_out(), f_veh_choice_key(), f_veh_board_one(), f_veh_release(), f_veh_forget(), f_veh_dismiss(), f_veh_disembark(), f_veh_formation(), f_veh_flow(), f_veh_flow_ensure(), f_enemy_action(), f_enemy_set_mode(), f_enemy_remove_all(), f_enemy_remove_nearest(), f_enemy_kill_all(), f_enemy_toggle_passive(), f_enemy_item(), f_run_enemy_item(), f_enemy_mode_chip(), f_spawn_ragdoll_copy(), f_rag_refresh(), f_rebuild_ragdolls(), f_ragdoll_action(), f_rag_move_update(), f_rag_lift(), f_rag_turn_update(), f_mouse_px(), f_rag_curl_begin(), f_rag_curl_update(), f_rag_eye_update(), f_rag_detail_end(), f_start_ragdoll_mode(), f_rag_cursor_guard(), f_rag_mid_begin(), f_rag_mid_end(), f_ragdoll_mode_step(), f_toggle_aimed_ragdoll(), f_toggle_ragdolls_active(), f_remove_ragdolls(), f_ragdoll_grab_update(), f_spawn_look_ragdoll(), f_look_ragdoll_poll(), f_finish_look_ragdoll(), f_spawn_zombie_ragdoll(), f_finish_zombie_ragdoll(), f_rag_kind_name(), f_rag_kind_clicked(), f_load_rag_save(), f_save_rag_preset(), f_load_rag_preset(), f_rag_load_next(), f_rag_load_place(), f_rag_load_apply(), f_rag_load_zombie(), f_delete_rag_preset(), f_rag_save_click(), f_rag_pose_type(), f_store_rag_pose(), f_save_rag_pose(), f_load_rag_pose(), f_delete_rag_pose(),
+                               mod_forward("Mod Key Changed", mu.ON_KEY, "pressed", mu.KEY_TYPE), f_begin_key_capture(), f_key_captured(), f_cancel_key_capture(), f_capturing_key(), mod_forward("Mod Text Changed", mu.ON_TEXT, "text", "string"), f_open_mod_color(), f_rebuild_mod_entries(), f_rebuild_mod_fields(), f_mod_add_to_level(), f_mod_item_id(), f_mod_section_folded(), f_mod_label_hit(), f_mod_search_hits(), f_mod_page_layout(), f_select_mod_tab(), f_clear_mod_search(), f_on_mod_search_changed(), f_mod_fold_flip(), f_toggle_mod_section(), f_poll_mods(), f_select_mod_entry(), f_rebuild_mod_page(), *mod_picture_functions(), f_mod_field_tr(), f_mod_entry_tr(), f_fill_mod_page_keys(), f_on_mod_page(), f_mod_entry_page(), *mod_preset_functions(), *body_preset_functions(), *sbp.tokenizer_functions(), *sbp.primitive_functions(), *sbp.schema_functions(), *sbp.document_functions(), *share_export_functions(), *share_page_functions(), f_scan_weapon_skins(), f_ensure_weapon_scans(), f_ensure_weapon_assets(), f_weapon_chosen_assets(), f_mt_weapons_done(), f_prescan_mod_entries(), *perf_acc_fns(), f_tab_off(), f_scan_weapon_models(), f_scan_weapon_sounds(), f_sound_mod(), f_sounds_for_weapon(), f_weapon_rows(), f_skins_for_weapon(), f_skin_mod(), f_skin_paint(), f_skin_paint_fits(), f_skin_takes_key(), f_tile_skin(), f_skin_row(), f_model_mod(), f_models_for_weapon(), f_model_mesh(), f_material_takes_color(), f_item_color_slots(), f_apply_weapon_model(), f_apply_weapon_sound(), f_apply_weapon_look(), f_apply_weapon_look_main(), f_keep_scope_look(), f_apply_weapon_look(on=True), f_sync_weapon_paint(), f_apply_all_weapon_looks(), f_kodex_valid(), f_rebuild_kodex_cats(), f_select_kodex(), f_rebuild_kodex(), f_kodex_unlocked_rows(), f_kodex_archive_rows(), f_kodex_tile_clicked(), f_kodex_back(), f_kodex_noop_rename(), f_kodex_place_text(), f_collect_kodex_locks(), f_kodex_toggle_code(), f_find_tv(), f_rebuild_tv(), f_tv_status(), f_poll_tv(), f_tv_play(), f_tv_on(), f_tv_off(), f_fly_context_menu(), *flu.functions(), *navmap.functions(ts, tt, create_widget, set_manager), *pl.functions(ts, tt, create_widget, set_manager, sys.modules[__name__]), *cp.functions(ts, tt, sys.modules[__name__]), *ppt.manager_functions(ts, tt), *sm.functions(sys.modules[__name__]), *shr.functions(sys.modules[__name__]), *scr.functions(sys.modules[__name__]), *rg.functions(sys.modules[__name__]), f_nav_bed_rank(), f_rebuild_nav(), f_nav_spot_for_bed(), f_nav_free_spot(), f_nav_follow(), f_nav_teleport(), f_fly_speed_ms(), f_fly_start(), f_fly_stop(), f_fly_toggle(), f_fly_tick(), f_show_fly_speed(), f_poll_fly_speed(), f_rebuild_enemies(), f_poll_enemies(), f_enemy_prune(), f_enemy_alive_count(), f_enemy_mode_watch(), *([f_enemy_debug()] if ENEMYLOG else []), f_enemy_one_action(), f_enemy_kind_clicked(), f_enemy_apply_mode(), f_enemy_spawn_one(), f_enemy_spawn(), f_enemy_class(), f_mod_enemy_pos(), f_scan_mod_enemies(), f_mod_vehicle_pos(), f_veh_class(), f_scan_mod_vehicles(), f_veh_key_of(), f_veh_mode_changed(), f_veh_jodi_in(), f_veh_jodi_out(), f_veh_choice_key(), f_veh_board_one(), f_veh_release(), f_veh_forget(), f_veh_dismiss(), f_veh_disembark(), f_veh_formation(), f_veh_fight(), f_veh_flow(), f_veh_flow_ensure(), f_enemy_action(), f_enemy_set_mode(), f_enemy_remove_all(), f_enemy_remove_nearest(), f_enemy_kill_all(), f_enemy_toggle_passive(), f_enemy_item(), f_run_enemy_item(), f_enemy_mode_chip(), f_spawn_ragdoll_copy(), f_rag_refresh(), f_rebuild_ragdolls(), f_ragdoll_action(), f_rag_move_update(), f_rag_lift(), f_rag_turn_update(), f_mouse_px(), f_rag_curl_begin(), f_rag_curl_update(), f_rag_eye_update(), f_rag_detail_end(), f_start_ragdoll_mode(), f_rag_cursor_guard(), f_rag_mid_begin(), f_rag_mid_end(), f_ragdoll_mode_step(), f_toggle_aimed_ragdoll(), f_toggle_ragdolls_active(), f_remove_ragdolls(), f_ragdoll_grab_update(), f_spawn_look_ragdoll(), f_look_ragdoll_poll(), f_finish_look_ragdoll(), f_spawn_zombie_ragdoll(), f_finish_zombie_ragdoll(), f_rag_kind_name(), f_rag_kind_clicked(), f_load_rag_save(), f_save_rag_preset(), f_load_rag_preset(), f_rag_load_next(), f_rag_load_place(), f_rag_load_apply(), f_rag_load_zombie(), f_delete_rag_preset(), f_rag_save_click(), f_rag_pose_type(), f_store_rag_pose(), f_save_rag_pose(), f_load_rag_pose(), f_delete_rag_pose(),
                                chip_dispatch("Context Chip Apply", "Load Rag Preset", "Apply Theme Preset", "Load Rag Pose", "Load Obj Scene", "Apply Obj Place"), chip_dispatch("Context Chip Delete", "Delete Rag Preset", "Delete Theme Preset", "Delete Rag Pose", "Delete Obj Scene", "Delete Obj Place"), f_poll_weapons(), f_select_weapon(), f_weapon_skin_clicked(), f_rebuild_weapons(), f_rebuild_weapon_skins(), f_skin_caption(), f_skin_icon(), f_is_skin_favorite(), f_skin_key(), f_skin_row_passes(), f_current_model(), f_current_skin(), f_model_row(), f_model_caption(), f_model_icon(), f_model_key(), f_is_model_favorite(), f_model_row_passes(), f_rebuild_weapon_models(), f_sound_row_passes(), f_sound_key(), f_is_sound_favorite(), f_current_sound(), f_sound_caption(), f_vanilla_shot_sound(), f_rebuild_weapon_sounds(), f_weapon_sound_clicked(), f_toggle_sound_favorite(), f_toggle_sound_hidden(), f_sound_only_mod(), f_on_sound_context(), f_weapon_model_clicked(), f_toggle_model_favorite(), f_toggle_model_hidden(), f_model_has_icon(), f_toggle_model_own_icon(), f_model_forced(), *[f_toggle_model_skip(p, a) for p, _, a, _, _, _ in WEAPON_PARTS], f_toggle_model_force_skin(), f_model_only_mod(), f_on_model_context(), f_weapon_tile_row(), f_weapon_tile_clicked(), f_on_weapon_context(), f_weapon_icon_key(), f_weapon_icon(), f_capture_weapon_icon(), f_capture_weapon_icon_step(), f_skin_groups(), f_rebuild_weapon_chips(), f_select_skin_group(), f_rebuild_weapon_links(), f_on_weapon_search_changed(), f_toggle_skin_favorite(), f_toggle_skin_hidden(), f_skin_only_mod(), f_on_skin_context(), f_select_unowned(), f_redo_weapon_icons(), f_toggle_rendered_icons(), f_rebuild_status(), f_take_snapshot(), f_push_history(), f_apply_snapshot(), f_wear_queue_step(), f_finish_apply_snapshot(), f_snap_notice_text(), history_step("Undo", "UndoStack", "RedoStack"), history_step("Redo", "RedoStack", "UndoStack"),
                                f_content_open(), f_open_content(), f_content_snapshot(), open_content_wrapper("Open Outfit Content", "Outfit"), open_content_wrapper("Open Look Content", "Look"), open_content_wrapper("Open Preset Content", "Preset"), open_content_wrapper("Open Face Content", "Face"), f_close_content(),
                                *rp.functions(RAG_HUMANS, RAG_JOINTS), *fol_functions(), *obj_functions(), *drawer_functions(), *menuscene.functions(simple_menu, ts), f_inv_box_count(), f_weapon_gun(), f_att_matches(), f_mounted_part(), f_att_section(), f_attach_fill(), f_att_note(), f_rebuild_weapon_attach(), f_weapon_attach_clicked(), f_rebuild_inventory(), f_inv_box_data(), f_inv_row(), f_inv_tile_caption(), f_rebuild_inv_chips(), f_select_inv_group(), f_inv_head_chips(), f_inv_head_clicked(), f_inv_layout(), f_on_inv_search_changed(), f_rebuild_inv_cat(), f_inv_got_gun(), f_inv_section(), f_inv_empty(), f_inv_fill(), f_inv_gun_tip(), f_inv_fill_cat(), f_inv_cat_bag(), f_inv_cat_box(), f_inv_bag_sig(), f_poll_inventory(), f_inv_tile_parse(), f_inv_set_ctx(), f_inv_store(), f_inv_clamp(), f_inv_take(), f_inv_take_gun(), f_inv_drop_all(), f_inv_action(), f_on_inv_clicked(), f_on_inv_context(), f_rebuild_content(), f_on_content_item_context(), f_content_kind(), f_content_item_clicked(), f_content_use(), f_go_to_item(), f_scroll_to_highlight()],
@@ -28551,4 +29433,6 @@ _by = {f["name"]: f for f in _mgr["functions"]}
 assert all(n in _by and not _by[n].get("outputs") for n in KEEP_SCROLL), "KEEP_SCROLL: a missing function or one with outputs"
 _mgr["functions"] += [keep_scroll_wrapper(_by[n]) for n in KEEP_SCROLL] + [f_restore_scrolls_later()]
 if PERFLOG: perf_notes_tick(_mgr)
+assets.append(blueprint(FOLLOWER, mode="augment", functions=[f_fol_apply_look_face()]))   # face shape on followers: needs the manager's functions
+assets.append(ppt.partner_augment(RAG_POLL, RAG_POLL_MAX, RAG_POLL_STABLE))   # the pose partner's bodies: they call the manager's Attach Pose Props / Partner Ready
 write(os.path.join(os.path.dirname(__file__), "..", "50_manager_ui.json"), assets)

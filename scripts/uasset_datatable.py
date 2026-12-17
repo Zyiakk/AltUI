@@ -40,6 +40,10 @@ def float_prop(pkg, tag, v):
     return _tag(pkg, tag, "FloatProperty", 4) + struct.pack("<f", v)
 
 
+def int_prop(pkg, tag, v):
+    return _tag(pkg, tag, "IntProperty", 4) + struct.pack("<i", v)
+
+
 def name_prop(pkg, tag, value):
     return _tag(pkg, tag, "NameProperty", 8) + _fn(pkg, value)
 
@@ -110,9 +114,44 @@ def make_mod_table(package_dir, caption, desc, tables, version=1.0):
     return finish_table(pkg, s, [(package_dir.rsplit("/", 1)[1], row)])
 
 
-def make_body_scale_table(package_dir, defaults):
-    """Body_Scale (row struct S_BodyScale from AltUI.pak): one row 'Default' with the body's bone-scale defaults (ABP_BodyScale variables)."""
+def make_body_scale_table(package_dir, defaults, gaze=None):
+    """Body_Scale (row struct S_BodyScale from AltUI.pak): one row 'Default' with the body's bone-scale defaults (ABP_BodyScale
+    variables) and its gaze angles (gaze: {GazeLeftDeg, ...} from gazemeasure; None = not measured -> 0)."""
     import bodyscale_groups as bg
     pkg, s = new_datatable(package_dir + "/" + bg.TABLE_NAME, bg.TABLE_NAME, bg.STRUCT_PATH, "S_BodyScale")
-    row = b"".join(vector_prop(pkg, internal, defaults[var]) for var, internal in bg.struct_members()) + end_props(pkg)
+    row = b"".join(vector_prop(pkg, internal, defaults[var]) if kind == "vector" else float_prop(pkg, internal, float((gaze or {}).get(var, 0.0)))
+                   for var, internal, kind in bg.struct_members()) + end_props(pkg)
     return finish_table(pkg, s, [(bg.ROW_NAME, row)])
+
+
+def make_face_morphs_table(package_dir, version, lid_rows):
+    """Face_Morphs (row struct S_FaceMorph from AltUI.pak): row 'Default' carries the face morph version, one row per eye morph its lid move."""
+    import facemorph as fm
+    pkg, s = new_datatable(package_dir + "/" + fm.TABLE_NAME, fm.TABLE_NAME, fm.STRUCT_PATH, "S_FaceMorph")
+
+    def row(vals):
+        out = b""
+        for i, (n, t) in enumerate(fm.MEMBERS):
+            tag = fm.member_internal(i, n); v = vals.get(n)
+            if t == "int": out += int_prop(pkg, tag, int(v or 0))
+            elif t == "vector": out += vector_prop(pkg, tag, v or [0.0, 0.0, 0.0])
+            else: out += float_prop(pkg, tag, float(v or 0.0))
+        return out + end_props(pkg)
+    rows = [(fm.ROW_DEFAULT, row({"Version": version}))] + [(k, row(v)) for k, v in sorted(lid_rows.items())]
+    return finish_table(pkg, s, rows)
+
+
+def make_skin_table(package_dir, rows, diffuse_obj=None, table_name="Mod_SkinTable"):
+    """A table with the game's SkinStruct (icon, diffuse, normal): Mod_SkinTable (rows the game's loader merges into SkinTable) or a
+    body chip's <chip>_Skins. rows = (row, icon package, icon object, diffuse package, normal package[, diffuse object[, normal
+    object]]); an object name left out is the last part of its package path (diffuse_obj: the same diffuse object for every row)."""
+    pkg, s = new_datatable(package_dir + "/" + table_name, table_name, STRUCTS["SkinStruct"], "SkinStruct")
+    out = []
+    for name, icon_pkg, icon_obj, diffuse_pkg, normal_pkg, *objs in rows:
+        d_obj = objs[0] if objs else diffuse_obj
+        n_obj = objs[1] if len(objs) > 1 else None
+        data = object_prop(pkg, T["icon"], texture_import(pkg, icon_pkg, icon_obj)) \
+            + object_prop(pkg, T["diffusetexture"], texture_import(pkg, diffuse_pkg, d_obj)) \
+            + object_prop(pkg, T["normaltexture"], texture_import(pkg, normal_pkg, n_obj)) + end_props(pkg)
+        out.append((name, data))
+    return finish_table(pkg, s, out)

@@ -1,5 +1,83 @@
 # Changelog
 
+## 3.3.0 – 2026-12-17
+
+* **Mods tab: pictures and settings per figure.** A mod page can offer a choice of pictures (field type `Picture`): the mod's
+  own picture and the player's files from a folder the mod names (`Saved/SaveGames/...`, numbered `.png`, `.jpg` or `.jpeg`),
+  as chips with square previews; a right click on a chip draws its preview again. A page can also be per figure
+  (`PerFigure`): a row "Settings for" with Jodi and every follower above the presets, and the mod is told the chosen one
+  through the new interface `BPI_AltUIModFigure`. Every figure AltUI places carries the actor tag `AltUI.Figure.<id>`. Older
+  mods are unchanged; see MOD_UI.md. Texts in all 11 languages.
+* **Map view and map pictures for AltMapsUI.** A map selection mod can open AltUI's map of any level from the main menu
+  (zoom, drag, floors, styles; interface `BPI_AltUIMapView`, see MOD_UI.md). New link *Navigation › Map picture*: the free
+  cam with a 4:1 frame takes a picture of the map for AltMapsUI (left click; Esc cancels). AltUI remembers where on a map you
+  were last (with the map on); maps played before this version get their map view after the next visit.
+* **Jodi's Flight (flying look, by BenenG47).** While Fly is on, Jodi's whole body flies: she leans into the flight, banks in
+  turns, dives head first, her arms and legs trail and swing, hair and clothes float, and she lands with weight; she hangs in
+  the air in a pose of her own and keeps working with the AltUI poses, the gaze and the camera. New category *Options › Fly*:
+  Flying look (off = flying as before), Double-tap Space (off by default), Mouse steers her, Looseness (0 to 100),
+  Lean (0 to 150 %), Hair floats, Clothes float; every change works at once, also in flight. Right click on *Fly / Land* in
+  Navigation: the same switches with their state, add to or remove from the quick menu, *More options...*. New quick menu
+  entry *Mouse steers her (flying)*. Arms and legs move on bodies converted for AltUI; on other bodies she still leans, hangs in her flying pose and her hair and clothes float. Texts in all 11 languages.
+* **Animated custom poses (stage 1).** A custom pose can now be an animation: frames with a rate and a loop, the pelvis
+  height and shift, and props that appear in Jodi's hand (any mesh, on a bone) and vanish with the pose. It plays in game time
+  (slow motion and time stop slow it), blends in and out like a still pose and ends the same ways. The tile shows a mark and
+  the length in its tooltip. Pose mods can save and play such poses through the pose interface; sharing as text carries the
+  frames and props. Still poses and old saves are unchanged.
+* **Pose partner (animated poses, stage 2).** An animated custom pose can bring a partner: a zombie (regular, Maniac male and
+  female, Crawler - every figure on the zombie skeleton) with its own look from the recording (its clothes with their colours), that plays its own track beside
+  Jodi in step with her and keeps its place to her frame by frame, so a grab keeps its contact. It has no AI, cannot be hit, has no
+  collision, is not counted in the Enemies tab, and is gone when the pose ends. Right click on the tile: *Partner: on / off*. When the
+  partner cannot be placed, the pose plays without it and says so once. Pose mods fill the partner through `BPI_AltUIPoses`
+  (`S_PosePartner`, explained in MOD_UI.md); sharing as text carries it.
+* **Record your own poses.** The Poses tab's status bar has a menu button (three lines) at the bottom right: *Start recording*
+  records what Jodi does for the length set there (*Recording length*, 1 to 60 s, kept), *Start recording with zombie* takes
+  the nearest living zombie within 3 m along as the partner, *Stop recording* ends it early and keeps what was recorded; each
+  recording becomes an animated custom pose ("Rec 1", "Rec 2" ...). The three are in the quick menu as well. *Measure all*
+  moved into that menu; *Repeat poses* and *Stop pose* sit on the left of the status bar now, *Import...* on the right.
+* **Pose recorder for mods.** A mod no longer has to record poses itself: `Record Pose` (pose interface version 2) records
+  what Jodi's body shows, 30 frames a second for up to 60 s, with or without a zombie partner, and saves it as an animated
+  custom pose - or hands it to the mod first (`Take Recording`) to add its props; `Stop Recording` ends it early, `Recording
+  State` reports how it went. Jodi's gaze at the camera pauses while a recording runs and the face shape's lid turn is taken out of
+  it, so neither plays twice. See MOD_UI.md.
+* **Followers fight off their vehicle.** A follower riding a vehicle of another mod, or parked with it, did not fight. Now
+  AltUI tells the vehicle when enemies come near (the game's own search: in sight within 12 m, or her target that near;
+  `AltUI Vehicle Fight`, optional, see MOD_UI.md): a vehicle that lets its follower fight on foot sets her down, she fights as
+  always, and she gets back in once the fight has been over for 3 seconds; while she fights she is not put back in by herself.
+  *All followers: come to me* lets a riding follower get out first and brings her as soon as she is on foot.
+* **Custom poses end on the weapon and flashlight keys** as on the use and jump keys (in the normal camera; in the photo mode F
+  still takes the picture).
+* **Face shape.** The Face tab has a new block *Face shape*: 40 sliders in 9 areas (eyes, brows, forehead, nose, cheeks,
+  lips, chin, jaw, ears), each from −125 to +125 (eye shape almond / round, brow depth, nose hump, lower cheeks, lips
+  forward / back, upper and lower lip depth, lip height, bite and ear length among them), with *Reset this area* and
+  *Reset face shape*. They work on bodies converted for AltUI: bodypak now adds AltUI's own face morphs (`--no-face`
+  leaves them out, `--add-face` adds them, and the body's gaze angles, to a body that is already converted). Bodies converted before need converting
+  again; on the standard body the rows stay greyed out. Kept in looks, saved faces and shared text, and applied to
+  followers and ragdoll copies too.
+* **Own skins of body chips.** A body mod's skin textures are no longer left out: on its chip they replace the game's skin of the same name automatically, and every own skin is also an extra entry in Appearance › Skin (“Adeline (MY Body)”), wearable on any body. Right click on the chip switches them off and on. Skins shipped as a separate pak join with `bodypak --skins` (or by dropping both into the AltUI Mod Converter). Bodies have to be converted again for this.
+* **Camera light while playing.** A round switch at the top of the light menu (a ring, ticked while on; tooltip only) keeps the camera light on with
+  the panel closed – the same light as beside the panel, following the game camera. Off by default.
+* **Four more languages: Japanese, Korean, Portuguese (Brazil) and Italian.** The whole panel and the manual in the Codex
+  are now also in 日本語, 한국어, Português and Italiano, with the game's own terms. AltUI picks them up from the game language
+  or from Options › General › Language.
+* **Reactions tab: Jodi looks at the camera**, by BenenG47. A new tab after Face, its first entry "Gaze", off by default,
+  converted bodies only: when the camera is in front of her she notices it and looks at it with her eyes, head, neck and
+  a little upper back, her lids follow, she glances away now and then, blinks and smiles when she notices you and tilts her
+  head after a while. Each situation has its own switch (play, walking, Scoot, flying - off by default -, AltUI cameras, photo mode, poses, close-up);
+  the rest sits under "Advanced". Other mods can make her look at a point (MOD_UI.md). Body converter: measures how far each
+  body's gaze shapes turn the eyes; ragdolls and custom poses use it too. Feet follow the ground: her body now updates after
+  the feet are placed (no one-frame lag).
+* **Ragdolls: aimed eyes of other figures.** On zombies and other figures that are not Jodi, eyes aimed with the lid sphere
+  now turn up a little less: by the game body's 25° instead of 20°.
+* **Fix: own pictures that cannot be read.** The game cannot read a 16-bit PNG (as some image tools save gradients): its chip
+  in *Options › Theme* showed an empty preview, and that empty preview stayed. Now the chip shows the file name, its tooltip
+  says "cannot be read - save it as an 8-bit PNG or as JPG", and no preview is kept (the same for a mod's Picture field).
+* **Fix: long slider labels in Options.** In some languages (Spanish, French, Polish, Russian) a long slider label ran into
+  the slider; it wraps onto a second line now.
+* **Fix: success notices look like one.** "Imported: ..." showed the game's warning triangle; it shows the game's "i" now.
+* **Fix: a mod's long info lines.** On a narrower panel the text column of a mod page's Info rows ran past the right edge and
+  its wrapped lines were cut off there; it now takes the room the row has, wraps at the panel's edge and grows with a wider panel.
+
 ## 3.2.0 – 2026-12-08
 
 * **Enemies: "Remove all" after "Kill all".** Enemies killed with *Kill all* left bodies that *Remove all* could no longer

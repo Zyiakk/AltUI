@@ -1,0 +1,3 @@
+#!/bin/sh
+# Windows installs Python as "python"; the build scripts call python3 (config.windows.example.sh puts this folder first in PATH)
+exec python "$@"

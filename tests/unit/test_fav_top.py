@@ -16,7 +16,7 @@ def chain_of(gr, a): return next(c for c in gr["exec"] if c[0] == a)
 class FavTop(unittest.TestCase):
     def test_setting_and_strings(self):
         self.assertIn(("NoFavBlock", "NoFavBlock", "copy", None), gm.SETTINGS)
-        self.assertEqual(len(STRINGS["Lbl_FavTop"]), 7); self.assertTrue(all(STRINGS["Lbl_FavTop"]))
+        self.assertEqual(len(STRINGS["Lbl_FavTop"]), len(gm.LANGS)); self.assertTrue(all(STRINGS["Lbl_FavTop"]))
         self.assertIn("RowFavTop", gw.OPT_CAT_ROWS["Tiles"])
 
     def test_block_needs_the_option_in_every_list(self):

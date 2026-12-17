@@ -39,7 +39,21 @@ STYLE_DIRS = ("base", "lit", "surfaces")   # every tile is taken in all three st
                                            # style switch showed the other styles' pictures, "surfaces" shading a colour picture)
 LIT_BOOST = 1.8                            # "lit" a bit brighter than the base colour on average (it looked best so in the office)
 M_MAPMEAN = "/Game/Mod/AltUI/Mat/M_MapMean"
+# AltMapsUI (stage 6 there, internal design notes): BPI_AltUIMapView - AltMapsUI asks whether a level has tiles and
+# opens the map of a level that is not loaded, in the main menu. Public interface: names, inputs, outputs never change (new things only
+# through Map View Version). MapHome: per level Jodi's place and band at the last recording step (X, Y, Z = band, OUT_BAND outside), saved -
+# the menu view starts there (Blueprints cannot list the tile files). MapHomeIn (A36, 2026-12-14): per level her inside floor at that step
+# (MapBand, which stays the floor also outside) - the menu view's "Inside", Up and Down start from it as in the game.
+BPI_MAPVIEW = M + "/BPI_AltUIMapView"
+FN_HAS, FN_SHOW, FN_VERSION = "Map Has", "Map Show", "Map View Version"
+MAPVIEW_VERSION = 1
 STYLE_KEYS = ("Map_StyleBase", "Map_StyleLit", "Map_StyleFlat")
+# map pictures for AltMapsUI (its stage 6): the free cam's 4:1 frame -> <Saved>/SaveGames/AltUI/Thumbs/<level>/<n>.png, n the first
+# free number from 1 (AltMapsUI reads 1.png, 2.png, ... up to the first gap). RTF_RGBA8_SRGB as every AltUI photo (Capture Photo).
+THUMB_DIR = "SaveGames/AltUI/Thumbs/"
+THUMB_W, THUMB_H = 1200, 300
+THUMB_MAX = 99
+THUMB_KIND = "MapThumb"
 # minimap (Options > Map): corner 0 top left, 1 top right, 2 bottom left, 3 bottom right; size and margin in % of the screen height;
 # zoom = metres across the minimap. Placed every frame it is shown, drawn every MINI_EVERY seconds, turned with the camera.
 MINI_CORNER, MINI_SIZE, MINI_MARGIN, MINI_ZOOM = 1, 25.0, 2.0, 60.0
@@ -48,7 +62,7 @@ MINI_EVERY = 0.05; MINI_PAD = sz(3); MINI_DIAG = 1.4143; MINI_Z = 40   # under t
 FULL_RIM = 0.03                          # fullscreen map: rim around it, share of the screen height
 NAV_EXTENT_IN, NAV_EXTENT_OUT = "(X=100,Y=100,Z=400)", "(X=100,Y=100,Z=3000)"   # teleport target -> navmesh
 
-W_NAVMAP = M + "/W_NavMap"; W_MAPSLOT = M + "/W_MapSlot"; W_MINIMAP = M + "/W_MiniMap"; W_MAPLEG = M + "/W_MapLegItem"; W_SUB = M + "/W_SubTab"; W_PANEL = M + "/W_AltUI"; W_TXT = M + "/W_TextButton"; MGR = M + "/BP_AltUIManager"
+W_NAVMAP = M + "/W_NavMap"; W_MAPMENU = M + "/W_MapMenu"; W_MAPSLOT = M + "/W_MapSlot"; W_MINIMAP = M + "/W_MiniMap"; W_MAPLEG = M + "/W_MapLegItem"; W_SUB = M + "/W_SubTab"; W_PANEL = M + "/W_AltUI"; W_TXT = M + "/W_TextButton"; MGR = M + "/BP_AltUIManager"
 M_MAPTILE = "/Game/Mod/AltUI/Mat/M_MapTile"; M_MAPCOMBINE = "/Game/Mod/AltUI/Mat/M_MapCombine"; M_MAPCIRCLE = "/Game/Mod/AltUI/Mat/M_MapCircle"; MID = "/Script/Engine.MaterialInstanceDynamic"
 T_ARROW, T_DOT, T_BED, T_CROSS = M + "/T_MapArrow", M + "/T_MapDot", M + "/T_MapBed", M + "/T_MapCross"
 E_SCAP = "/Script/Engine.SceneCapture2D"; E_SCAPC = "/Script/Engine.SceneCaptureComponent2D"; E_SCAPCB = "/Script/Engine.SceneCaptureComponent"
@@ -69,7 +83,9 @@ KIND_TEX = {K_FOL: T_DOT, K_NPC: T_DOT, K_ZOMBIE: T_DOT, K_HOSTILE: T_RING, K_DE
 
 # menu actions (name, manager function): the links above the map
 ACTIONS = [("MapEnable", "Map Enable"), ("MapUp", "Map Up"), ("MapDown", "Map Down"), ("MapOutside", "Map Outside"), ("MapCenter", "Map Center"), ("MapFull", "Map Full Toggle"),
-           ("MapRecord", "Map Record Toggle"), ("MapStyle", "Map Style Next"), ("MapGo", "Map Teleport"), ("MapRetake", "Map Retake")]
+           ("MapRecord", "Map Record Toggle"), ("MapStyle", "Map Style Next"), ("MapGo", "Map Teleport"), ("MapRetake", "Map Retake"),
+           ("MapMenuClose", "Map Menu Close"),   # the menu view's Close (AltMapsUI, Map Menu Links)
+           ("MapThumb", "Map Thumb")]            # "Map picture" (AltMapsUI's thumbnail of this level)
 
 # persisted (gen_manager SETTINGS / SG_AltUI): MapNoRecord (default false = recording on), MapStyle
 # MapOn: the whole map on (off: no recording, nothing drawn, no minimap) - default off since 2026-12-02 (its pictures need extra video
@@ -82,10 +98,15 @@ _PERSIST += [("MapNoLegend", "bool", None), ("MiniRound", "bool", None)]
 _PERSIST += [("MapOneStyle", "bool", None)]   # Options > Map "Only take pictures for the active map style" (play test 2026-11-21)   # Options > Map "Show legend" (stored inverted), minimap shape (spec 2026-11-19)
 _PERSIST += [("MiniInFree", "bool", None), ("MiniInPhoto", "bool", None), ("MiniInRag", "bool", None)]   # minimap shown in the free camera / photo mode / ragdolls mode (default: hidden; spec 2026-11-22-ui-schalter-saeubern)
 MINI_MODES = (("Free", "hidefree", 1), ("Photo", "hidephoto", 2), ("Rag", "hiderag", 3))   # (name, pin of Set / Get Map Options, CamMode)
-# MapHidden: kinds hidden by a click on the legend; MapLitGain: "lit" brightness per level and inside / outside (Map Capture Tile)
-SETTINGS = [(k, k, "copy", None) for k, _, _ in _PERSIST] + [(v, v, "copy", None) for v in ("MapHidden", "MapLitGain")]
-SG_VARS = [var(k, t, **({"default": d} if d else {})) for k, t, d in _PERSIST] + [var("MapHidden", "name", "array"), var("MapLitGain", "string", "map", value_type="float")]
-MGR_VARS = [var(k, t, **({"default": d} if d else {})) for k, t, d in _PERSIST] + [var("MapHidden", "name", "array"), var("MapLitGain", "string", "map", value_type="float")]
+# MapHidden: kinds hidden by a click on the legend; MapLitGain: "lit" brightness per level and inside / outside (Map Capture Tile);
+# MapHome: per level Jodi's place and band at the last recording step, MapHomeIn her inside floor then (Map Tick; AltMapsUI's menu view
+# starts there). A second map rather than a wider value: Vector has no fourth component, and a struct would need a new asset in the kit,
+# while a plain string -> int map is saved and loaded by the same "copy" rows as MapLitGain.
+SETTINGS = [(k, k, "copy", None) for k, _, _ in _PERSIST] + [(v, v, "copy", None) for v in ("MapHidden", "MapLitGain", "MapHome", "MapHomeIn")]
+SG_VARS = [var(k, t, **({"default": d} if d else {})) for k, t, d in _PERSIST] + [var("MapHidden", "name", "array"), var("MapLitGain", "string", "map", value_type="float"),
+                                                                                   var("MapHome", "string", "map", value_type=S_VEC), var("MapHomeIn", "string", "map", value_type="int")]
+MGR_VARS = [var(k, t, **({"default": d} if d else {})) for k, t, d in _PERSIST] + [var("MapHidden", "name", "array"), var("MapLitGain", "string", "map", value_type="float"),
+                                                                                    var("MapHome", "string", "map", value_type=S_VEC), var("MapHomeIn", "string", "map", value_type="int")]
 MGR_VARS += [var("MiniGamePhoto", "bool"), var("MiniUiOff", "bool")]   # ... and: the game's HUD is hidden (Show UI(false): AltUI's "Hide / show the game's UI", the shower)   # Mini Tick: the game's photo mode is on (also when entered from its pause menu, CamMode 0)
 VARS = [var("MapBand", "int"), var("MapBandSet", "bool"), var("MapOut", "bool"), var("MapFeetZ", "float"), var("MapNext", "float"), var("MapNextDraw", "float"),
         var("MapDone", "string", "map", value_type="bool"), var("MapDoneZ", "string", "map", value_type="float"), var("MapTileTmp", "object:" + E_TEX2D), var("MapSpot", S_VEC), var("MapTex", "string", "map", value_type="object:" + E_TEX2D), var("MapMiss", "string", "map", value_type="bool"),
@@ -100,11 +121,14 @@ VARS = [var("MapBand", "int"), var("MapBandSet", "bool"), var("MapOut", "bool"),
         var("OptMiniSize", "float"), var("OptMiniMargin", "float"), var("OptMiniZoom", "float"),
         var("MapVends", "object:" + E_ACTOR, "array"), var("MapChars", "object:" + E_ACTOR, "array"), var("MapCharKinds", "int", "array"), var("MapSeen", "int"), var("MapLegMask", "int", default="-1"),
         var("MapFullOn", "bool"), var("MapFullFromPanel", "bool"), var("MapFullPrevPage", "name"), var("MapFullArm", "bool"), var("QFromKey", "bool")] + \
+       [var("MapThumbN", "int")] + \
+       [var("MapMenuOn", "bool"), var("MapMenuW", "object:" + W_MAPMENU), var("MapMenuBack", "object:" + E_USERWIDGET)] + \
        [var("MapSv" + k, t) for k, t in (("View", "object:" + W_NAVMAP), ("W", "float"), ("H", "float"), ("CX", "float"), ("CY", "float"), ("Px", "float"), ("Band", "int"))]
 
-# called by W_NavMap (compiled before 50_manager_ui): signatures in gen_manager's UI_SIGNATURES
+# called by W_NavMap and W_MapMenu (compiled before 50_manager_ui): signatures in gen_manager's UI_SIGNATURES
 SIGNATURES = [fn("Map Legend Toggle", [param("key", "name")]), fn("Map Full Key", [param("key", "string")], [param("yes", "bool")]), fn("Map Wheel", [param("notches", "float"), param("x", "float"), param("y", "float")]), fn("Map Press", [param("x", "float"), param("y", "float")]),
-              fn("Map Move", [param("x", "float"), param("y", "float")]), fn("Map Release", [param("x", "float"), param("y", "float")])]
+              fn("Map Move", [param("x", "float"), param("y", "float")]), fn("Map Release", [param("x", "float"), param("y", "float")]),
+              fn("Map Menu Close")]   # ... and by W_MapMenu (Esc)
 
 
 def _half(g, p, var):
@@ -393,7 +417,8 @@ def f_capture_next():
 
 def f_tick():
     """Every frame (manager tick, not while paused): every CAPTURE_EVERY seconds, with recording on and Jodi alive, her band and one
-    tile (Map Capture Next)."""
+    tile (Map Capture Next), and MapHome[level] = her place and band, MapHomeIn[level] = her inside floor (MapBand) (AltMapsUI's menu view
+    starts there; a new level: Save Settings Soon)."""
     g = G(); g.get("gpl", "Player"); g.call("pv", K_SYS, "IsValid", inp={"Object": "@gpl.Player"}); g.branch("bpv", "@pv.ReturnValue")
     g.get("gnr", "MapNoRecord"); g.branch("bnr", "@gnr.MapNoRecord")
     g.call("now", K_GS, "GetRealTimeSeconds"); g.get("gnx", "MapNext"); g.call("due", K_MATH, "GreaterEqual_FloatFloat", inp={"A": "@now.ReturnValue", "B": "@gnx.MapNext"}); g.branch("bdu", "@due.ReturnValue")
@@ -403,8 +428,93 @@ def f_tick():
     g.n("rl", "call_self", function="Map Read Level")
     g.n("ub", "call_self", function="Map Update Band"); g.n("cn", "call_self", function="Map Capture Next")
     g.get("gof", "MapOn"); g.branch("bof", "@gof.MapOn")   # the map off: nothing at all
-    g.chain("entry", "bof"); g.chain("bof", "bpv", "bnr"); g.chain("bnr:else", "bdu", "snx", "bal", "bnl", "rl", "ub", "cn"); g.chain("bnl:else", "ub")
+    g.n("ft", "call_self", function="Map Jodi Feet"); g.call("fb", K_MATH, "BreakVector", inp={"InVec": "@ft.feet"})   # pure: not on the chain
+    g.n("jb", "call_self", function="Map Jodi Band"); g.call("jbf", K_MATH, "Conv_IntToFloat", inp={"InInt": "@jb.band"})
+    g.call("hv", K_MATH, "MakeVector", inp={"X": "@fb.X", "Y": "@fb.Y", "Z": "@jbf.ReturnValue"})
+    g.get("glv2", "MapLevel"); g.get("gmh", "MapHome"); g.call("mh", K_MAP, "Map_Add", inp={"TargetMap": "@gmh.MapHome", "Key": "@glv2.MapLevel", "Value": "@hv.ReturnValue"})
+    # a level new to MapHome: a deferred save (the timer makes EndPlay save as well), else the .sav would only get it with the next changed
+    # setting and the main menu would not know the level (Map Has false; Map Capture Tile's own save runs before this Map_Add)
+    g.get("glv3", "MapLevel"); g.get("gmh2", "MapHome"); g.call("hk", K_MAP, "Map_Contains", inp={"TargetMap": "@gmh2.MapHome", "Key": "@glv3.MapLevel"}); g.branch("bhk", "@hk.ReturnValue")
+    g.n("svh", "call_self", function="Save Settings Soon")
+    g.get("glv4", "MapLevel"); g.get("gmhi", "MapHomeIn"); g.get("gbi", "MapBand")
+    g.call("mhi", K_MAP, "Map_Add", inp={"TargetMap": "@gmhi.MapHomeIn", "Key": "@glv4.MapLevel", "Value": "@gbi.MapBand"})
+    g.chain("entry", "bof"); g.chain("bof", "bpv", "bnr"); g.chain("bnr:else", "bdu", "snx", "bal", "bnl", "rl", "ub", "cn", "bhk", "mh"); g.chain("bnl:else", "ub")
+    g.chain("bhk:else", "svh", "mh"); g.chain("mh", "mhi")
     return fn("Map Tick", graph=g)
+
+
+def f_map_has():
+    """BPI_AltUIMapView.Map Has (AltMapsUI): this level has a home (MapHome, A30) and a tile folder of any style exists (with MapOneStyle
+    only the active style's folder is written, so base/ alone would miss lit/surfaces). The map switch (MapOn) is not asked (A33): the
+    menu view only loads tiles while it is open. All nodes pure, off the exec chain."""
+    g = G(); g.call("ls", K_STR, "Conv_NameToString", inp={"InName": "@entry.Level"})
+    g.get("gmh", "MapHome"); g.call("hc", K_MAP, "Map_Contains", inp={"TargetMap": "@gmh.MapHome", "Key": "@ls.ReturnValue"})
+    g.call("sd", K_PATHS, "ProjectSavedDir"); g.call("c1", K_STR, "Concat_StrStr", inp={"A": "@sd.ReturnValue", "B": MAP_DIR})
+    g.call("c2", K_STR, "Concat_StrStr", inp={"A": "@c1.ReturnValue", "B": "@ls.ReturnValue"})
+    anyd = None
+    for i, d in enumerate(STYLE_DIRS):
+        g.call("c3_%d" % i, K_STR, "Concat_StrStr", inp={"A": "@c2.ReturnValue", "B": "/" + d})
+        g.call("de%d" % i, K_PATHS, "DirectoryExists", inp={"InPath": "@c3_%d.ReturnValue" % i})
+        if anyd is None: anyd = "@de%d.ReturnValue" % i
+        else: g.call("or%d" % i, K_MATH, "BooleanOR", inp={"A": anyd, "B": "@de%d.ReturnValue" % i}); anyd = "@or%d.ReturnValue" % i
+    g.call("ok", K_MATH, "BooleanAND", inp={"A": "@hc.ReturnValue", "B": anyd}); g.link("ok.ReturnValue", "return.Has")
+    g.chain("entry", "return")
+    return fn(FN_HAS, [param("Level", "name")], [param("Has", "bool")], graph=g)
+
+
+def f_map_thumb():
+    """"Map picture" (Navigation tab, A31): a free cam photo job of 4:1 into this level's Thumbs folder under the first free number
+    (Capture Photo with PhotoView: free cam, frame, left click; Esc cancels, Shot Fallback). Only from the open panel, camera mode 0,
+    not in the fullscreen map, no photo in flight (PhotoOnly, PhotoFree); all THUMB_MAX numbers taken: nothing. The folder is MapLevel (Map Read Level), the level name
+    AltMapsUI uses for a LevelTable row."""
+    g = G(); g.get("gpl", "Player"); g.call("pv", K_SYS, "IsValid", inp={"Object": "@gpl.Player"}); g.get("gcm", "CamMode")
+    g.call("c0", K_MATH, "EqualEqual_IntInt", inp={"A": "@gcm.CamMode", "B": "0"}); g.get("gpo", "PanelOpen"); g.get("gfo", "MapFullOn")
+    g.call("nfo", K_MATH, "Not_PreBool", inp={"A": "@gfo.MapFullOn"}); g.call("a1", K_MATH, "BooleanAND", inp={"A": "@pv.ReturnValue", "B": "@c0.ReturnValue"})
+    g.call("a2", K_MATH, "BooleanAND", inp={"A": "@a1.ReturnValue", "B": "@gpo.PanelOpen"}); g.call("a3", K_MATH, "BooleanAND", inp={"A": "@a2.ReturnValue", "B": "@nfo.ReturnValue"})
+    # no photo in flight (as Capture Photo's deferral): an object/weapon icon capture (PhotoOnly) or a free cam job already waiting
+    # (PhotoFree) - the click does nothing instead of destroying that capture
+    g.get("gpy", "PhotoOnly"); g.call("pyv", K_SYS, "IsValid", inp={"Object": "@gpy.PhotoOnly"}); g.call("pyn", K_MATH, "Not_PreBool", inp={"A": "@pyv.ReturnValue"})
+    g.get("gpf", "PhotoFree"); g.call("pfn", K_MATH, "Not_PreBool", inp={"A": "@gpf.PhotoFree"})
+    g.call("a4", K_MATH, "BooleanAND", inp={"A": "@a3.ReturnValue", "B": "@pyn.ReturnValue"}); g.call("a5", K_MATH, "BooleanAND", inp={"A": "@a4.ReturnValue", "B": "@pfn.ReturnValue"})
+    g.branch("bgo", "@a5.ReturnValue"); g.n("rl", "call_self", function="Map Read Level")
+    g.call("sd", K_PATHS, "ProjectSavedDir"); g.call("d1", K_STR, "Concat_StrStr", inp={"A": "@sd.ReturnValue", "B": THUMB_DIR})
+    g.get("glv", "MapLevel"); g.call("dir", K_STR, "Concat_StrStr", inp={"A": "@d1.ReturnValue", "B": "@glv.MapLevel"})
+    g.set("s0", "MapThumbN", inp={"MapThumbN": "0"})
+    g.n("lp", "macro", name="ForLoop", inp={"First Index": "1", "Last Index": str(THUMB_MAX)})
+    # once a number is found the loop runs on without looking at files (BP's ForLoop has no break here)
+    g.get("gn", "MapThumbN"); g.call("free", K_MATH, "EqualEqual_IntInt", inp={"A": "@gn.MapThumbN", "B": "0"}); g.branch("bfr", "@free.ReturnValue")
+    g.call("is", K_STR, "Conv_IntToString", inp={"InInt": "@lp.Index"}); g.call("p1", K_STR, "Concat_StrStr", inp={"A": "@dir.ReturnValue", "B": "/"})
+    g.call("p2", K_STR, "Concat_StrStr", inp={"A": "@p1.ReturnValue", "B": "@is.ReturnValue"}); g.call("p3", K_STR, "Concat_StrStr", inp={"A": "@p2.ReturnValue", "B": ".png"})
+    g.call("ex", K_PATHS, "FileExists", inp={"InPath": "@p3.ReturnValue"}); g.branch("bex", "@ex.ReturnValue"); g.set("sn", "MapThumbN", inp={"MapThumbN": "@lp.Index"})
+    g.get("gn2", "MapThumbN"); g.call("got", K_MATH, "Greater_IntInt", inp={"A": "@gn2.MapThumbN", "B": "0"}); g.branch("bgt", "@got.ReturnValue")
+    g.call("ns", K_STR, "Conv_IntToString", inp={"InInt": "@gn2.MapThumbN"}); g.call("fn1", K_STR, "Concat_StrStr", inp={"A": "@ns.ReturnValue", "B": ".png"})
+    g.set("sk", "PhotoKind", inp={"PhotoKind": THUMB_KIND}); g.set("spv", "PhotoView", inp={"PhotoView": "true"})
+    g.get("gpl2", "Player"); g.call("loc", E_ACTOR, "K2_GetActorLocation", inp={"self": "@gpl2.Player"})
+    g.n("cap", "call_self", function="Capture Photo", inp={"target": "@loc.ReturnValue", "distance": "100.0", "rise": "0.0", "width": str(THUMB_W),
+                                                       "height": str(THUMB_H), "dir": "@dir.ReturnValue", "file": "@fn1.ReturnValue"})
+    # FileExists is pure: not on the exec chain
+    g.chain("entry", "bgo", "rl", "s0", "lp"); g.chain("lp", "bfr", "bex"); g.chain("bex:else", "sn"); g.chain("lp:Completed", "bgt", "sk", "spv", "cap")
+    return fn("Map Thumb", graph=g)
+
+
+def f_map_view_version():
+    """BPI_AltUIMapView.Map View Version: the state of the interface (MAPVIEW_VERSION)."""
+    g = G(); g.link(g.lit_int("v", str(MAPVIEW_VERSION))[1:], "return.Version"); g.chain("entry", "return")
+    return fn(FN_VERSION, outputs=[param("Version", "int")], graph=g)
+
+
+def iface_events(g):
+    """BPI_AltUIMapView.Map Show (no outputs: an event of the manager's event graph) -> Map Menu Open."""
+    g.event("imvs", BPI_MAPVIEW, FN_SHOW); g.n("imvs_c", "call_self", function="Map Menu Open", inp={"level": "@imvs.Level", "back": "@imvs.Back"})
+    g.chain("imvs", "imvs_c")
+
+
+def interface_asset():
+    """BPI_AltUIMapView (AltMapsUI calls it on the manager, which runs in the main menu as well)."""
+    return blueprint(BPI_MAPVIEW, blueprint_type="interface", functions=[
+        fn(FN_HAS, [param("Level", "name")], [param("Has", "bool")]),
+        fn(FN_SHOW, [param("Level", "name"), param("Back", "object:" + E_USERWIDGET)]),
+        fn(FN_VERSION, outputs=[param("Version", "int")])])
 
 
 # ---------------- view ----------------
@@ -560,7 +670,10 @@ def f_redraw():
     g.call("cto", K_MATH, "MakeColor", inp={"R": "@ctk.R", "G": "@ctk.G", "B": "@ctk.B", "A": "0.1"})
     g.get("gv0", "MapView"); g.call("sgr", W_NAVMAP, "Set Ground", inp={"self": "@gv0.MapView", "ground": "@cbo.ReturnValue", "lines": "@cto.ReturnValue"})
     g.chain("entry", "bvv", "sgr", "bmm", "pi0", "lx"); g.chain("bmm:else", "msz", "pi0"); g.chain("lx", "ly"); g.chain("ly", "brm", "tex", "stt", "btv", "tpl", "tst", "spi"); g.chain("btv:else", "bno", "texo", "stto", "btvo", "tpl")
-    g.chain("lx:Completed", "htl", "mi0")
+    g.get("gmn", "MapMenuOn"); g.branch("bmn", "@gmn.MapMenuOn")   # the menu view (AltMapsUI): tiles only - no Jodi, no live markers
+    g.get("hvm", "MapView"); g.call("hmm", W_NAVMAP, "Hide Range", inp={"self": "@hvm.MapView", "first": str(TILE_POOL), "last": str(ARROW)})
+    g.n("lbm", "call_self", function="Map Show Label")
+    g.chain("lx:Completed", "htl", "bmn"); g.chain("bmn", "hmm", "lbm"); g.chain("bmn:else", "mi0")
     # markers (spec 2026-11-19): beds, vending machines, then every Character_Base in three passes - dead under the living,
     # dots (followers, NPCs, zombies), the hostile human's ring on top; a kind hidden on the legend (MapHidden) is skipped.
     # MapSeen = the kinds the level has (all of them, whatever the band or view): the legend shows those
@@ -759,17 +872,21 @@ def functions(ts, tt, create_widget, set_manager):
     """Manager functions that need gen_manager_ui's helpers (strings, widget creation)."""
 
     def f_label():
-        """The floor label above the map: "Outside", "Floor: Jodi's" or "Floor: +1" / "Floor: -2" (relative to Jodi's band)."""
+        """The floor label above the map: "Outside", "Floor: Jodi's" or "Floor: +1" / "Floor: -2" (relative to Jodi's band). The menu view
+        (MapMenuOn, AltMapsUI): "Floor: last visited" for MapHome's band, on W_MapMenu (there is no panel)."""
         g = G(); g.get("gsb", "MapShowBand"); g.call("out", K_MATH, "EqualEqual_IntInt", inp={"A": "@gsb.MapShowBand", "B": str(OUT_BAND)})
         g.get("gb", "MapBand"); g.call("rel", K_MATH, "Subtract_IntInt", inp={"A": "@gsb.MapShowBand", "B": "@gb.MapBand"})
         g.call("rs", K_STR, "Conv_IntToString", inp={"InInt": "@rel.ReturnValue"}); g.call("pos", K_MATH, "Greater_IntInt", inp={"A": "@rel.ReturnValue", "B": "0"})
         g.call("rp", K_STR, "Concat_StrStr", inp={"A": "+", "B": "@rs.ReturnValue"}); g.call("rv", K_MATH, "SelectString", inp={"A": "@rp.ReturnValue", "B": "@rs.ReturnValue", "bPickA": "@pos.ReturnValue"})
         g.call("zero", K_MATH, "EqualEqual_IntInt", inp={"A": "@rel.ReturnValue", "B": "0"})
-        g.call("v", K_MATH, "SelectString", inp={"A": ts(g, "tj", "Map_FloorJodi"), "B": "@rv.ReturnValue", "bPickA": "@zero.ReturnValue"})
+        g.get("gmo", "MapMenuOn"); g.call("zs", K_MATH, "SelectString", inp={"A": ts(g, "tml", "Map_FloorLast"), "B": ts(g, "tj", "Map_FloorJodi"), "bPickA": "@gmo.MapMenuOn"})
+        g.call("v", K_MATH, "SelectString", inp={"A": "@zs.ReturnValue", "B": "@rv.ReturnValue", "bPickA": "@zero.ReturnValue"})
         g.call("fl", K_STR, "Replace", inp={"SourceString": ts(g, "tf", "Map_Floor"), "From": "%s", "To": "@v.ReturnValue", "SearchCase": "CaseSensitive"})
         g.call("s", K_MATH, "SelectString", inp={"A": ts(g, "to", "Map_Outside"), "B": "@fl.ReturnValue", "bPickA": "@out.ReturnValue"})
         g.call("t", K_TXT, "Conv_StringToText", inp={"InString": "@s.ReturnValue"})
-        g.get("gp", "Panel"); g.call("sl", W_PANEL, "Set Map Label", inp={"self": "@gp.Panel", "label": "@t.ReturnValue"}); g.chain("entry", "sl")
+        g.get("gmo2", "MapMenuOn"); g.branch("bmo", "@gmo2.MapMenuOn")
+        g.get("gmw", "MapMenuW"); g.call("slm", W_MAPMENU, "Set Map Label", inp={"self": "@gmw.MapMenuW", "label": "@t.ReturnValue"})
+        g.get("gp", "Panel"); g.call("sl", W_PANEL, "Set Map Label", inp={"self": "@gp.Panel", "label": "@t.ReturnValue"}); g.chain("entry", "bmo", "slm"); g.chain("bmo:else", "sl")
         return fn("Map Show Label", graph=g)
 
     LEG_ORDER = (K_BED, K_VEND, K_FOL, K_NPC, K_ZOMBIE, K_HOSTILE, K_DEAD)
@@ -779,10 +896,11 @@ def functions(ts, tt, create_widget, set_manager):
         """The legend (spec 2026-11-19): Jodi, each kind the level has (MapSeen; hidden ones dimmed, a click hides / shows), then the
         two grounds (unexplored, lower). Off in Options > Map (MapNoLegend): none. MapLegMask remembers what it was built for."""
         g = G(); g.get("gp", "Panel"); g.call("clr", W_PANEL, "Clear Map Legend", inp={"self": "@gp.Panel"})
+        g.get("gmo", "MapMenuOn"); g.branch("bmo", "@gmo.MapMenuOn")   # the menu view (AltMapsUI): no live markers, no legend
         g.get("gsn", "MapSeen"); g.set("slm", "MapLegMask", inp={"MapLegMask": "@gsn.MapSeen"})
         g.get("gnl", "MapNoLegend"); g.call("on", K_MATH, "Not_PreBool", inp={"A": "@gnl.MapNoLegend"}); g.get("gp1", "Panel")
         g.call("shw", W_PANEL, "Set Map Legend Shown", inp={"self": "@gp1.Panel", "shown": "@on.ReturnValue"}); g.branch("bon", "@on.ReturnValue")
-        g.chain("entry", "clr", "slm", "shw", "bon"); prev = "bon"
+        g.chain("entry", "bmo"); g.chain("bmo:else", "clr", "slm", "shw", "bon"); prev = "bon"
         def item(p, key, tex, col, caption_pin, hidden, clickable, prev):
             lw = create_widget(g, p, W_MAPLEG); set_manager(g, p + "sm", W_MAPLEG, lw)
             g.call(p + "in", W_MAPLEG, "Init", inp={"self": lw, "key": g.lit_name(p + "k", key), "tex": tex, "color": col, "caption": caption_pin, "hidden": hidden,
@@ -809,28 +927,27 @@ def functions(ts, tt, create_widget, set_manager):
         g.chain("entry", "bh", "rm", "sv"); g.chain("bh:else", "ad", "sv"); g.chain("sv", "slm", "rd")
         return fn("Map Legend Toggle", [param("key", "name")], graph=g)
 
-    def link(g, p, action, caption_pin, tail, widest=None, add="Add Map Link"):
+    def link(g, p, action, caption_pin, tail, widest=None, add="Add Map Link", host=("Panel", W_PANEL)):
         """A link above the map. widest: up to three text pins, every caption it can show - the link then sits in a W_MapSlot as wide
-        as the widest of them, so the links behind it do not move when its caption changes."""
+        as the widest of them, so the links behind it do not move when its caption changes. host: (variable, class) of the widget that
+        takes it - the panel, or W_MapMenu (MENU_HOST)."""
         lw = create_widget(g, p, W_TXT); set_manager(g, p + "sm", W_TXT, lw)
         g.call(p + "in", W_TXT, "Init", inp={"self": lw, "action": action, "caption": caption_pin})
         tail += [p + "_cr", p + "sm", p + "in"]   # the cast (p) is pure
         if widest:
             sw = create_widget(g, p + "sl", W_MAPSLOT); pins = list(widest) + [widest[-1]] * (3 - len(widest))
             g.call(p + "si", W_MAPSLOT, "Init", inp={"self": sw, "widget": lw, "a": pins[0], "b": pins[1], "c": pins[2]}); tail += [p + "sl_cr", p + "si"]; lw = sw
-        g.get(p + "gp", "Panel"); g.call(p + "ad", W_PANEL, add, inp={"self": "@%sgp.Panel" % p, "widget": lw}); tail.append(p + "ad")
+        g.get(p + "gp", host[0]); g.call(p + "ad", host[1], add, inp={"self": "@%sgp.%s" % (p, host[0]), "widget": lw}); tail.append(p + "ad")
 
-    def f_links():
-        """The links above the map: Up, Down, Outside / Inside, Center on Jodi, Recording: on / off, Style: ..., and Teleport while a
-        target is set and Jodi can go (NavOk, as the bed rows)."""
-        g = G(); g.get("gp", "Panel"); g.call("clr", W_PANEL, "Clear Map Links", inp={"self": "@gp.Panel"}); tail = ["entry", "clr"]
-        link(g, "lu", "MapUp", tt(g, "tu", "Map_Up"), tail); link(g, "ld", "MapDown", tt(g, "td", "Map_Down"), tail)
+    def outside_link(g, tail, host=("Panel", W_PANEL)):
+        """The link "Outside" / "Inside" (MapOutside), as wide as the wider of both captions (Map Rebuild Links, Map Menu Links)."""
         g.get("gsb", "MapShowBand"); g.call("out", K_MATH, "EqualEqual_IntInt", inp={"A": "@gsb.MapShowBand", "B": str(OUT_BAND)})
         g.call("oc", K_MATH, "SelectString", inp={"A": ts(g, "tin", "Map_Inside"), "B": ts(g, "tout", "Map_Outside"), "bPickA": "@out.ReturnValue"})
-        g.call("oct", K_TXT, "Conv_StringToText", inp={"InString": "@oc.ReturnValue"}); link(g, "lo", "MapOutside", "@oct.ReturnValue", tail, widest=[tt(g, "wo1", "Map_Inside"), tt(g, "wo2", "Map_Outside")])
-        link(g, "lc", "MapCenter", tt(g, "tc", "Map_Center"), tail)
-        g.get("gnr", "MapNoRecord"); g.call("rc", K_MATH, "SelectString", inp={"A": ts(g, "troff", "Map_RecOff"), "B": ts(g, "tron", "Map_RecOn"), "bPickA": "@gnr.MapNoRecord"})
-        g.call("rct", K_TXT, "Conv_StringToText", inp={"InString": "@rc.ReturnValue"}); link(g, "lr", "MapRecord", "@rct.ReturnValue", tail, widest=[tt(g, "wr1", "Map_RecOff"), tt(g, "wr2", "Map_RecOn")])
+        g.call("oct", K_TXT, "Conv_StringToText", inp={"InString": "@oc.ReturnValue"})
+        link(g, "lo", "MapOutside", "@oct.ReturnValue", tail, widest=[tt(g, "wo1", "Map_Inside"), tt(g, "wo2", "Map_Outside")], host=host)
+
+    def style_link(g, tail, host=("Panel", W_PANEL)):
+        """The link "Style: ..." (MapStyle), as wide as the widest of its captions (Map Rebuild Links, Map Menu Links)."""
         g.get("gst", "MapStyle"); pin = ts(g, "ts0", STYLE_KEYS[0])
         for i, k in enumerate(STYLE_KEYS[1:], 1):
             g.call("se%d" % i, K_MATH, "EqualEqual_IntInt", inp={"A": "@gst.MapStyle", "B": str(i)})
@@ -840,11 +957,25 @@ def functions(ts, tt, create_widget, set_manager):
         for i, k in enumerate(STYLE_KEYS):
             g.call("wsr%d" % i, K_STR, "Replace", inp={"SourceString": ts(g, "wsf%d" % i, "Map_Style"), "From": "%s", "To": ts(g, "wsk%d" % i, k), "SearchCase": "CaseSensitive"})
             g.call("wst%d" % i, K_TXT, "Conv_StringToText", inp={"InString": "@wsr%d.ReturnValue" % i}); wst.append("@wst%d.ReturnValue" % i)
-        g.call("styt", K_TXT, "Conv_StringToText", inp={"InString": "@sty.ReturnValue"}); link(g, "ls", "MapStyle", "@styt.ReturnValue", tail, widest=wst)
+        g.call("styt", K_TXT, "Conv_StringToText", inp={"InString": "@sty.ReturnValue"}); link(g, "ls", "MapStyle", "@styt.ReturnValue", tail, widest=wst, host=host)
+
+    def f_links():
+        """The links above the map: Up, Down, Outside / Inside, Center on Jodi, Recording: on / off, Style: ..., and Teleport while a
+        target is set and Jodi can go (NavOk, as the bed rows)."""
+        g = G(); g.get("gmo", "MapMenuOn"); g.branch("bmo", "@gmo.MapMenuOn"); g.n("mml", "call_self", function="Map Menu Links")   # the menu view (AltMapsUI)
+        g.chain("entry", "bmo", "mml")
+        g.get("gp", "Panel"); g.call("clr", W_PANEL, "Clear Map Links", inp={"self": "@gp.Panel"}); tail = ["bmo:else", "clr"]
+        link(g, "lu", "MapUp", tt(g, "tu", "Map_Up"), tail); link(g, "ld", "MapDown", tt(g, "td", "Map_Down"), tail)
+        outside_link(g, tail)
+        link(g, "lc", "MapCenter", tt(g, "tc", "Map_Center"), tail)
+        g.get("gnr", "MapNoRecord"); g.call("rc", K_MATH, "SelectString", inp={"A": ts(g, "troff", "Map_RecOff"), "B": ts(g, "tron", "Map_RecOn"), "bPickA": "@gnr.MapNoRecord"})
+        g.call("rct", K_TXT, "Conv_StringToText", inp={"InString": "@rc.ReturnValue"}); link(g, "lr", "MapRecord", "@rct.ReturnValue", tail, widest=[tt(g, "wr1", "Map_RecOff"), tt(g, "wr2", "Map_RecOn")])
+        style_link(g, tail)
         link(g, "lrt", "MapRetake", tt(g, "trt", "Map_Retake"), tail)
         # "Fullscreen" as the last fixed link in the panel; in fullscreen "Close" at the far right of the head (Add Map Close)
         g.get("gfo", "MapFullOn"); g.branch("bfo", "@gfo.MapFullOn"); tail.append("bfo"); g.n("jfo", "sequence", count=1)
         lcl = []; link(g, "lx", "MapFull", tt(g, "tfc", "Map_Close"), lcl, add="Add Map Close"); lfu = []; link(g, "lf", "MapFull", tt(g, "tff", "Map_Full"), lfu)
+        link(g, "lmt", "MapThumb", tt(g, "tmt", "Map_Thumb"), lfu)   # "Map picture" (AltMapsUI, A31): not in fullscreen
         g.chain(*tail, *lcl, "jfo"); g.chain("bfo:else", *lfu, "jfo"); tail[:] = ["jfo:then_0"]
         g.get("gto", "MapTgtOn"); g.get("gok", "NavOk"); g.call("go", K_MATH, "BooleanAND", inp={"A": "@gto.MapTgtOn", "B": "@gok.NavOk"}); g.branch("bgo", "@go.ReturnValue"); tail.append("bgo")
         tg = []; link(g, "lg", "MapGo", tt(g, "tg", "Nav_Go"), tg)
@@ -882,6 +1013,7 @@ def functions(ts, tt, create_widget, set_manager):
         g.call("shw", W_PANEL, "Set Map Shown", inp={"self": "@gp2.Panel", "shown": "@gof.MapOn"}); g.branch("bof", "@gof.MapOn")
         g.get("gp3", "Panel"); g.call("cen", W_PANEL, "Clear Map Enable", inp={"self": "@gp3.Panel"}); en = ["cen"]
         link(g, "len", "MapEnable", tt(g, "ten", "Map_Enable"), en, add="Add Map Enable")
+        link(g, "lmt", "MapThumb", tt(g, "tmt", "Map_Thumb"), en, add="Add Map Enable")   # "Map picture" also with the map off (A31)
         g.get("gnb", "NavBeds"); g.set("smb", "MapBeds", inp={"MapBeds": "@gnb.NavBeds"})   # Rebuild Nav just scanned them
         g.n("svd", "call_self", function="Map Scan Vends"); g.set("slm", "MapLegMask", inp={"MapLegMask": "-1"})   # the legend built anew with the first picture
         g.chain("entry", "shw", "bof"); g.chain("bof:else", *en); g.chain("bof", "sv", "svm", "smb", "svd", "slm", "tg", "tb", "bpz", "spx", "bpv", "rl", "ub", "ce", "bnr", "lk", "rd"); g.chain("bpz:else", "bpv"); g.chain("bpv:else", "lk")
@@ -1077,7 +1209,8 @@ def functions(ts, tt, create_widget, set_manager):
         g.call("hit0", K_MATH, "BooleanAND", inp={"A": "@near.ReturnValue", "B": "@ms.ok"}); g.call("hit", K_MATH, "BooleanAND", inp={"A": "@hit0.ReturnValue", "B": "@nhb.ReturnValue"}); g.branch("bh", "@hit.ReturnValue")
         g.set("sb", "MapTgtBed", inp={"MapTgtBed": "@fe.Array Index"}); g.set("sd", "MapHitD", inp={"MapHitD": "@dl.ReturnValue"}); g.set("st2", "MapTgt", inp={"MapTgt": "@bl.ReturnValue"})
         g.n("lk", "call_self", function="Map Rebuild Links"); g.n("rd", "call_self", function="Map Redraw")
-        g.chain("entry", "sp", "bmv"); g.chain("bmv:else", "st", "so", "sb0", "sd0", "fe"); g.chain("fe", "bh", "sb", "sd", "st2"); g.chain("fe:Completed", "lk", "rd")
+        g.get("gmo", "MapMenuOn"); g.branch("bmo", "@gmo.MapMenuOn")   # the menu view (AltMapsUI): a click sets no target (no Jodi to go there)
+        g.chain("entry", "sp", "bmv"); g.chain("bmv:else", "bmo"); g.chain("bmo:else", "st", "so", "sb0", "sd0", "fe"); g.chain("fe", "bh", "sb", "sd", "st2"); g.chain("fe:Completed", "lk", "rd")
         return fn("Map Release", [param("x", "float"), param("y", "float")], graph=g)
 
     def f_teleport():
@@ -1117,7 +1250,7 @@ def functions(ts, tt, create_widget, set_manager):
         g.set("sps2", "MapSpot", inp={"MapSpot": "@fbh.ImpactPoint"})
         g.call("nh", K_TXT, "Conv_StringToText", inp={"InString": ts(g, "tns", "Map_NoSpot")}); g.get("gph", "Panel"); g.call("sh", W_PANEL, "Set Nav Hint", inp={"self": "@gph.Panel", "hint": "@nh.ReturnValue"})
         g.n("sfc", "call_self", function="Stop Free Cam"); g.n("fst", "call_self", function="Fly Stop", inp={"mode": "1"})
-        g.n("eip", "call_self", function="End Idle Pose"); g.n("sps", "call_self", function="Stop Pose")
+        g.n("eip", "call_self", function="End Idle Pose"); g.n("sps", "call_self", function="Stop Pose Now")
         g.n("jf", "call_self", function="Map Jodi Feet"); g.call("hv", K_MATH, "MakeVector", inp={"X": "0.0", "Y": "0.0", "Z": "@jf.half"})
         g.get("gsp", "MapSpot"); g.call("dst", K_MATH, "Add_VectorVector", inp={"A": "@gsp.MapSpot", "B": "@hv.ReturnValue"})
         g.get("gpl", "Player"); g.call("rot", E_ACTOR, "K2_GetActorRotation", inp={"self": "@gpl.Player"}); g.call("rb", K_MATH, "BreakRotator", inp={"InRot": "@rot.ReturnValue"})
@@ -1237,7 +1370,84 @@ def functions(ts, tt, create_widget, set_manager):
         g.chain("entry", "s", "sv", "rb")
         return fn("Select Mini Shape", [param("name", "name")], graph=g)
 
+    MENU_HOST = ("MapMenuW", W_MAPMENU)
+
+    def f_menu_links():
+        """The links of the menu view (Map Menu Open): Up, Down, Outside / Inside, Style; Close at the far right. No recording, retake,
+        centre on Jodi, fullscreen, teleport or map picture: there is no Jodi in the main menu."""
+        g = G(); g.get("gm", "MapMenuW"); g.call("clr", W_MAPMENU, "Clear Map Links", inp={"self": "@gm.MapMenuW"}); tail = ["entry", "clr"]
+        link(g, "lu", "MapUp", tt(g, "tu", "Map_Up"), tail, host=MENU_HOST); link(g, "ld", "MapDown", tt(g, "td", "Map_Down"), tail, host=MENU_HOST)
+        outside_link(g, tail, host=MENU_HOST); style_link(g, tail, host=MENU_HOST)
+        link(g, "lx", "MapMenuClose", tt(g, "tcl", "Map_Close"), tail, add="Add Map Close", host=MENU_HOST)
+        g.chain(*tail)
+        return fn("Map Menu Links", graph=g)
+
+    def f_menu_open():
+        """BPI_AltUIMapView.Map Show (AltMapsUI, main menu): the map of `level` - no game data loaded, the view starts at MapHome (place
+        and band of the last recording step there; MapBand = her inside floor then, MapHomeIn, A36). Only in the main menu (SceneOn), not twice, and only with a home. W_MapMenu once per
+        manager, kept; Manager set on it (Esc, links) and on its FullMap (mouse, wheel: Map Press / Move / Release / Wheel)."""
+        g = G(); g.get("gso", "SceneOn"); g.get("gmo", "MapMenuOn"); g.call("nmo", K_MATH, "Not_PreBool", inp={"A": "@gmo.MapMenuOn"})
+        g.call("ls", K_STR, "Conv_NameToString", inp={"InName": "@entry.level"})
+        g.get("gmh", "MapHome"); g.call("hf", K_MAP, "Map_Find", inp={"TargetMap": "@gmh.MapHome", "Key": "@ls.ReturnValue"})
+        g.call("a1", K_MATH, "BooleanAND", inp={"A": "@gso.SceneOn", "B": "@nmo.ReturnValue"}); g.call("a2", K_MATH, "BooleanAND", inp={"A": "@a1.ReturnValue", "B": "@hf.ReturnValue"})
+        g.branch("bgo", "@a2.ReturnValue"); tail = ["entry", "bgo"]
+        for v in ("MapTex", "MapMiss"):   # the cache may hold another level's textures
+            g.get("g" + v, v); g.call("c" + v, K_MAP, "Map_Clear", inp={"TargetMap": "@g%s.%s" % (v, v)}); tail.append("c" + v)
+        g.call("hb", K_MATH, "BreakVector", inp={"InVec": "@hf.Value"}); g.call("bi", K_MATH, "FTrunc", inp={"A": "@hb.Z"})
+        g.get("ghi", "MapHomeIn"); g.call("hi", K_MAP, "Map_Find", inp={"TargetMap": "@ghi.MapHomeIn", "Key": "@ls.ReturnValue"})   # her inside floor (A36)
+        g.set("slv", "MapLevel", inp={"MapLevel": "@ls.ReturnValue"}); g.set("sbd", "MapBand", inp={"MapBand": "@hi.Value"}); g.set("sbs", "MapBandSet", inp={"MapBandSet": "true"})
+        g.set("ssb", "MapShowBand", inp={"MapShowBand": "@bi.ReturnValue"}); g.call("iso", K_MATH, "EqualEqual_IntInt", inp={"A": "@bi.ReturnValue", "B": str(OUT_BAND)})
+        g.set("sot", "MapOut", inp={"MapOut": "@iso.ReturnValue"}); g.set("scx", "MapCX", inp={"MapCX": "@hb.X"}); g.set("scy", "MapCY", inp={"MapCY": "@hb.Y"})
+        g.set("stg", "MapTgtOn", inp={"MapTgtOn": "false"})
+        tail += ["slv", "sbd", "sbs", "ssb", "sot", "scx", "scy", "stg", "bpz"]
+        g.get("gpx", "MapPx"); g.call("pz", K_MATH, "Less_FloatFloat", inp={"A": "@gpx.MapPx", "B": str(PX_MIN)}); g.branch("bpz", "@pz.ReturnValue")
+        g.set("spx", "MapPx", inp={"MapPx": str(PX_DEFAULT)}); g.n("jpx", "sequence", count=1); g.chain("bpz", "spx", "jpx"); g.chain("bpz:else", "jpx")
+        # the widget once per manager, kept: its own W_NavMap reports to us as the panel's does
+        g.get("gw", "MapMenuW"); g.call("wv", K_SYS, "IsValid", inp={"Object": "@gw.MapMenuW"}); g.branch("bwv", "@wv.ReturnValue")
+        mw = create_widget(g, "cw", W_MAPMENU); g.set("smw", "MapMenuW", inp={"MapMenuW": mw}); set_manager(g, "smm", W_MAPMENU, "@smw.Output_Get")
+        g.n("jw", "sequence", count=1); g.chain("jpx:then_0", "bwv"); g.chain("bwv", "jw"); g.chain("bwv:else", "cw_cr", "smw", "smm", "jw")
+        g.get("gw2", "MapMenuW"); g.call("gfm", W_MAPMENU, "Get Full Map", inp={"self": "@gw2.MapMenuW"}); g.set("smv", "MapView", inp={"MapView": "@gfm.map"})
+        set_manager(g, "svm", W_NAVMAP, "@gfm.map")
+        g.get("gw3", "MapMenuW"); g.call("atv", E_USERWIDGET, "AddToViewport", inp={"self": "@gw3.MapMenuW", "ZOrder": "100"})
+        g.call("pc", K_GS, "GetPlayerController", inp={"PlayerIndex": "0"}); g.call("vs", E_PC, "GetViewportSize", inp={"self": "@pc.ReturnValue"})
+        g.call("vh", K_MATH, "Conv_IntToFloat", inp={"InInt": "@vs.SizeY"}); g.call("sc", "/Script/UMG.WidgetLayoutLibrary", "GetViewportScale")
+        g.call("mx", K_MATH, "FMax", inp={"A": "@sc.ReturnValue", "B": "0.01"}); g.call("px", K_MATH, "Multiply_FloatFloat", inp={"A": "@vh.ReturnValue", "B": str(FULL_RIM)})
+        g.call("pad", K_MATH, "Divide_FloatFloat", inp={"A": "@px.ReturnValue", "B": "@mx.ReturnValue"})
+        g.get("gw4", "MapMenuW"); g.call("spd", W_MAPMENU, "Set Pad", inp={"self": "@gw4.MapMenuW", "pad": "@pad.ReturnValue"})
+        g.set("son", "MapMenuOn", inp={"MapMenuOn": "true"}); g.set("sbk", "MapMenuBack", inp={"MapMenuBack": "@entry.back"})
+        g.get("gw5", "MapMenuW")
+        g.call("im", K_WBL, "SetInputMode_GameAndUIEx", inp={"PlayerController": "@pc.ReturnValue", "InWidgetToFocus": "@gw5.MapMenuW", "InMouseLockMode": "DoNotLock", "bHideCursorDuringCapture": "false"})
+        g.call("kf", E_WIDGET, "SetKeyboardFocus", inp={"self": "@gw5.MapMenuW"})
+        g.n("lb", "call_self", function="Map Show Label"); g.n("lk", "call_self", function="Map Rebuild Links"); g.n("rd", "call_self", function="Map Redraw")
+        g.chain(*tail); g.chain("jw:then_0", "smv", "svm", "atv", "spd", "son", "sbk", "im", "kf", "lb", "lk", "rd")
+        return fn("Map Menu Open", [param("level", "name"), param("back", "object:" + E_USERWIDGET)], graph=g)
+
+    def f_menu_tick():
+        """Every frame (manager tick): the menu view open -> Map Redraw every REDRAW_EVERY seconds, as Map Poll in the Navigation tab. It
+        opens before its first layout (Map Read Size keeps the old size then); MapOn is not asked (A33)."""
+        g = G(); g.get("gmo", "MapMenuOn"); g.branch("bmo", "@gmo.MapMenuOn")
+        g.call("now", K_GS, "GetRealTimeSeconds"); g.get("gn", "MapNextDraw")
+        g.call("due", K_MATH, "GreaterEqual_FloatFloat", inp={"A": "@now.ReturnValue", "B": "@gn.MapNextDraw"}); g.branch("bd", "@due.ReturnValue")
+        g.call("nx", K_MATH, "Add_FloatFloat", inp={"A": "@now.ReturnValue", "B": str(REDRAW_EVERY)}); g.set("sn", "MapNextDraw", inp={"MapNextDraw": "@nx.ReturnValue"})
+        g.n("rd", "call_self", function="Map Redraw"); g.chain("entry", "bmo", "bd", "sn", "rd")
+        return fn("Map Menu Tick", graph=g)
+
+    def f_menu_close():
+        """Esc on W_MapMenu or its Close link: the view goes, its textures with it (MapTex, MapMiss), the keyboard back to `back` (AltMapsUI's screen)."""
+        g = G(); g.get("gmo", "MapMenuOn"); g.branch("b", "@gmo.MapMenuOn"); g.set("sof", "MapMenuOn", inp={"MapMenuOn": "false"})
+        g.get("gw", "MapMenuW"); g.call("rf", E_WIDGET, "RemoveFromParent", inp={"self": "@gw.MapMenuW"}); g.set("smv", "MapView", inp={"MapView": "None"})
+        tail = ["entry", "b", "sof", "rf", "smv"]
+        for v in ("MapTex", "MapMiss"):
+            g.get("g" + v, v); g.call("c" + v, K_MAP, "Map_Clear", inp={"TargetMap": "@g%s.%s" % (v, v)}); tail.append("c" + v)
+        g.get("gbk", "MapMenuBack"); g.call("bv", K_SYS, "IsValid", inp={"Object": "@gbk.MapMenuBack"}); g.branch("bbv", "@bv.ReturnValue"); tail.append("bbv")
+        g.call("pc", K_GS, "GetPlayerController", inp={"PlayerIndex": "0"})
+        g.call("im", K_WBL, "SetInputMode_GameAndUIEx", inp={"PlayerController": "@pc.ReturnValue", "InWidgetToFocus": "@gbk.MapMenuBack", "InMouseLockMode": "DoNotLock", "bHideCursorDuringCapture": "false"})
+        g.call("kf", E_WIDGET, "SetKeyboardFocus", inp={"self": "@gbk.MapMenuBack"})
+        g.set("sbn", "MapMenuBack", inp={"MapMenuBack": "None"})   # not held after: it is AltMapsUI's screen
+        g.n("jbk", "sequence", count=1); g.chain(*tail, "im", "kf", "jbk"); g.chain("bbv:else", "jbk"); g.chain("jbk:then_0", "sbn")
+        return fn("Map Menu Close", graph=g)
+
     return [f_legend(), f_legend_toggle(), f_rebuild_options(), f_poll_options(), f_select_corner(), f_select_shape(), f_band_next(), f_band_of(), f_key(), f_tile_of(), f_to_screen(), f_to_world(), f_mark_spot(), f_feet(), f_jodi_band(),
-            f_update_band(), f_level(), f_dir(), f_capture_tile(), f_capture_next(), f_tick(), f_tile_tex(), f_read_size(), f_redraw(), f_scan_beds(), f_kind_of(), f_kind_hidden(), f_scan_vends(), f_draw_mini(), f_mini_size(), f_mini_tick(),
+            f_update_band(), f_level(), f_dir(), f_map_has(), f_map_view_version(), f_map_thumb(), f_capture_tile(), f_capture_next(), f_tick(), f_tile_tex(), f_read_size(), f_redraw(), f_scan_beds(), f_kind_of(), f_kind_hidden(), f_scan_vends(), f_draw_mini(), f_mini_size(), f_mini_tick(),
             f_label(), f_links(), f_open(), f_enable(), f_full_open(), f_full_reset(), f_full_close(), f_full_toggle(), f_full_key(), f_center(), f_step("Map Up", 1), f_step("Map Down", -1), f_outside(), f_record(), f_style(), f_retake(),
-            f_poll(), f_wheel(), f_press(), f_move(), f_release(), f_teleport()]
+            f_poll(), f_wheel(), f_press(), f_move(), f_release(), f_teleport(), f_menu_links(), f_menu_open(), f_menu_tick(), f_menu_close()]

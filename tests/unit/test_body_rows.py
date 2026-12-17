@@ -69,3 +69,23 @@ class BodyRows(unittest.TestCase):
 
 
 if __name__ == "__main__": unittest.main()
+
+
+def find(node, name):
+    if node["name"] == name: return node
+    for c in node.get("children", []):
+        r = find(c, name)
+        if r: return r
+
+
+class OptionLabelsWrap(unittest.TestCase):
+    """ui-test-228 4 (2026-12-15): long slider labels on the Options pages (it "Sollevamento ragdoll per scatto di rotellina",
+    de "Neigung (%, 0 = aufrecht, 100 = normal)" ...) ran into the slider. They wrap now: box fixed in width, at least one row high."""
+    def test_option_slider_labels_wrap(self):
+        tree = asset("40_widgets.json", "/W_AltUI")["widget_tree"]
+        for key in ("RagWheel", "Scroll", "FlyLean", "MiniZoom", "GroupLen"):
+            box = find(tree, "Lbl%sBox" % key); lbl = find(tree, "Lbl" + key)
+            self.assertIsNotNone(box, key); self.assertIsNotNone(lbl, key)
+            self.assertTrue(lbl["props"].get("AutoWrapText"), key)
+            self.assertNotIn("bOverride_HeightOverride", box["props"], key)
+            self.assertTrue(box["props"].get("bOverride_MinDesiredHeight"), key)

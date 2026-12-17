@@ -5,5 +5,6 @@
 # 1) refuse to start while the game runs, 2) run in an own transient scope so an OOM kill only takes the commandlet.
 set -e; source "$(dirname "$0")/../config.sh"
 if pgrep -x TheKillingAntid >/dev/null; then echo "UE: game is running - close it first (commandlet + game do not fit in RAM)" >&2; exit 1; fi
+if [ -n "$WINBUILD" ] && tasklist 2>/dev/null | grep -qi "TheKillingAntid"; then echo "UE: game is running - close it first (commandlet + game do not fit in RAM)" >&2; exit 1; fi
 if command -v systemd-run >/dev/null 2>&1; then exec systemd-run --user --scope -q "$UE_CMD" "$@"; fi
 exec "$UE_CMD" "$@"

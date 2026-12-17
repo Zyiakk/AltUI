@@ -26,7 +26,7 @@ def main():
     expect("straight ahead", gz(unreal.Vector(0, 100, 0)), (0.0, 0.0))
     expect("10 deg to her left", gz(unreal.Vector(0, 100, -17.633)), (-0.4, 0.0))
     expect("far right: capped", gz(unreal.Vector(0, 100, 100)), (1.0, 0.0))
-    expect("up 11.3 deg", gz(unreal.Vector(20, 100, 0)), (0.0, 0.57))
+    expect("up 11.3 deg", gz(unreal.Vector(20, 100, 0)), (0.0, 0.45))   # / the game body's 25 (BodyGazeUpDeg; 20 before 2026-12-12)
     expect("down: capped", gz(unreal.Vector(-100, 100, 0)), (0.0, -1.0))
 
 

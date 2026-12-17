@@ -1,0 +1,3 @@
+{"area": "Chin", "kind": "Width", "note": "chin broader, squarer (+) / narrower, more pointed (-); sideways scale about the middle plane, the same at every depth (no crease at the chin side)",
+ "pos": [{"center": [-1.3, 9.3, 0.0], "radius": [2.4, 3.2, 40.0], "mirror": false, "scale": [1.0, 1.0, 1.2]}],
+ "neg": [{"center": [-1.3, 9.3, 0.0], "radius": [2.4, 3.2, 40.0], "mirror": false, "scale": [1.0, 1.0, 0.85]}]}

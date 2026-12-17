@@ -141,6 +141,41 @@
        ]
       ]
      }
+    },
+    {
+     "name": "Set Hint",
+     "inputs": [
+      {
+       "name": "hint",
+       "type": "text"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gh",
+        "kind": "get",
+        "var": "Hint"
+       },
+       {
+        "id": "st",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gh.Hint",
+         "InText": "@entry.hint"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "st"
+       ]
+      ]
+     }
     }
    ],
    "widget_tree": {
@@ -7477,6 +7512,56 @@
         }
        },
        {
+        "id": "tw_AnimBox",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "38.0",
+         "B": "@tsv.TileScale"
+        }
+       },
+       {
+        "id": "tg_AnimBox",
+        "kind": "get",
+        "var": "AnimBox"
+       },
+       {
+        "id": "tsw_AnimBox",
+        "kind": "call",
+        "class": "/Script/UMG.SizeBox",
+        "function": "SetWidthOverride",
+        "in": {
+         "self": "@tg_AnimBox.AnimBox",
+         "InWidthOverride": "@tw_AnimBox.ReturnValue"
+        }
+       },
+       {
+        "id": "th_AnimBox",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "38.0",
+         "B": "@tsv.TileScale"
+        }
+       },
+       {
+        "id": "tg2_AnimBox",
+        "kind": "get",
+        "var": "AnimBox"
+       },
+       {
+        "id": "tsh_AnimBox",
+        "kind": "call",
+        "class": "/Script/UMG.SizeBox",
+        "function": "SetHeightOverride",
+        "in": {
+         "self": "@tg2_AnimBox.AnimBox",
+         "InHeightOverride": "@th_AnimBox.ReturnValue"
+        }
+       },
+       {
         "id": "bi",
         "kind": "break",
         "struct": "/Game/Mod/AltUI/S_ClothesItem",
@@ -7504,6 +7589,21 @@
         "function": "SetVisibility",
         "in": {
          "self": "@gsm0.SoundMark",
+         "InVisibility": "Collapsed"
+        }
+       },
+       {
+        "id": "gan0",
+        "kind": "get",
+        "var": "AnimMark"
+       },
+       {
+        "id": "can0",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gan0.AnimMark",
          "InVisibility": "Collapsed"
         }
        },
@@ -8100,8 +8200,11 @@
         "tsh_SoundBox",
         "tsw_AutoBox",
         "tsh_AutoBox",
+        "tsw_AnimBox",
+        "tsh_AnimBox",
         "sn",
         "csm0",
+        "can0",
         "cam0",
         "sam0",
         "bca",
@@ -8371,6 +8474,56 @@
          "self": "@tg2_AutoBox.AutoBox",
          "InHeightOverride": "@th_AutoBox.ReturnValue"
         }
+       },
+       {
+        "id": "tw_AnimBox",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "38.0",
+         "B": "@entry.scale"
+        }
+       },
+       {
+        "id": "tg_AnimBox",
+        "kind": "get",
+        "var": "AnimBox"
+       },
+       {
+        "id": "tsw_AnimBox",
+        "kind": "call",
+        "class": "/Script/UMG.SizeBox",
+        "function": "SetWidthOverride",
+        "in": {
+         "self": "@tg_AnimBox.AnimBox",
+         "InWidthOverride": "@tw_AnimBox.ReturnValue"
+        }
+       },
+       {
+        "id": "th_AnimBox",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "38.0",
+         "B": "@entry.scale"
+        }
+       },
+       {
+        "id": "tg2_AnimBox",
+        "kind": "get",
+        "var": "AnimBox"
+       },
+       {
+        "id": "tsh_AnimBox",
+        "kind": "call",
+        "class": "/Script/UMG.SizeBox",
+        "function": "SetHeightOverride",
+        "in": {
+         "self": "@tg2_AnimBox.AnimBox",
+         "InHeightOverride": "@th_AnimBox.ReturnValue"
+        }
        }
       ],
       "links": [],
@@ -8385,7 +8538,9 @@
         "tsw_SwatchBox",
         "tsh_SwatchBox",
         "tsw_AutoBox",
-        "tsh_AutoBox"
+        "tsh_AutoBox",
+        "tsw_AnimBox",
+        "tsh_AnimBox"
        ]
       ]
      }
@@ -9156,6 +9311,68 @@
        [
         "b:else",
         "sbs"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Set Anim Mark",
+     "inputs": [
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "ga",
+        "kind": "get",
+        "var": "AnimMark"
+       },
+       {
+        "id": "b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@entry.on"
+        }
+       },
+       {
+        "id": "sv",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@ga.AnimMark",
+         "InVisibility": "HitTestInvisible"
+        }
+       },
+       {
+        "id": "ga2",
+        "kind": "get",
+        "var": "AnimMark"
+       },
+       {
+        "id": "sc",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@ga2.AnimMark",
+         "InVisibility": "Collapsed"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "b",
+        "sv"
+       ],
+       [
+        "b:else",
+        "sc"
        ]
       ]
      }
@@ -10073,6 +10290,30 @@
                 "name": "AutoMark",
                 "props": {
                  "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_AutoItem.T_AutoItem',ImageSize=(X=48,Y=48),DrawAs=Image)",
+                 "Visibility": "Collapsed"
+                }
+               }
+              ]
+             },
+             {
+              "class": "/Script/UMG.SizeBox",
+              "name": "AnimBox",
+              "props": {
+               "bOverride_WidthOverride": true,
+               "WidthOverride": 38,
+               "bOverride_HeightOverride": true,
+               "HeightOverride": 38
+              },
+              "slot": {
+               "HorizontalAlignment": "HAlign_Right",
+               "VerticalAlignment": "VAlign_Top"
+              },
+              "children": [
+               {
+                "class": "/Script/UMG.Image",
+                "name": "AnimMark",
+                "props": {
+                 "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_AnimPose.T_AnimPose',ImageSize=(X=48,Y=48),DrawAs=Image)",
                  "Visibility": "Collapsed"
                 }
                }
@@ -53666,7 +53907,7 @@
        {
         "id": "cwFollow",
         "kind": "make_array",
-        "count": 7,
+        "count": 11,
         "type": "float",
         "in": {
          "[0]": "175.0",
@@ -53675,7 +53916,11 @@
          "[3]": "144.0",
          "[4]": "144.0",
          "[5]": "131.0",
-         "[6]": "160.0"
+         "[6]": "160.0",
+         "[7]": "188.0",
+         "[8]": "131.0",
+         "[9]": "144.0",
+         "[10]": "144.0"
         }
        },
        {
@@ -53706,7 +53951,7 @@
        {
         "id": "cwWait",
         "kind": "make_array",
-        "count": 7,
+        "count": 11,
         "type": "float",
         "in": {
          "[0]": "175.0",
@@ -53715,7 +53960,11 @@
          "[3]": "175.0",
          "[4]": "201.0",
          "[5]": "217.0",
-         "[6]": "201.0"
+         "[6]": "201.0",
+         "[7]": "217.0",
+         "[8]": "201.0",
+         "[9]": "201.0",
+         "[10]": "201.0"
         }
        },
        {
@@ -53746,7 +53995,7 @@
        {
         "id": "cwHere",
         "kind": "make_array",
-        "count": 7,
+        "count": 11,
         "type": "float",
         "in": {
          "[0]": "188.0",
@@ -53755,7 +54004,11 @@
          "[3]": "144.0",
          "[4]": "188.0",
          "[5]": "175.0",
-         "[6]": "201.0"
+         "[6]": "201.0",
+         "[7]": "188.0",
+         "[8]": "258.0",
+         "[9]": "201.0",
+         "[10]": "175.0"
         }
        },
        {
@@ -53786,7 +54039,7 @@
        {
         "id": "cwMode",
         "kind": "make_array",
-        "count": 7,
+        "count": 11,
         "type": "float",
         "in": {
          "[0]": "188.0",
@@ -53795,7 +54048,11 @@
          "[3]": "175.0",
          "[4]": "188.0",
          "[5]": "201.0",
-         "[6]": "201.0"
+         "[6]": "201.0",
+         "[7]": "217.0",
+         "[8]": "131.0",
+         "[9]": "188.0",
+         "[10]": "188.0"
         }
        },
        {
@@ -53826,7 +54083,7 @@
        {
         "id": "cwActive",
         "kind": "make_array",
-        "count": 7,
+        "count": 11,
         "type": "float",
         "in": {
          "[0]": "131.0",
@@ -53835,7 +54092,11 @@
          "[3]": "144.0",
          "[4]": "131.0",
          "[5]": "144.0",
-         "[6]": "118.0"
+         "[6]": "118.0",
+         "[7]": "188.0",
+         "[8]": "103.0",
+         "[9]": "118.0",
+         "[10]": "131.0"
         }
        },
        {
@@ -53866,7 +54127,7 @@
        {
         "id": "cwInvuln",
         "kind": "make_array",
-        "count": 7,
+        "count": 11,
         "type": "float",
         "in": {
          "[0]": "114.0",
@@ -53875,7 +54136,11 @@
          "[3]": "114.0",
          "[4]": "114.0",
          "[5]": "114.0",
-         "[6]": "114.0"
+         "[6]": "114.0",
+         "[7]": "114.0",
+         "[8]": "114.0",
+         "[9]": "114.0",
+         "[10]": "114.0"
         }
        },
        {
@@ -53906,7 +54171,7 @@
        {
         "id": "cwAmmo",
         "kind": "make_array",
-        "count": 7,
+        "count": 11,
         "type": "float",
         "in": {
          "[0]": "114.0",
@@ -53915,7 +54180,11 @@
          "[3]": "114.0",
          "[4]": "114.0",
          "[5]": "114.0",
-         "[6]": "114.0"
+         "[6]": "114.0",
+         "[7]": "114.0",
+         "[8]": "114.0",
+         "[9]": "114.0",
+         "[10]": "114.0"
         }
        },
        {
@@ -53946,7 +54215,7 @@
        {
         "id": "cwFold",
         "kind": "make_array",
-        "count": 7,
+        "count": 11,
         "type": "float",
         "in": {
          "[0]": "87.0",
@@ -53955,7 +54224,11 @@
          "[3]": "87.0",
          "[4]": "87.0",
          "[5]": "87.0",
-         "[6]": "87.0"
+         "[6]": "87.0",
+         "[7]": "87.0",
+         "[8]": "87.0",
+         "[9]": "87.0",
+         "[10]": "87.0"
         }
        },
        {
@@ -53986,7 +54259,7 @@
        {
         "id": "cwMore",
         "kind": "make_array",
-        "count": 7,
+        "count": 11,
         "type": "float",
         "in": {
          "[0]": "87.0",
@@ -53995,7 +54268,11 @@
          "[3]": "87.0",
          "[4]": "87.0",
          "[5]": "87.0",
-         "[6]": "87.0"
+         "[6]": "87.0",
+         "[7]": "87.0",
+         "[8]": "87.0",
+         "[9]": "87.0",
+         "[10]": "87.0"
         }
        },
        {
@@ -55454,7 +55731,7 @@
                 "name": "ColFollow",
                 "props": {
                  "bOverride_WidthOverride": true,
-                 "WidthOverride": 175
+                 "WidthOverride": 188
                 }
                },
                {
@@ -55470,7 +55747,7 @@
                 "name": "ColHere",
                 "props": {
                  "bOverride_WidthOverride": true,
-                 "WidthOverride": 201
+                 "WidthOverride": 258
                 }
                },
                {
@@ -55478,7 +55755,7 @@
                 "name": "ColMode",
                 "props": {
                  "bOverride_WidthOverride": true,
-                 "WidthOverride": 201
+                 "WidthOverride": 217
                 }
                },
                {
@@ -55486,7 +55763,7 @@
                 "name": "ColActive",
                 "props": {
                  "bOverride_WidthOverride": true,
-                 "WidthOverride": 144
+                 "WidthOverride": 188
                 }
                },
                {
@@ -56634,6 +56911,14 @@
     {
      "name": "Greyed",
      "type": "bool"
+    },
+    {
+     "name": "OwnHint",
+     "type": "bool"
+    },
+    {
+     "name": "PicMarked",
+     "type": "bool"
     }
    ],
    "functions": [
@@ -57135,6 +57420,38 @@
         }
        },
        {
+        "id": "is9",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@bf.Type",
+         "B": "Picture"
+        }
+       },
+       {
+        "id": "b9",
+        "kind": "branch",
+        "in": {
+         "Condition": "@is9.ReturnValue"
+        }
+       },
+       {
+        "id": "gp9",
+        "kind": "get",
+        "var": "PicVB"
+       },
+       {
+        "id": "sv9",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gp9.PicVB",
+         "InVisibility": "Visible"
+        }
+       },
+       {
         "id": "ish",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
@@ -57332,10 +57649,19 @@
        [
         "b8",
         "sv8",
-        "bhd"
+        "b9"
        ],
        [
         "b8:else",
+        "b9"
+       ],
+       [
+        "b9",
+        "sv9",
+        "bhd"
+       ],
+       [
+        "b9:else",
         "bhd"
        ],
        [
@@ -58163,6 +58489,188 @@
          "self": "@me2.self",
          "InOpacity": "@op.ReturnValue"
         }
+       },
+       {
+        "id": "gow",
+        "kind": "get",
+        "var": "OwnHint"
+       },
+       {
+        "id": "bow",
+        "kind": "branch",
+        "in": {
+         "Condition": "@gow.OwnHint"
+        }
+       },
+       {
+        "id": "ome",
+        "kind": "self"
+       },
+       {
+        "id": "olv",
+        "kind": "get",
+        "var": "Live"
+       },
+       {
+        "id": "oen",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetIsEnabled",
+        "in": {
+         "self": "@ome.self",
+         "bInIsEnabled": "@olv.Live"
+        }
+       },
+       {
+        "id": "orw",
+        "kind": "get",
+        "var": "Row"
+       },
+       {
+        "id": "oren",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetIsEnabled",
+        "in": {
+         "self": "@orw.Row",
+         "bInIsEnabled": "@on.ReturnValue"
+        }
+       },
+       {
+        "id": "ome2",
+        "kind": "self"
+       },
+       {
+        "id": "oro",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetRenderOpacity",
+        "in": {
+         "self": "@ome2.self",
+         "InOpacity": "@op.ReturnValue"
+        }
+       },
+       {
+        "id": "olv2",
+        "kind": "get",
+        "var": "Live"
+       },
+       {
+        "id": "ogr",
+        "kind": "get",
+        "var": "Greyed"
+       },
+       {
+        "id": "otp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@olv2.Live",
+         "B": "@ogr.Greyed"
+        }
+       },
+       {
+        "id": "btp",
+        "kind": "branch",
+        "in": {
+         "Condition": "@otp.ReturnValue"
+        }
+       },
+       {
+        "id": "ogop",
+        "kind": "call",
+        "class": "/Script/UMG.UserWidget",
+        "function": "GetOwningPlayer"
+       },
+       {
+        "id": "octt",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_Tooltip",
+         "OwningPlayer": "@ogop.ReturnValue"
+        }
+       },
+       {
+        "id": "octc",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "pure": true,
+        "in": {
+         "Object": "@octt.ReturnValue"
+        }
+       },
+       {
+        "id": "ogmt",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "ostm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "in": {
+         "self": "@octc.AsW_Tooltip",
+         "Manager": "@ogmt.Manager"
+        }
+       },
+       {
+        "id": "otx_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "otx",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "T",
+        "in": {
+         "self": "@otx_m.Manager",
+         "key": "Tip_ConvertedOnly"
+        }
+       },
+       {
+        "id": "otti",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "function": "Init",
+        "in": {
+         "self": "@octc.AsW_Tooltip",
+         "text": "@otx.text"
+        }
+       },
+       {
+        "id": "obg",
+        "kind": "get",
+        "var": "Bg"
+       },
+       {
+        "id": "ost",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetToolTip",
+        "in": {
+         "self": "@obg.Bg",
+         "Widget": "@octc.AsW_Tooltip"
+        }
+       },
+       {
+        "id": "obg2",
+        "kind": "get",
+        "var": "Bg"
+       },
+       {
+        "id": "ont",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetToolTip",
+        "in": {
+         "self": "@obg2.Bg",
+         "Widget": "None"
+        }
        }
       ],
       "links": [],
@@ -58173,6 +58681,22 @@
        ],
        [
         "bhd:else",
+        "bow",
+        "oen",
+        "oren",
+        "oro",
+        "btp",
+        "octt",
+        "ostm",
+        "otti",
+        "ost"
+       ],
+       [
+        "btp:else",
+        "ont"
+       ],
+       [
+        "bow:else",
         "en",
         "ro"
        ]
@@ -58426,6 +58950,84 @@
         }
        },
        {
+        "id": "ip",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@gt.Type",
+         "B": "Picture"
+        }
+       },
+       {
+        "id": "bpi",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ip.ReturnValue"
+        }
+       },
+       {
+        "id": "gpm",
+        "kind": "get",
+        "var": "PicMarked"
+       },
+       {
+        "id": "gtvp",
+        "kind": "get",
+        "var": "TextValue"
+       },
+       {
+        "id": "psm",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "EqualEqual_StrStr",
+        "in": {
+         "A": "@gtvp.TextValue",
+         "B": "@entry.text"
+        }
+       },
+       {
+        "id": "pok",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@gpm.PicMarked",
+         "B": "@psm.ReturnValue"
+        }
+       },
+       {
+        "id": "bps",
+        "kind": "branch",
+        "in": {
+         "Condition": "@pok.ReturnValue"
+        }
+       },
+       {
+        "id": "ptv",
+        "kind": "set",
+        "var": "TextValue",
+        "in": {
+         "TextValue": "@entry.text"
+        }
+       },
+       {
+        "id": "ppm",
+        "kind": "set",
+        "var": "PicMarked",
+        "in": {
+         "PicMarked": "true"
+        }
+       },
+       {
+        "id": "pmk",
+        "kind": "call_self",
+        "function": "Mark Pic",
+        "in": {
+         "file": "@entry.text"
+        }
+       },
+       {
         "id": "s2t",
         "kind": "call",
         "class": "/Script/Engine.KismetTextLibrary",
@@ -58529,6 +59131,17 @@
       "exec": [
        [
         "entry",
+        "bpi",
+        "bps"
+       ],
+       [
+        "bps:else",
+        "ptv",
+        "ppm",
+        "pmk"
+       ],
+       [
+        "bpi:else",
         "bi",
         "si"
        ],
@@ -58544,6 +59157,304 @@
         "bs:else",
         "stv",
         "se"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Mark Pic",
+     "inputs": [
+      {
+       "name": "file",
+       "type": "string"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gk",
+        "kind": "get",
+        "var": "Key"
+       },
+       {
+        "id": "ks",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Conv_NameToString",
+        "in": {
+         "InName": "@gk.Key"
+        }
+       },
+       {
+        "id": "c1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "MPic:",
+         "B": "@ks.ReturnValue"
+        }
+       },
+       {
+        "id": "c2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@c1.ReturnValue",
+         "B": "|"
+        }
+       },
+       {
+        "id": "c3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@c2.ReturnValue",
+         "B": "@entry.file"
+        }
+       },
+       {
+        "id": "gw",
+        "kind": "get",
+        "var": "PicWrap"
+       },
+       {
+        "id": "ch",
+        "kind": "call",
+        "class": "/Script/UMG.PanelWidget",
+        "function": "GetAllChildren",
+        "in": {
+         "self": "@gw.PicWrap"
+        }
+       },
+       {
+        "id": "fe",
+        "kind": "foreach",
+        "in": {
+         "Array": "@ch.ReturnValue"
+        }
+       },
+       {
+        "id": "cs",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_SubTab",
+        "pure": true,
+        "in": {
+         "Object": "@fe.Array Element"
+        }
+       },
+       {
+        "id": "vs",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@cs.AsW_SubTab"
+        }
+       },
+       {
+        "id": "bv",
+        "kind": "branch",
+        "in": {
+         "Condition": "@vs.ReturnValue"
+        }
+       },
+       {
+        "id": "gg",
+        "kind": "get",
+        "var": "Group",
+        "class": "/Game/Mod/AltUI/W_SubTab"
+       },
+       {
+        "id": "gs",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Conv_NameToString",
+        "in": {
+         "InName": "@gg.Group"
+        }
+       },
+       {
+        "id": "eq",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "EqualEqual_StrStr",
+        "in": {
+         "A": "@gs.ReturnValue",
+         "B": "@c3.ReturnValue"
+        }
+       },
+       {
+        "id": "ssl",
+        "kind": "set",
+        "var": "Selected",
+        "class": "/Game/Mod/AltUI/W_SubTab",
+        "in": {
+         "self": "@cs.AsW_SubTab",
+         "Selected": "@eq.ReturnValue"
+        }
+       },
+       {
+        "id": "cc",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_SubTab",
+        "function": "Compute Colors",
+        "in": {
+         "self": "@cs.AsW_SubTab"
+        }
+       },
+       {
+        "id": "ac",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_SubTab",
+        "function": "Apply Colors",
+        "in": {
+         "self": "@cs.AsW_SubTab",
+         "hover": "false"
+        }
+       }
+      ],
+      "links": [
+       [
+        "cs.AsW_SubTab",
+        "gg.self"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "fe"
+       ],
+       [
+        "fe",
+        "bv",
+        "ssl",
+        "cc",
+        "ac"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Add Pic Chip",
+     "inputs": [
+      {
+       "name": "widget",
+       "type": "object:/Script/UMG.Widget"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gw",
+        "kind": "get",
+        "var": "PicWrap"
+       },
+       {
+        "id": "a",
+        "kind": "call",
+        "class": "/Script/UMG.WrapBox",
+        "function": "AddChildToWrapBox",
+        "in": {
+         "self": "@gw.PicWrap",
+         "Content": "@entry.widget"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "a"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Set Pic Hint",
+     "inputs": [
+      {
+       "name": "text",
+       "type": "text"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gh",
+        "kind": "get",
+        "var": "PicHint"
+       },
+       {
+        "id": "st",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gh.PicHint",
+         "InText": "@entry.text"
+        }
+       },
+       {
+        "id": "em",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "TextIsEmpty",
+        "in": {
+         "InText": "@entry.text"
+        }
+       },
+       {
+        "id": "bem",
+        "kind": "branch",
+        "in": {
+         "Condition": "@em.ReturnValue"
+        }
+       },
+       {
+        "id": "gh3",
+        "kind": "get",
+        "var": "PicHint"
+       },
+       {
+        "id": "hc",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gh3.PicHint",
+         "InVisibility": "Collapsed"
+        }
+       },
+       {
+        "id": "gh4",
+        "kind": "get",
+        "var": "PicHint"
+       },
+       {
+        "id": "hv",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gh4.PicHint",
+         "InVisibility": "HitTestInvisible"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "st",
+        "bem",
+        "hc"
+       ],
+       [
+        "bem:else",
+        "hv"
        ]
       ]
      }
@@ -61823,6 +62734,28 @@
          "self": "@gm7.Manager",
          "key": "@gk7.Key"
         }
+       },
+       {
+        "id": "ggy",
+        "kind": "get",
+        "var": "Greyed"
+       },
+       {
+        "id": "bgy",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ggy.Greyed"
+        }
+       },
+       {
+        "id": "r4",
+        "kind": "return_new"
+       },
+       {
+        "id": "u4",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Unhandled"
        }
       ],
       "links": [
@@ -61837,11 +62770,20 @@
        [
         "h3.ReturnValue",
         "r3.ReturnValue"
+       ],
+       [
+        "u4.ReturnValue",
+        "r4.ReturnValue"
        ]
       ],
       "exec": [
        [
         "entry",
+        "bgy",
+        "r4"
+       ],
+       [
+        "bgy:else",
         "bp",
         "mk",
         "return"
@@ -63575,13 +64517,13 @@
         "class": "/Script/UMG.SizeBox",
         "name": "InfoBox",
         "props": {
-         "bOverride_WidthOverride": true,
-         "WidthOverride": 874,
          "bOverride_MinDesiredHeight": true,
          "MinDesiredHeight": 46
         },
         "slot": {
-         "VerticalAlignment": "VAlign_Center"
+         "VerticalAlignment": "VAlign_Center",
+         "Size": "(SizeRule=Fill,Value=1)",
+         "HorizontalAlignment": "HAlign_Left"
         },
         "children": [
          {
@@ -63632,6 +64574,40 @@
             }
            }
           ]
+         }
+        ]
+       },
+       {
+        "class": "/Script/UMG.VerticalBox",
+        "name": "PicVB",
+        "props": {
+         "Visibility": "Collapsed"
+        },
+        "slot": {
+         "VerticalAlignment": "VAlign_Center",
+         "Size": "(SizeRule=Fill,Value=1)"
+        },
+        "children": [
+         {
+          "class": "/Script/UMG.WrapBox",
+          "name": "PicWrap",
+          "props": {
+           "InnerSlotPadding": "(X=12,Y=12)"
+          }
+         },
+         {
+          "class": "/Script/UMG.TextBlock",
+          "name": "PicHint",
+          "props": {
+           "Text": "",
+           "Font": "(Size=21)",
+           "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))",
+           "Visibility": "Collapsed",
+           "AutoWrapText": true
+          },
+          "slot": {
+           "Padding": "(Left=0,Top=8,Right=0,Bottom=0)"
+          }
          }
         ]
        }
@@ -64010,6 +64986,23 @@
     {
      "name": "ConvertedOnly",
      "type": "bool"
+    },
+    {
+     "name": "Shape",
+     "type": "bool"
+    },
+    {
+     "name": "Since",
+     "type": "int"
+    },
+    {
+     "name": "SupportTip",
+     "type": "text"
+    },
+    {
+     "name": "Range",
+     "type": "float",
+     "default": "1.0"
     }
    ],
    "functions": [
@@ -64103,12 +65096,27 @@
         "var": "Bipolar"
        },
        {
+        "id": "gr",
+        "kind": "get",
+        "var": "Range"
+       },
+       {
+        "id": "nv",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Divide_FloatFloat",
+        "in": {
+         "A": "@entry.value",
+         "B": "@gr.Range"
+        }
+       },
+       {
         "id": "a1",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "Add_FloatFloat",
         "in": {
-         "A": "@entry.value",
+         "A": "@nv.ReturnValue",
          "B": "1.0"
         }
        },
@@ -64129,7 +65137,7 @@
         "function": "SelectFloat",
         "in": {
          "A": "@h.ReturnValue",
-         "B": "@entry.value",
+         "B": "@nv.ReturnValue",
          "bPickA": "@gb.Bipolar"
         }
        }
@@ -64197,12 +65205,27 @@
         }
        },
        {
-        "id": "x100",
+        "id": "gr",
+        "kind": "get",
+        "var": "Range"
+       },
+       {
+        "id": "xr",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "Multiply_FloatFloat",
         "in": {
          "A": "@sel.ReturnValue",
+         "B": "@gr.Range"
+        }
+       },
+       {
+        "id": "x100",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@xr.ReturnValue",
          "B": "100.0"
         }
        },
@@ -64338,9 +65361,24 @@
         }
        },
        {
-        "id": "gf",
+        "id": "gf0",
         "kind": "get",
         "var": "Fixed"
+       },
+       {
+        "id": "gsh",
+        "kind": "get",
+        "var": "Shape"
+       },
+       {
+        "id": "gf",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@gf0.Fixed",
+         "B": "@gsh.Shape"
+        }
        },
        {
         "id": "tg_m",
@@ -64374,7 +65412,7 @@
         "in": {
          "A": "@ps.ReturnValue",
          "B": "@tg_2s.ReturnValue",
-         "bPickA": "@gf.Fixed"
+         "bPickA": "@gf.ReturnValue"
         }
        },
        {
@@ -64409,7 +65447,7 @@
         "in": {
          "A": "1.0",
          "B": "0.35",
-         "bPickA": "@gf.Fixed"
+         "bPickA": "@gf.ReturnValue"
         }
        },
        {
@@ -64705,6 +65743,29 @@
         }
        },
        {
+        "id": "cv_gtv",
+        "kind": "get",
+        "var": "SupportTip"
+       },
+       {
+        "id": "cv_tve",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "TextIsEmpty",
+        "in": {
+         "InText": "@cv_gtv.SupportTip"
+        }
+       },
+       {
+        "id": "cv_tvs",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@cv_gtv.SupportTip"
+        }
+       },
+       {
         "id": "cv_tx_m",
         "kind": "get",
         "var": "Manager"
@@ -64720,13 +65781,42 @@
         }
        },
        {
+        "id": "cv_tx_2s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@cv_tx.text"
+        }
+       },
+       {
+        "id": "cv_tvc",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@cv_tx_2s.ReturnValue",
+         "B": "@cv_tvs.ReturnValue",
+         "bPickA": "@cv_tve.ReturnValue"
+        }
+       },
+       {
+        "id": "cv_tvt",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@cv_tvc.ReturnValue"
+        }
+       },
+       {
         "id": "cv_tti",
         "kind": "call",
         "class": "/Game/Mod/AltUI/W_Tooltip",
         "function": "Init",
         "in": {
          "self": "@cv_ctc.AsW_Tooltip",
-         "text": "@cv_tx.text"
+         "text": "@cv_tvt.ReturnValue"
         }
        },
        {
@@ -64781,6 +65871,87 @@
         "var": "ConvertedOnly",
         "in": {
          "ConvertedOnly": "true"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "s"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Mark Shape",
+     "inputs": [
+      {
+       "name": "since",
+       "type": "int"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "s",
+        "kind": "set",
+        "var": "Shape",
+        "in": {
+         "Shape": "true"
+        }
+       },
+       {
+        "id": "si",
+        "kind": "set",
+        "var": "Since",
+        "in": {
+         "Since": "@entry.since"
+        }
+       },
+       {
+        "id": "gcw",
+        "kind": "get",
+        "var": "CheckWrap"
+       },
+       {
+        "id": "h",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gcw.CheckWrap",
+         "InVisibility": "Hidden"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "s",
+        "si",
+        "h"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Set Support Tip",
+     "inputs": [
+      {
+       "name": "tip",
+       "type": "text"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "s",
+        "kind": "set",
+        "var": "SupportTip",
+        "in": {
+         "SupportTip": "@entry.tip"
         }
        }
       ],
@@ -65074,6 +66245,46 @@
         }
        },
        {
+        "id": "gsh",
+        "kind": "get",
+        "var": "Shape"
+       },
+       {
+        "id": "bsh",
+        "kind": "branch",
+        "in": {
+         "Condition": "@gsh.Shape"
+        }
+       },
+       {
+        "id": "sab",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Abs",
+        "in": {
+         "A": "@sval.value"
+        }
+       },
+       {
+        "id": "snz",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterEqual_FloatFloat",
+        "in": {
+         "A": "@sab.ReturnValue",
+         "B": "0.005"
+        }
+       },
+       {
+        "id": "s1s",
+        "kind": "call_self",
+        "function": "Set State",
+        "in": {
+         "fixed": "@snz.ReturnValue",
+         "value": "@sval.value"
+        }
+       },
+       {
         "id": "gc",
         "kind": "get",
         "var": "Check"
@@ -65167,6 +66378,12 @@
        ],
        [
         "bm:else",
+        "bsh",
+        "s1s",
+        "rep"
+       ],
+       [
+        "bsh:else",
         "s1",
         "rep"
        ]
@@ -65798,6 +67015,51 @@
         "entry",
         "s",
         "sh",
+        "ai"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Set Icon",
+     "inputs": [
+      {
+       "name": "icon",
+       "type": "object:/Script/Engine.Texture2D"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gi",
+        "kind": "get",
+        "var": "Icon"
+       },
+       {
+        "id": "sb",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetBrushFromTexture",
+        "in": {
+         "self": "@gi.Icon",
+         "Texture": "@entry.icon",
+         "bMatchSize": "false"
+        }
+       },
+       {
+        "id": "ai",
+        "kind": "call_self",
+        "function": "Apply Icon",
+        "in": {
+         "hover": "false"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "sb",
         "ai"
        ]
       ]
@@ -78701,6 +79963,503 @@
   },
   {
    "type": "blueprint",
+   "path": "/Game/Mod/AltUI/W_MapMenu",
+   "mode": "create",
+   "parent": "/Script/UMG.UserWidget",
+   "variables": [
+    {
+     "name": "Manager",
+     "type": "object:/Game/Mod/AltUI/BP_AltUIManager"
+    }
+   ],
+   "functions": [
+    {
+     "name": "Clear Map Links",
+     "graph": {
+      "nodes": [
+       {
+        "id": "g1",
+        "kind": "get",
+        "var": "MapFullLinks"
+       },
+       {
+        "id": "c1",
+        "kind": "call",
+        "class": "/Script/UMG.PanelWidget",
+        "function": "ClearChildren",
+        "in": {
+         "self": "@g1.MapFullLinks"
+        }
+       },
+       {
+        "id": "g2",
+        "kind": "get",
+        "var": "MapFullClose"
+       },
+       {
+        "id": "c2",
+        "kind": "call",
+        "class": "/Script/UMG.PanelWidget",
+        "function": "ClearChildren",
+        "in": {
+         "self": "@g2.MapFullClose"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "c1",
+        "c2"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Add Map Link",
+     "inputs": [
+      {
+       "name": "widget",
+       "type": "object:/Script/UMG.Widget"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gb",
+        "kind": "get",
+        "var": "MapFullLinks"
+       },
+       {
+        "id": "ab",
+        "kind": "call",
+        "class": "/Script/UMG.HorizontalBox",
+        "function": "AddChildToHorizontalBox",
+        "in": {
+         "self": "@gb.MapFullLinks",
+         "Content": "@entry.widget"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "ab"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Add Map Close",
+     "inputs": [
+      {
+       "name": "widget",
+       "type": "object:/Script/UMG.Widget"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gb",
+        "kind": "get",
+        "var": "MapFullClose"
+       },
+       {
+        "id": "ab",
+        "kind": "call",
+        "class": "/Script/UMG.HorizontalBox",
+        "function": "AddChildToHorizontalBox",
+        "in": {
+         "self": "@gb.MapFullClose",
+         "Content": "@entry.widget"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "ab"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Set Map Label",
+     "inputs": [
+      {
+       "name": "label",
+       "type": "text"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gl",
+        "kind": "get",
+        "var": "MapFullLabel"
+       },
+       {
+        "id": "st",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gl.MapFullLabel",
+         "InText": "@entry.label"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "st"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Set Pad",
+     "inputs": [
+      {
+       "name": "pad",
+       "type": "float"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "mg",
+        "kind": "make",
+        "struct": "/Script/SlateCore.Margin",
+        "in": {
+         "Left": "@entry.pad",
+         "Top": "@entry.pad",
+         "Right": "@entry.pad",
+         "Bottom": "@entry.pad"
+        }
+       },
+       {
+        "id": "gb",
+        "kind": "get",
+        "var": "MapMenuBack"
+       },
+       {
+        "id": "sp",
+        "kind": "call",
+        "class": "/Script/UMG.Border",
+        "function": "SetPadding",
+        "in": {
+         "self": "@gb.MapMenuBack",
+         "InPadding": "@mg.Margin"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "sp"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Get Full Map",
+     "outputs": [
+      {
+       "name": "map",
+       "type": "object:/Game/Mod/AltUI/W_NavMap"
+      }
+     ],
+     "pure": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "gm",
+        "kind": "get",
+        "var": "FullMap"
+       }
+      ],
+      "links": [
+       [
+        "gm.FullMap",
+        "return.map"
+       ]
+      ],
+      "exec": []
+     }
+    },
+    {
+     "name": "OnKeyDown",
+     "override": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "h",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Handled"
+       }
+      ],
+      "links": [
+       [
+        "h.ReturnValue",
+        "return.ReturnValue"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "return"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "OnKeyUp",
+     "override": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "key",
+        "kind": "call",
+        "class": "/Script/Engine.KismetInputLibrary",
+        "function": "GetKey",
+        "in": {
+         "Input": "@entry.InKeyEvent"
+        }
+       },
+       {
+        "id": "esc",
+        "kind": "call",
+        "class": "/Script/Engine.KismetInputLibrary",
+        "function": "EqualEqual_KeyKey",
+        "in": {
+         "A": "@key.ReturnValue",
+         "B": "Escape"
+        }
+       },
+       {
+        "id": "b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@esc.ReturnValue"
+        }
+       },
+       {
+        "id": "gm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "mc",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Map Menu Close",
+        "in": {
+         "self": "@gm.Manager"
+        }
+       },
+       {
+        "id": "h",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Handled"
+       }
+      ],
+      "links": [
+       [
+        "h.ReturnValue",
+        "return.ReturnValue"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "b",
+        "mc",
+        "return"
+       ],
+       [
+        "b:else",
+        "return"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "OnMouseButtonDown",
+     "override": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "h",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Handled"
+       }
+      ],
+      "links": [
+       [
+        "h.ReturnValue",
+        "return.ReturnValue"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "return"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "OnMouseButtonUp",
+     "override": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "h",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Handled"
+       }
+      ],
+      "links": [
+       [
+        "h.ReturnValue",
+        "return.ReturnValue"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "return"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "OnMouseWheel",
+     "override": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "h",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Handled"
+       }
+      ],
+      "links": [
+       [
+        "h.ReturnValue",
+        "return.ReturnValue"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "return"
+       ]
+      ]
+     }
+    }
+   ],
+   "widget_tree": {
+    "class": "/Script/UMG.Border",
+    "name": "MapMenuBack",
+    "props": {
+     "BrushColor": "(R=0,G=0,B=0,A=0.9)",
+     "Visibility": "Visible",
+     "Padding": "(Left=30,Top=30,Right=30,Bottom=30)"
+    },
+    "children": [
+     {
+      "class": "/Script/UMG.Border",
+      "name": "MapFullArea",
+      "props": {
+       "Background": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_RoundBox.T_RoundBox',ImageSize=(X=48,Y=48),DrawAs=Box,Margin=(Left=0.33,Top=0.33,Right=0.33,Bottom=0.33))",
+       "BrushColor": "(R=0.03,G=0.03,B=0.04,A=0.97)",
+       "Padding": "(Left=27,Top=27,Right=27,Bottom=27)"
+      },
+      "slot": {
+       "HorizontalAlignment": "HAlign_Fill",
+       "VerticalAlignment": "VAlign_Fill"
+      },
+      "children": [
+       {
+        "class": "/Script/UMG.VerticalBox",
+        "name": "MapFullVB",
+        "children": [
+         {
+          "class": "/Script/UMG.HorizontalBox",
+          "name": "MapFullHead",
+          "slot": {
+           "Padding": "(Left=0,Top=0,Right=0,Bottom=15)"
+          },
+          "children": [
+           {
+            "class": "/Script/UMG.HorizontalBox",
+            "name": "MapFullLinks",
+            "slot": {
+             "VerticalAlignment": "VAlign_Center"
+            }
+           },
+           {
+            "class": "/Script/UMG.Spacer",
+            "name": "MapFullHeadGap",
+            "slot": {
+             "Size": "(SizeRule=Fill,Value=1)"
+            }
+           },
+           {
+            "class": "/Script/UMG.TextBlock",
+            "name": "MapFullLabel",
+            "props": {
+             "Text": "",
+             "Font": "(Size=27)",
+             "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+            },
+            "slot": {
+             "VerticalAlignment": "VAlign_Center",
+             "Padding": "(Left=27,Top=0,Right=27,Bottom=0)"
+            }
+           },
+           {
+            "class": "/Script/UMG.HorizontalBox",
+            "name": "MapFullClose",
+            "slot": {
+             "VerticalAlignment": "VAlign_Center"
+            }
+           }
+          ]
+         },
+         {
+          "class": "/Game/Mod/AltUI/W_NavMap",
+          "name": "FullMap",
+          "slot": {
+           "Size": "(SizeRule=Fill,Value=1)",
+           "HorizontalAlignment": "HAlign_Fill",
+           "VerticalAlignment": "VAlign_Fill"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "defaults": {
+    "bIsFocusable": "true"
+   }
+  },
+  {
+   "type": "blueprint",
    "path": "/Game/Mod/AltUI/W_MiniMap",
    "mode": "create",
    "parent": "/Script/UMG.UserWidget",
@@ -83086,6 +84845,75 @@
         }
        },
        {
+        "id": "t_HintFlyDoubleTap_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_HintFlyDoubleTap_w",
+        "kind": "get",
+        "var": "HintFlyDoubleTap"
+       },
+       {
+        "id": "t_HintFlyDoubleTap",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_HintFlyDoubleTap_w.HintFlyDoubleTap",
+         "InColorAndOpacity": "@t_HintFlyDoubleTap_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_ValFlyLooseness_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_ValFlyLooseness_w",
+        "kind": "get",
+        "var": "ValFlyLooseness"
+       },
+       {
+        "id": "t_ValFlyLooseness",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_ValFlyLooseness_w.ValFlyLooseness",
+         "InColorAndOpacity": "@t_ValFlyLooseness_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_ValFlyLean_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_ValFlyLean_w",
+        "kind": "get",
+        "var": "ValFlyLean"
+       },
+       {
+        "id": "t_ValFlyLean",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_ValFlyLean_w.ValFlyLean",
+         "InColorAndOpacity": "@t_ValFlyLean_sc.SlateColor"
+        }
+       },
+       {
         "id": "t_HintMapOn_sc",
         "kind": "make",
         "struct": "/Script/SlateCore.SlateColor",
@@ -86340,6 +88168,121 @@
         }
        },
        {
+        "id": "t_LblFlyLook_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblFlyLook_w",
+        "kind": "get",
+        "var": "LblFlyLook"
+       },
+       {
+        "id": "t_LblFlyLook",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblFlyLook_w.LblFlyLook",
+         "InColorAndOpacity": "@t_LblFlyLook_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblFlyDoubleTap_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblFlyDoubleTap_w",
+        "kind": "get",
+        "var": "LblFlyDoubleTap"
+       },
+       {
+        "id": "t_LblFlyDoubleTap",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblFlyDoubleTap_w.LblFlyDoubleTap",
+         "InColorAndOpacity": "@t_LblFlyDoubleTap_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblFlyMouseSteer_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblFlyMouseSteer_w",
+        "kind": "get",
+        "var": "LblFlyMouseSteer"
+       },
+       {
+        "id": "t_LblFlyMouseSteer",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblFlyMouseSteer_w.LblFlyMouseSteer",
+         "InColorAndOpacity": "@t_LblFlyMouseSteer_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblFlyHairFloat_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblFlyHairFloat_w",
+        "kind": "get",
+        "var": "LblFlyHairFloat"
+       },
+       {
+        "id": "t_LblFlyHairFloat",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblFlyHairFloat_w.LblFlyHairFloat",
+         "InColorAndOpacity": "@t_LblFlyHairFloat_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblFlyClothFloat_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblFlyClothFloat_w",
+        "kind": "get",
+        "var": "LblFlyClothFloat"
+       },
+       {
+        "id": "t_LblFlyClothFloat",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblFlyClothFloat_w.LblFlyClothFloat",
+         "InColorAndOpacity": "@t_LblFlyClothFloat_sc.SlateColor"
+        }
+       },
+       {
         "id": "t_LblMapOn_sc",
         "kind": "make",
         "struct": "/Script/SlateCore.SlateColor",
@@ -86590,6 +88533,52 @@
         "in": {
          "self": "@t_LblMiniZoom_w.LblMiniZoom",
          "InColorAndOpacity": "@t_LblMiniZoom_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblFlyLooseness_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblFlyLooseness_w",
+        "kind": "get",
+        "var": "LblFlyLooseness"
+       },
+       {
+        "id": "t_LblFlyLooseness",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblFlyLooseness_w.LblFlyLooseness",
+         "InColorAndOpacity": "@t_LblFlyLooseness_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblFlyLean_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblFlyLean_w",
+        "kind": "get",
+        "var": "LblFlyLean"
+       },
+       {
+        "id": "t_LblFlyLean",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblFlyLean_w.LblFlyLean",
+         "InColorAndOpacity": "@t_LblFlyLean_sc.SlateColor"
         }
        },
        {
@@ -87350,6 +89339,36 @@
         "function": "SetSliderBarColor",
         "in": {
          "self": "@gs_MiniZoom.SldMiniZoom",
+         "InValue": "@c_slider.ColSlider"
+        }
+       },
+       {
+        "id": "gs_FlyLooseness",
+        "kind": "get",
+        "var": "SldFlyLooseness"
+       },
+       {
+        "id": "ss_FlyLooseness",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetSliderBarColor",
+        "in": {
+         "self": "@gs_FlyLooseness.SldFlyLooseness",
+         "InValue": "@c_slider.ColSlider"
+        }
+       },
+       {
+        "id": "gs_FlyLean",
+        "kind": "get",
+        "var": "SldFlyLean"
+       },
+       {
+        "id": "ss_FlyLean",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetSliderBarColor",
+        "in": {
+         "self": "@gs_FlyLean.SldFlyLean",
          "InValue": "@c_slider.ColSlider"
         }
        },
@@ -89871,6 +91890,366 @@
         "in": {
          "self": "@pckOptFootContactm.Manager",
          "box": "@pckOptFootContactw.OptFootContact"
+        }
+       },
+       {
+        "id": "pckOptFlyLookUnderw",
+        "kind": "get",
+        "var": "OptFlyLookUnder"
+       },
+       {
+        "id": "pckOptFlyLookUnderc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyLookUnderc",
+        "kind": "get",
+        "var": "ColChipFrame",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyLookUnder",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyLookUnderw.OptFlyLookUnder",
+         "InColorAndOpacity": "@pckOptFlyLookUnderc.ColChipFrame"
+        }
+       },
+       {
+        "id": "pckOptFlyLookFillw",
+        "kind": "get",
+        "var": "OptFlyLookFill"
+       },
+       {
+        "id": "pckOptFlyLookFillc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyLookFillc",
+        "kind": "get",
+        "var": "ColChip",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyLookFill",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyLookFillw.OptFlyLookFill",
+         "InColorAndOpacity": "@pckOptFlyLookFillc.ColChip"
+        }
+       },
+       {
+        "id": "pckOptFlyLookw",
+        "kind": "get",
+        "var": "OptFlyLook"
+       },
+       {
+        "id": "pckOptFlyLookm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyLook",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Check Box",
+        "in": {
+         "self": "@pckOptFlyLookm.Manager",
+         "box": "@pckOptFlyLookw.OptFlyLook"
+        }
+       },
+       {
+        "id": "pckOptFlyDoubleTapUnderw",
+        "kind": "get",
+        "var": "OptFlyDoubleTapUnder"
+       },
+       {
+        "id": "pckOptFlyDoubleTapUnderc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyDoubleTapUnderc",
+        "kind": "get",
+        "var": "ColChipFrame",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyDoubleTapUnder",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyDoubleTapUnderw.OptFlyDoubleTapUnder",
+         "InColorAndOpacity": "@pckOptFlyDoubleTapUnderc.ColChipFrame"
+        }
+       },
+       {
+        "id": "pckOptFlyDoubleTapFillw",
+        "kind": "get",
+        "var": "OptFlyDoubleTapFill"
+       },
+       {
+        "id": "pckOptFlyDoubleTapFillc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyDoubleTapFillc",
+        "kind": "get",
+        "var": "ColChip",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyDoubleTapFill",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyDoubleTapFillw.OptFlyDoubleTapFill",
+         "InColorAndOpacity": "@pckOptFlyDoubleTapFillc.ColChip"
+        }
+       },
+       {
+        "id": "pckOptFlyDoubleTapw",
+        "kind": "get",
+        "var": "OptFlyDoubleTap"
+       },
+       {
+        "id": "pckOptFlyDoubleTapm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyDoubleTap",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Check Box",
+        "in": {
+         "self": "@pckOptFlyDoubleTapm.Manager",
+         "box": "@pckOptFlyDoubleTapw.OptFlyDoubleTap"
+        }
+       },
+       {
+        "id": "pckOptFlyMouseSteerUnderw",
+        "kind": "get",
+        "var": "OptFlyMouseSteerUnder"
+       },
+       {
+        "id": "pckOptFlyMouseSteerUnderc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyMouseSteerUnderc",
+        "kind": "get",
+        "var": "ColChipFrame",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyMouseSteerUnder",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyMouseSteerUnderw.OptFlyMouseSteerUnder",
+         "InColorAndOpacity": "@pckOptFlyMouseSteerUnderc.ColChipFrame"
+        }
+       },
+       {
+        "id": "pckOptFlyMouseSteerFillw",
+        "kind": "get",
+        "var": "OptFlyMouseSteerFill"
+       },
+       {
+        "id": "pckOptFlyMouseSteerFillc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyMouseSteerFillc",
+        "kind": "get",
+        "var": "ColChip",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyMouseSteerFill",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyMouseSteerFillw.OptFlyMouseSteerFill",
+         "InColorAndOpacity": "@pckOptFlyMouseSteerFillc.ColChip"
+        }
+       },
+       {
+        "id": "pckOptFlyMouseSteerw",
+        "kind": "get",
+        "var": "OptFlyMouseSteer"
+       },
+       {
+        "id": "pckOptFlyMouseSteerm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyMouseSteer",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Check Box",
+        "in": {
+         "self": "@pckOptFlyMouseSteerm.Manager",
+         "box": "@pckOptFlyMouseSteerw.OptFlyMouseSteer"
+        }
+       },
+       {
+        "id": "pckOptFlyHairFloatUnderw",
+        "kind": "get",
+        "var": "OptFlyHairFloatUnder"
+       },
+       {
+        "id": "pckOptFlyHairFloatUnderc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyHairFloatUnderc",
+        "kind": "get",
+        "var": "ColChipFrame",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyHairFloatUnder",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyHairFloatUnderw.OptFlyHairFloatUnder",
+         "InColorAndOpacity": "@pckOptFlyHairFloatUnderc.ColChipFrame"
+        }
+       },
+       {
+        "id": "pckOptFlyHairFloatFillw",
+        "kind": "get",
+        "var": "OptFlyHairFloatFill"
+       },
+       {
+        "id": "pckOptFlyHairFloatFillc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyHairFloatFillc",
+        "kind": "get",
+        "var": "ColChip",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyHairFloatFill",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyHairFloatFillw.OptFlyHairFloatFill",
+         "InColorAndOpacity": "@pckOptFlyHairFloatFillc.ColChip"
+        }
+       },
+       {
+        "id": "pckOptFlyHairFloatw",
+        "kind": "get",
+        "var": "OptFlyHairFloat"
+       },
+       {
+        "id": "pckOptFlyHairFloatm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyHairFloat",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Check Box",
+        "in": {
+         "self": "@pckOptFlyHairFloatm.Manager",
+         "box": "@pckOptFlyHairFloatw.OptFlyHairFloat"
+        }
+       },
+       {
+        "id": "pckOptFlyClothFloatUnderw",
+        "kind": "get",
+        "var": "OptFlyClothFloatUnder"
+       },
+       {
+        "id": "pckOptFlyClothFloatUnderc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyClothFloatUnderc",
+        "kind": "get",
+        "var": "ColChipFrame",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyClothFloatUnder",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyClothFloatUnderw.OptFlyClothFloatUnder",
+         "InColorAndOpacity": "@pckOptFlyClothFloatUnderc.ColChipFrame"
+        }
+       },
+       {
+        "id": "pckOptFlyClothFloatFillw",
+        "kind": "get",
+        "var": "OptFlyClothFloatFill"
+       },
+       {
+        "id": "pckOptFlyClothFloatFillc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyClothFloatFillc",
+        "kind": "get",
+        "var": "ColChip",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFlyClothFloatFill",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFlyClothFloatFillw.OptFlyClothFloatFill",
+         "InColorAndOpacity": "@pckOptFlyClothFloatFillc.ColChip"
+        }
+       },
+       {
+        "id": "pckOptFlyClothFloatw",
+        "kind": "get",
+        "var": "OptFlyClothFloat"
+       },
+       {
+        "id": "pckOptFlyClothFloatm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFlyClothFloat",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Check Box",
+        "in": {
+         "self": "@pckOptFlyClothFloatm.Manager",
+         "box": "@pckOptFlyClothFloatw.OptFlyClothFloat"
         }
        },
        {
@@ -93156,6 +95535,35 @@
         }
        },
        {
+        "id": "rbwBtnLightKeep",
+        "kind": "get",
+        "var": "BtnLightKeep"
+       },
+       {
+        "id": "rbhBtnLightKeep",
+        "kind": "get",
+        "var": "BtnLightKeep"
+       },
+       {
+        "id": "rbiBtnLightKeep",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "IsHovered",
+        "in": {
+         "self": "@rbhBtnLightKeep.BtnLightKeep"
+        }
+       },
+       {
+        "id": "rbaBtnLightKeep",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_RoundButton",
+        "function": "Apply Icon",
+        "in": {
+         "self": "@rbwBtnLightKeep.BtnLightKeep",
+         "hover": "@rbiBtnLightKeep.ReturnValue"
+        }
+       },
+       {
         "id": "rg0",
         "kind": "get",
         "var": "TopTabs"
@@ -93653,7 +96061,7 @@
        {
         "id": "rg9",
         "kind": "get",
-        "var": "ManageChipSearchLinks"
+        "var": "ModFigureChips"
        },
        {
         "id": "rc9",
@@ -93661,7 +96069,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg9.ManageChipSearchLinks"
+         "self": "@rg9.ModFigureChips"
         }
        },
        {
@@ -93674,7 +96082,7 @@
        {
         "id": "rx9",
         "kind": "cast",
-        "class": "/Game/Mod/AltUI/W_TextButton",
+        "class": "/Game/Mod/AltUI/W_SubTab",
         "pure": true,
         "in": {
          "Object": "@rf9.Array Element"
@@ -93686,7 +96094,7 @@
         "class": "/Script/Engine.KismetSystemLibrary",
         "function": "IsValid",
         "in": {
-         "Object": "@rx9.AsW_TextButton"
+         "Object": "@rx9.AsW_SubTab"
         }
        },
        {
@@ -93699,16 +96107,16 @@
        {
         "id": "rr9",
         "kind": "call",
-        "class": "/Game/Mod/AltUI/W_TextButton",
+        "class": "/Game/Mod/AltUI/W_SubTab",
         "function": "Refresh Theme",
         "in": {
-         "self": "@rx9.AsW_TextButton"
+         "self": "@rx9.AsW_SubTab"
         }
        },
        {
         "id": "rg10",
         "kind": "get",
-        "var": "ThemeSaveLinks"
+        "var": "ManageChipSearchLinks"
        },
        {
         "id": "rc10",
@@ -93716,7 +96124,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg10.ThemeSaveLinks"
+         "self": "@rg10.ManageChipSearchLinks"
         }
        },
        {
@@ -93763,7 +96171,7 @@
        {
         "id": "rg11",
         "kind": "get",
-        "var": "TabStyleChips"
+        "var": "ThemeSaveLinks"
        },
        {
         "id": "rc11",
@@ -93771,7 +96179,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg11.TabStyleChips"
+         "self": "@rg11.ThemeSaveLinks"
         }
        },
        {
@@ -93784,7 +96192,7 @@
        {
         "id": "rx11",
         "kind": "cast",
-        "class": "/Game/Mod/AltUI/W_SubTab",
+        "class": "/Game/Mod/AltUI/W_TextButton",
         "pure": true,
         "in": {
          "Object": "@rf11.Array Element"
@@ -93796,7 +96204,7 @@
         "class": "/Script/Engine.KismetSystemLibrary",
         "function": "IsValid",
         "in": {
-         "Object": "@rx11.AsW_SubTab"
+         "Object": "@rx11.AsW_TextButton"
         }
        },
        {
@@ -93809,16 +96217,16 @@
        {
         "id": "rr11",
         "kind": "call",
-        "class": "/Game/Mod/AltUI/W_SubTab",
+        "class": "/Game/Mod/AltUI/W_TextButton",
         "function": "Refresh Theme",
         "in": {
-         "self": "@rx11.AsW_SubTab"
+         "self": "@rx11.AsW_TextButton"
         }
        },
        {
         "id": "rg12",
         "kind": "get",
-        "var": "TabIconPosChips"
+        "var": "TabStyleChips"
        },
        {
         "id": "rc12",
@@ -93826,7 +96234,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg12.TabIconPosChips"
+         "self": "@rg12.TabStyleChips"
         }
        },
        {
@@ -93873,7 +96281,7 @@
        {
         "id": "rg13",
         "kind": "get",
-        "var": "TabRowChips"
+        "var": "TabIconPosChips"
        },
        {
         "id": "rc13",
@@ -93881,7 +96289,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg13.TabRowChips"
+         "self": "@rg13.TabIconPosChips"
         }
        },
        {
@@ -93928,7 +96336,7 @@
        {
         "id": "rg14",
         "kind": "get",
-        "var": "TabOrderChips"
+        "var": "TabRowChips"
        },
        {
         "id": "rc14",
@@ -93936,7 +96344,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg14.TabOrderChips"
+         "self": "@rg14.TabRowChips"
         }
        },
        {
@@ -93983,7 +96391,7 @@
        {
         "id": "rg15",
         "kind": "get",
-        "var": "BgImageChips"
+        "var": "TabOrderChips"
        },
        {
         "id": "rc15",
@@ -93991,7 +96399,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg15.BgImageChips"
+         "self": "@rg15.TabOrderChips"
         }
        },
        {
@@ -94038,7 +96446,7 @@
        {
         "id": "rg16",
         "kind": "get",
-        "var": "BgFitChips"
+        "var": "BgImageChips"
        },
        {
         "id": "rc16",
@@ -94046,7 +96454,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg16.BgFitChips"
+         "self": "@rg16.BgImageChips"
         }
        },
        {
@@ -94093,7 +96501,7 @@
        {
         "id": "rg17",
         "kind": "get",
-        "var": "BgHAlignChips"
+        "var": "BgFitChips"
        },
        {
         "id": "rc17",
@@ -94101,7 +96509,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg17.BgHAlignChips"
+         "self": "@rg17.BgFitChips"
         }
        },
        {
@@ -94148,7 +96556,7 @@
        {
         "id": "rg18",
         "kind": "get",
-        "var": "MiniCornerChips"
+        "var": "BgHAlignChips"
        },
        {
         "id": "rc18",
@@ -94156,7 +96564,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg18.MiniCornerChips"
+         "self": "@rg18.BgHAlignChips"
         }
        },
        {
@@ -94203,7 +96611,7 @@
        {
         "id": "rg19",
         "kind": "get",
-        "var": "MiniShapeChips"
+        "var": "MiniCornerChips"
        },
        {
         "id": "rc19",
@@ -94211,7 +96619,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg19.MiniShapeChips"
+         "self": "@rg19.MiniCornerChips"
         }
        },
        {
@@ -94258,7 +96666,7 @@
        {
         "id": "rg20",
         "kind": "get",
-        "var": "BgVAlignChips"
+        "var": "MiniShapeChips"
        },
        {
         "id": "rc20",
@@ -94266,7 +96674,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg20.BgVAlignChips"
+         "self": "@rg20.MiniShapeChips"
         }
        },
        {
@@ -94313,7 +96721,7 @@
        {
         "id": "rg21",
         "kind": "get",
-        "var": "BtnImageChips"
+        "var": "BgVAlignChips"
        },
        {
         "id": "rc21",
@@ -94321,7 +96729,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg21.BtnImageChips"
+         "self": "@rg21.BgVAlignChips"
         }
        },
        {
@@ -94368,7 +96776,7 @@
        {
         "id": "rg22",
         "kind": "get",
-        "var": "BgInvChips"
+        "var": "BtnImageChips"
        },
        {
         "id": "rc22",
@@ -94376,7 +96784,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg22.BgInvChips"
+         "self": "@rg22.BtnImageChips"
         }
        },
        {
@@ -94423,7 +96831,7 @@
        {
         "id": "rg23",
         "kind": "get",
-        "var": "ImgThumbsChips"
+        "var": "BgInvChips"
        },
        {
         "id": "rc23",
@@ -94431,7 +96839,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg23.ImgThumbsChips"
+         "self": "@rg23.BgInvChips"
         }
        },
        {
@@ -94478,7 +96886,7 @@
        {
         "id": "rg24",
         "kind": "get",
-        "var": "BtnInvChips"
+        "var": "ImgThumbsChips"
        },
        {
         "id": "rc24",
@@ -94486,7 +96894,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg24.BtnInvChips"
+         "self": "@rg24.ImgThumbsChips"
         }
        },
        {
@@ -94533,7 +96941,7 @@
        {
         "id": "rg25",
         "kind": "get",
-        "var": "LangChips"
+        "var": "BtnInvChips"
        },
        {
         "id": "rc25",
@@ -94541,7 +96949,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg25.LangChips"
+         "self": "@rg25.BtnInvChips"
         }
        },
        {
@@ -94588,7 +96996,7 @@
        {
         "id": "rg26",
         "kind": "get",
-        "var": "KeyChips"
+        "var": "LangChips"
        },
        {
         "id": "rc26",
@@ -94596,7 +97004,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg26.KeyChips"
+         "self": "@rg26.LangChips"
         }
        },
        {
@@ -94643,7 +97051,7 @@
        {
         "id": "rg27",
         "kind": "get",
-        "var": "MultiSlotChips"
+        "var": "KeyChips"
        },
        {
         "id": "rc27",
@@ -94651,7 +97059,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg27.MultiSlotChips"
+         "self": "@rg27.KeyChips"
         }
        },
        {
@@ -94698,7 +97106,7 @@
        {
         "id": "rg28",
         "kind": "get",
-        "var": "StatusLinks"
+        "var": "MultiSlotChips"
        },
        {
         "id": "rc28",
@@ -94706,7 +97114,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg28.StatusLinks"
+         "self": "@rg28.MultiSlotChips"
         }
        },
        {
@@ -94719,7 +97127,7 @@
        {
         "id": "rx28",
         "kind": "cast",
-        "class": "/Game/Mod/AltUI/W_TextButton",
+        "class": "/Game/Mod/AltUI/W_SubTab",
         "pure": true,
         "in": {
          "Object": "@rf28.Array Element"
@@ -94731,7 +97139,7 @@
         "class": "/Script/Engine.KismetSystemLibrary",
         "function": "IsValid",
         "in": {
-         "Object": "@rx28.AsW_TextButton"
+         "Object": "@rx28.AsW_SubTab"
         }
        },
        {
@@ -94744,16 +97152,16 @@
        {
         "id": "rr28",
         "kind": "call",
-        "class": "/Game/Mod/AltUI/W_TextButton",
+        "class": "/Game/Mod/AltUI/W_SubTab",
         "function": "Refresh Theme",
         "in": {
-         "self": "@rx28.AsW_TextButton"
+         "self": "@rx28.AsW_SubTab"
         }
        },
        {
         "id": "rg29",
         "kind": "get",
-        "var": "StatusRight"
+        "var": "StatusLinks"
        },
        {
         "id": "rc29",
@@ -94761,7 +97169,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg29.StatusRight"
+         "self": "@rg29.StatusLinks"
         }
        },
        {
@@ -94808,7 +97216,7 @@
        {
         "id": "rg30",
         "kind": "get",
-        "var": "StatusLeft"
+        "var": "StatusRight"
        },
        {
         "id": "rc30",
@@ -94816,7 +97224,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg30.StatusLeft"
+         "self": "@rg30.StatusRight"
         }
        },
        {
@@ -94863,7 +97271,7 @@
        {
         "id": "rg31",
         "kind": "get",
-        "var": "ThemeCol0"
+        "var": "StatusLeft"
        },
        {
         "id": "rc31",
@@ -94871,7 +97279,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg31.ThemeCol0"
+         "self": "@rg31.StatusLeft"
         }
        },
        {
@@ -94884,7 +97292,7 @@
        {
         "id": "rx31",
         "kind": "cast",
-        "class": "/Game/Mod/AltUI/W_ColorSwatch",
+        "class": "/Game/Mod/AltUI/W_TextButton",
         "pure": true,
         "in": {
          "Object": "@rf31.Array Element"
@@ -94896,7 +97304,7 @@
         "class": "/Script/Engine.KismetSystemLibrary",
         "function": "IsValid",
         "in": {
-         "Object": "@rx31.AsW_ColorSwatch"
+         "Object": "@rx31.AsW_TextButton"
         }
        },
        {
@@ -94909,16 +97317,16 @@
        {
         "id": "rr31",
         "kind": "call",
-        "class": "/Game/Mod/AltUI/W_ColorSwatch",
+        "class": "/Game/Mod/AltUI/W_TextButton",
         "function": "Refresh Theme",
         "in": {
-         "self": "@rx31.AsW_ColorSwatch"
+         "self": "@rx31.AsW_TextButton"
         }
        },
        {
         "id": "rg32",
         "kind": "get",
-        "var": "ThemeCol1"
+        "var": "ThemeCol0"
        },
        {
         "id": "rc32",
@@ -94926,7 +97334,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg32.ThemeCol1"
+         "self": "@rg32.ThemeCol0"
         }
        },
        {
@@ -94973,7 +97381,7 @@
        {
         "id": "rg33",
         "kind": "get",
-        "var": "ThemeCol2"
+        "var": "ThemeCol1"
        },
        {
         "id": "rc33",
@@ -94981,7 +97389,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg33.ThemeCol2"
+         "self": "@rg33.ThemeCol1"
         }
        },
        {
@@ -95028,7 +97436,7 @@
        {
         "id": "rg34",
         "kind": "get",
-        "var": "ThemeCol3"
+        "var": "ThemeCol2"
        },
        {
         "id": "rc34",
@@ -95036,7 +97444,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg34.ThemeCol3"
+         "self": "@rg34.ThemeCol2"
         }
        },
        {
@@ -95083,7 +97491,7 @@
        {
         "id": "rg35",
         "kind": "get",
-        "var": "ThemeCol4"
+        "var": "ThemeCol3"
        },
        {
         "id": "rc35",
@@ -95091,7 +97499,7 @@
         "class": "/Script/UMG.PanelWidget",
         "function": "GetAllChildren",
         "in": {
-         "self": "@rg35.ThemeCol4"
+         "self": "@rg35.ThemeCol3"
         }
        },
        {
@@ -95133,6 +97541,61 @@
         "function": "Refresh Theme",
         "in": {
          "self": "@rx35.AsW_ColorSwatch"
+        }
+       },
+       {
+        "id": "rg36",
+        "kind": "get",
+        "var": "ThemeCol4"
+       },
+       {
+        "id": "rc36",
+        "kind": "call",
+        "class": "/Script/UMG.PanelWidget",
+        "function": "GetAllChildren",
+        "in": {
+         "self": "@rg36.ThemeCol4"
+        }
+       },
+       {
+        "id": "rf36",
+        "kind": "foreach",
+        "in": {
+         "Array": "@rc36.ReturnValue"
+        }
+       },
+       {
+        "id": "rx36",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_ColorSwatch",
+        "pure": true,
+        "in": {
+         "Object": "@rf36.Array Element"
+        }
+       },
+       {
+        "id": "rv36",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@rx36.AsW_ColorSwatch"
+        }
+       },
+       {
+        "id": "rb36",
+        "kind": "branch",
+        "in": {
+         "Condition": "@rv36.ReturnValue"
+        }
+       },
+       {
+        "id": "rr36",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ColorSwatch",
+        "function": "Refresh Theme",
+        "in": {
+         "self": "@rx36.AsW_ColorSwatch"
         }
        }
       ],
@@ -95542,6 +98005,46 @@
         "pckOptFootContactFillc.self"
        ],
        [
+        "pckOptFlyLookUnderc_m.Manager",
+        "pckOptFlyLookUnderc.self"
+       ],
+       [
+        "pckOptFlyLookFillc_m.Manager",
+        "pckOptFlyLookFillc.self"
+       ],
+       [
+        "pckOptFlyDoubleTapUnderc_m.Manager",
+        "pckOptFlyDoubleTapUnderc.self"
+       ],
+       [
+        "pckOptFlyDoubleTapFillc_m.Manager",
+        "pckOptFlyDoubleTapFillc.self"
+       ],
+       [
+        "pckOptFlyMouseSteerUnderc_m.Manager",
+        "pckOptFlyMouseSteerUnderc.self"
+       ],
+       [
+        "pckOptFlyMouseSteerFillc_m.Manager",
+        "pckOptFlyMouseSteerFillc.self"
+       ],
+       [
+        "pckOptFlyHairFloatUnderc_m.Manager",
+        "pckOptFlyHairFloatUnderc.self"
+       ],
+       [
+        "pckOptFlyHairFloatFillc_m.Manager",
+        "pckOptFlyHairFloatFillc.self"
+       ],
+       [
+        "pckOptFlyClothFloatUnderc_m.Manager",
+        "pckOptFlyClothFloatUnderc.self"
+       ],
+       [
+        "pckOptFlyClothFloatFillc_m.Manager",
+        "pckOptFlyClothFloatFillc.self"
+       ],
+       [
         "pckOptHandOnUnderc_m.Manager",
         "pckOptHandOnUnderc.self"
        ],
@@ -95882,6 +98385,9 @@
         "t_ValScLegSpacing",
         "t_ValScGlutesAngle",
         "t_ValScGlutesJiggle",
+        "t_HintFlyDoubleTap",
+        "t_ValFlyLooseness",
+        "t_ValFlyLean",
         "t_HintMapOn",
         "t_HintMapOneStyle",
         "t_HintMapEnable",
@@ -96023,6 +98529,11 @@
         "t_LblBtnInv",
         "t_LblTabRow",
         "t_LblTabOrder",
+        "t_LblFlyLook",
+        "t_LblFlyDoubleTap",
+        "t_LblFlyMouseSteer",
+        "t_LblFlyHairFloat",
+        "t_LblFlyClothFloat",
         "t_LblMapOn",
         "t_LblMapLegend",
         "t_LblMiniOn",
@@ -96034,6 +98545,8 @@
         "t_LblMiniSize",
         "t_LblMiniMargin",
         "t_LblMiniZoom",
+        "t_LblFlyLooseness",
+        "t_LblFlyLean",
         "ss_light",
         "ss_fly",
         "ss_Scroll",
@@ -96084,6 +98597,8 @@
         "ss_MiniSize",
         "ss_MiniMargin",
         "ss_MiniZoom",
+        "ss_FlyLooseness",
+        "ss_FlyLean",
         "pckLookOnlyFavUnder",
         "pckLookOnlyFavFill",
         "pckLookOnlyFav",
@@ -96189,6 +98704,21 @@
         "pckOptFootContactUnder",
         "pckOptFootContactFill",
         "pckOptFootContact",
+        "pckOptFlyLookUnder",
+        "pckOptFlyLookFill",
+        "pckOptFlyLook",
+        "pckOptFlyDoubleTapUnder",
+        "pckOptFlyDoubleTapFill",
+        "pckOptFlyDoubleTap",
+        "pckOptFlyMouseSteerUnder",
+        "pckOptFlyMouseSteerFill",
+        "pckOptFlyMouseSteer",
+        "pckOptFlyHairFloatUnder",
+        "pckOptFlyHairFloatFill",
+        "pckOptFlyHairFloat",
+        "pckOptFlyClothFloatUnder",
+        "pckOptFlyClothFloatFill",
+        "pckOptFlyClothFloat",
         "pckOptHandOnUnder",
         "pckOptHandOnFill",
         "pckOptHandOn",
@@ -96331,10 +98861,11 @@
         "rbaBtnRag",
         "rbaBtnLight",
         "rbaBtnLightPower",
-        "rbaBtnLightColor"
+        "rbaBtnLightColor",
+        "rbaBtnLightKeep"
        ],
        [
-        "rbaBtnLightColor",
+        "rbaBtnLightKeep",
         "rf0"
        ],
        [
@@ -96656,6 +99187,15 @@
         "rf35",
         "rb35",
         "rr35"
+       ],
+       [
+        "rf35:Completed",
+        "rf36"
+       ],
+       [
+        "rf36",
+        "rb36",
+        "rr36"
        ]
       ]
      }
@@ -98167,10 +100707,30 @@
         }
        },
        {
+        "id": "eq9_0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@entry.page",
+         "B": "Reactions"
+        }
+       },
+       {
+        "id": "or9_0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@eq9.ReturnValue",
+         "B": "@eq9_0.ReturnValue"
+        }
+       },
+       {
         "id": "b9",
         "kind": "branch",
         "in": {
-         "Condition": "@eq9.ReturnValue"
+         "Condition": "@or9_0.ReturnValue"
         }
        },
        {
@@ -105902,6 +108462,368 @@
      }
     },
     {
+     "name": "Set Fly Options",
+     "inputs": [
+      {
+       "name": "flylook",
+       "type": "bool"
+      },
+      {
+       "name": "flydoubletap",
+       "type": "bool"
+      },
+      {
+       "name": "flymousesteer",
+       "type": "bool"
+      },
+      {
+       "name": "flyhairfloat",
+       "type": "bool"
+      },
+      {
+       "name": "flyclothfloat",
+       "type": "bool"
+      },
+      {
+       "name": "flylooseness",
+       "type": "float"
+      },
+      {
+       "name": "flylooseness text",
+       "type": "text"
+      },
+      {
+       "name": "flylean",
+       "type": "float"
+      },
+      {
+       "name": "flylean text",
+       "type": "text"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gFlyLook",
+        "kind": "get",
+        "var": "OptFlyLook"
+       },
+       {
+        "id": "cFlyLook",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "SetIsChecked",
+        "in": {
+         "self": "@gFlyLook.OptFlyLook",
+         "InIsChecked": "@entry.flylook"
+        }
+       },
+       {
+        "id": "gFlyDoubleTap",
+        "kind": "get",
+        "var": "OptFlyDoubleTap"
+       },
+       {
+        "id": "cFlyDoubleTap",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "SetIsChecked",
+        "in": {
+         "self": "@gFlyDoubleTap.OptFlyDoubleTap",
+         "InIsChecked": "@entry.flydoubletap"
+        }
+       },
+       {
+        "id": "gFlyMouseSteer",
+        "kind": "get",
+        "var": "OptFlyMouseSteer"
+       },
+       {
+        "id": "cFlyMouseSteer",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "SetIsChecked",
+        "in": {
+         "self": "@gFlyMouseSteer.OptFlyMouseSteer",
+         "InIsChecked": "@entry.flymousesteer"
+        }
+       },
+       {
+        "id": "gFlyHairFloat",
+        "kind": "get",
+        "var": "OptFlyHairFloat"
+       },
+       {
+        "id": "cFlyHairFloat",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "SetIsChecked",
+        "in": {
+         "self": "@gFlyHairFloat.OptFlyHairFloat",
+         "InIsChecked": "@entry.flyhairfloat"
+        }
+       },
+       {
+        "id": "gFlyClothFloat",
+        "kind": "get",
+        "var": "OptFlyClothFloat"
+       },
+       {
+        "id": "cFlyClothFloat",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "SetIsChecked",
+        "in": {
+         "self": "@gFlyClothFloat.OptFlyClothFloat",
+         "InIsChecked": "@entry.flyclothfloat"
+        }
+       },
+       {
+        "id": "gsFlyLooseness",
+        "kind": "get",
+        "var": "SldFlyLooseness"
+       },
+       {
+        "id": "sFlyLooseness",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetValue",
+        "in": {
+         "self": "@gsFlyLooseness.SldFlyLooseness",
+         "InValue": "@entry.flylooseness"
+        }
+       },
+       {
+        "id": "gvFlyLooseness",
+        "kind": "get",
+        "var": "ValFlyLooseness"
+       },
+       {
+        "id": "tFlyLooseness",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gvFlyLooseness.ValFlyLooseness",
+         "InText": "@entry.flylooseness text"
+        }
+       },
+       {
+        "id": "gsFlyLean",
+        "kind": "get",
+        "var": "SldFlyLean"
+       },
+       {
+        "id": "sFlyLean",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetValue",
+        "in": {
+         "self": "@gsFlyLean.SldFlyLean",
+         "InValue": "@entry.flylean"
+        }
+       },
+       {
+        "id": "gvFlyLean",
+        "kind": "get",
+        "var": "ValFlyLean"
+       },
+       {
+        "id": "tFlyLean",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gvFlyLean.ValFlyLean",
+         "InText": "@entry.flylean text"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "cFlyLook",
+        "cFlyDoubleTap",
+        "cFlyMouseSteer",
+        "cFlyHairFloat",
+        "cFlyClothFloat",
+        "sFlyLooseness",
+        "tFlyLooseness",
+        "sFlyLean",
+        "tFlyLean"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Get Fly Options",
+     "outputs": [
+      {
+       "name": "flylook",
+       "type": "bool"
+      },
+      {
+       "name": "flydoubletap",
+       "type": "bool"
+      },
+      {
+       "name": "flymousesteer",
+       "type": "bool"
+      },
+      {
+       "name": "flyhairfloat",
+       "type": "bool"
+      },
+      {
+       "name": "flyclothfloat",
+       "type": "bool"
+      },
+      {
+       "name": "flylooseness",
+       "type": "float"
+      },
+      {
+       "name": "flylean",
+       "type": "float"
+      }
+     ],
+     "pure": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "gFlyLook",
+        "kind": "get",
+        "var": "OptFlyLook"
+       },
+       {
+        "id": "cFlyLook",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "IsChecked",
+        "in": {
+         "self": "@gFlyLook.OptFlyLook"
+        }
+       },
+       {
+        "id": "gFlyDoubleTap",
+        "kind": "get",
+        "var": "OptFlyDoubleTap"
+       },
+       {
+        "id": "cFlyDoubleTap",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "IsChecked",
+        "in": {
+         "self": "@gFlyDoubleTap.OptFlyDoubleTap"
+        }
+       },
+       {
+        "id": "gFlyMouseSteer",
+        "kind": "get",
+        "var": "OptFlyMouseSteer"
+       },
+       {
+        "id": "cFlyMouseSteer",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "IsChecked",
+        "in": {
+         "self": "@gFlyMouseSteer.OptFlyMouseSteer"
+        }
+       },
+       {
+        "id": "gFlyHairFloat",
+        "kind": "get",
+        "var": "OptFlyHairFloat"
+       },
+       {
+        "id": "cFlyHairFloat",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "IsChecked",
+        "in": {
+         "self": "@gFlyHairFloat.OptFlyHairFloat"
+        }
+       },
+       {
+        "id": "gFlyClothFloat",
+        "kind": "get",
+        "var": "OptFlyClothFloat"
+       },
+       {
+        "id": "cFlyClothFloat",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "IsChecked",
+        "in": {
+         "self": "@gFlyClothFloat.OptFlyClothFloat"
+        }
+       },
+       {
+        "id": "gsFlyLooseness",
+        "kind": "get",
+        "var": "SldFlyLooseness"
+       },
+       {
+        "id": "vFlyLooseness",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "GetValue",
+        "in": {
+         "self": "@gsFlyLooseness.SldFlyLooseness"
+        }
+       },
+       {
+        "id": "gsFlyLean",
+        "kind": "get",
+        "var": "SldFlyLean"
+       },
+       {
+        "id": "vFlyLean",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "GetValue",
+        "in": {
+         "self": "@gsFlyLean.SldFlyLean"
+        }
+       }
+      ],
+      "links": [
+       [
+        "cFlyLook.ReturnValue",
+        "return.flylook"
+       ],
+       [
+        "cFlyDoubleTap.ReturnValue",
+        "return.flydoubletap"
+       ],
+       [
+        "cFlyMouseSteer.ReturnValue",
+        "return.flymousesteer"
+       ],
+       [
+        "cFlyHairFloat.ReturnValue",
+        "return.flyhairfloat"
+       ],
+       [
+        "cFlyClothFloat.ReturnValue",
+        "return.flyclothfloat"
+       ],
+       [
+        "vFlyLooseness.ReturnValue",
+        "return.flylooseness"
+       ],
+       [
+        "vFlyLean.ReturnValue",
+        "return.flylean"
+       ]
+      ],
+      "exec": []
+     }
+    },
+    {
      "name": "Get Map Options",
      "outputs": [
       {
@@ -108647,7 +111569,7 @@
         "function": "EqualEqual_NameName",
         "in": {
          "A": "@entry.cat",
-         "B": "Hand"
+         "B": "Fly"
         }
        },
        {
@@ -108660,7 +111582,7 @@
        {
         "id": "g6",
         "kind": "get",
-        "var": "OptCat_Hand"
+        "var": "OptCat_Fly"
        },
        {
         "id": "v6",
@@ -108668,14 +111590,14 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@g6.OptCat_Hand",
+         "self": "@g6.OptCat_Fly",
          "InVisibility": "Visible"
         }
        },
        {
         "id": "h6",
         "kind": "get",
-        "var": "OptCat_Hand"
+        "var": "OptCat_Fly"
        },
        {
         "id": "c6",
@@ -108683,7 +111605,7 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@h6.OptCat_Hand",
+         "self": "@h6.OptCat_Fly",
          "InVisibility": "Collapsed"
         }
        },
@@ -108694,7 +111616,7 @@
         "function": "EqualEqual_NameName",
         "in": {
          "A": "@entry.cat",
-         "B": "Map"
+         "B": "Hand"
         }
        },
        {
@@ -108707,7 +111629,7 @@
        {
         "id": "g7",
         "kind": "get",
-        "var": "OptCat_Map"
+        "var": "OptCat_Hand"
        },
        {
         "id": "v7",
@@ -108715,14 +111637,14 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@g7.OptCat_Map",
+         "self": "@g7.OptCat_Hand",
          "InVisibility": "Visible"
         }
        },
        {
         "id": "h7",
         "kind": "get",
-        "var": "OptCat_Map"
+        "var": "OptCat_Hand"
        },
        {
         "id": "c7",
@@ -108730,7 +111652,7 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@h7.OptCat_Map",
+         "self": "@h7.OptCat_Hand",
          "InVisibility": "Collapsed"
         }
        },
@@ -108741,7 +111663,7 @@
         "function": "EqualEqual_NameName",
         "in": {
          "A": "@entry.cat",
-         "B": "Theme"
+         "B": "Map"
         }
        },
        {
@@ -108754,7 +111676,7 @@
        {
         "id": "g8",
         "kind": "get",
-        "var": "OptCat_Theme"
+        "var": "OptCat_Map"
        },
        {
         "id": "v8",
@@ -108762,14 +111684,14 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@g8.OptCat_Theme",
+         "self": "@g8.OptCat_Map",
          "InVisibility": "Visible"
         }
        },
        {
         "id": "h8",
         "kind": "get",
-        "var": "OptCat_Theme"
+        "var": "OptCat_Map"
        },
        {
         "id": "c8",
@@ -108777,7 +111699,7 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@h8.OptCat_Theme",
+         "self": "@h8.OptCat_Map",
          "InVisibility": "Collapsed"
         }
        },
@@ -108788,7 +111710,7 @@
         "function": "EqualEqual_NameName",
         "in": {
          "A": "@entry.cat",
-         "B": "Conflicts"
+         "B": "Theme"
         }
        },
        {
@@ -108801,7 +111723,7 @@
        {
         "id": "g9",
         "kind": "get",
-        "var": "OptCat_Conflicts"
+        "var": "OptCat_Theme"
        },
        {
         "id": "v9",
@@ -108809,14 +111731,14 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@g9.OptCat_Conflicts",
+         "self": "@g9.OptCat_Theme",
          "InVisibility": "Visible"
         }
        },
        {
         "id": "h9",
         "kind": "get",
-        "var": "OptCat_Conflicts"
+        "var": "OptCat_Theme"
        },
        {
         "id": "c9",
@@ -108824,7 +111746,7 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@h9.OptCat_Conflicts",
+         "self": "@h9.OptCat_Theme",
          "InVisibility": "Collapsed"
         }
        },
@@ -108835,7 +111757,7 @@
         "function": "EqualEqual_NameName",
         "in": {
          "A": "@entry.cat",
-         "B": "Tabs"
+         "B": "Conflicts"
         }
        },
        {
@@ -108848,7 +111770,7 @@
        {
         "id": "g10",
         "kind": "get",
-        "var": "OptCat_Tabs"
+        "var": "OptCat_Conflicts"
        },
        {
         "id": "v10",
@@ -108856,14 +111778,14 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@g10.OptCat_Tabs",
+         "self": "@g10.OptCat_Conflicts",
          "InVisibility": "Visible"
         }
        },
        {
         "id": "h10",
         "kind": "get",
-        "var": "OptCat_Tabs"
+        "var": "OptCat_Conflicts"
        },
        {
         "id": "c10",
@@ -108871,7 +111793,54 @@
         "class": "/Script/UMG.Widget",
         "function": "SetVisibility",
         "in": {
-         "self": "@h10.OptCat_Tabs",
+         "self": "@h10.OptCat_Conflicts",
+         "InVisibility": "Collapsed"
+        }
+       },
+       {
+        "id": "eq11",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@entry.cat",
+         "B": "Tabs"
+        }
+       },
+       {
+        "id": "b11",
+        "kind": "branch",
+        "in": {
+         "Condition": "@eq11.ReturnValue"
+        }
+       },
+       {
+        "id": "g11",
+        "kind": "get",
+        "var": "OptCat_Tabs"
+       },
+       {
+        "id": "v11",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@g11.OptCat_Tabs",
+         "InVisibility": "Visible"
+        }
+       },
+       {
+        "id": "h11",
+        "kind": "get",
+        "var": "OptCat_Tabs"
+       },
+       {
+        "id": "c11",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@h11.OptCat_Tabs",
          "InVisibility": "Collapsed"
         }
        },
@@ -109110,10 +112079,26 @@
        ],
        [
         "v10",
-        "bchg"
+        "b11"
        ],
        [
         "c10",
+        "b11"
+       ],
+       [
+        "b11",
+        "v11"
+       ],
+       [
+        "b11:else",
+        "c11"
+       ],
+       [
+        "v11",
+        "bchg"
+       ],
+       [
+        "c11",
         "bchg"
        ],
        [
@@ -114285,6 +117270,156 @@
        [
         "entry",
         "a"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Clear Mod Figure Chips",
+     "graph": {
+      "nodes": [
+       {
+        "id": "g",
+        "kind": "get",
+        "var": "ModFigureChips"
+       },
+       {
+        "id": "c",
+        "kind": "call",
+        "class": "/Script/UMG.PanelWidget",
+        "function": "ClearChildren",
+        "in": {
+         "self": "@g.ModFigureChips"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "c"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Add Mod Figure Chip",
+     "inputs": [
+      {
+       "name": "widget",
+       "type": "object:/Script/UMG.Widget"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "g",
+        "kind": "get",
+        "var": "ModFigureChips"
+       },
+       {
+        "id": "a",
+        "kind": "call",
+        "class": "/Script/UMG.WrapBox",
+        "function": "AddChildToWrapBox",
+        "in": {
+         "self": "@g.ModFigureChips",
+         "Content": "@entry.widget"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "a"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Set Mod Figure Bar",
+     "inputs": [
+      {
+       "name": "label",
+       "type": "text"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gl",
+        "kind": "get",
+        "var": "ModFigureLabel"
+       },
+       {
+        "id": "st",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gl.ModFigureLabel",
+         "InText": "@entry.label"
+        }
+       },
+       {
+        "id": "em",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "TextIsEmpty",
+        "in": {
+         "InText": "@entry.label"
+        }
+       },
+       {
+        "id": "b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@em.ReturnValue"
+        }
+       },
+       {
+        "id": "gb",
+        "kind": "get",
+        "var": "ModFigureBar"
+       },
+       {
+        "id": "hd",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gb.ModFigureBar",
+         "InVisibility": "Collapsed"
+        }
+       },
+       {
+        "id": "gb2",
+        "kind": "get",
+        "var": "ModFigureBar"
+       },
+       {
+        "id": "sh",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gb2.ModFigureBar",
+         "InVisibility": "Visible"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "st",
+        "b",
+        "hd"
+       ],
+       [
+        "b:else",
+        "sh"
        ]
       ]
      }
@@ -122779,6 +125914,38 @@
        "type": "text"
       },
       {
+       "name": "flylook",
+       "type": "text"
+      },
+      {
+       "name": "flydoubletap",
+       "type": "text"
+      },
+      {
+       "name": "flydoubletaphint",
+       "type": "text"
+      },
+      {
+       "name": "flymousesteer",
+       "type": "text"
+      },
+      {
+       "name": "flyhairfloat",
+       "type": "text"
+      },
+      {
+       "name": "flyclothfloat",
+       "type": "text"
+      },
+      {
+       "name": "flylooseness",
+       "type": "text"
+      },
+      {
+       "name": "flylean",
+       "type": "text"
+      },
+      {
        "name": "nonotices",
        "type": "text"
       },
@@ -125392,6 +128559,126 @@
         }
        },
        {
+        "id": "gflylook",
+        "kind": "get",
+        "var": "LblFlyLook"
+       },
+       {
+        "id": "sflylook",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gflylook.LblFlyLook",
+         "InText": "@entry.flylook"
+        }
+       },
+       {
+        "id": "gflydoubletap",
+        "kind": "get",
+        "var": "LblFlyDoubleTap"
+       },
+       {
+        "id": "sflydoubletap",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gflydoubletap.LblFlyDoubleTap",
+         "InText": "@entry.flydoubletap"
+        }
+       },
+       {
+        "id": "gflydoubletaphint",
+        "kind": "get",
+        "var": "HintFlyDoubleTap"
+       },
+       {
+        "id": "sflydoubletaphint",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gflydoubletaphint.HintFlyDoubleTap",
+         "InText": "@entry.flydoubletaphint"
+        }
+       },
+       {
+        "id": "gflymousesteer",
+        "kind": "get",
+        "var": "LblFlyMouseSteer"
+       },
+       {
+        "id": "sflymousesteer",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gflymousesteer.LblFlyMouseSteer",
+         "InText": "@entry.flymousesteer"
+        }
+       },
+       {
+        "id": "gflyhairfloat",
+        "kind": "get",
+        "var": "LblFlyHairFloat"
+       },
+       {
+        "id": "sflyhairfloat",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gflyhairfloat.LblFlyHairFloat",
+         "InText": "@entry.flyhairfloat"
+        }
+       },
+       {
+        "id": "gflyclothfloat",
+        "kind": "get",
+        "var": "LblFlyClothFloat"
+       },
+       {
+        "id": "sflyclothfloat",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gflyclothfloat.LblFlyClothFloat",
+         "InText": "@entry.flyclothfloat"
+        }
+       },
+       {
+        "id": "gflylooseness",
+        "kind": "get",
+        "var": "LblFlyLooseness"
+       },
+       {
+        "id": "sflylooseness",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gflylooseness.LblFlyLooseness",
+         "InText": "@entry.flylooseness"
+        }
+       },
+       {
+        "id": "gflylean",
+        "kind": "get",
+        "var": "LblFlyLean"
+       },
+       {
+        "id": "sflylean",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gflylean.LblFlyLean",
+         "InText": "@entry.flylean"
+        }
+       },
+       {
         "id": "gnonotices",
         "kind": "get",
         "var": "LblNoNotices"
@@ -125791,6 +129078,14 @@
         "sminisize",
         "sminimargin",
         "sminizoom",
+        "sflylook",
+        "sflydoubletap",
+        "sflydoubletaphint",
+        "sflymousesteer",
+        "sflyhairfloat",
+        "sflyclothfloat",
+        "sflylooseness",
+        "sflylean",
         "snonotices",
         "stvalways",
         "shairfavorites",
@@ -126229,6 +129524,58 @@
          "icon": "/Game/Mod/AltUI/T_Swatch",
          "tip": "@tBtnLightColor.text"
         }
+       },
+       {
+        "id": "gBtnLightKeep",
+        "kind": "get",
+        "var": "BtnLightKeep"
+       },
+       {
+        "id": "mBtnLightKeep",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "sBtnLightKeep",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_RoundButton",
+        "in": {
+         "self": "@gBtnLightKeep.BtnLightKeep",
+         "Manager": "@mBtnLightKeep.Manager"
+        }
+       },
+       {
+        "id": "hBtnLightKeep",
+        "kind": "get",
+        "var": "BtnLightKeep"
+       },
+       {
+        "id": "tBtnLightKeep_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "tBtnLightKeep",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "T",
+        "in": {
+         "self": "@tBtnLightKeep_m.Manager",
+         "key": "Tip_LightKeep"
+        }
+       },
+       {
+        "id": "iBtnLightKeep",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_RoundButton",
+        "function": "Init",
+        "in": {
+         "self": "@hBtnLightKeep.BtnLightKeep",
+         "action": "LightKeep",
+         "icon": "/Game/Mod/AltUI/T_KeepOff",
+         "tip": "@tBtnLightKeep.text"
+        }
        }
       ],
       "links": [],
@@ -126250,7 +129597,9 @@
         "sBtnLightPower",
         "iBtnLightPower",
         "sBtnLightColor",
-        "iBtnLightColor"
+        "iBtnLightColor",
+        "sBtnLightKeep",
+        "iBtnLightKeep"
        ]
       ]
      }
@@ -126272,6 +129621,10 @@
       },
       {
        "name": "open",
+       "type": "bool"
+      },
+      {
+       "name": "keep",
        "type": "bool"
       }
      ],
@@ -126338,6 +129691,58 @@
         }
        },
        {
+        "id": "gk",
+        "kind": "get",
+        "var": "BtnLightKeep"
+       },
+       {
+        "id": "sk",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_RoundButton",
+        "function": "Set Lit",
+        "in": {
+         "self": "@gk.BtnLightKeep",
+         "lit": "@entry.keep"
+        }
+       },
+       {
+        "id": "bk",
+        "kind": "branch",
+        "in": {
+         "Condition": "@entry.keep"
+        }
+       },
+       {
+        "id": "gk2",
+        "kind": "get",
+        "var": "BtnLightKeep"
+       },
+       {
+        "id": "ki1",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_RoundButton",
+        "function": "Set Icon",
+        "in": {
+         "self": "@gk2.BtnLightKeep",
+         "icon": "/Game/Mod/AltUI/T_KeepOn"
+        }
+       },
+       {
+        "id": "gk3",
+        "kind": "get",
+        "var": "BtnLightKeep"
+       },
+       {
+        "id": "ki0",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_RoundButton",
+        "function": "Set Icon",
+        "in": {
+         "self": "@gk3.BtnLightKeep",
+         "icon": "/Game/Mod/AltUI/T_KeepOff"
+        }
+       },
+       {
         "id": "bo",
         "kind": "branch",
         "in": {
@@ -126383,8 +129788,16 @@
         "l1",
         "tc",
         "sv",
+        "sk",
+        "bk",
+        "ki1",
         "bo",
         "so"
+       ],
+       [
+        "bk:else",
+        "ki0",
+        "bo"
        ],
        [
         "bo:else",
@@ -141531,10 +144944,34 @@
         }
        },
        {
+        "id": "lh4",
+        "kind": "get",
+        "var": "BtnLightKeep"
+       },
+       {
+        "id": "lv4",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "IsHovered",
+        "in": {
+         "self": "@lh4.BtnLightKeep"
+        }
+       },
+       {
+        "id": "lo4",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@lo3.ReturnValue",
+         "B": "@lv4.ReturnValue"
+        }
+       },
+       {
         "id": "blh",
         "kind": "branch",
         "in": {
-         "Condition": "@lo3.ReturnValue"
+         "Condition": "@lo4.ReturnValue"
         }
        },
        {
@@ -142034,10 +145471,18 @@
        "Visibility": "Collapsed"
       },
       "slot": {
-       "LayoutData": "(Anchors=(Minimum=(X=0,Y=1),Maximum=(X=0,Y=1)),Offsets=(Left=-20,Top=-560,Right=80,Bottom=389),Alignment=(X=1,Y=1))",
+       "LayoutData": "(Anchors=(Minimum=(X=0,Y=1),Maximum=(X=0,Y=1)),Offsets=(Left=-20,Top=-560,Right=80,Bottom=479),Alignment=(X=1,Y=1))",
        "ZOrder": 5
       },
       "children": [
+       {
+        "class": "/Game/Mod/AltUI/W_RoundButton",
+        "name": "BtnLightKeep",
+        "slot": {
+         "Padding": "(Left=0,Top=0,Right=0,Bottom=10)",
+         "HorizontalAlignment": "HAlign_Center"
+        }
+       },
        {
         "class": "/Script/UMG.SizeBox",
         "name": "SldLightBox",
@@ -143139,6 +146584,42 @@
               "slot": {
                "Padding": "(Left=0,Top=0,Right=0,Bottom=19)"
               }
+             },
+             {
+              "class": "/Script/UMG.HorizontalBox",
+              "name": "ModFigureBar",
+              "props": {
+               "Visibility": "Collapsed"
+              },
+              "slot": {
+               "Padding": "(Left=0,Top=0,Right=0,Bottom=19)"
+              },
+              "children": [
+               {
+                "class": "/Script/UMG.TextBlock",
+                "name": "ModFigureLabel",
+                "props": {
+                 "Text": "",
+                 "Font": "(Size=25)",
+                 "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                },
+                "slot": {
+                 "VerticalAlignment": "VAlign_Center",
+                 "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                }
+               },
+               {
+                "class": "/Script/UMG.WrapBox",
+                "name": "ModFigureChips",
+                "props": {
+                 "InnerSlotPadding": "(X=9,Y=9)"
+                },
+                "slot": {
+                 "Size": "(SizeRule=Fill,Value=1)",
+                 "VerticalAlignment": "VAlign_Center"
+                }
+               }
+              ]
              },
              {
               "class": "/Script/UMG.HorizontalBox",
@@ -144654,8 +148135,8 @@
                       "props": {
                        "bOverride_WidthOverride": true,
                        "WidthOverride": 570,
-                       "bOverride_HeightOverride": true,
-                       "HeightOverride": 46
+                       "bOverride_MinDesiredHeight": true,
+                       "MinDesiredHeight": 46
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -144667,7 +148148,8 @@
                         "props": {
                          "Text": "Quick menu opacity",
                          "Font": "(Size=25)",
-                         "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                         "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                         "AutoWrapText": true
                         },
                         "slot": {
                          "VerticalAlignment": "VAlign_Center"
@@ -146291,8 +149773,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -146304,7 +149786,8 @@
                       "props": {
                        "Text": "Breast",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -146392,8 +149875,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -146405,7 +149888,8 @@
                       "props": {
                        "Text": "Waist",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -146493,8 +149977,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -146506,7 +149990,8 @@
                       "props": {
                        "Text": "Height",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -146607,8 +150092,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -146620,7 +150105,8 @@
                       "props": {
                        "Text": "Breast",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -146708,8 +150194,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -146721,7 +150207,8 @@
                       "props": {
                        "Text": "Waist",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -146809,8 +150296,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -146822,7 +150309,8 @@
                       "props": {
                        "Text": "Glutes",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -146910,8 +150398,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -146923,7 +150411,8 @@
                       "props": {
                        "Text": "Thighs",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147011,8 +150500,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147024,7 +150513,8 @@
                       "props": {
                        "Text": "Calves",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147112,8 +150602,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147125,7 +150615,8 @@
                       "props": {
                        "Text": "Arms",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147213,8 +150704,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147226,7 +150717,8 @@
                       "props": {
                        "Text": "Hands",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147314,8 +150806,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147327,7 +150819,8 @@
                       "props": {
                        "Text": "Feet",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147427,8 +150920,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147440,7 +150933,8 @@
                       "props": {
                        "Text": "BreastAngle",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147528,8 +151022,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147541,7 +151035,8 @@
                       "props": {
                        "Text": "BreastJiggle",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147629,8 +151124,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147642,7 +151137,8 @@
                       "props": {
                        "Text": "Nipple",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147742,8 +151238,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147755,7 +151251,8 @@
                       "props": {
                        "Text": "Pelvis",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147843,8 +151340,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147856,7 +151353,8 @@
                       "props": {
                        "Text": "LegSpacing",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -147944,8 +151442,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -147957,7 +151455,8 @@
                       "props": {
                        "Text": "GlutesAngle",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -148045,8 +151544,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 504,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -148058,7 +151557,8 @@
                       "props": {
                        "Text": "GlutesJiggle",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -149050,8 +152550,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -149063,7 +152563,8 @@
                       "props": {
                        "Text": "Tile size",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -149141,8 +152642,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -149154,7 +152655,8 @@
                       "props": {
                        "Text": "Outfit tile size",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -149232,8 +152734,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -149245,7 +152747,8 @@
                       "props": {
                        "Text": "Look tile size",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -149323,8 +152826,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -149336,7 +152839,8 @@
                       "props": {
                        "Text": "Ragdoll tile size",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -149414,8 +152918,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -149427,7 +152931,8 @@
                       "props": {
                        "Text": "Inventory tile size",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -149505,8 +153010,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -149518,7 +153023,8 @@
                       "props": {
                        "Text": "Outfit pieces per row",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -149596,8 +153102,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -149609,7 +153115,8 @@
                       "props": {
                        "Text": "Outfit rows of pieces",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -150104,8 +153611,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -150117,7 +153624,8 @@
                       "props": {
                        "Text": "Group names: max. characters",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -150195,8 +153703,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -150208,7 +153716,8 @@
                       "props": {
                        "Text": "Group chip area: max. height",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -150499,8 +154008,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -150512,7 +154021,8 @@
                       "props": {
                        "Text": "Camera FOV (Jodi view)",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -150590,8 +154100,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -150603,7 +154113,8 @@
                       "props": {
                        "Text": "Camera distance (Jodi view)",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -150681,8 +154192,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -150694,7 +154205,8 @@
                       "props": {
                        "Text": "Camera height (Jodi view)",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -151169,8 +154681,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -151182,7 +154694,8 @@
                       "props": {
                        "Text": "Scroll speed",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -151328,8 +154841,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -151341,7 +154854,8 @@
                       "props": {
                        "Text": "Ragdoll lift per wheel notch",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -151496,8 +155010,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -151509,7 +155023,8 @@
                       "props": {
                        "Text": "Walk speed",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -151587,8 +155102,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -151600,7 +155115,8 @@
                       "props": {
                        "Text": "Run speed",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -151924,8 +155440,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -151937,7 +155453,8 @@
                       "props": {
                        "Text": "Slow motion speed",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -152230,6 +155747,552 @@
                },
                {
                 "class": "/Script/UMG.VerticalBox",
+                "name": "OptCat_Fly",
+                "props": {
+                 "Visibility": "Collapsed"
+                },
+                "children": [
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowFlyLook",
+                  "slot": {
+                   "Padding": "(Left=0,Top=0,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.Overlay",
+                    "name": "OptFlyLookOv",
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyLookUnder",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=1,G=1,B=1,A=0.25)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyLookFill",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckInner.T_CheckInner',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=0,G=0,B=0,A=0.55)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.CheckBox",
+                      "name": "OptFlyLook",
+                      "props": {
+                       "WidgetStyle": "(UncheckedImage=(ImageSize=(X=66,Y=66),DrawAs=NoDrawType),UncheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),UncheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),CheckedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOn.T_CheckOn',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),Padding=(Left=0,Top=0,Right=0,Bottom=0),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.TextBlock",
+                    "name": "LblFlyLook",
+                    "props": {
+                     "Text": "Flying look: her whole body flies",
+                     "Font": "(Size=25)",
+                     "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowFlyDoubleTap",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.Overlay",
+                    "name": "OptFlyDoubleTapOv",
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyDoubleTapUnder",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=1,G=1,B=1,A=0.25)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyDoubleTapFill",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckInner.T_CheckInner',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=0,G=0,B=0,A=0.55)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.CheckBox",
+                      "name": "OptFlyDoubleTap",
+                      "props": {
+                       "WidgetStyle": "(UncheckedImage=(ImageSize=(X=66,Y=66),DrawAs=NoDrawType),UncheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),UncheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),CheckedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOn.T_CheckOn',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),Padding=(Left=0,Top=0,Right=0,Bottom=0),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.TextBlock",
+                    "name": "LblFlyDoubleTap",
+                    "props": {
+                     "Text": "Double-tap Space starts and stops flying",
+                     "Font": "(Size=25)",
+                     "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "class": "/Script/UMG.TextBlock",
+                  "name": "HintFlyDoubleTap",
+                  "props": {
+                   "Text": "Space jumps too: off by default so a quick double jump does not lift her off.",
+                   "Font": "(Size=23)",
+                   "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))",
+                   "AutoWrapText": true
+                  },
+                  "slot": {
+                   "Padding": "(Left=81,Top=0,Right=0,Bottom=11)"
+                  }
+                 },
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowFlyMouseSteer",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.Overlay",
+                    "name": "OptFlyMouseSteerOv",
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyMouseSteerUnder",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=1,G=1,B=1,A=0.25)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyMouseSteerFill",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckInner.T_CheckInner',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=0,G=0,B=0,A=0.55)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.CheckBox",
+                      "name": "OptFlyMouseSteer",
+                      "props": {
+                       "WidgetStyle": "(UncheckedImage=(ImageSize=(X=66,Y=66),DrawAs=NoDrawType),UncheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),UncheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),CheckedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOn.T_CheckOn',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),Padding=(Left=0,Top=0,Right=0,Bottom=0),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.TextBlock",
+                    "name": "LblFlyMouseSteer",
+                    "props": {
+                     "Text": "Mouse steers her (off = look around her freely)",
+                     "Font": "(Size=25)",
+                     "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowFlyLooseness",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "LblFlyLoosenessBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 570,
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "LblFlyLooseness",
+                      "props": {
+                       "Text": "Looseness (serious ... noodles)",
+                       "Font": "(Size=25)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "SldFlyLoosenessBox",
+                    "props": {
+                     "bOverride_MinDesiredWidth": true,
+                     "MinDesiredWidth": 228,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Size": "(SizeRule=Fill,Value=1)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Slider",
+                      "name": "SldFlyLooseness",
+                      "props": {
+                       "Value": 0.5,
+                       "StepSize": 0.01,
+                       "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
+                       "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
+                       "WidgetStyle": "(BarThickness=5.0)"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "ValFlyLoosenessBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 133,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=19,Top=0,Right=0,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "ValFlyLooseness",
+                      "props": {
+                       "Text": "50 %",
+                       "Font": "(Size=23)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowFlyLean",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "LblFlyLeanBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 570,
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "LblFlyLean",
+                      "props": {
+                       "Text": "Lean (%, 0 = upright, 100 = normal)",
+                       "Font": "(Size=25)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "SldFlyLeanBox",
+                    "props": {
+                     "bOverride_MinDesiredWidth": true,
+                     "MinDesiredWidth": 228,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Size": "(SizeRule=Fill,Value=1)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Slider",
+                      "name": "SldFlyLean",
+                      "props": {
+                       "Value": 0.5,
+                       "StepSize": 0.01,
+                       "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
+                       "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
+                       "WidgetStyle": "(BarThickness=5.0)"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "ValFlyLeanBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 133,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=19,Top=0,Right=0,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "ValFlyLean",
+                      "props": {
+                       "Text": "50 %",
+                       "Font": "(Size=23)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowFlyHairFloat",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.Overlay",
+                    "name": "OptFlyHairFloatOv",
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyHairFloatUnder",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=1,G=1,B=1,A=0.25)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyHairFloatFill",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckInner.T_CheckInner',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=0,G=0,B=0,A=0.55)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.CheckBox",
+                      "name": "OptFlyHairFloat",
+                      "props": {
+                       "WidgetStyle": "(UncheckedImage=(ImageSize=(X=66,Y=66),DrawAs=NoDrawType),UncheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),UncheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),CheckedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOn.T_CheckOn',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),Padding=(Left=0,Top=0,Right=0,Bottom=0),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.TextBlock",
+                    "name": "LblFlyHairFloat",
+                    "props": {
+                     "Text": "Hair floats",
+                     "Font": "(Size=25)",
+                     "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowFlyClothFloat",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.Overlay",
+                    "name": "OptFlyClothFloatOv",
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyClothFloatUnder",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=1,G=1,B=1,A=0.25)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFlyClothFloatFill",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckInner.T_CheckInner',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=0,G=0,B=0,A=0.55)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.CheckBox",
+                      "name": "OptFlyClothFloat",
+                      "props": {
+                       "WidgetStyle": "(UncheckedImage=(ImageSize=(X=66,Y=66),DrawAs=NoDrawType),UncheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),UncheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),CheckedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOn.T_CheckOn',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),Padding=(Left=0,Top=0,Right=0,Bottom=0),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.TextBlock",
+                    "name": "LblFlyClothFloat",
+                    "props": {
+                     "Text": "Clothes float",
+                     "Font": "(Size=25)",
+                     "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    }
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "class": "/Script/UMG.VerticalBox",
                 "name": "OptCat_Hand",
                 "props": {
                  "Visibility": "Collapsed"
@@ -152316,8 +156379,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -152329,7 +156392,8 @@
                       "props": {
                        "Text": "Range",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -152407,8 +156471,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -152420,7 +156484,8 @@
                       "props": {
                        "Text": "Items per round",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -153180,8 +157245,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -153193,7 +157258,8 @@
                       "props": {
                        "Text": "Minimap size",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -153271,8 +157337,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -153284,7 +157350,8 @@
                       "props": {
                        "Text": "Distance from the edge",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -153362,8 +157429,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -153375,7 +157442,8 @@
                       "props": {
                        "Text": "Minimap view (metres across)",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -153525,8 +157593,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -153538,7 +157606,8 @@
                       "props": {
                        "Text": "Background opacity",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -153616,8 +157685,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -153629,7 +157698,8 @@
                       "props": {
                        "Text": "Tile opacity",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -153867,8 +157937,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -153880,7 +157950,8 @@
                       "props": {
                        "Text": "Pattern opacity",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -154102,8 +158173,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -154115,7 +158186,8 @@
                       "props": {
                        "Text": "Hue",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -154193,8 +158265,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -154206,7 +158278,8 @@
                       "props": {
                        "Text": "Sepia",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -154421,8 +158494,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -154434,7 +158507,8 @@
                       "props": {
                        "Text": "Hue",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"
@@ -154512,8 +158586,8 @@
                     "props": {
                      "bOverride_WidthOverride": true,
                      "WidthOverride": 570,
-                     "bOverride_HeightOverride": true,
-                     "HeightOverride": 46
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
                     },
                     "slot": {
                      "VerticalAlignment": "VAlign_Center"
@@ -154525,7 +158599,8 @@
                       "props": {
                        "Text": "Sepia",
                        "Font": "(Size=25)",
-                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
                       },
                       "slot": {
                        "VerticalAlignment": "VAlign_Center"

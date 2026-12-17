@@ -20,7 +20,7 @@ class ShippedUassets(unittest.TestCase):
     def test_struct_members(self):
         b = read("S_BodyScale.uasset")
         self.assertEqual(set(m.decode() for m in re.findall(rb"\w+_\d+_[0-9A-F]{32}", b)),
-                         set(n for _, n in bg.struct_members()))
+                         set(n for _, n, _ in bg.struct_members()))
         self.assertIn(b"UserDefinedStructEditorData", b)   # an editor asset, not a cooked one
 
     def test_struct_references_nothing_but_itself(self):

@@ -141,7 +141,8 @@ def f_apply_look():
     g.n("amt", "call_self", function="Apply Makeup Tex")   # after the body's materials: they came with Jodi's make-up target
     g.n("ast", "call_self", function="Apply Skin Tex")   # ... and with her mutated skin's target (mutation look)
     g.chain("fh:Completed", "bhas", "l0", "c0", "ssk", "show", "am0", "sab", "cbm", "sbm", "amt", "ast", "fmn"); g.chain("cbm:CastFailed", "nbm", "sbm2", "amt"); g.chain("fmn", "smv")
-    g.chain("fmn:Completed", "bhh", "chx", "fhc"); g.chain("fhc", "hcc"); g.chain("fhc:Completed", "fp"); g.chain("bhh:else", "fp"); g.chain("fp", "bgt", "lp", "bsk", "nk", "katt", "ksk", "kmp", "amk", "ak"); g.chain("bsk:else", "ns", "ssm", "srt", "att", "ams", "as")
+    g.n("alf", "call_self", function="Apply Look Face")   # face shape: the lid bones follow the AUIFace morphs just set
+    g.chain("fmn:Completed", "alf", "bhh", "chx", "fhc"); g.chain("fhc", "hcc"); g.chain("fhc:Completed", "fp"); g.chain("bhh:else", "fp"); g.chain("fp", "bgt", "lp", "bsk", "nk", "katt", "ksk", "kmp", "amk", "ak"); g.chain("bsk:else", "ns", "ssm", "srt", "att", "ams", "as")
     return fn("Apply Look", graph=g)
 
 
@@ -228,13 +229,14 @@ VARS = [var("FollowerId", "name"), var("LookParts", "struct:" + S_RAGPART, "arra
         var("LookComps", "object:" + E_SCENEC, "array"), var("TmpMid", "object:" + E_MIDC), var("LookHair", "name"), var("LookHairColor", S_LINCOLOR), var("LookWorn", "name", "array"), var("LookSlots", "name", "map", value_type="name"), var("LookSlotKeys", "name", "array"),
         var("LookMakeupTex", "object:/Script/Engine.TextureRenderTarget2D"), var("InfAmmo", "bool"), var("IsEnemy", "bool"), var("NotTarget", "bool"), var("LostPieces", "name", "array"), var("WornBefore", "name", "array"),   # LostPieces: torn off for good (Try to Destruct Clothing)   # IsEnemy: a look figure hunting Jodi (Fol Npc Guard sets it; is Npc ? / on Damage Event)
        
-        var("LookSkinTex", "object:/Script/Engine.TextureRenderTarget2D")] + ms.held_vars()
+        var("LookSkinTex", "object:/Script/Engine.TextureRenderTarget2D"),
+        var("LookFaceValues", "name", "map", value_type="float")] + ms.held_vars()   # LookFaceValues: LookMorphN/V as a map for the manager's Apply Face Shape On
 
 
 def build():
     return [blueprint(FOLLOWER, P_NPCF, variables=VARS,
                       functions=[f_need_to_save(), fn("Mutate", graph=G(), override=True), fn("delay to mutant", graph=G(), override=True),
-                                 f_load_path(), f_apply_mats(), f_apply_makeup_tex(), f_apply_skin_tex(), f_apply_look(), f_init_npc_appearance(), f_check_appearence(), f_apply_npc_appearance(), f_set_look(), f_count_weapon_ammo(), f_is_npc(), f_on_damage_event(), f_try_to_destruct_clothing(), f_is_ragdoll_or_dying()] + ms.functions())]
+                                 f_load_path(), f_apply_mats(), f_apply_makeup_tex(), f_apply_skin_tex(), f_apply_look(), fn("Apply Look Face"), f_init_npc_appearance(), f_check_appearence(), f_apply_npc_appearance(), f_set_look(), f_count_weapon_ammo(), f_is_npc(), f_on_damage_event(), f_try_to_destruct_clothing(), f_is_ragdoll_or_dying()] + ms.functions())]
 
 
 if __name__ == "__main__":

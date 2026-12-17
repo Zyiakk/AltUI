@@ -266,3 +266,75 @@ class ReviewFixes(unittest.TestCase):
     def test_parked_rider_boards_again_while_jodi_rides(self):   # 7
         fl = g("Veh Flow"); bo = [n for n in fl["nodes"] if n.get("function") == "Veh Board One"]
         self.assertEqual(len(bo), 1); self.assertEqual(bo[0]["in"]["command"], "false"); self.assertTrue(calls(fl, "Fol Index"))
+
+
+class Fight(unittest.TestCase):
+    """2026-12-15 (DeadSk8 play test): a riding follower never fought (her AI held), a parked one carrying her board neither (its montage
+    makes the game skip the fight). AltUI decides with the game's own search and tells the vehicle (AltUI Vehicle Fight)."""
+    def test_interface_has_fight(self):
+        bpi = assets("30_manager.json")[vh.BPI]
+        f = [f for f in bpi["functions"] if f["name"] == vh.FN_FIGHT]
+        self.assertEqual(len(f), 1); self.assertEqual([(p["name"], p["type"]) for p in f[0]["inputs"]], [("Fight", "bool")])
+        self.assertFalse(f[0].get("outputs"))   # an event: a vehicle without it (EvilHoney) is left alone
+
+    def test_threat_model(self):
+        self.assertTrue(vh.threat(True, False, False, False, 1e9))
+        self.assertTrue(vh.threat(False, True, True, False, vh.FIGHT_RANGE))
+        self.assertFalse(vh.threat(False, True, True, False, vh.FIGHT_RANGE + 1))   # a stale target far away (from before the ride)
+        self.assertFalse(vh.threat(False, True, True, True, 10.0))                 # lying: the game lets go of it too
+        self.assertFalse(vh.threat(False, True, False, False, 10.0))
+        self.assertFalse(vh.threat(False, False, True, False, 10.0))
+
+    def test_fight_step(self):
+        st = (False, 0.0)
+        f, l, m = vh.fight_step(*st, 1.0, True); self.assertEqual((f, l, m), (True, 1.0, True))
+        f, l, m = vh.fight_step(f, l, 1.5, True); self.assertEqual(m, None)                    # once
+        f, l, m = vh.fight_step(f, l, 1.5 + vh.FIGHT_CALM, False); self.assertEqual((f, m), (True, None))
+        f, l, m = vh.fight_step(f, l, 1.6 + vh.FIGHT_CALM, False); self.assertEqual((f, m), (False, False))
+        self.assertEqual(vh.fight_step(False, 0.0, 99.0, False), (False, 0.0, None))
+
+    def test_graph_uses_the_games_search(self):
+        f = g("Veh Fight"); js = json.dumps(f)
+        tz = nodes(f, "Trace Zombie Target"); self.assertEqual(len(tz), 1); self.assertEqual(tz[0]["in"]["Distance"], str(vh.FIGHT_RANGE))
+        for s in ("Zombie in front of me", "Is Ragdoll ?", '"%s"' % vh.FIGHT_CALM, "VehFightAt", "VehFighting"): self.assertIn(s, js, s)
+        msgs = [n for n in f["nodes"] if n.get("kind") == "message" and n.get("function") == vh.FN_FIGHT]
+        self.assertEqual(sorted(n["in"]["Fight"] for n in msgs), ["false", "true"])
+
+    def test_target_read_only_when_valid(self):
+        f = g("Veh Fight"); self.assertIn(["btv", "st1", "bth"], f["exec"]); self.assertIn(["btv:else", "bth"], f["exec"])
+
+    def test_flow_asks_every_vehicle(self):
+        fl = g("Veh Flow"); self.assertEqual(len(calls(fl, "Veh Fight")), 1)
+        ch = [c for c in fl["exec"] if "vft" in c][0]; self.assertLess(ch.index("vft"), ch.index("b3"))   # before parked / boarding again
+
+    def test_board_one_waits_for_the_fight(self):
+        b = g("Veh Board One"); js = json.dumps(b)
+        self.assertIn("VehFighting", js)
+        self.assertIn(["bcm", "rof", "rfi", "ck"], b["exec"])   # a command ends the fight for AltUI
+
+    def test_forget_and_level_start_clear(self):
+        js = json.dumps(g("Veh Forget")); self.assertIn("VehFighting", js); self.assertIn("VehFightAt", js)
+
+    def test_stub_has_trace(self):
+        with open(os.path.join(ASSETS, "10_stubs.json")) as f: self.assertIn('"Trace Zombie Target"', f.read())
+
+
+class BringRiding(unittest.TestCase):
+    """Owner, 2026-12-16: "all followers: come to me" left a follower standing on her skateboard. Fol Here At now lets one on a vehicle that is
+    not parked get out first (Veh Disembark) and keeps the place in FolBringAt; Veh Flow teleports her once the vehicle is parked."""
+    def _ex(self, gr): return [list(c[i:i + 2]) for c in gr["exec"] for i in range(len(c) - 1)]
+
+    def test_here_at_gets_her_out_first(self):
+        gr = g("Fol Here At"); byid = {n["id"]: n for n in gr["nodes"]}; ex = self._ex(gr)
+        self.assertEqual(len(nodes(gr, "Veh Disembark")), 1); self.assertEqual(byid["prk"]["in"]["B"], str(vh.ST_PARKED))
+        self.assertEqual(byid["aba"]["in"]["TargetMap"], "@gba.FolBringAt")
+        for pair in (["entry", "bhv"], ["bhv:else", "bok"], ["bvv:else", "bok"], ["bpk", "bok"], ["bpk:else", "vde"], ["vde", "aba"]): self.assertIn(pair, ex)
+        self.assertFalse(any(c[0] == "aba" for c in ex))   # waiting: no teleport now
+
+    def test_flow_teleports_her_when_parked(self):
+        gr = g("Veh Flow"); ex = self._ex(gr)
+        for pair in (["sf3", "bbr"], ["bbr", "rbr"], ["rbr", "fib"], ["fib", "hab"], ["hab", "bjr"], ["bbr:else", "bjr"]): self.assertIn(pair, ex)
+        self.assertEqual(len(nodes(gr, "Fol Here At")), 1)
+
+    def test_forget_drops_a_waiting_bring(self):
+        gr = g("Veh Forget"); self.assertTrue(any(n.get("in", {}).get("TargetMap", "").endswith(".FolBringAt") for n in nodes(gr, "Map_Remove")))

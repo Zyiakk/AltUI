@@ -428,9 +428,9 @@ def pose_fns(ts, tt, create_widget, set_manager, ui):
         g = G(); g.n("pn", "call_self", function="Pl Pick Next")
         g.get("glr2", "ListPlayRow"); g.call("found", K_MATH, "NotEqual_NameName", inp={"A": "@glr2.ListPlayRow", "B": "None"}); g.branch("bf", "@found.ReturnValue")
         g.get("gat", "ListPlayAt"); g.set("six", "ListPlayIdx", inp={"ListPlayIdx": "@gat.ListPlayAt"}); g.set("st", "ListPlayTime", inp={"ListPlayTime": "0.0"})
-        g.set("b1", "ListPlayBusy", inp={"ListPlayBusy": "true"}); g.n("sp", "call_self", function="Stop Pose")   # the running entry ends as the game would end it; Busy: that does not end the playlist
+        g.set("b1", "ListPlayBusy", inp={"ListPlayBusy": "true"}); g.n("sp", "call_self", function="Stop Pose Now")   # the running entry ends as the game would end it; Busy: that does not end the playlist
         g.get("glr3", "ListPlayRow"); g.n("pc", "call_self", function="Pose Clicked", inp={"name": "@glr3.ListPlayRow"}); g.set("b0", "ListPlayBusy", inp={"ListPlayBusy": "false"})
-        g.n("stp", "call_self", function="Stop Pose")   # nothing left to play (not busy: ends the playlist with the pose)
+        g.n("stp", "call_self", function="Stop Pose Now")   # nothing left to play (not busy: ends the playlist with the pose)
         g.chain("entry", "pn", "bf", "six", "st", "b1", "sp", "pc", "b0"); g.chain("bf:else", "stp")
         return fn("Pl Play Next", graph=g)
 
@@ -519,11 +519,14 @@ def pose_fns(ts, tt, create_widget, set_manager, ui):
         g.chain("entry", "bo", "rl"); return fn("Pl Refresh Links", graph=g)
 
     def f_link_slider_changed():
-        """W_LinkSlider moved: "PlaylistSecs" (Poses) / "TvVolume" (TV, percent)."""
+        """W_LinkSlider moved: "PlaylistSecs" (Poses) / "TvVolume" (TV, percent) / "CPRecSecs" (recording length, Poses burger menu)."""
         g = G(); g.call("isp", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.key", "B": "PlaylistSecs"}); g.branch("bp", "@isp.ReturnValue")
         g.set("ss", "PlaylistSecs", inp={"PlaylistSecs": "@entry.v"}); g.n("sv", "call_self", function="Save Settings Soon")
         g.call("isv", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.key", "B": "TvVolume"}); g.branch("bv", "@isv.ReturnValue"); g.n("tv", "call_self", function="Tv Set Volume", inp={"pct": "@entry.v"})
-        g.chain("entry", "bp", "ss", "sv"); g.chain("bp:else", "bv", "tv")
+        # the recording length (Poses burger menu, cposes.py; 2026-12-16)
+        g.call("isr", K_MATH, "EqualEqual_NameName", inp={"A": "@entry.key", "B": "CPRecSecs"}); g.branch("br", "@isr.ReturnValue")
+        g.set("sr", "CPRecSecs", inp={"CPRecSecs": "@entry.v"}); g.n("sv2", "call_self", function="Save Settings Soon")
+        g.chain("entry", "bp", "ss", "sv"); g.chain("bp:else", "bv", "tv"); g.chain("bv:else", "br", "sr", "sv2")
         return fn("Link Slider Changed", [param("key", "name"), param("v", "float")], graph=g)
 
     def f_changed():
@@ -532,7 +535,7 @@ def pose_fns(ts, tt, create_widget, set_manager, ui):
         g = G(); g.n("ix", "call_self", function="Pl Index", inp={"id": "@entry.id"}); g.call("gone", K_MATH, "Less_IntInt", inp={"A": "@ix.index", "B": "0"})
         g.n("pit", "call_self", function="Pl Items", inp={"id": "@entry.id"}); g.call("pln", K_ARR, "Array_Length", inp={"TargetArray": "@pit.items"}); g.call("pem", K_MATH, "EqualEqual_IntInt", inp={"A": "@pln.ReturnValue", "B": "0"})
         g.get("gpi", "ListPlayId"); g.call("ppl", K_MATH, "EqualEqual_IntInt", inp={"A": "@gpi.ListPlayId", "B": "@entry.id"}); g.call("pst", K_MATH, "BooleanAND", inp={"A": "@ppl.ReturnValue", "B": "@pem.ReturnValue"})
-        g.branch("bpst", "@pst.ReturnValue"); g.n("psp", "call_self", function="Stop Pose")
+        g.branch("bpst", "@pst.ReturnValue"); g.n("psp", "call_self", function="Stop Pose Now")
         g.get("gc", "PoseCat"); g.call("sel", K_MATH, "EqualEqual_NameName", inp={"A": "@gc.PoseCat", "B": key_of(g, "k", "@entry.id")})
         g.call("both", K_MATH, "BooleanAND", inp={"A": "@gone.ReturnValue", "B": "@sel.ReturnValue"}); g.branch("bb", "@both.ReturnValue")
         g.set("s0", "PoseCat", inp={"PoseCat": "None"}); g.set("s1", "PoseList", inp={"PoseList": "0"}); g.n("sv", "call_self", function="Save Settings")

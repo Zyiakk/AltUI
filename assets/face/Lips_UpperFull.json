@@ -1,0 +1,7 @@
+{"area": "Lips", "kind": "UpperFull", "note": "upper lip fuller, pouting a little forward with a taller vermilion (+) / thinner (-); lip seam stays closed",
+ "pos": [{"center": [2.15, 11.0, 0.0], "radius": [1.0, 1.1, 2.4], "mirror": false, "move": [0.06, 0.24, 0.0]},
+         {"center": [2.6, 11.0, 0.0], "radius": [0.7, 1.1, 2.2], "mirror": false, "move": [0.15, 0.05, 0.0]},
+         {"center": [1.9, 10.5, 1.5], "radius": [0.9, 1.0, 1.1], "move": [0.03, 0.12, 0.0]}],
+ "neg": [{"center": [2.15, 11.0, 0.0], "radius": [1.0, 1.1, 2.4], "mirror": false, "move": [-0.051, -0.204, 0.0]},
+         {"center": [2.6, 11.0, 0.0], "radius": [0.7, 1.1, 2.2], "mirror": false, "move": [-0.1275, -0.0425, 0.0]},
+         {"center": [1.9, 10.5, 1.5], "radius": [0.9, 1.0, 1.1], "move": [-0.0255, -0.102, 0.0]}]}

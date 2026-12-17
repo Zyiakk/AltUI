@@ -48,8 +48,8 @@ class Groups(unittest.TestCase):
 
     def test_internal_names_match_bpdsl(self):
         from bpdsl import struct, param
-        s = struct(bg.STRUCT_PATH, [param(v, "struct:/Script/CoreUObject.Vector") for v, _, _ in bg.GROUPS])
-        self.assertEqual([m["internal_name"] for m in s["members"]], [i for _, i in bg.struct_members()])
+        s = struct(bg.STRUCT_PATH, [param(v, "struct:/Script/CoreUObject.Vector") for v, _, _ in bg.GROUPS] + [param(n, "float") for n in bg.GAZE_MEMBERS])
+        self.assertEqual([m["internal_name"] for m in s["members"]], [i for _, i, _ in bg.struct_members()])
 
     def test_slider_mapping(self):
         self.assertAlmostEqual(bg.slider_factor(0.0), 0.5); self.assertAlmostEqual(bg.slider_factor(1.0), 2.0)

@@ -1,0 +1,5 @@
+{"area": "Nose", "kind": "Width", "note": "whole nose wider (+) / narrower (-): wings and tip most, bridge less; scaled sideways about the middle plane",
+ "pos": [{"center": [4.2, 10.6, 0.0], "radius": [2.4, 2.8, 3.0], "mirror": false, "scale": [1.0, 1.0, 1.35]},
+         {"center": [6.6, 10.9, 0.0], "radius": [2.4, 1.6, 2.2], "mirror": false, "scale": [1.0, 1.0, 1.2]}],
+ "neg": [{"center": [4.2, 10.6, 0.0], "radius": [2.4, 2.8, 3.0], "mirror": false, "scale": [1.0, 1.0, 0.72]},
+         {"center": [6.6, 10.9, 0.0], "radius": [2.4, 1.6, 2.2], "mirror": false, "scale": [1.0, 1.0, 0.85]}]}

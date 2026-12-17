@@ -13,7 +13,7 @@ W_HEAD = M + "/W_GroupHeader"
 W_TAB = M + "/W_SlotTab"
 W_BTN = M + "/W_ClothesButton"
 W_SUB = M + "/W_SubTab"
-W_ROUND = M + "/W_RoundButton"; T_LIGHT = M + "/T_Light"; T_POWER = M + "/T_Power"; T_SWATCH = M + "/T_Swatch"; T_PLUS = M + "/T_Plus"; T_MINUS = M + "/T_Minus"; T_CAM = M + "/T_Cam"; T_PHOTO = M + "/T_Photo"; T_COLORIZE = M + "/T_Colorize"
+W_ROUND = M + "/W_RoundButton"; T_LIGHT = M + "/T_Light"; T_POWER = M + "/T_Power"; T_SWATCH = M + "/T_Swatch"; T_KEEP_OFF = M + "/T_KeepOff"; T_KEEP_ON = M + "/T_KeepOn"; T_PLUS = M + "/T_Plus"; T_MINUS = M + "/T_Minus"; T_CAM = M + "/T_Cam"; T_PHOTO = M + "/T_Photo"; T_COLORIZE = M + "/T_Colorize"
 W_TOP = M + "/W_TopTab"
 W_OUTFIT = M + "/W_OutfitButton"; W_LOOK = M + "/W_LookButton"; W_FACEBTN = M + "/W_FaceButton"; W_MODPRESETBTN = M + "/W_ModPresetButton"; W_BODYPRESETBTN = M + "/W_BodyPresetButton"; W_KODEXTILE = M + "/W_KodexTile"; W_RAGTILE = M + "/W_RagTile"; W_ENEMYTILE = M + "/W_EnemyTile"; W_LINKROW = M + "/W_LinkRow"; W_NAVROW = M + "/W_NavRow"; W_RAGPOSES = M + "/W_RagPoses"; W_TOOLTIP = M + "/W_Tooltip"; W_SECTION = M + "/W_ContentSection"; W_VALROW = M + "/W_ValueRow"
 U_OVERLAY = "/Script/UMG.Overlay"; K_SLATE = "/Script/UMG.SlateBlueprintLibrary"
@@ -274,10 +274,11 @@ def mt(g, id, key):
     g.get(id + "_m", "Manager"); g.call(id, MGR, "T", inp={"self": "@%s_m.Manager" % id, "key": key}); return "@%s.text" % id
 
 
-def converted_only(g, p, widget, tip_on, tail, opacity_of=None, tip_enabled=None):
+def converted_only(g, p, widget, tip_on, tail, opacity_of=None, tip_enabled=None, tip_var=None):
     """Body support (2026-11-09): `widget` enabled (full opacity) on a converted body, else disabled and dimmed; the hint "only with converted
     bodies" as W_Tooltip on `tip_on` - a widget that stays enabled around it (an enabled ancestor shows the tooltip over the disabled part).
-    Enabled: no tooltip, or the string key tip_enabled (what the row does and where it works). Uses the function's input `enabled`."""
+    Enabled: no tooltip, or the string key tip_enabled (what the row does and where it works). Uses the function's input `enabled`.
+    tip_var: a text variable of the widget that holds the greyed-out hint instead (empty: Tip_ConvertedOnly as before)."""
     g.get(p + "gw", widget); g.call(p + "en", E_WIDGET, "SetIsEnabled", inp={"self": "@%sgw.%s" % (p, widget), "bInIsEnabled": "@entry.enabled"})
     g.call(p + "op", K_MATH, "SelectFloat", inp={"A": "1.0", "B": "0.4", "bPickA": "@entry.enabled"})
     g.get(p + "gw2", opacity_of or widget); g.call(p + "ro", E_WIDGET, "SetRenderOpacity", inp={"self": "@%sgw2.%s" % (p, opacity_of or widget), "InOpacity": "@%sop.ReturnValue" % p})
@@ -294,7 +295,12 @@ def converted_only(g, p, widget, tip_on, tail, opacity_of=None, tip_enabled=None
         g.get(p + "gt", tip_on); g.call(p + "nt", E_WIDGET, "SetToolTip", inp={"self": "@%sgt.%s" % (p, tip_on), "Widget": "None"})
     g.call(p + "gop", E_USERWIDGET, "GetOwningPlayer"); g.call(p + "ctt", K_WBL, "Create", inp={"WidgetType": W_TOOLTIP, "OwningPlayer": "@%sgop.ReturnValue" % p}); g.cast(p + "ctc", W_TOOLTIP, "@%sctt.ReturnValue" % p)
     g.get(p + "gmt", "Manager"); g.n(p + "stm", "set", var="Manager", cls=W_TOOLTIP, inp={"self": "@%sctc.AsW_Tooltip" % p, "Manager": "@%sgmt.Manager" % p})
-    if not tip_enabled: tip = mt(g, p + "tx", "Tip_ConvertedOnly")
+    if tip_var:   # the widget's own hint (W_FaceRow.SupportTip: face shape rows), empty = the usual one
+        g.get(p + "gtv", tip_var); g.call(p + "tve", K_TXT, "TextIsEmpty", inp={"InText": "@%sgtv.%s" % (p, tip_var)})
+        g.call(p + "tvs", K_TXT, "Conv_TextToString", inp={"InText": "@%sgtv.%s" % (p, tip_var)})
+        g.call(p + "tvc", K_MATH, "SelectString", inp={"A": mts(g, p + "tx", "Tip_ConvertedOnly"), "B": "@%stvs.ReturnValue" % p, "bPickA": "@%stve.ReturnValue" % p})
+        g.call(p + "tvt", K_TXT, "Conv_StringToText", inp={"InString": "@%stvc.ReturnValue" % p}); tip = "@%stvt.ReturnValue" % p
+    elif not tip_enabled: tip = mt(g, p + "tx", "Tip_ConvertedOnly")
     else:   # not converted: the full text below the hint, so the limits are clear before switching bodies
         g.call(p + "dc1", K_STR, "Concat_StrStr", inp={"A": mts(g, p + "dco", "Tip_ConvertedOnly"), "B": "\n\n"})
         g.call(p + "dc2", K_STR, "Concat_StrStr", inp={"A": "@%sdc1.ReturnValue" % p, "B": mts(g, p + "dfu", tip_enabled)})
@@ -956,7 +962,7 @@ def w_fol_row():
     g.n("cc", "call_self", function="Compute Colors"); tail = ["entry", "si", "ss", "st", "sn", "sst", "cc"]
     # each chip column as wide as its longest caption in the panel's language (the default width is that of all languages)
     for k, keys in FOL_COLS:
-        g.n("cw" + k, "make_array", count=7, type="float", inp={"[%d]" % i: str(float(sz(v))) for i, v in enumerate(column_widths(k, keys))})
+        g.n("cw" + k, "make_array", count=len(column_widths(k, keys)), type="float", inp={"[%d]" % i: str(float(sz(v))) for i, v in enumerate(column_widths(k, keys))})
         g.call("cg" + k, K_ARR, "Array_Get", inp={"TargetArray": "@cw%s.Array" % k, "Index": "@entry.lang"})
         g.get("gc" + k, "Col" + k); g.call("cs" + k, U_SIZE, "SetWidthOverride", inp={"self": "@gc%s.Col%s" % (k, k), "InWidthOverride": "@cg%s.Item" % k}); tail.append("cs" + k)
     g.chain(*tail)
@@ -1135,6 +1141,14 @@ def sound_mark_graph():
     g.chain("entry", "b", "sv"); g.chain("b:else", "sc"); return g
 
 
+def anim_mark_graph():
+    """W_ClothesButton.Set Anim Mark(on): the loop arrows in the upper right corner (custom pose tiles of an animated pose)."""
+    g = G(); g.get("ga", "AnimMark"); g.branch("b", "@entry.on")
+    g.call("sv", E_WIDGET, "SetVisibility", inp={"self": "@ga.AnimMark", "InVisibility": "HitTestInvisible"})
+    g.get("ga2", "AnimMark"); g.call("sc", E_WIDGET, "SetVisibility", inp={"self": "@ga2.AnimMark", "InVisibility": "Collapsed"})
+    g.chain("entry", "b", "sv"); g.chain("b:else", "sc"); return g
+
+
 def sound_muted_graph():
     """W_ClothesButton.Set Sound Muted(muted): the mark's picture - the speaker, or the crossed one of a pose whose sound is muted."""
     g = G(); g.branch("b", "@entry.muted")
@@ -1187,6 +1201,9 @@ def w_clothes_button():
                         # "always auto-equip" (inventory, AutoItems): a gold loop arrow top left, the frame in the heading colour
                         sizebox("AutoBox", 20, 20, [w(E_IMAGE, "AutoMark", props={"Brush": "(ResourceObject=Texture2D'%s/T_AutoItem.T_AutoItem',ImageSize=(X=48,Y=48),DrawAs=Image)" % M, "Visibility": "Collapsed"})],
                                 slot={"HorizontalAlignment": "HAlign_Left", "VerticalAlignment": "VAlign_Top"}),
+                        # animated custom pose (Frames > 1): two loop arrows top right
+                        sizebox("AnimBox", 20, 20, [w(E_IMAGE, "AnimMark", props={"Brush": "(ResourceObject=Texture2D'%s/T_AnimPose.T_AnimPose',ImageSize=(X=48,Y=48),DrawAs=Image)" % M, "Visibility": "Collapsed"})],
+                                slot={"HorizontalAlignment": "HAlign_Right", "VerticalAlignment": "VAlign_Top"}),
                         sizebox("SoundBox", 20, 20, [w(E_IMAGE, "SoundMark", props={"Brush": "(ResourceObject=Texture2D'%s/T_Sound.T_Sound',ImageSize=(X=48,Y=48),DrawAs=Image)" % M, "Visibility": "Collapsed"})],
                                 slot={"HorizontalAlignment": "HAlign_Right", "VerticalAlignment": "VAlign_Bottom"}),
                         # stored colour of a piece in the content view (replaces the "colour adjustable" symbol there)
@@ -1200,10 +1217,11 @@ def w_clothes_button():
                 ])])])])
     hv, hf, eg = hover_parts(W_BTN, "Frame", "Fill", image=True)
     g = G(); tail = ["entry"]; reset_rename(g, tail, "Name")
-    tile_scale(g, tail, [("Box", 104, None), ("IconBox", 88, 88), ("ColorizeBox", 20, 20), ("SwatchBox", 20, 20), ("SoundBox", 20, 20), ("AutoBox", 20, 20)])
+    tile_scale(g, tail, [("Box", 104, None), ("IconBox", 88, 88), ("ColorizeBox", 20, 20), ("SwatchBox", 20, 20), ("SoundBox", 20, 20), ("AutoBox", 20, 20), ("AnimBox", 20, 20)])
     g.brk("bi", S_ITEM, "@entry.item")
     g.set("sn", "ItemName", inp={"ItemName": "@bi.Name"}); tail.append("sn")
     g.get("gsm0", "SoundMark"); g.call("csm0", E_WIDGET, "SetVisibility", inp={"self": "@gsm0.SoundMark", "InVisibility": "Collapsed"}); tail.append("csm0")   # a reused tile: only Set Sound Mark shows it
+    g.get("gan0", "AnimMark"); g.call("can0", E_WIDGET, "SetVisibility", inp={"self": "@gan0.AnimMark", "InVisibility": "Collapsed"}); tail.append("can0")   # ... and Set Anim Mark
     g.get("gam0", "AutoMark"); g.call("cam0", E_WIDGET, "SetVisibility", inp={"self": "@gam0.AutoMark", "InVisibility": "Collapsed"}); g.set("sam0", "AutoMarked", inp={"AutoMarked": "false"}); tail += ["cam0", "sam0"]   # ... and Set Auto Mark
     g.branch("bca", "@bi.ColorAdjustable"); tail.append("bca")
     g.get("gcz", "Colorize"); g.call("vcz", E_WIDGET, "SetVisibility", inp={"self": "@gcz.Colorize", "InVisibility": "Visible"})
@@ -1291,7 +1309,7 @@ def w_clothes_button():
     swn = G(); swn.set("sw", "Worn", inp={"Worn": "@entry.worn"}); swn.n("cc", "call_self", function="Compute Colors"); swn.call("hov", E_WIDGET, "IsHovered")
     swn.n("ap", "call_self", function="Apply Colors", inp={"hover": "@hov.ReturnValue"}); swn.chain("entry", "sw", "cc", "ap")
     # Set Scale(scale): the sizes of Init with a factor of the caller's (inventory tiles have a size of their own, Options > Tiles)
-    ssc = G(); tail = ["entry"]; tile_scale(ssc, tail, [("Box", 104, None), ("IconBox", 88, 88), ("ColorizeBox", 20, 20), ("SwatchBox", 20, 20), ("AutoBox", 20, 20)], scale_pin="@entry.scale"); ssc.chain(*tail)
+    ssc = G(); tail = ["entry"]; tile_scale(ssc, tail, [("Box", 104, None), ("IconBox", 88, 88), ("ColorizeBox", 20, 20), ("SwatchBox", 20, 20), ("AutoBox", 20, 20), ("AnimBox", 20, 20)], scale_pin="@entry.scale"); ssc.chain(*tail)
     # Set Auto Mark(on): inventory item AltUI puts into Jodi's backpack after each level load - the loop arrow and the frame colour
     sam = G(); sam.set("sa", "AutoMarked", inp={"AutoMarked": "@entry.on"}); sam.branch("b", "@entry.on")
     sam.get("ga1", "AutoMark"); sam.call("v", E_WIDGET, "SetVisibility", inp={"self": "@ga1.AutoMark", "InVisibility": "HitTestInvisible"})
@@ -1300,7 +1318,7 @@ def w_clothes_button():
     sam.chain("entry", "sa", "b", "v", "cc", "ap"); sam.chain("b:else", "c", "cc")
     return blueprint(W_BTN, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("ItemName", "name"), var("ItemSlot", "name"), var("Worn", "bool"), var("Owned", "bool"), var("Highlight", "bool"), var("Editing", "bool"), var("Kept", "bool"), var("AutoMarked", "bool")] + hv,
                      functions=[fn("Set Tile Size", [param("width", "float"), param("height", "float")], graph=tile_size_graph()), init, fn("Set Scale", [param("scale", "float")], graph=ssc), compute_fn(c), mouse_down_override("On Item Clicked", "On Item Context", "ItemName"), fn("Set Color Swatch", [param("color", S_LINCOLOR)], graph=sc),
-                                fn("Set Sound Mark", [param("on", "bool")], graph=sound_mark_graph()), fn("Set Sound Muted", [param("muted", "bool")], graph=sound_muted_graph()), fn("Set Auto Mark", [param("on", "bool")], graph=sam), fn("Set Worn", [param("worn", "bool")], graph=swn), fn("Begin Rename", [param("current", "string")], graph=br), fn("End Rename", graph=er), fn("OnKeyUp", override=True, graph=ku), fn("Poll Rename", outputs=[param("active", "bool")], graph=pr)] + hf,
+                                fn("Set Sound Mark", [param("on", "bool")], graph=sound_mark_graph()), fn("Set Sound Muted", [param("muted", "bool")], graph=sound_muted_graph()), fn("Set Anim Mark", [param("on", "bool")], graph=anim_mark_graph()), fn("Set Auto Mark", [param("on", "bool")], graph=sam), fn("Set Worn", [param("worn", "bool")], graph=swn), fn("Begin Rename", [param("current", "string")], graph=br), fn("End Rename", graph=er), fn("OnKeyUp", override=True, graph=ku), fn("Poll Rename", outputs=[param("active", "bool")], graph=pr)] + hf,
                      event_graph=eg, widget_tree=tree, defaults=HAND)
 
 
@@ -1918,6 +1936,8 @@ def w_round_button():
     ai.get("ght", "HasTint"); ai.get("gt", "Tint"); ai.call("col3", K_MATH, "SelectColor", inp={"A": "@gt.Tint", "B": "@col2.ReturnValue", "bPickA": "@ght.HasTint"})
     ai.get("gi", "Icon"); ai.call("sc", E_IMAGE, "SetColorAndOpacity", inp={"self": "@gi.Icon", "InColorAndOpacity": "@col3.ReturnValue"}); ai.chain("entry", "b", "sc")
     sl = G(); sl.set("s", "Lit", inp={"Lit": "@entry.lit"}); sl.n("ai", "call_self", function="Apply Icon", inp={"hover": "false"}); sl.chain("entry", "s", "ai")
+    sic = G(); sic.get("gi", "Icon"); sic.call("sb", E_IMAGE, "SetBrushFromTexture", inp={"self": "@gi.Icon", "Texture": "@entry.icon", "bMatchSize": "false"})
+    sic.n("ai", "call_self", function="Apply Icon", inp={"hover": "false"}); sic.chain("entry", "sb", "ai")   # icon swap (keep light: ring / ring with tick)
     st = G(); st.set("s", "Tint", inp={"Tint": "@entry.color"}); st.set("sh", "HasTint", inp={"HasTint": "true"}); st.n("ai", "call_self", function="Apply Icon", inp={"hover": "false"}); st.chain("entry", "s", "sh", "ai")
     eg = G()
     eg.event("en", E_USERWIDGET, "OnMouseEnter"); eg.n("c1", "call_self", function="Apply Icon", inp={"hover": "true"}); eg.chain("en", "c1")
@@ -1927,7 +1947,8 @@ def w_round_button():
     md.call("h", K_WBL, "Handled"); md.link("h.ReturnValue", "return.ReturnValue"); md.chain("entry", "c", "return")
     return blueprint(W_ROUND, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("Action", "name"), var("Lit", "bool"), var("Tint", S_LINCOLOR), var("HasTint", "bool")],
                      functions=[fn("Init", [param("action", "name"), param("icon", "object:" + E_TEX2D), param("tip", "text")], graph=g), fn("OnMouseButtonDown", override=True, graph=md),
-                                fn("Apply Icon", [param("hover", "bool")], graph=ai), fn("Set Lit", [param("lit", "bool")], graph=sl), fn("Set Tint", [param("color", S_LINCOLOR)], graph=st)],
+                                fn("Apply Icon", [param("hover", "bool")], graph=ai), fn("Set Lit", [param("lit", "bool")], graph=sl), fn("Set Tint", [param("color", S_LINCOLOR)], graph=st),
+                                fn("Set Icon", [param("icon", "object:" + E_TEX2D)], graph=sic)],
                      event_graph=eg, widget_tree=tree, defaults=HAND)
 
 
@@ -2666,6 +2687,12 @@ def MOD_TEXT_BOX(wd):
     return {"bOverride_WidthOverride": True, "WidthOverride": sz(wd), "bOverride_MinDesiredHeight": True, "MinDesiredHeight": sz(24)}
 
 
+def MOD_INFO_BOX():
+    """The Info text column: as wide as the row leaves it (its slot fills the rest, so it grows with the panel), at least one row high.
+    No upper limit since 2026-12-16 (owner: a 460 cap looked lost in a wide panel, DeadSk8 "Controls")."""
+    return {"bOverride_MinDesiredHeight": True, "MinDesiredHeight": sz(24)}
+
+
 def w_mod_field():
     """Checkbox and slider are polled in Tick like the options page does; choice arrows and the button are plain borders,
     OnMouseButtonDown asks which one is under the mouse. Value is what the manager set last or what was reported last,
@@ -2706,11 +2733,19 @@ def w_mod_field():
             sizebox("SwatchBox", 60, 24, [w(E_BORDER, "Swatch", props={"BrushColor": "(R=1,G=1,B=1,A=1)"})], slot=vc),
             sizebox("EditBox", 360, 34, [w(E_BORDER, "EditBg", props={"BrushColor": "(R=1,G=1,B=1,A=0.08)", "Padding": "(Left=0,Top=0,Right=0,Bottom=0)"},
                                           children=[w(E_EDIT, "Edit", props={"WidgetStyle": SEARCH_STYLE})])], slot=vc),
-            w(U_SIZE, "InfoBox", props=MOD_TEXT_BOX(460), slot=vc, children=[text("InfoText", "", 13, wrap=True, slot=vc)]),
+            # Info: takes the room the row leaves (Fill, left-aligned: a short text keeps its own width) and wraps at the panel's edge.
+            # A fixed 460 ran past a narrower panel (2026-12-15); a 460 cap looked lost in a wide one (2026-12-16, DeadSk8 "Controls")
+            w(U_SIZE, "InfoBox", props=MOD_INFO_BOX(), slot=dict(vc, Size="(SizeRule=Fill,Value=1)", HorizontalAlignment="HAlign_Left"),
+              children=[text("InfoText", "", 13, wrap=True, slot=vc)]),
             # Key: the bound key as a button - left click waits for the next key (the panel catches it), right click clears
             sizebox("KeyBox", 260, 30, [w(E_BORDER, "KeyBg", props={"BrushColor": "(R=1,G=1,B=1,A=0.08)", "HorizontalAlignment": "HAlign_Center", "VerticalAlignment": "VAlign_Center",
                                                                    "Padding": "(Left=%d,Top=%d,Right=%d,Bottom=%d)" % (sz(10), sz(3), sz(10), sz(3))},
-                                          children=[text("KeyText", "", 13, COL_LINK)])], slot=vc)])])
+                                          children=[text("KeyText", "", 13, COL_LINK)])], slot=vc),
+            # Picture (2026-12-14, internal design notes): W_SubTab chips with previews (the manager fills them, Mod Pic
+            # Chips), below them the hint where the player's own pictures go
+            w(U_VBOX, "PicVB", props=hidden, slot=dict(vc, Size="(SizeRule=Fill,Value=1)"), children=[
+                w(U_WRAP, "PicWrap", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(6) + 1, sz(6) + 1)}),
+                text("PicHint", "", 11, GREY, wrap=True, slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(4)}, props_extra={"Visibility": "Collapsed"})])])])
     check_layers(tree)
     # Init(field): keep what the tick and the clicks need, show the control of this type
     g = G(); g.brk("bf", mu.FIELD_STRUCT, "@entry.field")
@@ -2723,7 +2758,8 @@ def w_mod_field():
     g.get("gfb", "FoldBox"); g.call("hfb", E_WIDGET, "SetVisibility", inp={"self": "@gfb.FoldBox", "InVisibility": "Collapsed"}); tail.append("hfb")
     for i, part in enumerate(("CheckWrap", "SwatchBox", "EditBox", "InfoBox", "KeyBox")):   # size boxes carry no Visibility in the tree
         g.get("gh%d" % i, part); g.call("hh%d" % i, E_WIDGET, "SetVisibility", inp={"self": "@gh%d.%s" % (i, part), "InVisibility": "Collapsed"}); tail.append("hh%d" % i)
-    shows = [("Toggle", "CheckWrap"), ("Slider", "SldHB"), ("Choice", "ChoiceHB"), ("Button", "Act"), ("Number", "NumHB"), ("Color", "SwatchBox"), ("Text", "EditBox"), ("Info", "InfoBox"), ("Key", "KeyBox")]
+    shows = [("Toggle", "CheckWrap"), ("Slider", "SldHB"), ("Choice", "ChoiceHB"), ("Button", "Act"), ("Number", "NumHB"), ("Color", "SwatchBox"), ("Text", "EditBox"), ("Info", "InfoBox"), ("Key", "KeyBox"),
+             ("Picture", "PicVB")]
     for i, (t, part) in enumerate(shows):
         g.call("is%d" % i, K_MATH, "EqualEqual_NameName", inp={"A": "@bf.Type", "B": t}); g.branch("b%d" % i, "@is%d.ReturnValue" % i)
         g.get("gp%d" % i, part); g.call("sv%d" % i, E_WIDGET, "SetVisibility", inp={"self": "@gp%d.%s" % (i, part), "InVisibility": "Visible"})
@@ -2781,12 +2817,34 @@ def w_mod_field():
     sc = G(); sc.set("s", "ColorValue", inp={"ColorValue": "@entry.color"}); sc.get("gs", "Swatch"); sc.call("b", E_BORDER, "SetBrushColor", inp={"self": "@gs.Swatch", "InBrushColor": "@entry.color"})
     sc.chain("entry", "s", "b")
     st = G(); st.get("gt", "Type"); st.call("ii", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": "Info"}); st.branch("bi", "@ii.ReturnValue")
+    # Picture: the chip of the file (or the default's, "") is the chosen one - redrawn only on a change (PicMarked: the first value always)
+    st.call("ip", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": mu.PICTURE}); st.branch("bpi", "@ip.ReturnValue")
+    st.get("gpm", "PicMarked"); st.get("gtvp", "TextValue"); st.call("psm", K_STR, "EqualEqual_StrStr", inp={"A": "@gtvp.TextValue", "B": "@entry.text"})
+    st.call("pok", K_MATH, "BooleanAND", inp={"A": "@gpm.PicMarked", "B": "@psm.ReturnValue"}); st.branch("bps", "@pok.ReturnValue")
+    st.set("ptv", "TextValue", inp={"TextValue": "@entry.text"}); st.set("ppm", "PicMarked", inp={"PicMarked": "true"}); st.n("pmk", "call_self", function="Mark Pic", inp={"file": "@entry.text"})
     st.call("s2t", K_TXT, "Conv_StringToText", inp={"InString": "@entry.text"}); st.get("gi", "InfoText"); st.call("si", E_TEXT, "SetText", inp={"self": "@gi.InfoText", "InText": "@s2t.ReturnValue"})
     st.get("ge", "Edit"); st.call("hf", E_WIDGET, "HasKeyboardFocus", inp={"self": "@ge.Edit"}); st.branch("bf", "@hf.ReturnValue")
     st.get("gtv", "TextValue"); st.call("same", K_STR, "EqualEqual_StrStr", inp={"A": "@gtv.TextValue", "B": "@entry.text"}); st.branch("bs", "@same.ReturnValue")
     st.set("stv", "TextValue", inp={"TextValue": "@entry.text"}); st.call("s2t2", K_TXT, "Conv_StringToText", inp={"InString": "@entry.text"})
     st.get("ge2", "Edit"); st.call("se", E_EDIT, "SetText", inp={"self": "@ge2.Edit", "InText": "@s2t2.ReturnValue"})
-    st.chain("entry", "bi", "si"); st.chain("bi:else", "bf"); st.chain("bf:else", "bs"); st.chain("bs:else", "stv", "se")
+    st.chain("entry", "bpi", "bps"); st.chain("bps:else", "ptv", "ppm", "pmk"); st.chain("bpi:else", "bi", "si"); st.chain("bi:else", "bf"); st.chain("bf:else", "bs"); st.chain("bs:else", "stv", "se")
+    # Mark Pic(file): Selected on the chip MPic:<Key>|<file>, off on the others; Add Pic Chip / Set Pic Hint from the manager
+    mpk = G(); mpk.get("gk", "Key"); mpk.call("ks", K_STR, "Conv_NameToString", inp={"InName": "@gk.Key"})
+    mpk.call("c1", K_STR, "Concat_StrStr", inp={"A": mu.PIC_CHIP, "B": "@ks.ReturnValue"}); mpk.call("c2", K_STR, "Concat_StrStr", inp={"A": "@c1.ReturnValue", "B": "|"})
+    mpk.call("c3", K_STR, "Concat_StrStr", inp={"A": "@c2.ReturnValue", "B": "@entry.file"})
+    mpk.get("gw", "PicWrap"); mpk.call("ch", U_PANELW, "GetAllChildren", inp={"self": "@gw.PicWrap"}); mpk.foreach("fe", "@ch.ReturnValue")
+    mpk.cast("cs", W_SUB, "@fe.Array Element"); mpk.call("vs", K_SYS, "IsValid", inp={"Object": "@cs.AsW_SubTab"}); mpk.branch("bv", "@vs.ReturnValue")
+    mpk.get("gg", "Group", cls=W_SUB); mpk.link("cs.AsW_SubTab", "gg.self"); mpk.call("gs", K_STR, "Conv_NameToString", inp={"InName": "@gg.Group"})
+    mpk.call("eq", K_STR, "EqualEqual_StrStr", inp={"A": "@gs.ReturnValue", "B": "@c3.ReturnValue"})
+    mpk.n("ssl", "set", var="Selected", cls=W_SUB, inp={"self": "@cs.AsW_SubTab", "Selected": "@eq.ReturnValue"})
+    mpk.call("cc", W_SUB, "Compute Colors", inp={"self": "@cs.AsW_SubTab"}); mpk.call("ac", W_SUB, "Apply Colors", inp={"self": "@cs.AsW_SubTab", "hover": "false"})
+    mpk.chain("entry", "fe"); mpk.chain("fe", "bv", "ssl", "cc", "ac")
+    apc = G(); apc.get("gw", "PicWrap"); apc.call("a", U_WRAP, "AddChildToWrapBox", inp={"self": "@gw.PicWrap", "Content": "@entry.widget"}); apc.chain("entry", "a")
+    sph = G(); sph.get("gh", "PicHint"); sph.call("st", E_TEXT, "SetText", inp={"self": "@gh.PicHint", "InText": "@entry.text"})
+    sph.call("em", K_TXT, "TextIsEmpty", inp={"InText": "@entry.text"})
+    sph.branch("bem", "@em.ReturnValue"); sph.get("gh3", "PicHint"); sph.call("hc", E_WIDGET, "SetVisibility", inp={"self": "@gh3.PicHint", "InVisibility": "Collapsed"})
+    sph.get("gh4", "PicHint"); sph.call("hv", E_WIDGET, "SetVisibility", inp={"self": "@gh4.PicHint", "InVisibility": "HitTestInvisible"})
+    sph.chain("entry", "st", "bem", "hc"); sph.chain("bem:else", "hv")
     # Key fields: Set Key(pressed) from the poll or the capture, Set Capturing(on) while the panel waits; the caption is
     # "press a key…" while waiting, else the key's name or "none" (an empty key)
     sk = G(); sk.set("s", "KeyValue", inp={"KeyValue": "@entry.pressed"}); sk.n("u", "call_self", function="Update Key Text"); sk.chain("entry", "s", "u")
@@ -2809,7 +2867,21 @@ def w_mod_field():
     ae.call("on", K_MATH, "BooleanAND", inp={"A": "@glv.Live", "B": "@ng.ReturnValue"})
     ae.self_("me"); ae.call("en", E_WIDGET, "SetIsEnabled", inp={"self": "@me.self", "bInIsEnabled": "@on.ReturnValue"})
     ae.call("op", K_MATH, "SelectFloat", inp={"A": "1.0", "B": "0.4", "bPickA": "@on.ReturnValue"}); ae.self_("me2"); ae.call("ro", E_WIDGET, "SetRenderOpacity", inp={"self": "@me2.self", "InOpacity": "@op.ReturnValue"})
-    ae.chain("entry", "bhd"); ae.chain("bhd:else", "en", "ro")
+    # AltUI's own rows (OwnHint: the Reactions page, pak AltUI) greyed by Get AltUI Greyed = the body is not converted: the converted-only
+    # hint like W_FaceRow - the row disabled and dimmed, the widget itself stays enabled so Bg can show the tooltip over it; un-greyed: no
+    # tooltip. Foreign mods' rows stay as they were (their reasons differ): the widget disabled, no tooltip.
+    ae.get("gow", "OwnHint"); ae.branch("bow", "@gow.OwnHint")
+    ae.self_("ome"); ae.get("olv", "Live"); ae.call("oen", E_WIDGET, "SetIsEnabled", inp={"self": "@ome.self", "bInIsEnabled": "@olv.Live"})
+    ae.get("orw", "Row"); ae.call("oren", E_WIDGET, "SetIsEnabled", inp={"self": "@orw.Row", "bInIsEnabled": "@on.ReturnValue"})
+    ae.self_("ome2"); ae.call("oro", E_WIDGET, "SetRenderOpacity", inp={"self": "@ome2.self", "InOpacity": "@op.ReturnValue"})
+    ae.get("olv2", "Live"); ae.get("ogr", "Greyed"); ae.call("otp", K_MATH, "BooleanAND", inp={"A": "@olv2.Live", "B": "@ogr.Greyed"}); ae.branch("btp", "@otp.ReturnValue")
+    ae.call("ogop", E_USERWIDGET, "GetOwningPlayer"); ae.call("octt", K_WBL, "Create", inp={"WidgetType": W_TOOLTIP, "OwningPlayer": "@ogop.ReturnValue"}); ae.cast("octc", W_TOOLTIP, "@octt.ReturnValue")
+    ae.get("ogmt", "Manager"); ae.n("ostm", "set", var="Manager", cls=W_TOOLTIP, inp={"self": "@octc.AsW_Tooltip", "Manager": "@ogmt.Manager"})
+    ae.call("otti", W_TOOLTIP, "Init", inp={"self": "@octc.AsW_Tooltip", "text": mt(ae, "otx", "Tip_ConvertedOnly")})
+    ae.get("obg", "Bg"); ae.call("ost", E_WIDGET, "SetToolTip", inp={"self": "@obg.Bg", "Widget": "@octc.AsW_Tooltip"})
+    ae.get("obg2", "Bg"); ae.call("ont", E_WIDGET, "SetToolTip", inp={"self": "@obg2.Bg", "Widget": "None"})
+    ae.chain("entry", "bhd"); ae.chain("bhd:else", "bow", "oen", "oren", "oro", "btp", "octt", "ostm", "otti", "ost"); ae.chain("btp:else", "ont")
+    ae.chain("bow:else", "en", "ro")
     # Set Fold(section, state): -1 no arrow (nothing to fold), 0 open, 1 folded; Section goes back to the manager on a click
     sf = G(); sf.set("ss", "Section", inp={"Section": "@entry.section"}); sf.call("neg", K_MATH, "Less_IntInt", inp={"A": "@entry.state", "B": "0"}); sf.branch("bn", "@neg.ReturnValue")
     sf.get("gfb", "FoldBox"); sf.call("hfb", E_WIDGET, "SetVisibility", inp={"self": "@gfb.FoldBox", "InVisibility": "Collapsed"})
@@ -2902,7 +2974,9 @@ def w_mod_field():
     md.call("obt", K_MATH, "BooleanOR", inp={"A": "@ibt.ReturnValue", "B": "@itg.ReturnValue"}); md.call("abt0", K_MATH, "BooleanAND", inp={"A": "@obt.ReturnValue", "B": "@isr.ReturnValue"})
     md.get("gnq", "NoQuickMenu"); md.call("nnq", K_MATH, "Not_PreBool", inp={"A": "@gnq.NoQuickMenu"}); md.call("abt", K_MATH, "BooleanAND", inp={"A": "@abt0.ReturnValue", "B": "@nnq.ReturnValue"}); md.branch("bmf", "@abt.ReturnValue")   # the mod's NoQuickMenu: no row
     md.get("gm7", "Manager"); md.get("gk7", "Key"); md.call("mfc", MGR, "Mod Field Context", inp={"self": "@gm7.Manager", "key": "@gk7.Key"})
-    md.chain("entry", "bp", "mk", "return"); md.chain("bp:else", "bkr", "skn", "mkc", "r3"); md.chain("bkr:else", "bco", "omc", "r3"); md.chain("bco:else", "bmf", "mfc", "r3"); md.chain("bmf:else", "r2")
+    # a greyed row ignores every click: an own row (OwnHint) stays enabled for its tooltip (Apply Enabled), a foreign greyed row is disabled anyway
+    md.get("ggy", "Greyed"); md.branch("bgy", "@ggy.Greyed"); md.n("r4", "return_new"); md.call("u4", K_WBL, "Unhandled"); md.link("u4.ReturnValue", "r4.ReturnValue")
+    md.chain("entry", "bgy", "r4"); md.chain("bgy:else", "bp", "mk", "return"); md.chain("bp:else", "bkr", "skn", "mkc", "r3"); md.chain("bkr:else", "bco", "omc", "r3"); md.chain("bco:else", "bmf", "mfc", "r3"); md.chain("bmf:else", "r2")
     # OnMouseButtonUp: the pressed part, released over it -> its action; the press ends either way
     mu_ = G(); mu_.get("gpp", "PressPart"); mu_.call("pne", K_STR, "NotEqual_StrStr", inp={"A": "@gpp.PressPart", "B": ""}); mu_.branch("bp", "@pne.ReturnValue")
     mu_.call("ssp", K_IN, "PointerEvent_GetScreenSpacePosition", inp={"Input": "@entry.MouseEvent"})
@@ -2964,12 +3038,15 @@ def w_mod_field():
                                 var("PressPart", "string"),   # the part pressed and not yet released
                                 var("NumShown", "string"),   # the text the number field shows for Value; anything else in it was typed
                                 var("Section", "name"),   # a header: the id of its section (Set Fold), None = nothing to fold
-                                var("Live", "bool", default="true"), var("Greyed", "bool")],   # the mod's actor is there (Set Enabled); the mod greys the field (Set Greyed)
+                                var("Live", "bool", default="true"), var("Greyed", "bool"),   # the mod's actor is there (Set Enabled); the mod greys the field (Set Greyed)
+                                var("OwnHint", "bool"),   # AltUI's own row (Rebuild Mod Fields: pak AltUI): greyed shows Tip_ConvertedOnly (Apply Enabled)
+                                var("PicMarked", "bool")],   # Picture: a value has been marked (Set Text marks the first one whatever it is)
                      functions=[fn("Init", [param("field", "struct:" + mu.FIELD_STRUCT)], graph=g),
                                 fn("Slider Value", [param("pos", "float")], [param("value", "float")], graph=sv, pure=True),
                                 fn("Slider Pos", [param("value", "float")], [param("pos", "float")], graph=sp, pure=True),
                                 fn("Update Text", graph=ut), fn("Set Value", [param("value", "float")], graph=sv2), fn("Set Enabled", [param("yes", "bool")], graph=se), fn("Set Greyed", [param("greyed", "bool")], graph=sgr), fn("Apply Enabled", graph=ae), fn("Set Fold", [param("section", "name"), param("state", "int")], graph=sf),
                                 fn("Set Color", [param("color", S_LINCOLOR)], graph=sc), fn("Set Text", [param("text", "string")], graph=st),
+                                fn("Mark Pic", [param("file", "string")], graph=mpk), fn("Add Pic Chip", [param("widget", "object:" + E_WIDGET)], graph=apc), fn("Set Pic Hint", [param("text", "text")], graph=sph),
                                 fn("Report", [param("value", "float")], graph=rp), compute_fn(c),
                                 fn("Set Key", [param("pressed", mu.KEY_TYPE)], graph=sk), fn("Mark Press", [param("part", "string")], graph=mp), fn("Set Capturing", [param("on", "bool")], graph=scp), fn("Update Key Text", graph=uk),
                                 fn("Tick", override=True, graph=tk), fn("OnMouseButtonDown", override=True, graph=md), fn("OnMouseButtonUp", override=True, graph=mu_),
@@ -2984,7 +3061,8 @@ W_FACEROW = M + "/W_FaceRow"
 def w_face_row():
     """Checkbox and slider polled in Tick like W_ModField. Moving the slider ticks the box; every change goes to
     Manager.Face Row Changed(key, fixed, value). Fixed/Value are what the manager set last or what was reported last,
-    so neither side echoes the other. Value 0..1, a bipolar row (gaze) -1..1 with the slider centre at 0."""
+    so neither side echoes the other. Value 0..Range, a bipolar row (gaze, face shape) -Range..Range with the slider centre at 0;
+    Range is 1.0 unless the manager sets it (face shape rows: face_shape.RANGE = 1.25, shown up to "125 %")."""
     vc = {"VerticalAlignment": "VAlign_Center"}
     tree = w(E_BORDER, "Bg", props={"BrushColor": COL_NONE, "Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(6), sz(6))}, children=[
         w(U_HBOX, "Row", children=[
@@ -3001,21 +3079,24 @@ def w_face_row():
     g = G(); g.set("sk", "Key", inp={"Key": "@entry.key"}); g.set("sb", "Bipolar", inp={"Bipolar": "@entry.bipolar"})
     g.get("gl", "Label"); g.call("stl", E_TEXT, "SetText", inp={"self": "@gl.Label", "InText": "@entry.caption"})
     g.n("cc", "call_self", function="Compute Colors"); g.chain("entry", "sk", "sb", "stl", "cc")
-    # Slider Pos(value) / Slider Value(pos): bipolar maps -1..1 onto the whole bar; values to 0.01
-    sp = G(); sp.get("gb", "Bipolar"); sp.call("a1", K_MATH, "Add_FloatFloat", inp={"A": "@entry.value", "B": "1.0"}); sp.call("h", K_MATH, "Multiply_FloatFloat", inp={"A": "@a1.ReturnValue", "B": "0.5"})
-    sp.call("sel", K_MATH, "SelectFloat", inp={"A": "@h.ReturnValue", "B": "@entry.value", "bPickA": "@gb.Bipolar"}); sp.link("sel.ReturnValue", "return.pos")
+    # Slider Pos(value) / Slider Value(pos): value / Range, bipolar maps -1..1 of that onto the whole bar; values to 0.01
+    sp = G(); sp.get("gb", "Bipolar"); sp.get("gr", "Range"); sp.call("nv", K_MATH, "Divide_FloatFloat", inp={"A": "@entry.value", "B": "@gr.Range"})
+    sp.call("a1", K_MATH, "Add_FloatFloat", inp={"A": "@nv.ReturnValue", "B": "1.0"}); sp.call("h", K_MATH, "Multiply_FloatFloat", inp={"A": "@a1.ReturnValue", "B": "0.5"})
+    sp.call("sel", K_MATH, "SelectFloat", inp={"A": "@h.ReturnValue", "B": "@nv.ReturnValue", "bPickA": "@gb.Bipolar"}); sp.link("sel.ReturnValue", "return.pos")
     sv = G(); sv.get("gb", "Bipolar"); sv.call("m2", K_MATH, "Multiply_FloatFloat", inp={"A": "@entry.pos", "B": "2.0"}); sv.call("s1", K_MATH, "Subtract_FloatFloat", inp={"A": "@m2.ReturnValue", "B": "1.0"})
     sv.call("sel", K_MATH, "SelectFloat", inp={"A": "@s1.ReturnValue", "B": "@entry.pos", "bPickA": "@gb.Bipolar"})
-    sv.call("x100", K_MATH, "Multiply_FloatFloat", inp={"A": "@sel.ReturnValue", "B": "100.0"}); sv.call("rnd", K_MATH, "Round", inp={"A": "@x100.ReturnValue"})
+    sv.get("gr", "Range"); sv.call("xr", K_MATH, "Multiply_FloatFloat", inp={"A": "@sel.ReturnValue", "B": "@gr.Range"})
+    sv.call("x100", K_MATH, "Multiply_FloatFloat", inp={"A": "@xr.ReturnValue", "B": "100.0"}); sv.call("rnd", K_MATH, "Round", inp={"A": "@x100.ReturnValue"})
     sv.call("rf", K_MATH, "Conv_IntToFloat", inp={"InInt": "@rnd.ReturnValue"}); sv.call("d", K_MATH, "Divide_FloatFloat", inp={"A": "@rf.ReturnValue", "B": "100.0"}); sv.link("d.ReturnValue", "return.value")
     # Update Look: "N %" (bipolar with sign) or "game"; slider dimmed while the game decides
     ul = G(); ul.get("gv", "Value"); ul.call("x", K_MATH, "Multiply_FloatFloat", inp={"A": "@gv.Value", "B": "100.0"}); ul.call("r", K_MATH, "Round", inp={"A": "@x.ReturnValue"})
     ul.call("i2s", K_STR, "Conv_IntToString", inp={"InInt": "@r.ReturnValue"}); ul.call("pc", K_STR, "Concat_StrStr", inp={"A": "@i2s.ReturnValue", "B": " %"})
     ul.get("gb", "Bipolar"); ul.call("pos", K_MATH, "Greater_IntInt", inp={"A": "@r.ReturnValue", "B": "0"}); ul.call("sg", K_MATH, "BooleanAND", inp={"A": "@gb.Bipolar", "B": "@pos.ReturnValue"})
     ul.call("pl", K_STR, "Concat_StrStr", inp={"A": "+", "B": "@pc.ReturnValue"}); ul.call("ps", K_MATH, "SelectString", inp={"A": "@pl.ReturnValue", "B": "@pc.ReturnValue", "bPickA": "@sg.ReturnValue"})
-    ul.get("gf", "Fixed"); ul.call("txt", K_MATH, "SelectString", inp={"A": "@ps.ReturnValue", "B": mts(ul, "tg", "Lbl_FaceGame"), "bPickA": "@gf.Fixed"})
+    ul.get("gf0", "Fixed"); ul.get("gsh", "Shape"); ul.call("gf", K_MATH, "BooleanOR", inp={"A": "@gf0.Fixed", "B": "@gsh.Shape"})   # a face shape row: "0 %", never "game", never dimmed
+    ul.call("txt", K_MATH, "SelectString", inp={"A": "@ps.ReturnValue", "B": mts(ul, "tg", "Lbl_FaceGame"), "bPickA": "@gf.ReturnValue"})
     ul.call("t", K_TXT, "Conv_StringToText", inp={"InString": "@txt.ReturnValue"}); ul.get("gvt", "ValText"); ul.call("st", E_TEXT, "SetText", inp={"self": "@gvt.ValText", "InText": "@t.ReturnValue"})
-    ul.call("op", K_MATH, "SelectFloat", inp={"A": "1.0", "B": "0.35", "bPickA": "@gf.Fixed"}); ul.get("gsb", "SldBox"); ul.call("ro", E_WIDGET, "SetRenderOpacity", inp={"self": "@gsb.SldBox", "InOpacity": "@op.ReturnValue"})
+    ul.call("op", K_MATH, "SelectFloat", inp={"A": "1.0", "B": "0.35", "bPickA": "@gf.ReturnValue"}); ul.get("gsb", "SldBox"); ul.call("ro", E_WIDGET, "SetRenderOpacity", inp={"self": "@gsb.SldBox", "InOpacity": "@op.ReturnValue"})
     ul.chain("entry", "st", "ro")
     # Set State(fixed, value): from the manager, or after a change of the player's
     ss = G(); ss.set("sf", "Fixed", inp={"Fixed": "@entry.fixed"}); ss.set("sv", "Value", inp={"Value": "@entry.value"})
@@ -3027,12 +3108,15 @@ def w_face_row():
     tk.get("gv", "Value"); tk.call("same", K_MATH, "NearlyEqual_FloatFloat", inp={"A": "@sval.value", "B": "@gv.Value", "ErrorTolerance": "0.006"})
     tk.get("gsw", "Switch"); tk.call("nomv", K_MATH, "BooleanOR", inp={"A": "@same.ReturnValue", "B": "@gsw.Switch"}); tk.branch("bm", "@nomv.ReturnValue")   # a switch row: only the box
     tk.n("s1", "call_self", function="Set State", inp={"fixed": "true", "value": "@sval.value"})
+    tk.get("gsh", "Shape"); tk.branch("bsh", "@gsh.Shape"); tk.call("sab", K_MATH, "Abs", inp={"A": "@sval.value"})
+    tk.call("snz", K_MATH, "GreaterEqual_FloatFloat", inp={"A": "@sab.ReturnValue", "B": "0.005"})
+    tk.n("s1s", "call_self", function="Set State", inp={"fixed": "@snz.ReturnValue", "value": "@sval.value"})
     tk.get("gc", "Check"); tk.call("ic", E_CHECK, "IsChecked", inp={"self": "@gc.Check"}); tk.get("gf", "Fixed")
     tk.call("flip", K_MATH, "NotEqual_BoolBool", inp={"A": "@ic.ReturnValue", "B": "@gf.Fixed"}); tk.branch("bc", "@flip.ReturnValue")
     tk.get("gv2", "Value"); tk.n("s2", "call_self", function="Set State", inp={"fixed": "@ic.ReturnValue", "value": "@gv2.Value"})
     tk.get("gm", "Manager"); tk.get("gk", "Key"); tk.get("gf2", "Fixed"); tk.get("gv3", "Value")
     tk.call("rep", MGR, "Face Row Changed", inp={"self": "@gm.Manager", "key": "@gk.Key", "fixed": "@gf2.Fixed", "value": "@gv3.Value"})
-    tk.chain("entry", "bm", "bc", "s2", "rep"); tk.chain("bm:else", "s1", "rep")
+    tk.chain("entry", "bm", "bc", "s2", "rep"); tk.chain("bm:else", "bsh", "s1s", "rep"); tk.chain("bsh:else", "s1", "rep")
     # Set Switch: a plain on/off row (mutation veins / eyes) - slider and value hidden (Hidden keeps the rows aligned), the box alone reports
     sw = G(); sw.set("ss", "Switch", inp={"Switch": "true"})
     sw.get("gsb", "SldBox"); sw.call("h1", E_WIDGET, "SetVisibility", inp={"self": "@gsb.SldBox", "InVisibility": "Hidden"})
@@ -3040,8 +3124,15 @@ def w_face_row():
     sw.chain("entry", "ss", "h1", "h2")
     # Set Supported(enabled): a row that needs a converted body (eyes: ABP_BodyScale) - Mark Converted Only first; others ignore it
     su = G(); su.get("gnc", "ConvertedOnly"); su.branch("bnc", "@gnc.ConvertedOnly"); tail = []
-    converted_only(su, "cv_", "Row", "Bg", tail); su.chain("entry", "bnc", tail[0][0])
+    converted_only(su, "cv_", "Row", "Bg", tail, tip_var="SupportTip"); su.chain("entry", "bnc", tail[0][0])
     mk = G(); mk.set("s", "ConvertedOnly", inp={"ConvertedOnly": "true"}); mk.chain("entry", "s")
+    # Mark Shape(since): a face shape row (face_shape.py) - no box (0 = unchanged, nothing left to the game; Hidden keeps the rows aligned);
+    # Since = the slider's first face morph version (face_shape.ENTRIES), read back by the manager's Apply Body Support
+    msh = G(); msh.set("s", "Shape", inp={"Shape": "true"}); msh.set("si", "Since", inp={"Since": "@entry.since"})
+    msh.get("gcw", "CheckWrap"); msh.call("h", E_WIDGET, "SetVisibility", inp={"self": "@gcw.CheckWrap", "InVisibility": "Hidden"})
+    msh.chain("entry", "s", "si", "h")
+    # Set Support Tip(tip): the greyed-out tooltip instead of Tip_ConvertedOnly (face shape: Face Shape Supported.tip); before Set Supported
+    stp = G(); stp.set("s", "SupportTip", inp={"SupportTip": "@entry.tip"}); stp.chain("entry", "s")
     # colours
     c = G(); ct = ["entry"]
     text_color(c, "tl", "Label", mcol(c, "ctx", "ColText"), ct); text_color(c, "tv", "ValText", mcol(c, "cdim", "ColTextDim"), ct)
@@ -3049,12 +3140,14 @@ def w_face_row():
     theme_check(c, "Check", ct)
     c.chain(*ct)
     return blueprint(W_FACEROW, E_USERWIDGET,
-                     variables=[var("Manager", "object:" + MGR), var("Key", "name"), var("Bipolar", "bool"), var("Fixed", "bool"), var("Value", "float"), var("Switch", "bool"), var("ConvertedOnly", "bool")],
+                     variables=[var("Manager", "object:" + MGR), var("Key", "name"), var("Bipolar", "bool"), var("Fixed", "bool"), var("Value", "float"), var("Switch", "bool"), var("ConvertedOnly", "bool"), var("Shape", "bool"), var("Since", "int"), var("SupportTip", "text"),
+                                var("Range", "float", default="1.0")],   # set by the manager before Set State (face shape rows: face_shape.RANGE)
                      functions=[fn("Init", [param("key", "name"), param("caption", "text"), param("bipolar", "bool")], graph=g),
                                 fn("Slider Pos", [param("value", "float")], [param("pos", "float")], graph=sp, pure=True),
                                 fn("Slider Value", [param("pos", "float")], [param("value", "float")], graph=sv, pure=True),
                                 fn("Update Look", graph=ul), fn("Set State", [param("fixed", "bool"), param("value", "float")], graph=ss),
                                 fn("Set Switch", graph=sw), fn("Set Supported", [param("enabled", "bool")], graph=su), fn("Mark Converted Only", graph=mk),
+                                fn("Mark Shape", [param("since", "int")], graph=msh), fn("Set Support Tip", [param("tip", "text")], graph=stp),
                                 compute_fn(c), fn("Tick", override=True, graph=tk)],
                      widget_tree=tree)
 
@@ -3080,7 +3173,7 @@ BODY_ROWS = [("Breast", "Breast"), ("Waist", "Waist")]   # the game has no hip m
 SCALE_ROWS = [("Sc" + k, k) for k in bg.SLIDER_ORDER]   # bone-scale sliders (ABP_BodyScale), captions via Lbl_Sc<Key>; row order = SLIDER_ORDER
 OPTION_ROWS = [("Scroll", "Scroll speed"), ("Scale", "Tile size"), ("OutfitScale", "Outfit tile size"), ("LookScale", "Look tile size"), ("RagScale", "Ragdoll tile size"), ("InvScale", "Inventory tile size"), ("OutfitCols", "Outfit pieces per row"), ("OutfitRows", "Outfit rows of pieces"), ("Fov", "Camera FOV (Jodi view)"), ("Dist", "Camera distance (Jodi view)"), ("Height", "Camera height (Jodi view)"), ("GroupLen", "Group names: max. characters"), ("ChipH", "Group chip area: max. height"),
                ("BgAlpha", "Background opacity"), ("TileAlpha", "Tile opacity"), ("QuickAlpha", "Quick menu opacity"), ("WalkSpeed", "Walk speed"), ("RunSpeed", "Run speed"), ("RagWheel", "Ragdoll lift per wheel notch"), ("SlowMo", "Slow motion speed"), ("HandRange", "Range"), ("HandBatch", "Items per round"), ("BgImgAlpha", "Pattern opacity"), ("BgHue", "Hue"), ("BgSepia", "Sepia"), ("BtnHue", "Hue"), ("BtnSepia", "Sepia")]   # sliders of Get/Set Option Values (the last two sit in the theme block)
-OPT_CATS = ["General", "Tiles", "Groups", "Camera", "Controls", "Move", "Hand", "Map", "Theme", "Conflicts", "Tabs"]   # Options page: left list (key = widget OptCat_<key>, text OptCat_<key>)
+OPT_CATS = ["General", "Tiles", "Groups", "Camera", "Controls", "Move", "Fly", "Hand", "Map", "Theme", "Conflicts", "Tabs"]   # Options page: left list (key = widget OptCat_<key>, text OptCat_<key>)
 OPTION_ROWS_MAIN = 12   # the first rows sit in the options block, the rest below the theme grid
 IMG_ROWS = ["BgImgAlpha", "BgHue", "BgSepia", "BtnHue", "BtnSepia"]   # ... except these: they sit with their picture (image block)
 PANEL_TEXTS = [("search", "Search"), ("chipsearch", "ChipSearch"), ("onlyowned", "LblOwned"), ("onlyfav", "LblFav"), ("onlyvanilla", "LblVanilla"), ("onlyworn", "LblOnlyWorn"), ("favorites", "FavHeader"), ("all", "AllHeader"), ("listhint", "ListHint"),
@@ -3101,9 +3194,15 @@ PANEL_TEXTS += [("invautostory", "LblInvAutoStory")]
 PANEL_TEXTS += [("freenocollide", "LblFreeNoCollide"), ("freenolimit", "LblFreeNoLimit")]   # 2026-10-16 free camera options
 PANEL_TEXTS += [("playwheelzoom", "LblPlayWheelZoom"), ("tiltpaneloff", "LblTiltPanelOff")]   # 2026-10-25 camera in play
 PANEL_TEXTS += [("handon", "LblHandOn"), ("handnohand", "LblHandNoHand"), ("handrange", "LblHandRange"), ("handbatch", "LblHandBatch")]
+import flight_ui as flu
+FLY_CHECKS = [("FlyLook", "Flying look: her whole body flies"), ("FlyDoubleTap", "Double-tap Space starts and stops flying"), ("FlyMouseSteer", "Mouse steers her (off = look around her freely)"),
+              ("FlyHairFloat", "Hair floats"), ("FlyClothFloat", "Clothes float")]   # Options > Fly (flight_ui.py); the sliders sit between the third and fourth
+FLY_SLIDER_CAPS = {"FlyLooseness": "Looseness (serious ... noodles)", "FlyLean": "Lean (%, 0 = upright, 100 = normal)"}
+FLY_SLIDERS = [(k, FLY_SLIDER_CAPS[k]) for k, _, _, _ in flu.FLY_SLIDERS]
 MAP_SLIDERS = [("MiniSize", "Minimap size"), ("MiniMargin", "Distance from the edge"), ("MiniZoom", "Minimap view (metres across)")]   # Options > Map (navmap.py)
 PANEL_TEXTS += [("mapenablehint", "HintMapEnable")]   # 2026-12-02 the map off by default: the note under its "switch on" button
 PANEL_TEXTS += [("mapon", "LblMapOn"), ("maponhint", "HintMapOn"), ("maplegend", "LblMapLegend"), ("maponestyle", "LblMapOneStyle"), ("maponestylehint", "HintMapOneStyle"), ("minion", "LblMiniOn"), ("minihidefree", "LblMiniHideFree"), ("minihidephoto", "LblMiniHidePhoto"), ("minihiderag", "LblMiniHideRag"), ("minicorner", "LblMiniCorner"), ("minishape", "LblMiniShape")] + [(k.lower(), "Lbl" + k) for k, _ in MAP_SLIDERS]   # Options > Map   # 2026-10-25 invisible hand
+PANEL_TEXTS += [("flylook", "LblFlyLook"), ("flydoubletap", "LblFlyDoubleTap"), ("flydoubletaphint", "HintFlyDoubleTap"), ("flymousesteer", "LblFlyMouseSteer"), ("flyhairfloat", "LblFlyHairFloat"), ("flyclothfloat", "LblFlyClothFloat")] + [(k.lower(), "Lbl" + k) for k, _ in FLY_SLIDERS]   # Options > Fly (Jodi's Flight)
 PANEL_TEXTS += [("nonotices", "LblNoNotices"), ("tvalways", "LblTvAlways")]   # 2026-10-16 no notices at all   # 2026-10-16 free camera options   # 2026-10-12 slow motion on / off next to its slider
 PANEL_TEXTS += [("hairfavorites", "HairFavHeader"), ("hairall", "HairAllHeader")]   # 2026-10-15 favourites block of the Coiffure tab
 PANEL_TEXTS += [("keybinds", "LblKeyBinds")]   # 2026-10-15 own keys (Options › Quick menu)
@@ -3114,7 +3213,7 @@ PANEL_TEXTS += [("actsearch", "ActSearch")]   # 2026-10-26 search on the Actions
 PANEL_TEXTS += [("runmodhint", "HintRunMod"), ("idlemodhint", "HintIdleMod")]   # 2026-10-28 walk / run mods: paused sides
 PANEL_TEXTS += [("drawersopt", "LblDrawers"), ("chipsopt", "LblChips"), ("lookdamage", "LblLookDamage"), ("damagepersist", "LblDamagePersist")]   # 2026-11-22 Options > Groups: drawers / group chips on and off
 THEME_COLS = 5   # theme grid: fixed columns (entries fill column-wise), the wrap box wraps whole columns on narrow panels
-THEME_REFRESH = [("TopTabs", W_TOP), ("TabChips", W_SUB), ("QuickKeyLinks", W_TXT), ("LayoutChips", W_SUB), ("UnownedChips", W_SUB), ("ThemePresetChips", W_SUB), ("ManageChips", W_SUB), ("ModTabChips", W_TOP), ("ModTabChipsFixed", W_TOP), ("ManageChipSearchLinks", W_TXT), ("ThemeSaveLinks", W_TXT), ("TabStyleChips", W_SUB), ("TabIconPosChips", W_SUB), ("TabRowChips", W_SUB), ("TabOrderChips", W_SUB), ("BgImageChips", W_SUB), ("BgFitChips", W_SUB), ("BgHAlignChips", W_SUB), ("MiniCornerChips", W_SUB), ("MiniShapeChips", W_SUB), ("BgVAlignChips", W_SUB), ("BtnImageChips", W_SUB), ("BgInvChips", W_SUB), ("ImgThumbsChips", W_SUB), ("BtnInvChips", W_SUB), ("LangChips", W_SUB), ("KeyChips", W_SUB), ("MultiSlotChips", W_SUB), ("StatusLinks", W_TXT), ("StatusRight", W_TXT), ("StatusLeft", W_TXT)] + [("ThemeCol%d" % i, W_SWATCH) for i in range(THEME_COLS)]
+THEME_REFRESH = [("TopTabs", W_TOP), ("TabChips", W_SUB), ("QuickKeyLinks", W_TXT), ("LayoutChips", W_SUB), ("UnownedChips", W_SUB), ("ThemePresetChips", W_SUB), ("ManageChips", W_SUB), ("ModTabChips", W_TOP), ("ModTabChipsFixed", W_TOP), ("ModFigureChips", W_SUB), ("ManageChipSearchLinks", W_TXT), ("ThemeSaveLinks", W_TXT), ("TabStyleChips", W_SUB), ("TabIconPosChips", W_SUB), ("TabRowChips", W_SUB), ("TabOrderChips", W_SUB), ("BgImageChips", W_SUB), ("BgFitChips", W_SUB), ("BgHAlignChips", W_SUB), ("MiniCornerChips", W_SUB), ("MiniShapeChips", W_SUB), ("BgVAlignChips", W_SUB), ("BtnImageChips", W_SUB), ("BgInvChips", W_SUB), ("ImgThumbsChips", W_SUB), ("BtnInvChips", W_SUB), ("LangChips", W_SUB), ("KeyChips", W_SUB), ("MultiSlotChips", W_SUB), ("StatusLinks", W_TXT), ("StatusRight", W_TXT), ("StatusLeft", W_TXT)] + [("ThemeCol%d" % i, W_SWATCH) for i in range(THEME_COLS)]
 BODY_PRESET_MAX_H = 176   # one row of square preset tiles (164) + padding: more scroll
 MOD_FIXED_MAX_H = 300   # fixed head of a mod page (the fields before its Pin row): about half of the field area, beyond that it scrolls in itself
 SUBTABS_MAX_H, SUBTABS_MAX_H_MAX = 112, 500   # default ~3.5 chip rows (80 showed 2.5); option range (unscaled units, x SC at runtime)
@@ -3126,7 +3225,8 @@ PANEL_TEXT_COLORS = {"ColHead": ["MatPickTitle", "HdrThemeColors", "HdrBgPic", "
 # 2026-10-19: labels that kept their colour from the widget tree (found by checking every text without a runtime colour)
 PANEL_TEXT_COLORS["ColText"] += ["LblFavTop", "ShareTitle", "ShareStatus", "LblEnemyCount", "LblEnemyDist", "LblTvAlways", "TvStatus", "ObjStatus", "LblInvCatalog", "LblInvAutoEquip", "LblNoNotices", "LblFreeNoCollide", "LblFreeNoLimit", "LblDrawers", "LblLookDamage", "LblDamagePersist", "LblChips", "LblPlayWheelZoom", "LblTiltPanelOff", "LblHandOn", "LblHandNoHand", "LblSlowMoOn", "LblOfficeJump", "LblFootIK", "LblFootContact", "LblClothFit", "LblInvAutoStory",
                                  "LblImgThumbs", "LblBgImage", "LblBgFit", "LblBgHAlign", "LblBgVAlign", "LblBgInv", "LblBtnImage", "LblBtnInv", "LblTabRow", "LblTabOrder",
-                                 "LblMapOn", "LblMapLegend", "LblMiniOn", "LblMiniHideFree", "LblMiniHidePhoto", "LblMiniHideRag", "LblMiniCorner", "LblMiniShape"] + ["Lbl" + k for k, _ in MAP_SLIDERS]
+                                 "LblFlyLook", "LblFlyDoubleTap", "LblFlyMouseSteer", "LblFlyHairFloat", "LblFlyClothFloat", "LblMapOn", "LblMapLegend", "LblMiniOn", "LblMiniHideFree", "LblMiniHidePhoto", "LblMiniHideRag", "LblMiniCorner", "LblMiniShape"] + ["Lbl" + k for k, _ in MAP_SLIDERS + FLY_SLIDERS]
+PANEL_TEXT_COLORS["ColTextDim"] += ["HintFlyDoubleTap"] + ["Val" + k for k, _ in FLY_SLIDERS]
 PANEL_TEXT_COLORS["ColTextDim"] += ["HintMapOn", "HintMapOneStyle", "HintMapEnable"] + ["Val" + k for k, _ in MAP_SLIDERS]
 PANEL_TEXT_COLORS["ColTextDim"] += ["HintFootIK", "HintClothFit", "ShareHint", "ModPresetLabel", "BodyPresetLabel", "TvHint", "NavHint", "ValFlySpeed", "EnemyHint", "EnemyLive", "ValEnemyCount", "ValEnemyDist", "LblImgHint", "WeaponAttachHeader", "WeaponSoundHeader"]
 
@@ -3138,6 +3238,7 @@ OPT_CAT_ROWS = {"General": ["RowLanguage", "RowLayout", "RowNude", "RowClothFit"
                 "Camera": ["RowFov", "RowDist", "RowHeight", "RowPan", "RowFreeNoCollide", "RowFreeNoLimit", "RowPlayWheelZoom", "RowTiltPanelOff"],
                 "Controls": ["RowKey", "RowScroll", "RowCamRight", "RowRagWheel"],
                 "Move": ["RowMoveOn", "RowWalkSpeed", "RowRunSpeed", "RowWalkStyle", "RowRunStyle", "HintRunMod", "RowIdleStyle", "HintIdleMod", "RowSlowMoOn", "RowSlowMo", "RowOfficeJump", "RowFootIK", "RowFootContact", "HintFootIK", "MoveLinks"],   # reset below everything it resets
+                "Fly": ["RowFlyLook", "RowFlyDoubleTap", "HintFlyDoubleTap", "RowFlyMouseSteer", "RowFlyLooseness", "RowFlyLean", "RowFlyHairFloat", "RowFlyClothFloat"],   # Jodi's Flight (flight_ui.py)
                 "Hand": ["RowHandOn", "RowHandRange", "RowHandBatch", "RowHandNoHand", "HandLinks"],
                 "Map": ["RowMapOn", "HintMapOn", "RowMapLegend", "RowMapOneStyle", "HintMapOneStyle", "RowMiniOn", "RowMiniHideFree", "RowMiniHidePhoto", "RowMiniHideRag", "RowMiniCorner", "RowMiniShape"] + ["Row" + k for k, _ in MAP_SLIDERS],   # 2026-10-25 invisible hand (BP_AltUIHand)
                 "Theme": ["LblTheme", "SecThemeColors", "ThemeGrid", "RowBgAlpha", "RowTileAlpha",
@@ -3158,7 +3259,7 @@ def theme_section(key, line=True, heading=True):
     return w(U_VBOX, "Sec" + key, slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(28), sz(10))}, children=kids)
 
 
-ROUND_BUTTONS = ("BtnPlus", "BtnMinus", "BtnCam", "BtnPhoto", "BtnRag", "BtnLight", "BtnLightPower", "BtnLightColor")   # W_RoundButton in the panel (Init Buttons, Apply Theme)
+ROUND_BUTTONS = ("BtnPlus", "BtnMinus", "BtnCam", "BtnPhoto", "BtnRag", "BtnLight", "BtnLightPower", "BtnLightColor", "BtnLightKeep")   # W_RoundButton in the panel (Init Buttons, Apply Theme)
 THEME_SECTIONS = ("ImgNote", "BtnPic", "ThemeSchemes", "FolSep")   # theme_section(..., line=True): their lines (ColLine, Apply Theme)
 PANEL_AREAS = ("InvBagArea", "InvBoxArea", "InvCatArea", "FolBagArea", "FolBoxArea")   # inv_area(): light surface (ColArea) + rim (ColAreaFrame)
 # Body Shape: zebra of the slider rows, first row tinted; the hint and each group heading start the count again (like W_ValueRow)
@@ -3270,8 +3371,13 @@ VAL_W = {"HandRange": 140, "HandBatch": 140}   # value boxes wider than 70: "10�
 
 
 def body_row(key, caption, lbl_w=120, fill=False):
+    """fill (Options pages): the label wraps onto a second line instead of running into the slider (long ones in it / es / pt / fr / pl /
+    ru / ja, ui-test-228 4, 2026-12-15); the box is at least one row high and grows with the text."""
+    if fill: lbl = w(U_SIZE, "Lbl%sBox" % key, props=MOD_TEXT_BOX(lbl_w), slot={"VerticalAlignment": "VAlign_Center"},
+                     children=[text("Lbl" + key, caption, 13, wrap=True, slot={"VerticalAlignment": "VAlign_Center"})])
+    else: lbl = sizebox("Lbl%sBox" % key, lbl_w, 24, [text("Lbl" + key, caption, 13, slot={"VerticalAlignment": "VAlign_Center"})], slot={"VerticalAlignment": "VAlign_Center"})
     return w(U_HBOX, "Row" + key, slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(6), sz(6))}, children=[
-        sizebox("Lbl%sBox" % key, lbl_w, 24, [text("Lbl" + key, caption, 13, slot={"VerticalAlignment": "VAlign_Center"})], slot={"VerticalAlignment": "VAlign_Center"}),
+        lbl,
         slider_box(key, fill)([w(E_SLIDER, "Sld" + key, props={"Value": 0.5, "StepSize": 0.01, "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)", "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
                                               "WidgetStyle": "(BarThickness=5.0)"})],   # the engine default of 2 px drops below 1 px at panel scale ~0.4 and is not rasterised on some rows
                 slot={"VerticalAlignment": "VAlign_Center"}),
@@ -3295,12 +3401,15 @@ LIGHT_TOP = sz(10.5) + 5 * (BTN_R + sz(5)); LIGHT_SLD_H = sz(110)
 
 def light_menu():
     """Camera light submenu above the light button, bottom to top: on/off, colour (palette), brightness (vertical slider, top =
-    bright). Collapsed until the button opens it (Update Light Menu); anchored with the buttons (Set Left Free)."""
+    bright), and on top BtnLightKeep (a round button like the others: empty ring / ring with tick, lit while on; tooltip only - the
+    light stays on with the panel closed, 2026-12-10; a check box first, its look and its engine tooltip did not fit).
+    Collapsed until the button opens it (Update Light Menu); anchored with the buttons (Set Left Free)."""
     sub = {"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(5), "HorizontalAlignment": "HAlign_Center"}
     return w(U_VBOX, "LightMenu", props={"Visibility": "Collapsed"},
              slot={"LayoutData": "(Anchors=(Minimum=(X=0,Y=1),Maximum=(X=0,Y=1)),Offsets=(Left=%d,Top=%d,Right=%d,Bottom=%d),Alignment=(X=1,Y=1))"
-                   % (-sz(10.5), -(LIGHT_TOP + BTN_R + sz(5)), BTN_R, LIGHT_SLD_H + 2 * (BTN_R + sz(5))), "ZOrder": 5},
-             children=[w(U_SIZE, "SldLightBox", props={"bOverride_WidthOverride": True, "WidthOverride": BTN_R, "bOverride_HeightOverride": True, "HeightOverride": LIGHT_SLD_H}, slot=sub,
+                   % (-sz(10.5), -(LIGHT_TOP + BTN_R + sz(5)), BTN_R, LIGHT_SLD_H + 3 * (BTN_R + sz(5))), "ZOrder": 5},
+             children=[w(W_ROUND, "BtnLightKeep", slot=sub),
+                       w(U_SIZE, "SldLightBox", props={"bOverride_WidthOverride": True, "WidthOverride": BTN_R, "bOverride_HeightOverride": True, "HeightOverride": LIGHT_SLD_H}, slot=sub,
                          children=[w(E_SLIDER, "SldLight", props={"Value": 0.5, "StepSize": 0.01, "Orientation": "Orient_Vertical", "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
                                                                   "SliderHandleColor": "(R=1,G=1,B=1,A=1)", "WidgetStyle": "(BarThickness=5.0)"})]),
                        w(W_ROUND, "BtnLightColor", slot=sub), w(W_ROUND, "BtnLightPower", slot={"HorizontalAlignment": "HAlign_Center"})])
@@ -3355,6 +3464,16 @@ def set_presets_shown(name, bar, tiles):
 
 def set_mod_presets_shown():
     return set_presets_shown("Set Mod Presets Shown", "ModPresetBar", "ModPresetTiles")
+
+
+def mod_figure_bar():
+    """Set Mod Figure Bar(label): the figure row of a PerFigure page shown with this label; an empty label hides it (2026-12-14)."""
+    g = G(); g.get("gl", "ModFigureLabel"); g.call("st", E_TEXT, "SetText", inp={"self": "@gl.ModFigureLabel", "InText": "@entry.label"})
+    g.call("em", K_TXT, "TextIsEmpty", inp={"InText": "@entry.label"}); g.branch("b", "@em.ReturnValue")
+    g.get("gb", "ModFigureBar"); g.call("hd", E_WIDGET, "SetVisibility", inp={"self": "@gb.ModFigureBar", "InVisibility": "Collapsed"})
+    g.get("gb2", "ModFigureBar"); g.call("sh", E_WIDGET, "SetVisibility", inp={"self": "@gb2.ModFigureBar", "InVisibility": "Visible"})
+    g.chain("entry", "st", "b", "hd"); g.chain("b:else", "sh")
+    return fn("Set Mod Figure Bar", [param("label", "text")], graph=g)
 
 
 def set_mod_hint():
@@ -3514,6 +3633,46 @@ def map_full_fns(clear):
             fn("Set Map Full", [param("on", "bool"), param("pad", "float")], graph=sf), fn("Get Full Map", outputs=[param("map", "object:" + W_NAVMAP)], graph=gf, pure=True)]
 
 
+W_MAPMENU = M + "/W_MapMenu"
+
+
+def w_map_menu():
+    """AltUI's map of a level in the main menu (BPI_AltUIMapView.Map Show from AltMapsUI, navmap.py Map Menu Open): the fullscreen map's
+    head (label, links, Close) and its own W_NavMap, without the panel (the main menu has none) and without a legend (no live
+    markers). Every key, button and the wheel stay here; Esc closes on its release (Manager.Map Menu Close)."""
+    fill = {"HorizontalAlignment": "HAlign_Fill", "VerticalAlignment": "VAlign_Fill"}
+    area = w(E_BORDER, "MapFullArea", props={"Background": ROUNDBOX, "BrushColor": "(R=0.03,G=0.03,B=0.04,A=0.97)", "Padding": "(Left=%d,Top=%d,Right=%d,Bottom=%d)" % ((sz(14),) * 4)}, slot=fill, children=[
+        w(U_VBOX, "MapFullVB", children=[
+            w(U_HBOX, "MapFullHead", slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(8)}, children=[
+                w(U_HBOX, "MapFullLinks", slot={"VerticalAlignment": "VAlign_Center"}),
+                w("/Script/UMG.Spacer", "MapFullHeadGap", slot={"Size": "(SizeRule=Fill,Value=1)"}),
+                text("MapFullLabel", "", 14, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=%d,Bottom=0)" % (sz(14), sz(14))}),
+                w(U_HBOX, "MapFullClose", slot={"VerticalAlignment": "VAlign_Center"})]),
+            w(W_NAVMAP, "FullMap", slot={"Size": "(SizeRule=Fill,Value=1)", "HorizontalAlignment": "HAlign_Fill", "VerticalAlignment": "VAlign_Fill"})])])
+    tree = w(E_BORDER, "MapMenuBack", props={"BrushColor": "(R=0,G=0,B=0,A=0.9)", "Visibility": "Visible", "Padding": "(Left=30,Top=30,Right=30,Bottom=30)"}, children=[area])
+    cl = G(); cl.get("g1", "MapFullLinks"); cl.call("c1", U_PANELW, "ClearChildren", inp={"self": "@g1.MapFullLinks"})
+    cl.get("g2", "MapFullClose"); cl.call("c2", U_PANELW, "ClearChildren", inp={"self": "@g2.MapFullClose"}); cl.chain("entry", "c1", "c2")
+    def add(name, box):
+        g = G(); g.get("gb", box); g.call("ab", U_HBOX, "AddChildToHorizontalBox", inp={"self": "@gb.%s" % box, "Content": "@entry.widget"}); g.chain("entry", "ab")
+        return fn(name, [param("widget", "object:" + E_WIDGET)], graph=g)
+    lbl = G(); lbl.get("gl", "MapFullLabel"); lbl.call("st", E_TEXT, "SetText", inp={"self": "@gl.MapFullLabel", "InText": "@entry.label"}); lbl.chain("entry", "st")
+    pad = G(); pad.make("mg", "/Script/SlateCore.Margin", Left="@entry.pad", Top="@entry.pad", Right="@entry.pad", Bottom="@entry.pad")
+    pad.get("gb", "MapMenuBack"); pad.call("sp", E_BORDER, "SetPadding", inp={"self": "@gb.MapMenuBack", "InPadding": "@mg.Margin"}); pad.chain("entry", "sp")
+    gf = G(); gf.get("gm", "FullMap"); gf.link("gm.FullMap", "return.map")
+    def handled(name):
+        g = G(); g.call("h", K_WBL, "Handled"); g.link("h.ReturnValue", "return.ReturnValue"); g.chain("entry", "return"); return fn(name, override=True, graph=g)
+    ku = G(); ku.call("key", K_IN, "GetKey", inp={"Input": "@entry.InKeyEvent"}); ku.call("esc", K_IN, "EqualEqual_KeyKey", inp={"A": "@key.ReturnValue", "B": "Escape"})
+    ku.branch("b", "@esc.ReturnValue"); ku.get("gm", "Manager"); ku.call("mc", MGR, "Map Menu Close", inp={"self": "@gm.Manager"})
+    ku.call("h", K_WBL, "Handled"); ku.link("h.ReturnValue", "return.ReturnValue"); ku.chain("entry", "b", "mc", "return"); ku.chain("b:else", "return")
+    return blueprint(W_MAPMENU, E_USERWIDGET, variables=[var("Manager", "object:" + MGR)], widget_tree=tree,
+                     functions=[fn("Clear Map Links", graph=cl), add("Add Map Link", "MapFullLinks"), add("Add Map Close", "MapFullClose"),
+                                fn("Set Map Label", [param("label", "text")], graph=lbl), fn("Set Pad", [param("pad", "float")], graph=pad),
+                                fn("Get Full Map", outputs=[param("map", "object:" + W_NAVMAP)], graph=gf, pure=True),
+                                handled("OnKeyDown"), fn("OnKeyUp", override=True, graph=ku),
+                                handled("OnMouseButtonDown"), handled("OnMouseButtonUp"), handled("OnMouseWheel")],
+                     defaults={"bIsFocusable": "true"})   # else SetKeyboardFocus (Map Menu Open) cannot focus it and Esc never reaches OnKeyUp
+
+
 def share_fns(clear, add):
     """clear / add: the panel's own helpers (local to w_panel)."""
     sh = G(); sh.get("gl", "ShareLayer"); sh.call("v", E_WIDGET, "SetVisibility", inp={"self": "@gl.ShareLayer", "InVisibility": "Visible"})
@@ -3634,6 +3793,11 @@ def w_panel():
                         slot={"Size": "(SizeRule=Automatic)", "VerticalAlignment": "VAlign_Fill", "Padding": "(Left=0,Top=0,Right=30,Bottom=0)"}),
                 w(U_VBOX, "ModsRight", slot=FILL, children=[
                     text("ModHint", "", 13, GREY, wrap=True, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}),
+                    # 2026-12-14 figure row of a PerFigure page (internal design notes): "Settings for", then a W_SubTab chip
+                    # per figure (Jodi, the followers); collapsed on other pages and while there is no follower
+                    w(U_HBOX, "ModFigureBar", props={"Visibility": "Collapsed"}, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(10)}, children=[
+                        text("ModFigureLabel", "", 13, GREY, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                        w(U_WRAP, "ModFigureChips", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(4) + 1, sz(4) + 1)}, slot=dict(FILL, VerticalAlignment="VAlign_Center"))]),
                     # presets of the shown entry: a bar (label, "..." folds the area, a link shows hidden shipped presets again), then the
                     # W_ModPresetButton tiles ("+" first); both collapsed for a page without values to keep
                     w(U_HBOX, "ModPresetBar", props={"Visibility": "Collapsed"}, slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(6)}, children=[
@@ -3912,6 +4076,15 @@ def w_panel():
                     w(E_CHECK, "OptHandNoHand", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
                     text("LblHandNoHand", "Also without a hand in the backpack", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
                 w(U_HBOX, "HandLinks", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(10)}),
+                # Options > Fly (flight_ui.py): Jodi's whole-body flight
+                *[x for k, cap in FLY_CHECKS[:3] for x in ([w(U_HBOX, "Row" + k, slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10 if k == "FlyLook" else 6), sz(6))}, children=[
+                    w(E_CHECK, "Opt" + k, props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                    text("Lbl" + k, cap, 13, slot={"VerticalAlignment": "VAlign_Center"})])] + ([text("HintFlyDoubleTap", "Space jumps too: off by default so a quick double jump does not lift her off.", 12, GREY, wrap=True,
+                     slot={"Padding": "(Left=%d,Top=0,Right=0,Bottom=%d)" % (CHECK_SIZE + sz(8), sz(6))})] if k == "FlyDoubleTap" else []))],
+                *[body_row(k, cap, OPT_LBL_W, fill=True) for k, cap in FLY_SLIDERS],
+                *[w(U_HBOX, "Row" + k, slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(6), sz(6))}, children=[
+                    w(E_CHECK, "Opt" + k, props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                    text("Lbl" + k, cap, 13, slot={"VerticalAlignment": "VAlign_Center"})]) for k, cap in FLY_CHECKS[3:]],
                 # Options > Map (navmap.py): the map on / off (off: nothing recorded, nothing drawn), the minimap and its place
                 w(U_HBOX, "RowMapOn", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10), sz(6))}, children=[
                     w(E_CHECK, "OptMapOn", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
@@ -4402,7 +4575,7 @@ def w_panel():
     pvm.get("gm1", "Manager"); pvm.call("cn", MGR, "Cancel Key Capture", inp={"self": "@gm1.Manager"})
     pvm.call("u", K_WBL, "Unhandled"); pvm.link("u.ReturnValue", "return.ReturnValue")
     hov = None
-    for i, wn in enumerate(("BtnLight", "BtnLightPower", "BtnLightColor", "SldLight")):
+    for i, wn in enumerate(("BtnLight", "BtnLightPower", "BtnLightColor", "SldLight", "BtnLightKeep")):
         pvm.get("lh%d" % i, wn); pvm.call("lv%d" % i, E_WIDGET, "IsHovered", inp={"self": "@lh%d.%s" % (i, wn)})
         if hov: pvm.call("lo%d" % i, K_MATH, "BooleanOR", inp={"A": hov, "B": "@lv%d.ReturnValue" % i}); hov = "@lo%d.ReturnValue" % i
         else: hov = "@lv%d.ReturnValue" % i
@@ -4581,10 +4754,17 @@ def w_panel():
     mu.n("r2", "return_new"); mu.call("u", K_WBL, "Unhandled"); mu.link("u.ReturnValue", "r2.ReturnValue")
     mu.chain("entry", "b", "ed", "fp", "return"); mu.chain("b:else", "r2")
     # Set Page(page): exactly one page visible (Clothes = HB, Outfits = OutfitScroll, Bag = BagScroll)
-    sp = G(); pages = [("HB", "Clothes"), ("OutfitScroll", "Outfits"), ("LooksScroll", "Looks"), ("BagScroll", "Bag"), ("InventoryVB", "Inventory"), ("FollowersVB", "Followers"), ("HairPage", "Hair"), ("PoseHB", "Poses"), ("WeaponHB", "Weapons"), ("ModsHB", "Mods"), ("FaceHB", "Face"), ("LookHB", "Look"), ("BodyBox", "Body"), ("OptionsHB", "Options"), ("ContentBox", "Content"), ("ManageHB", "Manage"), ("RagScroll", "Ragdolls"), ("KodexHB", "Kodex"), ("TvBox", "TV"), ("NavBox", "Navigation"), ("NavStatus", "Navigation"), ("EnemyViews", "Enemies"), ("EnemyBox", "Enemies"), ("ObjectsBox", "Objects"), ("ActionsBox", "Actions")]
+    sp = G(); pages = [("HB", "Clothes"), ("OutfitScroll", "Outfits"), ("LooksScroll", "Looks"), ("BagScroll", "Bag"), ("InventoryVB", "Inventory"), ("FollowersVB", "Followers"), ("HairPage", "Hair"), ("PoseHB", "Poses"), ("WeaponHB", "Weapons"), ("ModsHB", ("Mods", "Reactions")), ("FaceHB", "Face"), ("LookHB", "Look"), ("BodyBox", "Body"), ("OptionsHB", "Options"), ("ContentBox", "Content"), ("ManageHB", "Manage"), ("RagScroll", "Ragdolls"), ("KodexHB", "Kodex"), ("TvBox", "TV"), ("NavBox", "Navigation"), ("NavStatus", "Navigation"), ("EnemyViews", "Enemies"), ("EnemyBox", "Enemies"), ("ObjectsBox", "Objects"), ("ActionsBox", "Actions")]
     sp.set("sk", "TmpKnown", inp={"TmpKnown": "false"})
     for i, (wn, page) in enumerate(pages):
-        sp.call("eq%d" % i, K_MATH, "EqualEqual_NameName", inp={"A": "@entry.page", "B": page}); sp.branch("b%d" % i, "@eq%d.ReturnValue" % i)
+        if isinstance(page, tuple):   # one widget for several pages (ModsHB: the mod page builder serves Mods and Reactions)
+            sp.call("eq%d" % i, K_MATH, "EqualEqual_NameName", inp={"A": "@entry.page", "B": page[0]}); cond = "@eq%d.ReturnValue" % i
+            for j, pg in enumerate(page[1:]):
+                sp.call("eq%d_%d" % (i, j), K_MATH, "EqualEqual_NameName", inp={"A": "@entry.page", "B": pg})
+                sp.call("or%d_%d" % (i, j), K_MATH, "BooleanOR", inp={"A": cond, "B": "@eq%d_%d.ReturnValue" % (i, j)}); cond = "@or%d_%d.ReturnValue" % (i, j)
+            sp.branch("b%d" % i, cond)
+        else:
+            sp.call("eq%d" % i, K_MATH, "EqualEqual_NameName", inp={"A": "@entry.page", "B": page}); sp.branch("b%d" % i, "@eq%d.ReturnValue" % i)
         sp.get("g%d" % i, wn); sp.call("v%d" % i, E_WIDGET, "SetVisibility", inp={"self": "@g%d.%s" % (i, wn), "InVisibility": "Visible"})
         sp.set("k%d" % i, "TmpKnown", inp={"TmpKnown": "true"})
         sp.get("h%d" % i, wn); sp.call("c%d" % i, E_WIDGET, "SetVisibility", inp={"self": "@h%d.%s" % (i, wn), "InVisibility": "Collapsed"})
@@ -4762,7 +4942,7 @@ def w_panel():
     ib = G(); tail = ["entry"]
     for b, action, tex, tipkey in (("BtnPlus", "DistPlus", T_PLUS, "Tip_DistPlus"), ("BtnMinus", "DistMinus", T_MINUS, "Tip_DistMinus"),
                                    ("BtnCam", "FreeCam", T_CAM, "Tip_FreeCam"), ("BtnPhoto", "PhotoMode", T_PHOTO, "Tip_PhotoMode"), ("BtnRag", "ModeRagdoll", M + "/T_RagMode", "Tip_RagdollMode"),
-                                   ("BtnLight", "LightMenu", T_LIGHT, "Tip_Light"), ("BtnLightPower", "LightPower", T_POWER, "Tip_LightPower"), ("BtnLightColor", "LightColor", T_SWATCH, "Tip_LightColor")):
+                                   ("BtnLight", "LightMenu", T_LIGHT, "Tip_Light"), ("BtnLightPower", "LightPower", T_POWER, "Tip_LightPower"), ("BtnLightColor", "LightColor", T_SWATCH, "Tip_LightColor"), ("BtnLightKeep", "LightKeep", T_KEEP_OFF, "Tip_LightKeep")):
         ib.get("g" + b, b); ib.get("m" + b, "Manager"); ib.n("s" + b, "set", var="Manager", cls=W_ROUND, inp={"self": "@g%s.%s" % (b, b), "Manager": "@m%s.Manager" % b})
         ib.get("h" + b, b); ib.call("i" + b, W_ROUND, "Init", inp={"self": "@h%s.%s" % (b, b), "action": action, "icon": tex, "tip": mt(ib, "t" + b, tipkey)}); tail += ["s" + b, "i" + b]
     ib.chain(*tail)
@@ -4773,10 +4953,14 @@ def w_panel():
         ulm.get("g%d" % i, b); ulm.call("l%d" % i, W_ROUND, "Set Lit", inp={"self": "@g%d.%s" % (i, b), "lit": "@entry.on"})
     ulm.get("gc", "BtnLightColor"); ulm.call("tc", W_ROUND, "Set Tint", inp={"self": "@gc.BtnLightColor", "color": "@entry.color"})
     ulm.get("gs", "SldLight"); ulm.call("sv", E_SLIDER, "SetValue", inp={"self": "@gs.SldLight", "InValue": "@entry.power"})
+    ulm.get("gk", "BtnLightKeep"); ulm.call("sk", W_ROUND, "Set Lit", inp={"self": "@gk.BtnLightKeep", "lit": "@entry.keep"})
+    ulm.branch("bk", "@entry.keep")
+    ulm.get("gk2", "BtnLightKeep"); ulm.call("ki1", W_ROUND, "Set Icon", inp={"self": "@gk2.BtnLightKeep", "icon": T_KEEP_ON})
+    ulm.get("gk3", "BtnLightKeep"); ulm.call("ki0", W_ROUND, "Set Icon", inp={"self": "@gk3.BtnLightKeep", "icon": T_KEEP_OFF})
     ulm.branch("bo", "@entry.open")
     ulm.get("gm1", "LightMenu"); ulm.call("so", E_WIDGET, "SetVisibility", inp={"self": "@gm1.LightMenu", "InVisibility": "SelfHitTestInvisible"})
     ulm.get("gm2", "LightMenu"); ulm.call("sc", E_WIDGET, "SetVisibility", inp={"self": "@gm2.LightMenu", "InVisibility": "Collapsed"})
-    ulm.chain("entry", "l0", "l1", "tc", "sv", "bo", "so"); ulm.chain("bo:else", "sc")
+    ulm.chain("entry", "l0", "l1", "tc", "sv", "sk", "bk", "ki1", "bo", "so"); ulm.chain("bk:else", "ki0", "bo"); ulm.chain("bo:else", "sc")
     glsv = G(); glsv.get("gs", "SldLight"); glsv.call("gv", E_SLIDER, "GetValue", inp={"self": "@gs.SldLight"}); glsv.link("gv.ReturnValue", "return.value")
     # Set Cam Mode(on): free cam hides Bg + the round buttons (input goes to the game viewport meanwhile); off restores Bg (buttons come back via Set Left Free)
     scm = G(); scm.branch("b", "@entry.on"); on = ["b"]
@@ -4858,7 +5042,7 @@ def w_panel():
     sld = mcol(at, "c_slider", "ColSlider")
     at.get("gs_light", "SldLight"); at.call("ss_light", E_SLIDER, "SetSliderBarColor", inp={"self": "@gs_light.SldLight", "InValue": sld}); tail.append("ss_light")
     at.get("gs_fly", "SldFlySpeed"); at.call("ss_fly", E_SLIDER, "SetSliderBarColor", inp={"self": "@gs_fly.SldFlySpeed", "InValue": sld}); tail.append("ss_fly")   # Navigation, status bar
-    for k, _ in OPTION_ROWS + BODY_ROWS + SCALE_ROWS + MAP_SLIDERS:
+    for k, _ in OPTION_ROWS + BODY_ROWS + SCALE_ROWS + MAP_SLIDERS + FLY_SLIDERS:
         at.get("gs_" + k, "Sld" + k); at.call("ss_" + k, E_SLIDER, "SetSliderBarColor", inp={"self": "@gs_%s.Sld%s" % (k, k), "InValue": sld}); tail.append("ss_" + k)
     # 2026-10-19: every surface of the panel from the theme - check boxes (layers + tick), text fields (search fields: text only, the
     # named ones on ColInput), scroll bars, the light inventory areas and their rims, section lines, the weight bar's track
@@ -4982,6 +5166,18 @@ def w_panel():
         gmo.get("g" + k, "Opt" + k); gmo.call("c" + k, E_CHECK, "IsChecked", inp={"self": "@g%s.Opt%s" % (k, k)}); gmo.link("c%s.ReturnValue" % k, "return." + pin)
     for k, _ in MAP_SLIDERS:
         gmo.get("gs" + k, "Sld" + k); gmo.call("v" + k, E_SLIDER, "GetValue", inp={"self": "@gs%s.Sld%s" % (k, k)}); gmo.link("v%s.ReturnValue" % k, "return." + k.lower())
+    sfo = G(); tl = ["entry"]   # Options > Fly: checks, slider positions (0..1) and their value texts
+    for k, _ in FLY_CHECKS:
+        sfo.get("g" + k, "Opt" + k); sfo.call("c" + k, E_CHECK, "SetIsChecked", inp={"self": "@g%s.Opt%s" % (k, k), "InIsChecked": "@entry.%s" % k.lower()}); tl.append("c" + k)
+    for k, _ in FLY_SLIDERS:
+        sfo.get("gs" + k, "Sld" + k); sfo.call("s" + k, E_SLIDER, "SetValue", inp={"self": "@gs%s.Sld%s" % (k, k), "InValue": "@entry.%s" % k.lower()})
+        sfo.get("gv" + k, "Val" + k); sfo.call("t" + k, E_TEXT, "SetText", inp={"self": "@gv%s.Val%s" % (k, k), "InText": "@entry.%s text" % k.lower()}); tl += ["s" + k, "t" + k]
+    sfo.chain(*tl)
+    gfo = G()
+    for k, _ in FLY_CHECKS:
+        gfo.get("g" + k, "Opt" + k); gfo.call("c" + k, E_CHECK, "IsChecked", inp={"self": "@g%s.Opt%s" % (k, k)}); gfo.link("c%s.ReturnValue" % k, "return." + k.lower())
+    for k, _ in FLY_SLIDERS:
+        gfo.get("gs" + k, "Sld" + k); gfo.call("v" + k, E_SLIDER, "GetValue", inp={"self": "@gs%s.Sld%s" % (k, k)}); gfo.link("v%s.ReturnValue" % k, "return." + k.lower())
     msh = G(); tl = ["entry"]
     for wn in ("MapHead", "NavMap", "MapLegend"):   # the legend: Map Rebuild Legend may hide it again (Options > Map)
         msh.get("g" + wn, wn); msh.branch("b" + wn, "@entry.shown")
@@ -5163,6 +5359,7 @@ def w_panel():
              *map_full_fns(clear), fn("Set Map Shown", [param("shown", "bool")], graph=msh),
              clear("Clear Map Enable", "MapEnableBtn"), add("Add Map Enable", "MapEnableBtn", U_HBOX, "AddChildToHorizontalBox"),
              fn("Set Mini Mode Opts Enabled", [param("enabled", "bool")], graph=mme), fn("Set Map Options", [param("mapon", "bool"), param("legend", "bool"), param("onestyle", "bool"), param("minion", "bool"), param("hidefree", "bool"), param("hidephoto", "bool"), param("hiderag", "bool")] + [p for k, _ in MAP_SLIDERS for p in (param(k.lower(), "float"), param(k.lower() + " text", "text"))], graph=smo),
+             fn("Set Fly Options", [param(k.lower(), "bool") for k, _ in FLY_CHECKS] + [p for k, _ in FLY_SLIDERS for p in (param(k.lower(), "float"), param(k.lower() + " text", "text"))], graph=sfo), fn("Get Fly Options", outputs=[param(k.lower(), "bool") for k, _ in FLY_CHECKS] + [param(k.lower(), "float") for k, _ in FLY_SLIDERS], graph=gfo, pure=True),
              fn("Get Map Options", outputs=[param("mapon", "bool"), param("legend", "bool"), param("onestyle", "bool"), param("minion", "bool"), param("hidefree", "bool"), param("hidephoto", "bool"), param("hiderag", "bool")] + [param(k.lower(), "float") for k, _ in MAP_SLIDERS], graph=gmo, pure=True),
              clear("Clear MiniCorner Chips", "MiniCornerChips"), add("Add MiniCorner Chip", "MiniCornerChips", U_WRAP, "AddChildToWrapBox"),
              clear("Clear MiniShape Chips", "MiniShapeChips"), add("Add MiniShape Chip", "MiniShapeChips", U_WRAP, "AddChildToWrapBox"), fn("Get Nav Map", outputs=[param("map", "object:" + W_NAVMAP)], graph=gnm, pure=True),
@@ -5216,6 +5413,7 @@ def w_panel():
              clear("Clear Look SubTabs", "LookSubTabs"), add("Add Look SubTab", "LookSubTabs", U_WRAP, "AddChildToWrapBox"), fn("Set Look Chips Visible", [param("visible", "bool")], graph=lcv),
              clear("Clear Pose Cats", "PoseCats"), add("Add Pose Cat", "PoseCats", U_VBOX, "AddChildToVerticalBox"),
              clear("Clear Mod Entries", "ModEntries"), add("Add Mod Entry", "ModEntries", U_VBOX, "AddChildToVerticalBox"),
+             clear("Clear Mod Figure Chips", "ModFigureChips"), add("Add Mod Figure Chip", "ModFigureChips", U_WRAP, "AddChildToWrapBox"), mod_figure_bar(),
              clear("Clear Mod Fields", "ModFieldList"), add("Add Mod Field Widget", "ModFieldList", U_VBOX, "AddChildToVerticalBox"), set_mod_hint(),
              clear("Clear Mod Pre", "ModFieldPre"), add("Add Mod Pre Widget", "ModFieldPre", U_VBOX, "AddChildToVerticalBox"),
              clear("Clear Mod Tab Chips", "ModTabChips"), add("Add Mod Tab Chip", "ModTabChips", U_WRAP, "AddChildToWrapBox"), fn("Set Mod Tabs Visible", [param("visible", "bool"), param("fixed", "bool")], graph=mtv),
@@ -5264,7 +5462,7 @@ def w_panel():
              clear("Clear Body Chips", "BodyChips"), add("Add Body Chip", "BodyChips", U_WRAP, "AddChildToWrapBox"),
              clear("Clear Lang Chips", "LangChips"), add("Add Lang Chip", "LangChips", U_WRAP, "AddChildToWrapBox"),
              clear("Clear Key Chips", "KeyChips"), add("Add Key Chip", "KeyChips", U_WRAP, "AddChildToWrapBox"),
-             fn("Set Strings", [param(p, "text") for p, _ in PANEL_TEXTS], graph=sst), fn("Init Buttons", graph=ib), fn("Update Light Menu", [param("on", "bool"), param("color", S_LINCOLOR), param("power", "float"), param("open", "bool")], graph=ulm), fn("Get Light Slider", outputs=[param("value", "float")], graph=glsv, pure=True),
+             fn("Set Strings", [param(p, "text") for p, _ in PANEL_TEXTS], graph=sst), fn("Init Buttons", graph=ib), fn("Update Light Menu", [param("on", "bool"), param("color", S_LINCOLOR), param("power", "float"), param("open", "bool"), param("keep", "bool")], graph=ulm), fn("Get Light Slider", outputs=[param("value", "float")], graph=glsv, pure=True),
              clear("Clear Status", "StatusLinks"), add("Add Status", "StatusLinks", U_HBOX, "AddChildToHorizontalBox"),
              clear("Clear Status Left", "StatusLeft"), add("Add Status Left", "StatusLeft", U_HBOX, "AddChildToHorizontalBox"),
              clear("Clear Status Right", "StatusRight"), add("Add Status Right", "StatusRight", U_HBOX, "AddChildToHorizontalBox"),
@@ -5555,8 +5753,9 @@ def w_shot_frame():
     tk.get("gh1", "Hole"); tk.call("sw", U_SIZE, "SetWidthOverride", inp={"self": "@gh1.Hole", "InWidthOverride": "@fr.w"})
     tk.get("gh2", "Hole"); tk.call("sh", U_SIZE, "SetHeightOverride", inp={"self": "@gh2.Hole", "InHeightOverride": "@fr.h"})
     tk.chain("entry", "sw", "sh")
+    sh = G(); sh.get("gh", "Hint"); sh.call("st", E_TEXT, "SetText", inp={"self": "@gh.Hint", "InText": "@entry.hint"}); sh.chain("entry", "st")   # after Init: a hint of its own (map picture)
     return blueprint(W_SHOTF, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("Aspect", "float", default="1")], widget_tree=tree,
-                     functions=[fn("Init", [param("aspect", "float")], graph=ini), fn("Tick", override=True, graph=tk)])
+                     functions=[fn("Init", [param("aspect", "float")], graph=ini), fn("Tick", override=True, graph=tk), fn("Set Hint", [param("hint", "text")], graph=sh)])
 
 
 def w_play_height():
@@ -5586,5 +5785,5 @@ assets = [w_shot_frame(), w_play_height(), w_quick_row(), w_quick_sector(), w_qu
           w_look_button(W_BODYPRESETBTN, "On Body Preset Clicked", "On Body Preset Context", "Set Body Preset Name", "Btn_SaveBodyPreset", (104, 164), (88, 88)),
           w_look_button(W_KODEXTILE, "Kodex Tile Clicked", "Kodex Tile Clicked", "Kodex Noop Rename", "Btn_SaveLook", (136, 236), (120, 180)),
           w_look_button(W_RAGTILE, "Rag Kind Clicked", "Rag Kind Clicked", "Kodex Noop Rename", "Btn_SaveLook", (104, 196), (88, 132), scale_fn="Rag Scale", links=True),
-          w_look_button(W_ENEMYTILE, "Enemy Kind Clicked", "Enemy Kind Clicked", "Kodex Noop Rename", "Btn_SaveLook", (104, 196), (88, 132), scale_fn="Rag Scale", links=True), w_text_button(), w_map_slot(), w_link_row(), w_nav_row(), w_rag_card(), w_usage_row(), w_usage_card(), w_rag_poses(), w_name_row(), w_conflict_row(), w_fol_row(), w_kodex_lock_row(), w_manual_section(), w_hair_swatch(), w_mod_field(), w_mod_section(), w_face_row(), w_round_button(), w_menu_row(), w_menu_slider(), w_sheer_row(), w_link_slider(), w_menu_rand_row(), w_menu_amount(), w_context_menu(), w_color_swatch(), w_hex_bar(), w_version_warning(), w_nav_map(), w_mini_map(), w_map_leg_item(), w_panel()]
+          w_look_button(W_ENEMYTILE, "Enemy Kind Clicked", "Enemy Kind Clicked", "Kodex Noop Rename", "Btn_SaveLook", (104, 196), (88, 132), scale_fn="Rag Scale", links=True), w_text_button(), w_map_slot(), w_link_row(), w_nav_row(), w_rag_card(), w_usage_row(), w_usage_card(), w_rag_poses(), w_name_row(), w_conflict_row(), w_fol_row(), w_kodex_lock_row(), w_manual_section(), w_hair_swatch(), w_mod_field(), w_mod_section(), w_face_row(), w_round_button(), w_menu_row(), w_menu_slider(), w_sheer_row(), w_link_slider(), w_menu_rand_row(), w_menu_amount(), w_context_menu(), w_color_swatch(), w_hex_bar(), w_version_warning(), w_nav_map(), w_map_menu(), w_mini_map(), w_map_leg_item(), w_panel()]
 write(os.path.join(os.path.dirname(__file__), "..", "40_widgets.json"), assets)

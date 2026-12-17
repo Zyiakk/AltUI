@@ -14,7 +14,7 @@ def calls(g, f): return [n for n in g["nodes"] if n.get("function") == f]
 
 class Drawers(unittest.TestCase):
     def test_texts(self):
-        for k in KEYS: self.assertEqual(len(strings.STRINGS[k]), 7, k); self.assertIn(k, strings_fr.FR, k)
+        for k in KEYS: self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k); self.assertIn(k, strings_fr.FR, k)
         for s in strings.STRINGS["Drawer_DeleteYes"]: self.assertIn("%s", s)
 
     def test_saved(self):

@@ -12,7 +12,7 @@ QUICK_STRINGS = ["Lbl_QuickKey", "Lbl_QuickInWheel", "Lbl_QuickAvailable", "Lbl_
 
 class QuickData(unittest.TestCase):
     def test_constants(self):
-        self.assertEqual(ui.QUICK_MAX, 32); self.assertEqual(ui.QUICK_FIXED, ["freecam", "photo", "panel", "posestop", "ragdoll", "ragdolltoggle", "ragdollclear", "ragdollmode", "ragdollaim", "speedtoggle", "folfollow", "folwait", "folallfollow", "folallwait", "folbring", "slowmo", "freeze", "hidejodi", "hideui", "hand", "camheight", "folposestop", "tiltleft", "tiltright", "tiltreset", "camdist", "camtilt", "handtoggle", "fly", "mapfull", "cleanjodi", "dryjodi", "vehcall", "vehout", "vehallcall", "vehallout"])
+        self.assertEqual(ui.QUICK_MAX, 32); self.assertEqual(ui.QUICK_FIXED, ["freecam", "photo", "panel", "posestop", "ragdoll", "ragdolltoggle", "ragdollclear", "ragdollmode", "ragdollaim", "speedtoggle", "folfollow", "folwait", "folallfollow", "folallwait", "folbring", "slowmo", "freeze", "hidejodi", "hideui", "hand", "camheight", "folposestop", "tiltleft", "tiltright", "tiltreset", "camdist", "camtilt", "handtoggle", "fly", "flysteer", "mapfull", "cleanjodi", "dryjodi", "vehcall", "vehout", "vehallcall", "vehallout", "recstart", "reczombie", "recstop"])
 
     def test_strings(self):
         for k in QUICK_STRINGS: self.assertEqual(len(STRINGS[k]), len(LANGS), k)
@@ -30,9 +30,9 @@ class QuickData(unittest.TestCase):
     def test_run_calls(self):
         g = graph("50_manager_ui.json", "Run Quick Item")
         for kind, fns in (("freecam", ["Open Panel", "Start Free Cam"]), ("photo", ["Open Panel", "Start Photo Mode"]), ("panel", ["Open Panel"]),
-                          ("posestop", ["Stop Pose"]), ("tab", ["Open Panel", "Select Page"]), ("pose", ["Pose Clicked"]),
+                          ("posestop", ["Stop Pose Now"]), ("tab", ["Open Panel", "Select Page"]), ("pose", ["Pose Clicked"]),
                           ("modentry", ["Open Panel", "Select Page", "Select Mod Entry"]), ("outfit", ["On Outfit Clicked"]), ("look", ["Apply Look"]),
-                          ("face", ["On Face Clicked"]), ("preset", ["Preset Clicked"]), ("speedtoggle", ["Toggle Move"]), ("modpreset", ["Run Mod Preset"]), ("bodypreset", ["Run Body Preset"])):
+                          ("face", ["On Face Clicked"]), ("preset", ["Preset Clicked"]), ("speedtoggle", ["Toggle Move"]), ("flysteer", ["Toggle Fly Steer"]), ("modpreset", ["Run Mod Preset"]), ("bodypreset", ["Run Body Preset"])):
             reach = after(g, "qb_" + kind)
             for f in fns: self.assertTrue(any(n in reach for n in calls(g, f)), (kind, f))
 

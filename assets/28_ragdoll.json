@@ -425,6 +425,26 @@
      "type": "struct:/Script/CoreUObject.Vector"
     },
     {
+     "name": "BodyGazeLeftDeg",
+     "type": "float",
+     "default": "25.0"
+    },
+    {
+     "name": "BodyGazeRightDeg",
+     "type": "float",
+     "default": "25.0"
+    },
+    {
+     "name": "BodyGazeUpDeg",
+     "type": "float",
+     "default": "25.0"
+    },
+    {
+     "name": "BodyGazeDownDeg",
+     "type": "float",
+     "default": "24.8"
+    },
+    {
      "name": "TurnPose",
      "type": "struct:/Script/Engine.PoseSnapshot"
     },
@@ -17908,13 +17928,54 @@
         }
        },
        {
-        "id": "s1",
+        "id": "s0",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "Multiply_FloatFloat",
         "in": {
          "A": "@ys.ReturnValue",
-         "B": "0.04"
+         "B": "1.0"
+        }
+       },
+       {
+        "id": "sp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterEqual_FloatFloat",
+        "in": {
+         "A": "@s0.ReturnValue",
+         "B": "0.0"
+        }
+       },
+       {
+        "id": "gr",
+        "kind": "get",
+        "var": "BodyGazeRightDeg"
+       },
+       {
+        "id": "gl",
+        "kind": "get",
+        "var": "BodyGazeLeftDeg"
+       },
+       {
+        "id": "sd",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectFloat",
+        "in": {
+         "A": "@gr.BodyGazeRightDeg",
+         "B": "@gl.BodyGazeLeftDeg",
+         "bPickA": "@sp.ReturnValue"
+        }
+       },
+       {
+        "id": "s1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Divide_FloatFloat",
+        "in": {
+         "A": "@s0.ReturnValue",
+         "B": "@sd.ReturnValue"
         }
        },
        {
@@ -17929,13 +17990,44 @@
         }
        },
        {
+        "id": "upp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterEqual_FloatFloat",
+        "in": {
+         "A": "@up.ReturnValue",
+         "B": "0.0"
+        }
+       },
+       {
+        "id": "gu",
+        "kind": "get",
+        "var": "BodyGazeUpDeg"
+       },
+       {
+        "id": "gd",
+        "kind": "get",
+        "var": "BodyGazeDownDeg"
+       },
+       {
+        "id": "ud",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectFloat",
+        "in": {
+         "A": "@gu.BodyGazeUpDeg",
+         "B": "@gd.BodyGazeDownDeg",
+         "bPickA": "@upp.ReturnValue"
+        }
+       },
+       {
         "id": "u1",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "Divide_FloatFloat",
         "in": {
          "A": "@up.ReturnValue",
-         "B": "20.0"
+         "B": "@ud.ReturnValue"
         }
        },
        {

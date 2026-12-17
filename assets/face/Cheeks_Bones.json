@@ -1,0 +1,5 @@
+{"area": "Cheeks", "kind": "Bones", "note": "cheekbones more prominent (+) / flatter (-); lower lids stay",
+ "pos": [{"center": [5.9, 7.8, 5.25], "radius": [1.4, 1.9, 1.9], "move": [0.05, 0.15, 0.22]},
+         {"center": [4.6, 7.6, 5.0], "radius": [2.0, 2.2, 2.2], "move": [0.0, 0.06, 0.08]}],
+ "neg": [{"center": [5.9, 7.8, 5.25], "radius": [1.4, 1.9, 1.9], "move": [-0.045, -0.135, -0.198]},
+         {"center": [4.6, 7.6, 5.0], "radius": [2.0, 2.2, 2.2], "move": [0.0, -0.054, -0.072]}]}

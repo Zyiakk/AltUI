@@ -75,7 +75,7 @@ class TvControls(unittest.TestCase):
         self.assertIn('"FunctionName": "Tv Apply Sound"', js); self.assertTrue(calls(mgr_graph("Tv On"), "Tv Apply Sound"))
 
     def test_texts(self):
-        for k in ("Btn_TvBack60", "Btn_TvBack20", "Btn_TvFwd20", "Btn_TvFwd60", "Btn_TvRepeatOn", "Btn_TvRepeatOff", "Lbl_TvVolume"): self.assertEqual(len(strings.STRINGS[k]), 7, k)
+        for k in ("Btn_TvBack60", "Btn_TvBack20", "Btn_TvFwd20", "Btn_TvFwd60", "Btn_TvRepeatOn", "Btn_TvRepeatOff", "Lbl_TvVolume"): self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k)
         for s in strings.STRINGS["Lbl_TvVolume"]: self.assertIn("%s", s)
 
     def test_no_log_lines_without_the_measuring_switch(self):

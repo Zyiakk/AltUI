@@ -56,7 +56,7 @@ class UpdateKeepPhoto(unittest.TestCase):
 
     def test_texts(self):
         for key in ("Menu_UpdateKeep", "Menu_Update"):
-            self.assertEqual(len(strings.STRINGS[key]), 7); self.assertTrue(all(strings.STRINGS[key]), key)   # six languages + French
+            self.assertEqual(len(strings.STRINGS[key]), len(strings.LANGS)); self.assertTrue(all(strings.STRINGS[key]), key)   # every language
 
 
 class OutfitUpdate(unittest.TestCase):

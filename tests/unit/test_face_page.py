@@ -3,6 +3,7 @@ chosen group with its state from FaceValues, the two links, the note, and the sa
 import unittest, os, sys, json
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "..", "..", "assets", "gen"))
 import face as fc
+import face_shape as fsh
 from test_face_core import fn_graph, nodes, in_exec, load
 
 
@@ -17,15 +18,17 @@ class FacePage(unittest.TestCase):
 
     def test_groups(self):
         g = fn_graph("Rebuild Face Groups")
-        self.assertEqual([n["in"]["slot"] for n in g["nodes"] if n.get("function") == "Init"], fc.GROUPS + [fc.SAVED])
+        self.assertEqual([n["in"]["slot"] for n in g["nodes"] if n.get("function") == "Init" and n.get("class", "").endswith("/W_SlotTab")],
+                         fc.GROUPS + [fsh.group(a) for a in fsh.AREAS] + [fc.SAVED])   # + the face shape areas (test_face_shape_ui)
 
     def test_rows(self):
         g = fn_graph("Rebuild Face Right")
         inits = [n for n in g["nodes"] if n.get("function") == "Init" and n.get("class", "").endswith("W_FaceRow")]
-        self.assertEqual([n["in"]["key"] for n in inits], [e[0] for e in fc.ENTRIES])
+        self.assertEqual([n["in"]["key"] for n in inits], [e[0] for e in fc.ENTRIES] + [e[0] for e in fsh.ENTRIES])
         for n in inits: self.assertTrue(in_exec(g, n["id"]))
-        self.assertEqual(len([n for n in g["nodes"] if n.get("function") == "Set State"]), len(fc.ENTRIES))
-        self.assertEqual({n["in"]["action"] for n in g["nodes"] if n.get("function") == "Init" and n.get("class", "").endswith("W_TextButton")}, {"FaceAllFixed", "FaceAllGame", "FaceAddToggle"})
+        self.assertEqual(len([n for n in g["nodes"] if n.get("function") == "Set State"]), len(fc.ENTRIES) + len(fsh.ENTRIES))
+        self.assertEqual({n["in"]["action"] for n in g["nodes"] if n.get("function") == "Init" and n.get("class", "").endswith("W_TextButton")},
+                         {"FaceAllFixed", "FaceAllGame", "FaceAddToggle", "FaceShapeResetArea", "FaceShapeResetAll"})
         self.assertTrue(nodes(g, function="K2_GetAllMorphTargetNames"))
 
     def test_saved_faces(self):

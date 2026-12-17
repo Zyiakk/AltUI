@@ -9,11 +9,14 @@ from bpdsl import *
 BPI = M + "/BPI_AltUIVehicle"
 FN_SUMMON, FN_FOLLOW, FN_DISEMBARK = "AltUI Vehicle Summon", "AltUI Vehicle Follow", "AltUI Vehicle Disembark"
 FN_BOARD, FN_DISMISS, FN_STATE = "AltUI Vehicle Board", "AltUI Vehicle Dismiss", "AltUI Vehicle State"
+FN_FIGHT = "AltUI Vehicle Fight"   # 2026-12-15 (DeadSk8 play test): the follower would fight now (true) / no more (false); optional for a vehicle
 ST_ARRIVING, ST_FOLLOWING, ST_LANDING, ST_PARKED, ST_GONE = 0, 1, 2, 3, 4
 SPACING_DEFAULT = 15.0     # m, also for Spacing <= 0
 BOARD_RANGE = 20000.0      # cm: a parked vehicle this near is boarded again instead of a new one
 SUMMON_TIMEOUT = 30.0      # s: still arriving after this long -> dismissed, the follower walks
 FLOW_TICK = 0.5            # s: Veh Flow, only while vehicles exist or Jodi sits in one
+FIGHT_RANGE = 1200.0      # cm: the game's own reach for a follower's enemy search (Npc_Controller.Search Zombie -> Trace Zombie Target)
+FIGHT_CALM = 3.0          # s without a threat before a fight counts as over (AltUI Vehicle Fight(false), boarding again)
 CHOICE_LIKE_JODI, CHOICE_NONE = "", "-"   # S_Follower.VehicleChoice; else "<pak>|<row>"
 QUICK = ["vehcall", "vehout", "vehallcall", "vehallout"]   # quick menu ids (gen_manager_ui QUICK_FIXED)
 
@@ -38,10 +41,24 @@ def resolve_choice(choice, jodi_key, last_key, valid_keys, command):
     return key if key in valid_keys else None
 
 
+def threat(trace_hit, target_valid, target_alive, target_lying, target_dist):
+    """Would the follower fight (Veh Fight)? The game's search finds an enemy in sight within FIGHT_RANGE (Trace Zombie Target), or her
+    target (Zombie in front of me) still stands, alive, within FIGHT_RANGE."""
+    return bool(trace_hit or (target_valid and target_alive and not target_lying and target_dist <= FIGHT_RANGE))
+
+
+def fight_step(fighting, last, now, threat_now):
+    """One Veh Flow tick of a follower with a vehicle: (fighting, last threat time, message) with message True / False for AltUI
+    Vehicle Fight or None. A threat starts a fight (once) and keeps it; FIGHT_CALM s without one ends it."""
+    if threat_now: return True, now, (None if fighting else True)
+    if fighting and now - last > FIGHT_CALM: return False, last, False
+    return fighting, last, None
+
+
 def interface_asset():
     """BPI_AltUIVehicle: the vehicle class implements it; AltUI calls it on instances it spawned."""
     return blueprint(BPI, blueprint_type="interface", functions=[
         fn(FN_SUMMON, [param("Pilot", "object:/Script/Engine.Character")], [param("Accepted", "bool")]),
         fn(FN_FOLLOW, [param("Target", "object:/Script/Engine.Actor"), param("Offset", "struct:/Script/CoreUObject.Vector")]),
-        fn(FN_DISEMBARK), fn(FN_BOARD), fn(FN_DISMISS),
+        fn(FN_DISEMBARK), fn(FN_BOARD), fn(FN_DISMISS), fn(FN_FIGHT, [param("Fight", "bool")]),
         fn(FN_STATE, outputs=[param("State", "int")])])

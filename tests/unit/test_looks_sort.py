@@ -113,7 +113,7 @@ class LooksSortMenu(unittest.TestCase):
         import sys; sys.path.insert(0, os.path.join(ASSETS, "gen"))
         import strings, strings_fr
         for k in SORT_KEYS:
-            self.assertIn(k, strings.STRINGS, k); self.assertEqual(len(strings.STRINGS[k]), 7, k)   # en de zh ru es pl fr
+            self.assertIn(k, strings.STRINGS, k); self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k)   # every language
             for t in strings.STRINGS[k]:
                 self.assertTrue(t.strip(), k)
                 for ch in "▾▸▶▼◀►▲△▽◂▴•": self.assertNotIn(ch, t, k)   # the panel font has no symbol glyphs

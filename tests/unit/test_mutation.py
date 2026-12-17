@@ -62,7 +62,7 @@ class Core(unittest.TestCase):
         g = mgr_graph("Mutate Mesh"); d = calls(g, "K2_DrawTexture")
         self.assertEqual([n["in"]["BlendMode"] for n in d], ["BLEND_Opaque", "BLEND_Translucent"])
         b = by_id(g); self.assertEqual(b["d1"]["in"]["RenderTexture"], "@bselt.AsTexture")
-        self.assertEqual(b["bsel"]["in"], {"A": "@bb.Main", "B": "@br.diffusetexture", "bSelectA": "@ghb.MutHasBase"})   # her worn skin; the row only without a mesh
+        self.assertEqual(b["bsel"]["in"], {"A": "@bb.Main", "B": "@cs_d.ReturnValue", "bSelectA": "@ghb.MutHasBase"})   # her worn skin; the row (the chip's own version on a body chip) only without a mesh
         self.assertEqual(by_id(g)["col"]["in"]["A"], "@bm.Color")
         self.assertTrue(calls(g, "CreateRenderTarget2D")); self.assertTrue(calls(g, "EndDrawCanvasToRenderTarget"))
 

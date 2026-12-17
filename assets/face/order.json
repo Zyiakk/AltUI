@@ -1,0 +1,11 @@
+{"version": 1, "areas": [
+ {"area": "Eyes", "kinds": [{"kind": "Size", "lids": true}, {"kind": "Spacing", "lids": true}, {"kind": "Height", "lids": true}, {"kind": "Tilt", "lids": true}, {"kind": "Depth", "lids": true}, {"kind": "Shape", "lids": true, "since": 2}]},
+ {"area": "Brows", "kinds": [{"kind": "Height"}, {"kind": "Arch"}, {"kind": "Depth", "since": 2}]},
+ {"area": "Forehead", "kinds": [{"kind": "Height"}, {"kind": "Bulge"}]},
+ {"area": "Nose", "kinds": [{"kind": "Width"}, {"kind": "Length"}, {"kind": "Size"}, {"kind": "Height"}, {"kind": "Wings"}, {"kind": "Bridge"}, {"kind": "Hump", "since": 2}]},
+ {"area": "Cheeks", "kinds": [{"kind": "Fullness"}, {"kind": "Bones"}, {"kind": "Lower", "since": 2}]},
+ {"area": "Lips", "kinds": [{"kind": "UpperFull"}, {"kind": "LowerFull"}, {"kind": "Width"}, {"kind": "Size"}, {"kind": "Open", "open": true}, {"kind": "Corners"}, {"kind": "Depth", "since": 2}, {"kind": "UpperDepth", "since": 2}, {"kind": "LowerDepth", "since": 2}, {"kind": "Height", "since": 2}]},
+ {"area": "Chin", "kinds": [{"kind": "Width"}, {"kind": "Size"}, {"kind": "Depth"}]},
+ {"area": "Jaw", "kinds": [{"kind": "Width"}, {"kind": "Height"}, {"kind": "Depth", "open": true, "since": 2}]},
+ {"area": "Ears", "kinds": [{"kind": "Size"}, {"kind": "Spread"}, {"kind": "Length", "since": 2}]}
+]}

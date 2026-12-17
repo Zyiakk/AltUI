@@ -118,6 +118,32 @@ def main():
     imp(json.dumps(two, separators=(",", ":"))); expect("two of one name in a text: both, the second numbered", (dump(2)[:2], dump(3)[:2]), ((4, "Neu"), (4, "Neu 2")))
     mgr.call_method("Test CPose Reset")
 
+    # CPose Check: the same cases as tests/unit/test_animpose.py (animpose.validate): (frames, rate, bones, rotations, pelvis rotations) -> code
+    def chk(frames, rate, nb, nrot, nroot=0, nht=0, nsh=0, kind="", nprot=0, name="x"):
+        mgr.call_method("Test CPose Check", args=(frames, rate, nb, nrot, nroot, nht, nsh, kind, nprot, name)); return tmp_i()
+    expect("check: 3 frames x 2 bones fits", chk(3, 30.0, 2, 6), 0)
+    expect("check: one rotation short", chk(3, 30.0, 2, 5), 1)
+    expect("check: a still pose needs no rate", chk(1, 0.0, 1, 1), 0)
+    expect("check: Frames 0 is a still pose (old save)", chk(0, 0.0, 2, 2), 0)
+    expect("check: animated without a rate", chk(2, 0.0, 1, 2), 2)
+    n = int(30.0 * 60) + 1
+    expect("check: exactly the longest", chk(n, 30.0, 1, n), 0); expect("check: one frame too long", chk(n + 1, 30.0, 1, n + 1), 3)
+    expect("check: pelvis track of the wrong length", chk(3, 30.0, 1, 3, 2), 4); expect("check: pelvis track of the right length", chk(3, 30.0, 1, 3, 3), 0)
+    expect("check: pelvis track left out", chk(3, 30.0, 1, 3, 0), 0)
+    expect("check: heights track wrong", chk(3, 30.0, 1, 3, 0, 2), 4); expect("check: shift track wrong", chk(3, 30.0, 1, 3, 0, 0, 5), 4)
+    expect("check: heights and shift right", chk(3, 30.0, 1, 3, 3, 3, 3), 0)
+    expect("check: empty name", chk(1, 0.0, 1, 1, name="  "), 5)
+    expect("check: partner rotations do not fit", chk(3, 30.0, 2, 6, 0, 0, 0, "Z", 5), 1); expect("check: partner rotations fit", chk(3, 30.0, 2, 6, 0, 0, 0, "Z", 6), 0)
+    expect("check: no partner kind, no partner check", chk(3, 30.0, 2, 6, 0, 0, 0, "", 5), 0)
+    # an animated pose is stored unfiltered: all frames and bones stay, and it passes the check
+    mgr.call_method("Test CPose Reset"); mgr.call_method("Test Store Animated CPose", args=("Anim", 3, 2, 6)); mgr.call_method("Test CPose Reload")
+    mgr.call_method("Test CPose Check Stored", args=(0,)); expect("animated pose kept whole: check 0, Frames 3", (tmp_i(), mgr.get_editor_property("TmpStr")), (0, "3"))
+    mgr.call_method("Test CPose Reset")
+    # an old pose (stored without the new fields, read back from the slot) has Frames 0 and passes
+    mgr.call_method("Test CPose Reset"); store("Alt"); mgr.call_method("Test CPose Reload")
+    mgr.call_method("Test CPose Check Stored", args=(0,)); expect("an old pose: still, valid", (tmp_i(), mgr.get_editor_property("TmpStr")), (0, "0"))
+    mgr.call_method("Test CPose Reset")
+
     # taking a saved ragdoll pose over: only one of the Jodi type; afterwards the two lists are apart
     mgr.call_method("Test CPose Reset")
     def rag_poses(i=0):

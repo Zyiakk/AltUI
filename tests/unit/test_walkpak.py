@@ -3,7 +3,8 @@ import unittest, os, sys, tempfile, shutil
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "..", "..", "scripts")); sys.path.insert(0, H)
 import walk_mods
 
-SRC = os.path.join(H, "..", "..", "build", "anim", "src", "TheKillingAntidote", "Content", "Project", "Character", "Jodi", "Animations")
+EX = os.environ.get("EXTRACTED") or os.path.join(H, "..", "..", "build", "extracted")
+SRC = os.path.join(EX, "anim", "src", "TheKillingAntidote", "Content", "Project", "Character", "Jodi", "Animations")
 
 
 def game_anim(name):

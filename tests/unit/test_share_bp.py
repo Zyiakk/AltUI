@@ -37,7 +37,7 @@ class Tokenizer(unittest.TestCase):
         g = fn_graph("Sh Tok Out"); self.assertTrue(nodes(g, function="IsNumeric")); self.assertTrue(nodes(g, function="IsEmpty"))   # no loop for most pieces
 
     def test_every_token_kind(self):
-        js = "".join(json.dumps(fn_graph(f)) for f in ("Share Tokenize", "Sh Tok In", "Sh Tok Out", "Sh Tok Piece", "Sh Tok Value"))
+        js = "".join(json.dumps(fn_graph(f)) for f in ("Share Tokenize", "Sh Tok In", "Sh Tok Out", "Sh Tok Piece", "Sh Tok Value", "Sh Tok Bulk"))
         for k in ("{", "}", "[", "]", ":", ","): self.assertIn('"%s"' % k, js)
         for v in sf.TOK.values(): self.assertIn('"kind": "%d"' % v, js)
 
@@ -47,6 +47,17 @@ class Tokenizer(unittest.TestCase):
     def test_escapes(self):
         js = json.dumps(fn_graph("Sh Unescape"))
         for e in ('\\\\n', '\\\\t', '\\\\r', '\\\\"', '\\\\/'): self.assertIn(e, js)
+
+    def test_long_number_list_is_one_token(self):
+        """An animated pose's rotations (111 600 rotators for a minute) after a key: ':' and the list as one bulk token, checked with Replace
+        (no character loop); the part's pieces are what follows the list."""
+        g = fn_graph("Sh Tok Bulk"); js = json.dumps(g)
+        self.assertIn(str(sf.BULK_MIN), js); self.assertIn('"kind": "%d"' % sf.TOK["bulk"], js); self.assertIn('"kind": "%d"' % sf.TOK[":"], js)
+        self.assertFalse([n for n in g["nodes"] if n.get("kind") in ("foreach", "macro")])
+        self.assertEqual(sorted(n["in"]["From"] for n in nodes(g, function="Replace") if n["id"].startswith("x")), sorted("0123456789.-+eE,[] \t\r\n"))
+        out = fn_graph("Sh Tok Out"); self.assertEqual([n["in"]["SourceString"] for n in nodes(out, function="ParseIntoArray")], ["@entry.seg", "@bk.rest"])
+        self.assertIn(str(sf.BULK_MIN), json.dumps(out))   # only long parts call Sh Tok Bulk
+
 
 class Primitives(unittest.TestCase):
     def test_functions_exist(self):
@@ -81,6 +92,48 @@ class Schemas(unittest.TestCase):
     def test_outfit_struct(self):
         st = [a for a in json.load(open(os.path.join(ASSETS, "30_manager.json")))["assets"] if a.get("path", "").endswith("/S_ShareOutfit")][0]
         self.assertEqual([m["name"] for m in st.get("members", st.get("fields", []))], ["Name", "Pieces", "SlotColors", "SlotMats", "SlotSheer"])
+
+
+class AnimatedPose(unittest.TestCase):
+    """The new value types of kind "pose" (2026-12-11): vectors, transforms, props, the partner; number lists read from a bulk token at once."""
+    def test_functions_exist(self):
+        for f in ("Sh W Vec", "Sh W Tf", "Sh W Rots", "Sh W Vecs", "Sh W Prop", "Sh W Partner Opt", "Sh W Int", "Sh R Vec", "Sh R Tf", "Sh R Prop", "Sh R Bulk",
+                  "Sh R Bulk Nums", "Sh R Bulk Rots", "Sh R Bulk Vecs", "Sh R Bulk Tfs", "Sh W Partner", "Sh R Partner"):
+            fn_graph(f)
+
+    def test_partner_schema(self):
+        keys = [n["in"]["k"] for n in fn_graph("Sh W Partner")["nodes"] if n.get("function") == "Sh W Key"]
+        self.assertEqual(keys, [f for f, _ in sf.PARTNER_SCHEMA])
+        js = json.dumps(fn_graph("Sh W Partner Opt")); self.assertIn('"{}"', js); self.assertIn("IsEmpty", js)
+
+    def test_lists_written_at_once(self):
+        """No call and no branch per element: formatted into ShWTmp, joined once."""
+        for f in ("Sh W Rots", "Sh W Vecs", "Sh W Tfs"):
+            g = fn_graph(f); self.assertFalse(nodes(g, kind="call_self")); self.assertFalse(nodes(g, kind="branch")); self.assertEqual(len(nodes(g, function="JoinStringArray")), 1)
+            self.assertEqual(len(nodes(g, function="Array_Clear")), 2, f)   # ShWTmp cleared before and after
+        self.assertIn("Sh W Tfs", json.dumps(fn_graph("Sh W Partner")))
+
+    def test_transform_order_and_decimals(self):
+        g = fn_graph("Sh W Tf"); ks = [n["in"]["B"] for n in nodes(g, function="Multiply_FloatFloat")]
+        self.assertEqual(ks, ["100.0"] * 6 + ["1000.0"] * 3)
+        r = fn_graph("Sh R Tf"); mk = nodes(r, function="MakeRotator")[0]["in"]; self.assertEqual((mk["Pitch"], mk["Yaw"], mk["Roll"]), ("@r3.n", "@r4.n", "@r5.n"))
+
+    def test_bulk_readers_split_once(self):
+        b = fn_graph("Sh R Bulk"); self.assertEqual(len(nodes(b, function="ParseIntoArray")), 1)
+        for f, k in (("Sh R Bulk Rots", 3), ("Sh R Bulk Vecs", 3), ("Sh R Bulk Nums", 1), ("Sh R Bulk Tfs", 9)):
+            import share_bp as sbp; u = sbp.BULK_UNROLL   # elements per loop pass (editor runaway guard)
+            g = fn_graph(f); self.assertEqual(len(nodes(g, function="Array_Get")), k * u, f); self.assertEqual(len(nodes(g, function="Conv_StringToFloat")), k * u, f)
+            self.assertEqual(len(nodes(g, function="Array_Resize")), 1, f); self.assertEqual(len(nodes(g, function="Array_Set")), u, f)
+            self.assertFalse(nodes(g, function="ParseIntoArray"))
+            self.assertIn("ShBulk", [n["in"]["TargetArray"].split(".")[1] for n in nodes(g, function="Array_Clear")])   # the text pieces let go
+
+    def test_every_number_list_reads_a_bulk_token(self):
+        """A long list of numbers only always comes as one token: every reader of such a list must take it (a partner's Offset did not)."""
+        r = json.dumps(fn_graph("Sh R Partner"))
+        for f in ("Sh R Bulk Rots", "Sh R Bulk Nums", "Sh R Bulk Tfs"): self.assertIn(f, r)
+
+    def test_frames_read_as_a_whole_number(self):
+        r = json.dumps(fn_graph("Sh R JPose")); self.assertIn('"Round"', r)
 
 
 class Document(unittest.TestCase):
@@ -270,7 +323,7 @@ class Page(unittest.TestCase):
     def test_texts(self):
         import strings, strings_fr
         for k in ["Cat_Share", "Btn_ShareExportN", "Share_SelAll", "Share_SelNone", "Share_PageNote", "Share_PageEmpty", "Share_NoBody"] + ["Share_H_" + k for k in sf.KINDS]:
-            self.assertEqual(len(strings.STRINGS[k]), 7, k); self.assertTrue(all(strings.STRINGS[k]), k); self.assertIn(k, strings_fr.FR, k)
+            self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k); self.assertTrue(all(strings.STRINGS[k]), k); self.assertIn(k, strings_fr.FR, k)
 
 
 def widget(path):
@@ -307,7 +360,7 @@ class AlreadyHere(unittest.TestCase):
     def test_texts(self):
         import strings, strings_fr
         for k in ("Share_Dup", "Share_DupNoNames", "Share_NothingNew", "Share_AllThere"):
-            self.assertEqual(len(strings.STRINGS[k]), 7, k); self.assertIn(k, strings_fr.FR)
+            self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k); self.assertIn(k, strings_fr.FR)
         self.assertNotIn("Everything", strings.STRINGS["Share_AllThere"][0])
 
     def test_status_after_category(self):
@@ -335,7 +388,7 @@ class PiecesWithoutRef(unittest.TestCase):
     def test_texts(self):
         import strings, strings_fr
         for k in ("Msg_LookUnowned", "Share_Unowned", "Share_MissUnknown"):
-            self.assertEqual(len(strings.STRINGS[k]), 7, k); self.assertIn(k, strings_fr.FR)
+            self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k); self.assertIn(k, strings_fr.FR)
 
 
 class TypeCase(unittest.TestCase):

@@ -1,0 +1,3 @@
+{"area": "Ears", "kind": "Size", "note": "ears larger (+) / smaller (-)",
+ "pos": [{"center": [6.6, -0.3, 6.9], "radius": [6.0, 4.5, 2.6], "scale": [1.35, 1.35, 1.35]}],
+ "neg": [{"center": [6.6, -0.3, 6.9], "radius": [6.0, 4.5, 2.6], "scale": [0.72, 0.72, 0.72]}]}

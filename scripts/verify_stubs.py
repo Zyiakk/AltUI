@@ -13,6 +13,7 @@ STUBS = {  # cooked stub -> (API dump, checked functions)
     "Project/Classes/Character_Player_Base": ("Character_Player_Base", ["Wear The Clothes", "Take off this clothes", "Get Wearing Clothes Names", "is clothes wearing", "Find Clothes Component With Name", "Get Clothes Color", "Save Clothes Color", "Restore Clothes Color", "Is Wanna Run ?", "Change Wanna Run",
                                                                      "Put Item to Bag", "Consume Item", "Got A Gun", "Drop Item", "Equip This Weapon", "Has This Item",   # inventory tab
                                                                      "Get Weapon In Hand",   # body switch: the weapon in hand back on its socket
+                                                                     "Change Skin Textures",   # own skins of body chips
                                                                      "Get Clothes Damage", "Store Clothes Damage",   # damage slider in the clothes menu
                                                                      "Change Hairstyle Ex", "check clothes covering",   # followers: the game's hair, the underwear rule
                                                                      "Count Weapon Ammo",   # followers: infinite ammo

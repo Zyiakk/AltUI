@@ -1,0 +1,7 @@
+{"area": "Lips", "kind": "LowerFull", "note": "lower lip fuller, rounder and a little forward (+) / thinner (-); lip seam stays closed",
+ "pos": [{"center": [0.9, 10.55, 0.0], "radius": [0.95, 1.1, 2.3], "mirror": false, "move": [-0.05, 0.27, 0.0]},
+         {"center": [0.35, 10.4, 0.0], "radius": [0.6, 1.0, 2.0], "mirror": false, "move": [-0.08, 0.04, 0.0]},
+         {"center": [1.0, 10.0, 1.4], "radius": [0.85, 1.0, 1.1], "move": [-0.02, 0.12, 0.0]}],
+ "neg": [{"center": [0.9, 10.55, 0.0], "radius": [0.95, 1.1, 2.3], "mirror": false, "move": [0.0425, -0.2295, 0.0]},
+         {"center": [0.35, 10.4, 0.0], "radius": [0.6, 1.0, 2.0], "mirror": false, "move": [0.068, -0.034, 0.0]},
+         {"center": [1.0, 10.0, 1.4], "radius": [0.85, 1.0, 1.1], "move": [0.017, -0.102, 0.0]}]}

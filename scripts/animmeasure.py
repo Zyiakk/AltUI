@@ -4,7 +4,8 @@ lateral slide of the planted foot, lowest foot height, knee angles; with --compa
   scripts/animmeasure.py <anim.psa|anim.fbx> [--compare <anim>]"""
 import os, sys, json, subprocess
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(W, "assets", "anim"))
-PSA = os.path.join(W, "build", "anim", "psa", "Project", "Character", "Jodi", "Animations")
+EX = os.environ.get("EXTRACTED") or os.path.join(W, "build", "extracted")   # game extracts (config.sh)
+PSA = os.path.join(EX, "anim", "psa", "Project", "Character", "Jodi", "Animations")
 
 
 def resolve(anim, spec):
@@ -17,7 +18,7 @@ def resolve(anim, spec):
     else: spec["anim_fbx"] = anim
 
 
-BODY = os.path.join(W, "build", "kit", "female.fbx")
+BODY = os.path.join(EX, "kit", "female.fbx")
 
 
 def measure(anim):

@@ -45,7 +45,7 @@ class Styles(unittest.TestCase):
 
 class Psa(unittest.TestCase):
     def test_female_walk(self):
-        p = os.path.join(W, "build", "anim", "psa", "Project", "Character", "Jodi", "Animations", "Female_Walk.psa")
+        p = os.path.join(os.environ.get("EXTRACTED") or os.path.join(W, "build", "extracted"), "anim", "psa", "Project", "Character", "Jodi", "Animations", "Female_Walk.psa")
         if not os.path.exists(p): self.skipTest("no psa (scripts/anim_extract.sh)")
         import psa
         d = psa.read(p); a = d["anims"][0]

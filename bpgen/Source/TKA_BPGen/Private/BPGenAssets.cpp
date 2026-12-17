@@ -76,6 +76,7 @@
 #include "AnimGraphNode_ModifyBone.h"
 #include "AnimGraphNode_TwoBoneIK.h"
 #include "AnimGraphNode_PoseSnapshot.h"
+#include "AnimGraphNode_LocalRefPose.h"
 #include "AnimGraphNode_SequencePlayer.h"
 #include "AnimGraphNode_TwoWayBlend.h"
 #include "AnimGraphNode_ApplyAdditive.h"
@@ -502,6 +503,10 @@ static bool MakeAnimBlueprint(const TSharedPtr<FJsonObject>& A, FString& Err) {
     UEdGraphPin* Out = nullptr; for (UEdGraphPin* P : GetV->Pins) if (P->Direction == EGPD_Output) Out = P;
     if (!Out || !Schema->TryCreateConnection(Out, SnapPin)) { Err = TEXT("animblueprint: variable->Snapshot link failed: ") + JStr(A, TEXT("snapshot_var")); return false; }
     In = S;
+  } else if (JStr(A, TEXT("source")) == TEXT("refpose")) {
+    // a standalone ABP that starts from the skeleton's reference pose (Local Ref Pose node): the pose partner (posepartner.py),
+    // whose bone nodes then replace every partner bone's rotation
+    FGraphNodeCreator<UAnimGraphNode_LocalRefPose> CR(*G); UAnimGraphNode_LocalRefPose* R = CR.CreateNode(); R->NodePosX = X; CR.Finalize(); In = R;
   } else {
     FGraphNodeCreator<UAnimGraphNode_LinkedInputPose> CIn(*G); UAnimGraphNode_LinkedInputPose* LI = CIn.CreateNode(); LI->NodePosX = X; CIn.Finalize(); In = LI;
   }
@@ -582,25 +587,29 @@ static bool MakeAnimBlueprint(const TSharedPtr<FJsonObject>& A, FString& Err) {
       if (EffSpace != TEXT("bone")) LogLine += TEXT(" effector=") + EffSpace;
     } else if (Kind.IsEmpty() || Kind == TEXT("scale") || Kind == TEXT("translate") || Kind == TEXT("rotate")
                || Kind == TEXT("pose_rotate") || Kind == TEXT("pose_translate")) {
-      FGraphNodeCreator<UAnimGraphNode_ModifyBone> CM(*G); UAnimGraphNode_ModifyBone* M = CM.CreateNode(); M->NodePosX = X;
-      M->Node.BoneToModify.BoneName = FName(*BoneS);
       const bool bTranslate = Kind == TEXT("translate");   // "translate": additive component-space translation from the variable instead of a scale
       const bool bRotate = Kind == TEXT("rotate");         // "rotate": additive component-space rotation (Rotator variable)
       // custom poses (2026-11-23): "pose_rotate" replaces the rotation - space "parent" (default, = the bone's local rotation) or
       // "component"; "pose_translate" replaces the component-space translation. Never a scale (Replace scales crashed NvCloth).
       const bool bPoseRot = Kind == TEXT("pose_rotate"), bPoseTr = Kind == TEXT("pose_translate");
-      FString Space = JStr(N, TEXT("space")); if (Space.IsEmpty()) Space = TEXT("parent");
-      if (N->HasField(TEXT("space")) && !bPoseRot) { Err = TEXT("animblueprint: space only on pose_rotate at ") + BoneS; return false; }
-      if (Space != TEXT("parent") && Space != TEXT("component")) { Err = TEXT("animblueprint: unknown space '") + Space + TEXT("' at ") + BoneS; return false; }
+      // "space": "parent" on translate / rotate moves in the parent bone's space (default there: component); pose_rotate defaults to parent
+      FString Space = JStr(N, TEXT("space")); if (Space.IsEmpty()) Space = bPoseRot ? TEXT("parent") : TEXT("component");
+      if (N->HasField(TEXT("space")) && !(bPoseRot || bTranslate || bRotate)) { Err = TEXT("animblueprint: space only on translate, rotate and pose_rotate at ") + BoneS; return false; }
+      // "bone" (rotate only, Jodi looks at the camera 2026-12-12): turns about the bone's own axes (the lids)
+      const bool bSpaceOk = Space == TEXT("parent") || Space == TEXT("component") || (bRotate && Space == TEXT("bone"));
+      if (!bSpaceOk) { Err = TEXT("animblueprint: unknown space '") + Space + TEXT("' at ") + BoneS; return false; }
+      FGraphNodeCreator<UAnimGraphNode_ModifyBone> CM(*G); UAnimGraphNode_ModifyBone* M = CM.CreateNode(); M->NodePosX = X;
+      M->Node.BoneToModify.BoneName = FName(*BoneS);
       M->Node.TranslationMode = bTranslate ? BMM_Additive : (bPoseTr ? BMM_Replace : BMM_Ignore);
       M->Node.RotationMode = bRotate ? BMM_Additive : (bPoseRot ? BMM_Replace : BMM_Ignore);
       M->Node.ScaleMode = (bTranslate || bRotate || bPoseRot || bPoseTr) ? BMM_Ignore : (JStr(N, TEXT("mode")) == TEXT("Replace") ? BMM_Replace : BMM_Additive);
-      M->Node.TranslationSpace = BCS_ComponentSpace; M->Node.ScaleSpace = BCS_ComponentSpace;
-      M->Node.RotationSpace = (bPoseRot && Space == TEXT("parent")) ? BCS_ParentBoneSpace : BCS_ComponentSpace;
+      M->Node.TranslationSpace = (bTranslate && Space == TEXT("parent")) ? BCS_ParentBoneSpace : BCS_ComponentSpace; M->Node.ScaleSpace = BCS_ComponentSpace;
+      M->Node.RotationSpace = (bRotate && Space == TEXT("bone")) ? BCS_BoneSpace
+                            : ((bPoseRot || bRotate) && Space == TEXT("parent")) ? BCS_ParentBoneSpace : BCS_ComponentSpace;
       CM.Finalize(); Made = M;
       ValuePin = (bTranslate || bPoseTr) ? TEXT("Translation") : ((bRotate || bPoseRot) ? TEXT("Rotation") : TEXT("Scale"));
       LogLine = FString::Printf(TEXT("BPGEN node ModifyBone %s %s"), *BoneS, Kind.IsEmpty() ? TEXT("scale") : *Kind);
-      if (bPoseRot) LogLine += TEXT(" space=") + Space;
+      if (bPoseRot || ((bTranslate || bRotate) && N->HasField(TEXT("space")))) LogLine += TEXT(" space=") + Space;
     } else { Err = TEXT("animblueprint: unknown node kind '") + Kind + TEXT("' at ") + BoneS; return false; }
     if (!Schema->TryCreateConnection(PosePin(Prev, EGPD_Output), PosePin(Made, EGPD_Input))) { Err = TEXT("animblueprint: pose link failed at ") + BoneS; return false; }
     // variable Get -> pin (value pin, then the optional Alpha pin)

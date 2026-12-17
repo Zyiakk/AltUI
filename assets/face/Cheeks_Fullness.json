@@ -1,0 +1,3 @@
+{"area": "Cheeks", "kind": "Fullness", "note": "cheeks fuller and rounder (+) / hollower, slimmer (-); lower lids and nose wings stay",
+ "pos": [{"center": [2.9, 7.7, 4.9], "radius": [2.8, 2.8, 2.6], "move": [0.0, 0.24, 0.3]}],
+ "neg": [{"center": [2.9, 7.7, 4.9], "radius": [2.8, 2.8, 2.6], "move": [0.0, -0.216, -0.27]}]}
