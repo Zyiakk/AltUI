@@ -1,0 +1,5 @@
+{"area": "Lips", "kind": "Width", "note": "mouth wider (+) / narrower (-): corners out/in, teeth and mouth inside follow",
+ "pos": [{"center": [1.45, 9.8, 0.0], "radius": [1.6, 3.0, 4.6], "mirror": false, "scale": [1.0, 1.0, 1.22]},
+         {"center": [1.5, 9.9, 2.5], "radius": [0.9, 1.2, 1.2], "move": [0.0, 0.0, 0.18]}],
+ "neg": [{"center": [1.45, 9.8, 0.0], "radius": [1.6, 3.0, 4.6], "mirror": false, "scale": [1.0, 1.0, 0.84]},
+         {"center": [1.5, 9.9, 2.5], "radius": [0.9, 1.2, 1.2], "move": [0.0, 0.0, -0.15]}]}

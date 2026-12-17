@@ -105,7 +105,7 @@ import gen_widgets as gw
 
 class HandOptions(unittest.TestCase):
     def test_category(self):
-        self.assertEqual(gw.OPT_CATS[gw.OPT_CATS.index("Move") + 1], "Hand")
+        self.assertEqual(gw.OPT_CATS[gw.OPT_CATS.index("Fly") + 1], "Hand")
         self.assertEqual(gw.OPT_CAT_ROWS["Hand"], ["RowHandOn", "RowHandRange", "RowHandBatch", "RowHandNoHand", "HandLinks"])
         self.assertIn(("HandRange", "Range"), gw.OPTION_ROWS); self.assertIn(("HandBatch", "Items per round"), gw.OPTION_ROWS)
 

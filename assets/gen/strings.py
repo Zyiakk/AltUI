@@ -1,10 +1,11 @@
-"""UI strings of the slot inventory: KEY -> (en, de, zh, ru, es, pl, fr); the French column comes from strings_fr.py. English is the base and fallback (empty cell -> en).
+"""UI strings of the slot inventory: KEY -> (en, de, zh, ru, es, pl, fr, ja, ko, pt, it); the columns from French on come from
+strings_fr.py, strings_ja.py, strings_ko.py, strings_pt.py (Brazilian Portuguese, game locres pt-BR) and strings_it.py. English is the base and fallback (empty cell -> en).
 Chinese terms follow the game's terminology (Localization/Game/zh/Game.locres): 服装 clothes, 背包 backpack,
 衣柜 wardrobe, 外观 appearance, 肌肤 skin, 胸部/腰/臀部 breast/waist/hip, 应用/取消/删除 apply/cancel/delete, 针线包 sewing kit.
 Makeup categories (Look_*) reuse the game's terms; MakeupTypeTable.Caption is only a fallback for unknown types.
 RU/ES also follow the game locres (Брови/Cejas, Тени для век/Sombra de ojos, Глаза/Pupilas, Гардероб/Armario, Рюкзак/Mochila, Форма тела/Curvas, Комплекты/Conjuntos).
 PL likewise (Plecak, Szafa, Wygląd, Skóra, Talia, Brwi, Cienie do powiek, Rzęsy, Paznokcie, Kredka do oczu, Obuwie, Fryzura, Zestaw do szycia, Anuluj, Usuń, Załóż, Opcje)."""
-LANGS = ["en", "de", "zh", "ru", "es", "pl", "fr"]   # new languages at the end: LangChoice keeps its chip index
+LANGS = ["en", "de", "zh", "ru", "es", "pl", "fr", "ja", "ko", "pt", "it"]   # new languages at the end: LangChoice keeps its chip index
 LIST_CAP = 400   # tiles per list page (Rebuild List); also inserted into Lbl_ListHint
 import hair_colors
 
@@ -19,12 +20,18 @@ STRINGS = {
     "Tab_Poses": ("Poses", "Posen", "姿势", "Позы", "Poses", "Pozy"),
     "Tab_Weapons": ("Weapons", "Waffen", "武器", "Оружие", "Armas", "Broń"),
     "Tab_Mods": ("Mods", "Mods", "模组", "Моды", "Mods", "Mody"),
+    "Tab_Reactions": ("Reactions", "Reaktionen", "反应", "Реакции", "Reacciones", "Reakcje"),   # 2026-12-12 Jodi looks at the camera (reactions.py)
     "Lbl_ModInactive": ("This mod is not running here. If the Blueprint Loader starts it: TKA_BlueprintLoader.pak belongs in Content\\Paks\\~mods, and an AltUI_Hook_P.pak there must be from AltUI 1.5.0 or newer. Some mods only run in certain levels.",
                         "Dieser Mod läuft hier nicht. Startet ihn der Blueprint Loader: TKA_BlueprintLoader.pak gehört nach Content\\Paks\\~mods, und eine AltUI_Hook_P.pak dort muss von AltUI 1.5.0 oder neuer sein. Manche Mods laufen nur in bestimmten Levels.",
                         "此模组在这里没有运行。如果它由 Blueprint Loader 启动：TKA_BlueprintLoader.pak 应放在 Content\\Paks\\~mods 中，那里的 AltUI_Hook_P.pak 必须来自 AltUI 1.5.0 或更新版本。有些模组只在特定关卡中运行。",
                         "Этот мод здесь не запущен. Если его запускает Blueprint Loader: TKA_BlueprintLoader.pak должен лежать в Content\\Paks\\~mods, а AltUI_Hook_P.pak там должен быть из AltUI 1.5.0 или новее. Некоторые моды работают только на определённых уровнях.",
                         "Este mod no se está ejecutando aquí. Si lo inicia el Blueprint Loader: TKA_BlueprintLoader.pak va en Content\\Paks\\~mods, y un AltUI_Hook_P.pak allí debe ser de AltUI 1.5.0 o posterior. Algunos mods solo funcionan en ciertos niveles.",
                         "Ten mod tu nie działa. Jeśli uruchamia go Blueprint Loader: TKA_BlueprintLoader.pak powinien leżeć w Content\\Paks\\~mods, a AltUI_Hook_P.pak w tym folderze musi pochodzić z AltUI 1.5.0 lub nowszego. Niektóre mody działają tylko na wybranych poziomach."),
+    "Lbl_FigFor": ('Settings for', 'Einstellungen für', '设置对象', 'Настройки для', 'Ajustes para', 'Ustawienia dla'),   # 2026-12-14 mod pages: figure row / Picture field
+    "Lbl_FigJodi": ('Jodi', 'Jodi', 'Jodi', 'Jodi', 'Jodi', 'Jodi'),   # 2026-12-14 mod pages: figure row / Picture field
+    "Lbl_PicDefault": ('Default', 'Standard', '默认', 'Стандарт', 'Predeterminada', 'Domyślny'),
+    "Lbl_PicUnreadable": ('cannot be read - save it as an 8-bit PNG or as JPG', 'nicht lesbar - als 8-Bit-PNG oder als JPG speichern', '无法读取 - 请另存为 8 位 PNG 或 JPG', 'не читается - сохраните как 8-битный PNG или JPG', 'no se puede leer - guárdala como PNG de 8 bits o como JPG', 'nie można odczytać - zapisz jako 8-bitowy PNG lub JPG'),   # 2026-12-15: a 16-bit PNG imports empty   # 2026-12-14 mod pages: figure row / Picture field
+    "Lbl_PicHint": ('Your own pictures: put %a … %b (or .jpg / .jpeg) into %s - they show up here when the page is opened again. A right click on a picture draws its preview again.', 'Eigene Bilder: %a … %b (oder .jpg / .jpeg) nach %s legen – sie erscheinen hier, wenn die Seite neu geöffnet wird. Ein Rechtsklick auf ein Bild erstellt seine Vorschau neu.', '自己的图片：将 %a … %b（或 .jpg / .jpeg）放入 %s——重新打开此页面后会显示在这里。右键点击图片可重新生成其预览。', 'Свои картинки: положите %a … %b (или .jpg / .jpeg) в %s – они появятся здесь, когда страница откроется снова. Правый щелчок по картинке заново создаёт её превью.', 'Tus propias imágenes: pon %a … %b (o .jpg / .jpeg) en %s; aparecen aquí al volver a abrir la página. Un clic derecho en una imagen vuelve a crear su vista previa.', 'Własne obrazy: umieść %a … %b (lub .jpg / .jpeg) w %s – pojawią się tu po ponownym otwarciu strony. Prawy klik na obrazie tworzy jego podgląd od nowa.'),   # 2026-12-14 mod pages: figure row / Picture field
     "Lbl_ModNoFields": ("No settings.", "Keine Einstellungen.", "没有设置。", "Нет настроек.", "Sin ajustes.", "Brak ustawień."),
     "Tab_Body": ("Body Shape", "Körperform", "身材", "Форма тела", "Curvas", "Kształt ciała"),
     "Tab_Options": ("Options", "Optionen", "选项", "Настройки", "Opciones", "Opcje"),
@@ -203,6 +210,10 @@ STRINGS = {
     "Chip_LangEs": ("Español", "Español", "Español", "Español", "Español", "Español"),
     "Chip_LangPl": ("Polski", "Polski", "Polski", "Polski", "Polski", "Polski"),
     "Chip_LangFr": ("Français", "Français", "Français", "Français", "Français", "Français"),
+    "Chip_LangJa": ("日本語", "日本語", "日本語", "日本語", "日本語", "日本語"),
+    "Chip_LangKo": ("한국어", "한국어", "한국어", "한국어", "한국어", "한국어"),
+    "Chip_LangPt": ("Português", "Português", "Português", "Português", "Português", "Português"),
+    "Chip_LangIt": ("Italiano", "Italiano", "Italiano", "Italiano", "Italiano", "Italiano"),
     "Lbl_Placeholder": ("This tab is not finished yet.", "Dieser Reiter ist noch in Arbeit.", "此页面尚未完成。", "Эта вкладка еще в разработке.", "Esta pestaña aún no está terminada.", "Ta zakładka nie jest jeszcze gotowa."),
     "Lbl_Outfit": ("Outfit", "Outfit", "搭配", "Комплект", "Conjunto", "Strój"),
     "Lbl_Pieces": ("pieces", "Teile", "件", "шт.", "prendas", "części"),
@@ -454,7 +465,21 @@ STRINGS = {
     "Msg_PoseTaken": ("Pose \"%s\" is now under Poses > Custom", "Pose „%s“ steht jetzt unter Posen > Custom", "姿势“%s”现在位于 姿势 > Custom", "Поза «%s» теперь в разделе Позы > Custom", "La pose «%s» está ahora en Poses > Custom", "Poza „%s” jest teraz w Pozy > Custom"),
     "Lbl_PoseCustom": ("Custom", "Custom", "Custom", "Custom", "Custom", "Custom"),
     "Tip_CPose": ("Custom pose, taken from a ragdoll", "Eigene Pose, von einem Ragdoll übernommen", "自定义姿势，取自布娃娃", "Своя поза, взята с рэгдолла", "Pose propia, tomada de un ragdoll", "Własna poza, przejęta z ragdolla"),
+    "Tip_CPoseAnim": ("Animated, %s s", "Animiert, %s s", "动画，%s 秒", "Анимация, %s с", "Animada, %s s", "Animowana, %s s"),
     "Msg_CPoseNameTaken": ("A custom pose with this name exists", "Eine Custom-Pose mit diesem Namen gibt es schon", "已有同名的自定义姿势", "Своя поза с таким именем уже есть", "Ya existe una pose propia con este nombre", "Własna poza o tej nazwie już istnieje"),
+    "Menu_CPosePartnerOn": ("Partner: on", "Partner: an", "伙伴：开", "Партнёр: вкл.", "Compañero: sí", "Partner: wł."),
+    "Menu_CPosePartnerOff": ("Partner: off", "Partner: aus", "伙伴：关", "Партнёр: выкл.", "Compañero: no", "Partner: wył."),
+    "Menu_RecStart": ("Start recording", "Aufnahme starten", "开始录制", "Начать запись", "Empezar a grabar", "Rozpocznij nagrywanie"),
+    "Menu_RecZombie": ("Start recording with zombie", "Aufnahme mit Zombie starten", "开始录制（带丧尸）", "Начать запись с зомби", "Empezar a grabar con zombi", "Rozpocznij nagrywanie z zombie"),
+    "Menu_RecStop": ("Stop recording", "Aufnahme beenden", "停止录制", "Остановить запись", "Detener grabación", "Zatrzymaj nagrywanie"),
+    "Lbl_RecSecs": ("Recording length: %s s", "Aufnahmelänge: %s s", "录制时长：%s 秒", "Длина записи: %s с", "Duración de la grabación: %s s", "Długość nagrania: %s s"),
+    "Msg_RecStarted": ("Recording %s s", "Aufnahme läuft: %s s", "正在录制：%s 秒", "Идёт запись: %s с", "Grabando: %s s", "Nagrywanie: %s s"),
+    "Msg_RecBusy": ("A recording is already running", "Es läuft schon eine Aufnahme", "已有录制正在进行", "Запись уже идёт", "Ya hay una grabación en curso", "Nagrywanie już trwa"),
+    "Msg_RecSaved": ("Recorded: %s", "Aufgenommen: %s", "已录制：%s", "Записано: %s", "Grabado: %s", "Nagrano: %s"),
+    "Msg_RecFailed": ("The recording could not be saved", "Die Aufnahme ließ sich nicht speichern", "录制无法保存", "Не удалось сохранить запись", "No se pudo guardar la grabación", "Nie udało się zapisać nagrania"),
+    "Msg_RecNoZombie": ("No living zombie within 3 m", "Kein lebender Zombie im Umkreis von 3 m", "3 米内没有活着的丧尸", "В радиусе 3 м нет живых зомби", "Ningún zombi vivo a menos de 3 m", "Brak żywego zombie w promieniu 3 m"),
+    "Tip_PoseTools": ("More: measure, record", "Mehr: einmessen, aufnehmen", "更多：测量、录制", "Ещё: измерить, записать", "Más: medir, grabar", "Więcej: zmierz, nagraj"),
+    "Msg_CPosePartnerMissing": ("The pose's partner could not be placed; the pose plays without it", "Der Partner der Pose ließ sich nicht aufstellen; die Pose läuft ohne ihn", "无法放置该姿势的伙伴，姿势将在没有伙伴的情况下播放", "Не удалось поставить партнёра позы; поза идёт без него", "No se pudo colocar al compañero de la pose; la pose se reproduce sin él", "Nie udało się ustawić partnera pozy; poza działa bez niego"),
     "Msg_PoseTakenReplaced": ("Pose \"%s\" under Poses > Custom was replaced", "Pose „%s“ unter Posen > Custom wurde ersetzt", "姿势 > Custom 中的姿势“%s”已被替换", "Поза «%s» в разделе Позы > Custom заменена", "La pose «%s» de Poses > Custom fue reemplazada", "Poza „%s” w Pozy > Custom została zastąpiona"),
     # Ragdolls tab: fingers and eyes (spec 2026-10-26)
     "Rag_HandL": ("Left hand", "Linke Hand", "左手", "Левая рука", "Mano izquierda", "Lewa dłoń"),
@@ -581,6 +606,8 @@ STRINGS = {
     "Menu_Inv_Check": ("Inspect", "Untersuchen", "查看", "Осмотреть", "Examinar", "Obejrzyj"),
     "Menu_Inv_AutoOn": ("Always auto-equip", "Immer automatisch ausrüsten", "始终自动装备", "Всегда выдавать автоматически", "Equipar siempre automáticamente", "Zawsze wyposażaj automatycznie"),   # after each level load into Jodi's backpack (AutoItems)
     "Menu_Inv_AutoOff": ("Stop auto-equip", "Nicht mehr automatisch ausrüsten", "停止自动装备", "Больше не выдавать автоматически", "Dejar de equipar automáticamente", "Przestań wyposażać automatycznie"),
+    "Menu_ChipSkinsOn": ("Use the body's own skins", "Eigene Skins verwenden", "使用身体自带的皮肤", "Использовать скины тела", "Usar las pieles propias del cuerpo", "Używaj własnych skinów ciała"),   # body chip with own skins, switch off
+    "Menu_ChipSkinsOff": ("Use the game's skins", "Skins des Spiels verwenden", "使用游戏的皮肤", "Использовать скины игры", "Usar las pieles del juego", "Używaj skinów z gry"),   # ... switch on
     "Menu_Inv_Drop1": ("Discard one", "Eins wegwerfen", "丢弃一个", "Выбросить один", "Tirar uno", "Wyrzuć jeden"),
     "Menu_Inv_DropAll": ("Discard all", "Alle wegwerfen", "全部丢弃", "Выбросить все", "Tirar todo", "Wyrzuć wszystko"),
     "Drop_Warn_Title": ("Many objects at once", "Viele Objekte auf einmal", "一次产生大量物体", "Много объектов сразу", "Muchos objetos a la vez", "Wiele obiektów naraz"),
@@ -675,6 +702,7 @@ STRINGS = {
     "Tip_Light": ("Camera light: lights up what the camera sees beside the panel, in free cam and photo mode", "Kameralicht: hellt auf, was die Kamera neben dem Panel, in der freien Kamera und im Fotomodus sieht", "相机灯：照亮面板旁、自由相机和拍照模式中相机所见之处", "Свет камеры: подсвечивает то, что видит камера рядом с панелью, в свободной камере и фоторежиме", "Luz de cámara: ilumina lo que ve la cámara junto al panel, en la cámara libre y en el modo foto", "Światło kamery: rozjaśnia to, co widzi kamera obok panelu, w wolnej kamerze i w trybie zdjęć"),
     "Tip_LightPower": ("Light on / off", "Licht an / aus", "开灯 / 关灯", "Свет вкл. / выкл.", "Luz encendida / apagada", "Światło wł. / wył."),
     "Tip_LightColor": ("Light colour", "Lichtfarbe", "灯光颜色", "Цвет света", "Color de la luz", "Kolor światła"),
+    "Tip_LightKeep": ("Keep light on with panel closed", "Licht bei geschlossenem Panel anlassen", "关闭面板后保持灯光开启", "Не выключать свет при закрытой панели", "Mantener la luz encendida con el panel cerrado", "Zostaw światło włączone przy zamkniętym panelu"),
     "Tip_ObjLoad": ("Load pictures\nShows a picture on each tile.\nMissing pictures are taken one after the other\nand saved, one file per object:\nSaved/SaveGames/ObjectIcons\n\nNote: with many mods these are a lot of files.",
                    "Bilder laden\nZeigt auf jeder Kachel ein Bild.\nFehlende Bilder werden nacheinander aufgenommen\nund gespeichert, eine Datei pro Objekt:\nSaved/SaveGames/ObjectIcons\n\nAchtung: Bei vielen Mods sind das sehr viele Dateien.",
                    "加载图片\n在每个图块上显示图片。\n缺少的图片会逐个拍摄并保存，\n每个物体一个文件：\nSaved/SaveGames/ObjectIcons\n\n注意：模组很多时，文件数量会非常多。",
@@ -1231,6 +1259,25 @@ STRINGS.update({   # Appearance > Mutation (assets/gen/mutation.py): the story's
 })
 STRINGS.update({   # Navigation tab map (navmap.py)
     'OptCat_Map': ('Map', 'Karte', '地图', 'Карта', 'Mapa', 'Mapa'),
+    'OptCat_Fly': ('Fly', 'Fliegen', '飞行', 'Полёт', 'Volar', 'Latanie'),
+    'Lbl_FlyLook': ('Flying look: her whole body flies', 'Flugbild: ihr ganzer Körper fliegt', '飞行姿态：她的整个身体都在飞', 'Полётный вид: летит всё её тело', 'Aspecto de vuelo: vuela todo su cuerpo', 'Wygląd lotu: leci całe jej ciało'),
+    'Lbl_FlyDoubleTap': ('Double-tap Space starts and stops flying', 'Doppeltipp auf Leertaste startet und beendet das Fliegen', '双击空格键开始和停止飞行', 'Двойное нажатие пробела включает и выключает полёт', 'Pulsar dos veces Espacio inicia y detiene el vuelo', 'Dwukrotne naciśnięcie spacji włącza i wyłącza latanie'),
+    'Hint_FlyDoubleTap': ('Space jumps too: off by default so a quick double jump does not lift her off.', 'Die Leertaste springt auch: standardmäßig aus, damit ein schneller Doppelsprung sie nicht abheben lässt.', '空格键也用于跳跃：默认关闭，以免快速二段跳让她飞起来。', 'Пробел ещё и прыгает: по умолчанию выключено, чтобы быстрый двойной прыжок не поднял её в воздух.', 'Espacio también salta: desactivado por defecto para que un doble salto rápido no la haga despegar.', 'Spacja też skacze: domyślnie wyłączone, żeby szybki podwójny skok nie wzbił jej w powietrze.'),
+    'Lbl_FlyMouseSteer': ('Mouse steers her (off = look around her freely)', 'Maus steuert sie (aus = frei um sie herum schauen)', '鼠标控制她（关闭 = 自由环顾她四周）', 'Мышь управляет ею (выкл. = свободный обзор вокруг неё)', 'El ratón la dirige (desactivado = mirar libremente a su alrededor)', 'Mysz ją steruje (wyłączone = swobodne rozglądanie się wokół niej)'),
+    'Lbl_FlyLooseness': ('Looseness (serious ... noodles)', 'Lockerheit (ernst ... Nudel)', '松弛度（严肃 ... 面条）', 'Расслабленность (серьёзно ... лапша)', 'Soltura (serio ... fideo)', 'Luźność (poważnie ... makaron)'),
+    'Lbl_FlyLean': ('Lean (%, 0 = upright, 100 = normal)', 'Neigung (%, 0 = aufrecht, 100 = normal)', '倾斜（%，0 = 直立，100 = 正常）', 'Наклон (%, 0 = прямо, 100 = обычный)', 'Inclinación (%, 0 = erguida, 100 = normal)', 'Pochylenie (%, 0 = prosto, 100 = normalnie)'),
+    'Lbl_FlyHairFloat': ('Hair floats', 'Haare schweben', '头发飘浮', 'Волосы парят', 'El pelo flota', 'Włosy unoszą się'),
+    'Lbl_FlyClothFloat': ('Clothes float', 'Kleidung schwebt', '衣服飘浮', 'Одежда парит', 'La ropa flota', 'Ubrania unoszą się'),
+    'Menu_FlyLookOn': ('Flying look: on', 'Flugbild: an', '飞行姿态：开', 'Полётный вид: вкл.', 'Aspecto de vuelo: activado', 'Wygląd lotu: włączone'),
+    'Menu_FlyLookOff': ('Flying look: off', 'Flugbild: aus', '飞行姿态：关', 'Полётный вид: выкл.', 'Aspecto de vuelo: desactivado', 'Wygląd lotu: wyłączone'),
+    'Menu_FlySteerOn': ('Mouse steers her: on', 'Maus steuert sie: an', '鼠标控制她：开', 'Мышь управляет ею: вкл.', 'El ratón la dirige: activado', 'Mysz ją steruje: włączone'),
+    'Menu_FlySteerOff': ('Mouse steers her: off', 'Maus steuert sie: aus', '鼠标控制她：关', 'Мышь управляет ею: выкл.', 'El ratón la dirige: desactivado', 'Mysz ją steruje: wyłączone'),
+    'Menu_FlyTapOn': ('Double-tap Space: on', 'Doppeltipp Leertaste: an', '双击空格键：开', 'Двойное нажатие пробела: вкл.', 'Pulsar dos veces Espacio: activado', 'Dwukrotne naciśnięcie spacji: włączone'),
+    'Menu_FlyTapOff': ('Double-tap Space: off', 'Doppeltipp Leertaste: aus', '双击空格键：关', 'Двойное нажатие пробела: выкл.', 'Pulsar dos veces Espacio: desactivado', 'Dwukrotne naciśnięcie spacji: wyłączone'),
+    'Menu_FlyFloatOn': ('Hair and clothes float: on', 'Haare und Kleidung schweben: an', '头发和衣服飘浮：开', 'Волосы и одежда парят: вкл.', 'Pelo y ropa flotan: activado', 'Włosy i ubrania unoszą się: włączone'),
+    'Menu_FlyFloatOff': ('Hair and clothes float: off', 'Haare und Kleidung schweben: aus', '头发和衣服飘浮：关', 'Волосы и одежда парят: выкл.', 'Pelo y ropa flotan: desactivado', 'Włosy i ubrania unoszą się: wyłączone'),
+    'Menu_FlyMore': ('More options...', 'Weitere Optionen...', '更多选项...', 'Другие настройки...', 'Más opciones...', 'Więcej opcji...'),
+    'Quick_FlySteer': ('Mouse steers her (flying)', 'Maus steuert sie (Flug)', '鼠标控制她（飞行中）', 'Мышь управляет ею (в полёте)', 'El ratón la dirige (volando)', 'Mysz ją steruje (w locie)'),
     'Lbl_MapOn': ('Level map (Navigation tab)', 'Levelkarte (Reiter Navigation)', '关卡地图（导航页）', 'Карта уровня (вкладка «Навигация»)', 'Mapa del nivel (pestaña Navegación)', 'Mapa poziomu (karta Nawigacja)'),
     'Hint_MapOn': ('Off: no pictures are taken and nothing is drawn.', 'Aus: Es werden keine Bilder aufgenommen und nichts gezeichnet.', '关闭：不拍摄图像，也不绘制任何内容。', 'Выкл.: снимки не делаются, ничего не рисуется.', 'Desactivado: no se toman imágenes ni se dibuja nada.', 'Wyłączone: nie są robione zdjęcia ani nic nie jest rysowane.'),
     'Lbl_MiniHideFree': ('Hide in the free camera', 'In der freien Kamera ausblenden', '自由相机中隐藏', 'Скрывать в свободной камере', 'Ocultar en la cámara libre', 'Ukryj w wolnej kamerze'),   # 2026-11-22: three checks below "Minimap"
@@ -1247,6 +1294,11 @@ STRINGS.update({   # Navigation tab map (navmap.py)
     'Mini_BottomRight': ('Bottom right', 'Unten rechts', '右下', 'Справа снизу', 'Abajo a la derecha', 'Prawy dolny'),
     'Map_Floor': ('Floor: %s', 'Stockwerk: %s', '楼层：%s', 'Этаж: %s', 'Planta: %s', 'Piętro: %s'),
     'Map_FloorJodi': ("Jodi's", 'Jodis', 'Jodi 所在', 'этаж Джоди', 'la de Jodi', 'Jodi'),
+    'Map_FloorLast': ('last visited', 'zuletzt besucht', '上次所在', 'последний', 'el último', 'ostatnie'),   # AltMapsUI's menu view (no Jodi there): the band of MapHome
+    'Map_Thumb': ('Map picture', 'Map-Bild', '地图图片', 'Картинка карты', 'Imagen del mapa', 'Obraz mapy'),   # AltMapsUI's thumbnail of this level (Map Thumb)
+    "Hint_MapThumbFrame": ("Left click: take the map picture (AltMapsUI) · Esc: cancel", "Linksklick: Map-Bild aufnehmen (AltMapsUI) · Esc: abbrechen",
+                           "左键：拍摄地图图片（AltMapsUI）· Esc：取消", "ЛКМ: снять картинку карты (AltMapsUI) · Esc: отмена",
+                           "Clic izquierdo: tomar la imagen del mapa (AltMapsUI) · Esc: cancelar", "Lewy przycisk: zrób obraz mapy (AltMapsUI) · Esc: anuluj"),
     'Map_Outside': ('Outside', 'Draußen', '室外', 'Снаружи', 'Exterior', 'Na zewnątrz'),
     'Map_Inside': ('Inside', 'Drinnen', '室内', 'Внутри', 'Interior', 'Wewnątrz'),
     'Map_Up': ('Up', 'Hoch', '上', 'Выше', 'Arriba', 'W górę'),
@@ -1346,11 +1398,147 @@ STRINGS.update({   # AltUI scripts (assets/gen/script.py, spec 2026-11-24-skript
     "Script_Export": ("Export as script…", "Als Skript exportieren…", "导出为脚本…", "Экспорт как скрипт…", "Exportar como script…", "Eksportuj jako skrypt…"),
     "Script_ExportUndo": ("Reverse script…", "Gegenskript…", "反向脚本…", "Обратный скрипт…", "Script inverso…", "Skrypt odwrotny…"),
 })
+STRINGS.update({   # 2026-12-11 Face tab: face shape block (face_shape.py; own morphs of converted chips)
+    "Lbl_FaceShapeHead": ("Face shape", "Gesichtsform", "脸型", "Форма лица", "Forma del rostro", "Kształt twarzy"),
+    "Cat_FS_Eyes": ("Eyes", "Augen", "眼睛", "Глаза", "Ojos", "Oczy"),
+    "Cat_FS_Brows": ("Brows", "Brauen", "眉毛", "Брови", "Cejas", "Brwi"),
+    "Cat_FS_Forehead": ("Forehead", "Stirn", "额头", "Лоб", "Frente", "Czoło"),
+    "Cat_FS_Nose": ("Nose", "Nase", "鼻子", "Нос", "Nariz", "Nos"),
+    "Cat_FS_Cheeks": ("Cheeks", "Wangen", "脸颊", "Щёки", "Mejillas", "Policzki"),
+    "Cat_FS_Lips": ("Lips", "Lippen", "嘴唇", "Губы", "Labios", "Usta"),
+    "Cat_FS_Chin": ("Chin", "Kinn", "下巴", "Подбородок", "Barbilla", "Podbródek"),
+    "Cat_FS_Jaw": ("Jaw", "Kiefer", "下颌", "Челюсть", "Mandíbula", "Żuchwa"),
+    "Cat_FS_Ears": ("Ears", "Ohren", "耳朵", "Уши", "Orejas", "Uszy"),
+    "Face_FS_Eyes_Size": ("Size", "Größe", "大小", "Размер", "Tamaño", "Rozmiar"),
+    "Face_FS_Eyes_Spacing": ("Spacing", "Abstand", "间距", "Расстояние", "Separación", "Rozstaw"),
+    "Face_FS_Eyes_Height": ("Height", "Höhe", "高度", "Высота", "Altura", "Wysokość"),
+    "Face_FS_Eyes_Tilt": ("Tilt", "Neigung", "倾斜", "Наклон", "Inclinación", "Nachylenie"),
+    "Face_FS_Eyes_Depth": ("Depth", "Tiefe", "深度", "Глубина", "Profundidad", "Głębokość"),
+    "Face_FS_Brows_Height": ("Height", "Höhe", "高度", "Высота", "Altura", "Wysokość"),
+    "Face_FS_Brows_Arch": ("Brow ridge", "Brauenbogen", "眉弓", "Надбровная дуга", "Arco superciliar", "Łuk brwiowy"),
+    "Face_FS_Forehead_Height": ("Height", "Höhe", "高度", "Высота", "Altura", "Wysokość"),
+    "Face_FS_Forehead_Bulge": ("Curve", "Wölbung", "弧度", "Выпуклость", "Curvatura", "Wypukłość"),
+    "Face_FS_Nose_Width": ("Width", "Breite", "宽度", "Ширина", "Anchura", "Szerokość"),
+    "Face_FS_Nose_Length": ("Length", "Länge", "长度", "Длина", "Longitud", "Długość"),
+    "Face_FS_Nose_Size": ("Size", "Größe", "大小", "Размер", "Tamaño", "Rozmiar"),
+    "Face_FS_Nose_Height": ("Height", "Höhe", "高度", "Высота", "Altura", "Wysokość"),
+    "Face_FS_Nose_Wings": ("Nostril wings", "Nasenflügel", "鼻翼", "Крылья носа", "Aletas nasales", "Skrzydełka nosa"),
+    "Face_FS_Nose_Bridge": ("Bridge", "Rücken", "鼻梁", "Спинка носа", "Puente", "Grzbiet"),
+    "Face_FS_Cheeks_Fullness": ("Fullness", "Fülle", "饱满度", "Полнота", "Volumen", "Pełność"),
+    "Face_FS_Cheeks_Bones": ("Cheekbones", "Wangenknochen", "颧骨", "Скулы", "Pómulos", "Kości policzkowe"),
+    "Face_FS_Lips_UpperFull": ("Upper lip fullness", "Fülle oben", "上唇饱满度", "Полнота верхней губы", "Volumen del labio superior", "Pełność górnej wargi"),
+    "Face_FS_Lips_LowerFull": ("Lower lip fullness", "Fülle unten", "下唇饱满度", "Полнота нижней губы", "Volumen del labio inferior", "Pełność dolnej wargi"),
+    "Face_FS_Lips_Width": ("Width", "Breite", "宽度", "Ширина", "Anchura", "Szerokość"),
+    "Face_FS_Lips_Size": ("Size", "Größe", "大小", "Размер", "Tamaño", "Rozmiar"),
+    "Face_FS_Lips_Open": ("Parted", "Geöffnet", "微张", "Приоткрыты", "Entreabiertos", "Rozchylone"),
+    "Face_FS_Lips_Corners": ("Corners", "Mundwinkel", "嘴角", "Уголки рта", "Comisuras", "Kąciki ust"),
+    "Face_FS_Chin_Width": ("Width", "Breite", "宽度", "Ширина", "Anchura", "Szerokość"),
+    "Face_FS_Chin_Size": ("Size", "Größe", "大小", "Размер", "Tamaño", "Rozmiar"),
+    "Face_FS_Chin_Depth": ("Forward / back", "Vor / zurück", "前 / 后", "Вперёд / назад", "Adelante / atrás", "Do przodu / do tyłu"),
+    "Face_FS_Jaw_Width": ("Width", "Breite", "宽度", "Ширина", "Anchura", "Szerokość"),
+    "Face_FS_Jaw_Height": ("Height", "Höhe", "高度", "Высота", "Altura", "Wysokość"),
+    "Face_FS_Ears_Size": ("Size", "Größe", "大小", "Размер", "Tamaño", "Rozmiar"),
+    "Face_FS_Ears_Spread": ("Stick out", "Abstand", "外扩", "Оттопыренность", "Separación", "Odstawanie"),
+    # face shape v2 (2026-12-11): the ten new sliders (since 2)
+    "Face_FS_Eyes_Shape": ("Almond / round", "Mandel / rund", "杏眼 / 圆眼", "Миндалевидные / круглые", "Almendrados / redondos", "Migdałowe / okrągłe"),
+    "Face_FS_Brows_Depth": ("Depth", "Tiefe", "深度", "Глубина", "Profundidad", "Głębokość"),
+    "Face_FS_Nose_Hump": ("Hump", "Höcker", "驼峰", "Горбинка", "Giba", "Garb"),
+    "Face_FS_Cheeks_Lower": ("Lower fullness", "Fülle unten", "下部饱满度", "Полнота снизу", "Volumen inferior", "Pełność dolna"),
+    "Face_FS_Lips_Depth": ("Forward / back", "Vor / zurück", "前 / 后", "Вперёд / назад", "Adelante / atrás", "Do przodu / do tyłu"),
+    "Face_FS_Lips_UpperDepth": ("Upper lip depth", "Tiefe oben", "上唇前后", "Выступ верхней губы", "Profundidad del labio superior", "Wysunięcie górnej wargi"),
+    "Face_FS_Lips_LowerDepth": ("Lower lip depth", "Tiefe unten", "下唇前后", "Выступ нижней губы", "Profundidad del labio inferior", "Wysunięcie dolnej wargi"),
+    "Face_FS_Lips_Height": ("Height", "Höhe", "高度", "Высота", "Altura", "Wysokość"),
+    "Face_FS_Jaw_Depth": ("Bite", "Biss", "咬合", "Прикус", "Mordida", "Zgryz"),
+    "Face_FS_Ears_Length": ("Length", "Länge", "长度", "Длина", "Longitud", "Długość"),
+    "Btn_FaceShapeResetArea": ("Reset this area", "Bereich zurücksetzen", "重置此区域", "Сбросить эту область", "Restablecer esta zona", "Zresetuj ten obszar"),
+    "Btn_FaceShapeResetAll": ("Reset face shape", "Gesichtsform zurücksetzen", "重置脸型", "Сбросить форму лица", "Restablecer forma del rostro", "Zresetuj kształt twarzy"),
+    "Lbl_FaceShapeHint": ("Changes the shape of the face. 0 = unchanged. Works on bodies converted for AltUI.", "Ändert die Form des Gesichts. 0 = unverändert. Wirkt auf Bodies, die für AltUI konvertiert sind.", "改变脸部的形状。0 = 不变。适用于为 AltUI 转换的身体。", "Меняет форму лица. 0 = без изменений. Работает с телами, конвертированными для AltUI.", "Cambia la forma del rostro. 0 = sin cambios. Funciona con cuerpos convertidos para AltUI.", "Zmienia kształt twarzy. 0 = bez zmian. Działa z ciałami przekonwertowanymi dla AltUI."),
+    "Tip_FaceReconvert": ("This body was converted before face shape existed. Convert it again (AltUI Converter or bodypak) to use these sliders.", "Dieser Body wurde vor der Gesichtsform konvertiert. Konvertiere ihn neu (AltUI Converter oder bodypak), um diese Regler zu nutzen.", "此身体是在脸型功能出现之前转换的。请重新转换（AltUI Converter 或 bodypak）以使用这些滑块。", "Это тело было конвертировано до появления формы лица. Конвертируйте его заново (AltUI Converter или bodypak), чтобы использовать эти ползунки.", "Este cuerpo se convirtió antes de que existiera la forma del rostro. Conviértelo de nuevo (AltUI Converter o bodypak) para usar estos deslizadores.", "To ciało przekonwertowano, zanim pojawił się kształt twarzy. Przekonwertuj je ponownie (AltUI Converter lub bodypak), aby używać tych suwaków."),
+})
+STRINGS.update({   # 2026-12-12 Reactions tab, entry Gaze (reactions.label_keys(); Jodi looks at the camera, behaviour by BenenG47)
+    "React_Gaze": ("Gaze", "Blick", "视线", "Взгляд", "Mirada", "Spojrzenie"),
+    "RG_On": ("Jodi looks at the camera", "Jodi schaut in die Kamera", "朱蒂看向镜头", "Джоди смотрит в камеру", "Jodi mira a la cámara", "Jodi patrzy w kamerę"),
+    "RG_H_When": ("When she looks", "Wann sie schaut", "何时看向镜头", "Когда она смотрит", "Cuándo mira", "Kiedy patrzy"),
+    "RG_Play": ("In play (camera turned to face her)", "Im Spiel (Kamera von vorn auf sie gedreht)", "游戏中（相机转到她正面）", "В игре (камера повёрнута к её лицу)", "En el juego (cámara girada hacia su cara)", "W grze (kamera obrócona przodem do niej)"),
+    "RG_Moving": ("While she walks or runs", "Beim Gehen oder Laufen", "行走或奔跑时", "Когда она идёт или бежит", "Mientras camina o corre", "Gdy idzie lub biegnie"),
+    "RG_Scoot": ("While she rides her Scoot", "Beim Fahren mit ihrem Scoot", "骑 Scoot 时", "Когда она едет на Scoot", "Mientras va en su Scoot", "Podczas jazdy na Scoot"),
+    "RG_Flying": ("While she flies", "Beim Fliegen", "飞行时", "Когда она летает", "Mientras vuela", "Podczas lotu"),
+    "RG_AltCams": ("AltUI cameras (panel, free camera, ragdolls mode camera)", "AltUI-Kameras (Panel, freie Kamera, Kamera im Ragdoll-Modus)", "AltUI 相机（面板、自由相机、布娃娃模式相机）", "Камеры AltUI (панель, свободная камера, режим рэгдоллов)", "Cámaras de AltUI (panel, cámara libre, cámara del modo ragdoll)", "Kamery AltUI (panel, wolna kamera, kamera trybu ragdolli)"),
+    "RG_Photo": ("Photo mode", "Fotomodus", "拍照模式", "Фоторежим", "Modo foto", "Tryb zdjęć"),
+    "RG_Poses": ("During poses", "Bei Posen", "摆姿势时", "Во время поз", "Durante las poses", "Podczas póz"),
+    "RG_Closeup": ("Close-up camera (grabs)", "Nahaufnahme-Kamera (Grabs)", "特写镜头（被抓时）", "Камера крупного плана (захваты)", "Cámara de primer plano (agarres)", "Kamera zbliżenia (chwyty)"),
+    "RG_Cone": ("Notice angle (deg)", "Bemerk-Winkel (°)", "察觉角度（°）", "Угол внимания (°)", "Ángulo de detección (°)", "Kąt zauważenia (°)"),
+    "RG_MaxDist": ("Distance, at most (cm)", "Abstand, höchstens (cm)", "距离上限（厘米）", "Расстояние, не более (см)", "Distancia máxima (cm)", "Odległość maks. (cm)"),
+    "RG_FollowStrength": ("Follow strength (%)", "Folgestärke (%)", "跟随强度（%）", "Сила следования (%)", "Fuerza de seguimiento (%)", "Siła podążania (%)"),
+    "RG_Glances": ("Glances away now and then", "Schaut ab und zu weg", "偶尔移开视线", "Иногда отводит взгляд", "De vez en cuando aparta la mirada", "Od czasu do czasu odwraca wzrok"),
+    "RG_SmileAmount": ("Smile amount (%)", "Stärke des Lächelns (%)", "微笑程度（%）", "Сила улыбки (%)", "Intensidad de la sonrisa (%)", "Siła uśmiechu (%)"),
+    "RG_TiltDeg": ("Head tilt (deg)", "Kopfneigung (°)", "歪头角度（°）", "Наклон головы (°)", "Inclinación de la cabeza (°)", "Przechylenie głowy (°)"),
+    "RG_Boldness": ("Shy (0) or bold (100)", "Schüchtern (0) oder forsch (100)", "害羞（0）或大胆（100）", "Застенчивая (0) или смелая (100)", "Tímida (0) o atrevida (100)", "Nieśmiała (0) lub śmiała (100)"),
+    "RG_H_Advanced_Situations": ("Advanced: situations", "Erweitert: Situationen", "高级：情境", "Дополнительно: ситуации", "Avanzado: situaciones", "Zaawansowane: sytuacje"),
+    "RG_ConeMargin": ("Notice angle: extra before she looks away (deg)", "Bemerk-Winkel: Zugabe, bevor sie wegschaut (°)", "察觉角度：移开视线前的额外角度（°）", "Угол внимания: запас, прежде чем она отведёт взгляд (°)", "Ángulo de detección: margen antes de apartar la mirada (°)", "Kąt zauważenia: zapas, zanim odwróci wzrok (°)"),
+    "RG_MinDist": ("Camera at least this far (cm)", "Kamera mindestens so weit weg (cm)", "相机至少相距（厘米）", "Камера не ближе (см)", "Cámara al menos a esta distancia (cm)", "Kamera co najmniej tak daleko (cm)"),
+    "RG_FirstPersonDist": ("First person: camera closer to her head than (cm)", "Ego-Perspektive: Kamera näher an ihrem Kopf als (cm)", "第一人称：相机离她头部小于（厘米）", "От первого лица: камера ближе к её голове, чем (см)", "Primera persona: cámara más cerca de su cabeza que (cm)", "Pierwsza osoba: kamera bliżej jej głowy niż (cm)"),
+    "RG_CheckRate": ("Checks a second while she is not looking", "Prüfungen pro Sekunde, solange sie nicht schaut", "未看向镜头时每秒检查次数", "Проверок в секунду, пока она не смотрит", "Comprobaciones por segundo mientras no mira", "Sprawdzeń na sekundę, gdy nie patrzy"),
+    "RG_RealTime": ("Real speed while time is slowed or frozen", "Echte Geschwindigkeit bei verlangsamter oder angehaltener Zeit", "时间减慢或冻结时保持真实速度", "Реальная скорость при замедленном или остановленном времени", "Velocidad real con el tiempo ralentizado o congelado", "Prawdziwa prędkość przy spowolnionym lub zatrzymanym czasie"),
+    "RG_HeadFromPlay": ("Head turns from: in play", "Kopfdrehung ausgehend von: im Spiel", "头部转动基准：游戏中", "Поворот головы от: в игре", "Giro de la cabeza desde: en el juego", "Obrót głowy od: w grze"),
+    "RG_Opt_Body": ("Body", "Körper", "身体", "Тело", "Cuerpo", "Ciało"),
+    "RG_Opt_PoseHead": ("Pose's head", "Kopf der Pose", "姿势的头部", "Голова позы", "Cabeza de la pose", "Głowa pozy"),
+    "RG_HeadFromAltCams": ("Head turns from: AltUI cameras", "Kopfdrehung ausgehend von: AltUI-Kameras", "头部转动基准：AltUI 相机", "Поворот головы от: камеры AltUI", "Giro de la cabeza desde: cámaras de AltUI", "Obrót głowy od: kamery AltUI"),
+    "RG_HeadFromPhoto": ("Head turns from: photo mode", "Kopfdrehung ausgehend von: Fotomodus", "头部转动基准：拍照模式", "Поворот головы от: фоторежим", "Giro de la cabeza desde: modo foto", "Obrót głowy od: tryb zdjęć"),
+    "RG_HeadFromCloseup": ("Head turns from: close-up camera", "Kopfdrehung ausgehend von: Nahaufnahme-Kamera", "头部转动基准：特写镜头", "Поворот головы от: камера крупного плана", "Giro de la cabeza desde: cámara de primer plano", "Obrót głowy od: kamera zbliżenia"),
+    "RG_H_Advanced_Eyes": ("Advanced: eyes", "Erweitert: Augen", "高级：眼睛", "Дополнительно: глаза", "Avanzado: ojos", "Zaawansowane: oczy"),
+    "RG_EyeSideMax": ("Eyes: furthest sideways (deg)", "Augen: höchstens seitlich (°)", "眼睛：最大侧向（°）", "Глаза: максимум вбок (°)", "Ojos: máximo a los lados (°)", "Oczy: maks. w bok (°)"),
+    "RG_EyeUpMax": ("Eyes: furthest up (deg)", "Augen: höchstens nach oben (°)", "眼睛：最大向上（°）", "Глаза: максимум вверх (°)", "Ojos: máximo hacia arriba (°)", "Oczy: maks. w górę (°)"),
+    "RG_EyeDownMax": ("Eyes: furthest down (deg)", "Augen: höchstens nach unten (°)", "眼睛：最大向下（°）", "Глаза: максимум вниз (°)", "Ojos: máximo hacia abajo (°)", "Oczy: maks. w dół (°)"),
+    "RG_EyeSpeed": ("Eyes: speed (per s)", "Augen: Tempo (pro s)", "眼睛：速度（每秒）", "Глаза: скорость (в с)", "Ojos: velocidad (por s)", "Oczy: prędkość (na s)"),
+    "RG_NoticeDelay": ("Notices the camera after (s)", "Bemerkt die Kamera nach (s)", "多久后察觉镜头（秒）", "Замечает камеру через (с)", "Nota la cámara tras (s)", "Zauważa kamerę po (s)"),
+    "RG_FadeTime": ("Looks away over (s)", "Wegschauen dauert (s)", "移开视线用时（秒）", "Отводит взгляд за (с)", "Aparta la mirada en (s)", "Odwraca wzrok przez (s)"),
+    "RG_H_Advanced_Head": ("Advanced: head", "Erweitert: Kopf", "高级：头部", "Дополнительно: голова", "Avanzado: cabeza", "Zaawansowane: głowa"),
+    "RG_HeadShare": ("Head takes this share of the turn (%)", "Anteil des Kopfes an der Drehung (%)", "头部承担的转动比例（%）", "Доля поворота на голову (%)", "Parte del giro que hace la cabeza (%)", "Udział głowy w obrocie (%)"),
+    "RG_NeckShare": ("Neck's share of the head turn (%)", "Anteil des Halses an der Kopfdrehung (%)", "颈部在头部转动中的比例（%）", "Доля шеи в повороте головы (%)", "Parte del cuello en el giro de la cabeza (%)", "Udział szyi w obrocie głowy (%)"),
+    "RG_SpineShare": ("Upper back's share of the head turn (%)", "Anteil des oberen Rückens an der Kopfdrehung (%)", "上背在头部转动中的比例（%）", "Доля верха спины в повороте головы (%)", "Parte de la espalda alta en el giro de la cabeza (%)", "Udział górnej części pleców w obrocie głowy (%)"),
+    "RG_ArmFollow": ("Arms follow her upper chest (%)", "Arme folgen dem Brustkorb (%)", "手臂跟随上胸（%）", "Руки следуют за верхом груди (%)", "Los brazos siguen el pecho (%)", "Ramiona podążają za klatką piersiową (%)"),
+    "RG_HeadYawMax": ("Head: furthest sideways (deg)", "Kopf: höchstens seitlich (°)", "头部：最大侧向（°）", "Голова: максимум вбок (°)", "Cabeza: máximo a los lados (°)", "Głowa: maks. w bok (°)"),
+    "RG_HeadUpMax": ("Head: furthest up (deg)", "Kopf: höchstens nach oben (°)", "头部：最大向上（°）", "Голова: максимум вверх (°)", "Cabeza: máximo hacia arriba (°)", "Głowa: maks. w górę (°)"),
+    "RG_HeadDownMax": ("Head: furthest down (deg)", "Kopf: höchstens nach unten (°)", "头部：最大向下（°）", "Голова: максимум вниз (°)", "Cabeza: máximo hacia abajo (°)", "Głowa: maks. w dół (°)"),
+    "RG_HeadSpeed": ("Head: speed (per s)", "Kopf: Tempo (pro s)", "头部：速度（每秒）", "Голова: скорость (в с)", "Cabeza: velocidad (por s)", "Głowa: prędkość (na s)"),
+    "RG_H_Advanced_Lids": ("Advanced: lids", "Erweitert: Lider", "高级：眼睑", "Дополнительно: веки", "Avanzado: párpados", "Zaawansowane: powieki"),
+    "RG_LidDown": ("Lids follow the eyes down (share of a full close)", "Lider folgen den Augen nach unten (Anteil vom vollen Schließen)", "眼睑随眼睛下移（完全闭合的比例）", "Веки следуют за глазами вниз (доля полного закрытия)", "Los párpados siguen los ojos hacia abajo (parte del cierre)", "Powieki podążają za oczami w dół (część pełnego zamknięcia)"),
+    "RG_LidUp": ("Lids lift when the eyes look up (share)", "Lider heben sich, wenn die Augen nach oben schauen (Anteil)", "眼睛向上看时眼睑抬起（比例）", "Веки поднимаются, когда глаза смотрят вверх (доля)", "Los párpados se levantan al mirar hacia arriba (parte)", "Powieki unoszą się, gdy oczy patrzą w górę (część)"),
+    "RG_BlinkOnJump": ("Blink when the gaze jumps", "Blinzeln, wenn der Blick springt", "视线跳动时眨眼", "Моргать при скачке взгляда", "Parpadear cuando la mirada salta", "Mrugnięcie przy skoku spojrzenia"),
+    "RG_BlinkJump": ("Blink: gaze jump bigger than (deg)", "Blinzeln: Blicksprung größer als (°)", "眨眼：视线跳动大于（°）", "Моргание: скачок взгляда больше (°)", "Parpadeo: salto de mirada mayor que (°)", "Mrugnięcie: skok spojrzenia większy niż (°)"),
+    "RG_H_Advanced_Alive": ("Advanced: alive", "Erweitert: Lebendigkeit", "高级：生动感", "Дополнительно: живость", "Avanzado: vivacidad", "Zaawansowane: żywość"),
+    "RG_Saccades": ("Small eye flicks", "Kleine Blicksprünge", "眼睛细微跳动", "Мелкие движения глаз", "Pequeños movimientos de ojos", "Drobne ruchy oczu"),
+    "RG_SaccadeSize": ("Eye flicks: size (deg)", "Blicksprünge: Größe (°)", "眼睛跳动：幅度（°）", "Движения глаз: размер (°)", "Movimientos de ojos: tamaño (°)", "Ruchy oczu: wielkość (°)"),
+    "RG_SaccadeMin": ("Eye flicks: at least every (s)", "Blicksprünge: Abstand mindestens (s)", "眼睛跳动：最短间隔（秒）", "Движения глаз: интервал не меньше (с)", "Movimientos de ojos: intervalo mínimo (s)", "Ruchy oczu: odstęp min. (s)"),
+    "RG_SaccadeMax": ("Eye flicks: at most every (s)", "Blicksprünge: Abstand höchstens (s)", "眼睛跳动：最长间隔（秒）", "Движения глаз: интервал не больше (с)", "Movimientos de ojos: intervalo máximo (s)", "Ruchy oczu: odstęp maks. (s)"),
+    "RG_GlanceMin": ("Glances: at least every (s)", "Wegschauen: Abstand mindestens (s)", "移开视线：最短间隔（秒）", "Взгляды в сторону: интервал не меньше (с)", "Miradas a otro lado: intervalo mínimo (s)", "Odwracanie wzroku: odstęp min. (s)"),
+    "RG_GlanceMax": ("Glances: at most every (s)", "Wegschauen: Abstand höchstens (s)", "移开视线：最长间隔（秒）", "Взгляды в сторону: интервал не больше (с)", "Miradas a otro lado: intervalo máximo (s)", "Odwracanie wzroku: odstęp maks. (s)"),
+    "RG_GlanceFor": ("Glance lasts (s)", "Wegschauen dauert (s)", "移开视线持续（秒）", "Взгляд в сторону длится (с)", "La mirada a otro lado dura (s)", "Odwrócenie wzroku trwa (s)"),
+    "RG_GlanceSize": ("Glance size (deg)", "Wegschauen: Weite (°)", "移开视线幅度（°）", "Взгляд в сторону: размах (°)", "Mirada a otro lado: amplitud (°)", "Odwrócenie wzroku: zakres (°)"),
+    "RG_H_Advanced_Reactions": ("Advanced: reactions", "Erweitert: Reaktionen", "高级：反应", "Дополнительно: реакции", "Avanzado: reacciones", "Zaawansowane: reakcje"),
+    "RG_NoticeBlink": ("Blinks when she notices you", "Blinzelt, wenn sie dich bemerkt", "察觉你时眨眼", "Моргает, когда замечает тебя", "Parpadea cuando te nota", "Mruga, gdy cię zauważy"),
+    "RG_NoticeSmile": ("Smiles when she notices you", "Lächelt, wenn sie dich bemerkt", "察觉你时微笑", "Улыбается, когда замечает тебя", "Sonríe cuando te nota", "Uśmiecha się, gdy cię zauważy"),
+    "RG_SmileIn": ("Smile rises over (s)", "Lächeln kommt in (s)", "微笑浮现用时（秒）", "Улыбка появляется за (с)", "La sonrisa aparece en (s)", "Uśmiech pojawia się przez (s)"),
+    "RG_SmileHold": ("Smile holds (s)", "Lächeln hält (s)", "微笑保持（秒）", "Улыбка держится (с)", "La sonrisa dura (s)", "Uśmiech trwa (s)"),
+    "RG_SmileOut": ("Smile fades over (s)", "Lächeln vergeht in (s)", "微笑消退用时（秒）", "Улыбка исчезает за (с)", "La sonrisa se desvanece en (s)", "Uśmiech znika przez (s)"),
+    "RG_SmileChance": ("Smile chance (%)", "Chance auf Lächeln (%)", "微笑几率（%）", "Шанс улыбки (%)", "Probabilidad de sonreír (%)", "Szansa na uśmiech (%)"),
+    "RG_NoticeCooldown": ("Reacts again only after (s)", "Reagiert erst wieder nach (s)", "再次反应至少间隔（秒）", "Снова реагирует только через (с)", "Vuelve a reaccionar solo tras (s)", "Reaguje ponownie dopiero po (s)"),
+    "RG_Tilt": ("Tilts her head after a while", "Neigt nach einer Weile den Kopf", "过一会儿会歪头", "Через некоторое время наклоняет голову", "Inclina la cabeza al cabo de un rato", "Po chwili przechyla głowę"),
+    "RG_TiltAfter": ("Tilts after this much eye contact (s)", "Neigt nach so viel Blickkontakt (s)", "对视多久后歪头（秒）", "Наклоняет голову через (с) зрительного контакта", "Inclina tras este contacto visual (s)", "Przechyla po takim kontakcie wzrokowym (s)"),
+    "RG_TiltIn": ("Tilt takes (s)", "Neigen dauert (s)", "歪头用时（秒）", "Наклон длится (с)", "La inclinación tarda (s)", "Przechylenie trwa (s)"),
+    "RG_ShyDown": ("Shy: looks down when looking away (deg)", "Schüchtern: schaut beim Wegschauen nach unten (°)", "害羞：移开视线时向下看（°）", "Застенчивая: смотрит вниз, отводя взгляд (°)", "Tímida: mira hacia abajo al apartar la mirada (°)", "Nieśmiała: patrzy w dół, odwracając wzrok (°)"),
+    "RG_Reset": ("Back to the defaults", "Zurück zu den Standardwerten", "恢复默认值", "Вернуть значения по умолчанию", "Volver a los valores por defecto", "Przywróć wartości domyślne"),
+})
 STRINGS.update(hair_colors.string_rows())   # tooltips of the natural hair colour swatches
 from strings_fr import FR
-STRINGS = {k: tuple(v) + (FR[k],) for k, v in STRINGS.items()}   # the French column (a missing key fails here, on purpose)
+from strings_ja import JA
+from strings_ko import KO
+from strings_pt import PT
+from strings_it import IT
+STRINGS = {k: tuple(v) + tuple(d[k] for d in (FR, JA, KO, PT, IT)) for k, v in STRINGS.items()}   # the columns fr..it (a missing key fails here, on purpose)
 import manual
-STRINGS.update(manual.rows(LANGS))   # Kodex > Manual: assets/manual/<lang>.md, all seven columns from the files
+STRINGS.update(manual.rows(LANGS))   # Kodex > Manual: assets/manual/<lang>.md, all columns from the files
 
 
 def rows():

@@ -4,7 +4,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import unreal
 from edtest_lib import *
 M = "/Game/Mod/AltUI"
-TOP = ["Clothes", "Outfits", "Looks", "Bag", "Inventory", "Weapons", "Poses", "Hair", "Look", "Body", "Face", "Mods", "Options", "Actions", "Manage", "Ragdolls", "Enemies", "Navigation", "Objects", "Followers", "Kodex", "TV"]
+TOP = ["Clothes", "Outfits", "Looks", "Bag", "Inventory", "Weapons", "Poses", "Hair", "Look", "Body", "Face", "Reactions", "Mods", "Options", "Actions", "Manage", "Ragdolls", "Enemies", "Navigation", "Objects", "Followers", "Kodex", "TV"]
 
 
 def names(mgr, prop):

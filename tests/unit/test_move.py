@@ -193,7 +193,7 @@ class IdleMods(unittest.TestCase):
         ro = json.dumps(next(f["graph"] for f in mgr["functions"] if f["name"] == "Rebuild Options Body"))   # KEEP_SCROLL wrapper: the logic is in the body
         self.assertIn("Add Idle Mod Chips", ro)
         self.assertIn("IdleMods", json.dumps(next(f["graph"] for f in mgr["functions"] if f["name"] == "Add Idle Mod Chips")))
-        callers = [f["name"] for f in mgr["functions"] if "Scan Idle Mods" in json.dumps(f["graph"]) and f["name"] != "Scan Idle Mods"]
+        callers = [f["name"] for f in mgr["functions"] if "Scan Idle Mods" in json.dumps(f.get("graph")) and f["name"] != "Scan Idle Mods"]
         self.assertTrue(callers)
 
 

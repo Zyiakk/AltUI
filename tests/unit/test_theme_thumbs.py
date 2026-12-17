@@ -32,7 +32,7 @@ class Chips(unittest.TestCase):
 
     def test_chip_thumb_only_when_on(self):
         g = mgr_graph("Chip Thumb"); self.assertIn(["entry", "bo", "bne", "sth"], g["exec"]); self.assertIn(["bne:else", "tt", "bv", "st", "tip"], g["exec"])
-        self.assertIn(["bv:else", "sth"], g["exec"]); self.assertEqual(by_id(g)["bo"]["in"]["Condition"], "@go.ImgThumbs")
+        self.assertIn(["bv:else", "sth", "bbd", "btp"], g["exec"])   # no preview: the caption, plus "unreadable" when ThumbBad has it; self.assertEqual(by_id(g)["bo"]["in"]["Condition"], "@go.ImgThumbs")
 
     def test_none_chip_as_tall_as_the_previews(self):
         g = mgr_graph("Rebuild Image Chips"); none = [n for n in g["nodes"] if n.get("function") == "Chip Thumb" and n["in"]["thumb"] == ""]
@@ -50,7 +50,7 @@ class Chips(unittest.TestCase):
 class RedoMenu(unittest.TestCase):
     def test_menu_row_only_for_own_pictures_with_previews(self):
         g = mgr_graph("SubTab Context"); b = by_id(g)
-        self.assertEqual(b["isit"]["in"]["B"], "@gith.ImgThumbs"); self.assertEqual(b["bisp"]["in"]["Condition"], "@ismenu.ReturnValue")
+        self.assertEqual(b["isit"]["in"]["B"], "@gith.ImgThumbs"); self.assertEqual(b["bisp"]["in"]["Condition"], "@ismenu2.ReturnValue")
         self.assertTrue(any("Menu_ThumbRedo" in str(n.get("in")) for n in g["nodes"]))
         conds = {n["in"]["Condition"] for n in g["nodes"] if n.get("id", "").startswith("cb")}; self.assertIn("@isit.ReturnValue", conds); self.assertIn("@isp.ReturnValue", conds)
 

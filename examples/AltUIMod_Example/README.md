@@ -23,6 +23,20 @@ It also brings one action for AltUI's **quick menu** (`AltUI_Actions`): **"Lamp:
 own, steps through the colours. Tick it under *Options › Quick menu*, next to "Example lamp › Light" and "Example
 lamp › Back to the defaults", which the quick menu offers by itself because they are a toggle and a button.
 
+A second entry, **"Example prints"**, shows two newer kinds of page in one: **settings per figure** and a **picture
+field**. Above its fields the row "Settings for" offers Jodi and each of AltUI's followers (it appears once there is at least
+one follower); each figure has her own picture and tint:
+
+| Field | Type | What it does |
+|---|---|---|
+| Now | info | whose page it is and which picture she has |
+| Print | picture | the built-in picture (the quick menu icon) or one of your own: `Print_1.png` … `Print_30.png` (or `.jpg` / `.jpeg`) in `Saved/SaveGames/AltUIMod_Example/Prints/` |
+| Tint | colour | a colour per figure |
+
+The actor implements `BPI_AltUIModFigure` besides `BPI_AltUIMod`: AltUI tells it the chosen figure (`On AltUI Figure`) before
+it reads the values, and the actor keeps picture and tint per figure id in two maps, saved with the lamp. The example only
+shows the values; a real mod would load the picture (`Import File as Texture 2D`) and use it.
+
 And it ships two **presets** (`AltUI_Presets`): **"Warm"** (light on, brightness 6000, warm colour) and **"Cold"**
 (light on, brightness 12000, cold colour). They show as tiles above the fields, before the player's own presets - "+"
 saves the lamp's current settings as one more. Keys, buttons and the info line are never part of a preset.
@@ -39,15 +53,15 @@ Without AltUI the lamp still shines, it just has no settings.
 
 ## Build your own from it
 
-The eight files under `editor/` are the uncooked assets; [MOD_UI.md](../../MOD_UI.md) explains each of them and the
+The nine files under `editor/` are the uncooked assets; [MOD_UI.md](../../MOD_UI.md) explains each of them and the
 rules. They refer to each other by their full path - the actor to its save game, the tables and the loader row to the
 actor - and that path is `/Game/Mod/AltUIMod_Example/`. Copied into a folder with any other name, those references
 point at nothing: the blueprint shows broken nodes, does not compile, and the project does not cook. So:
 
-1. Copy the eight files into your project at exactly `Content/Mod/AltUIMod_Example/` - that folder name, no other.
-2. Copy `S_AltUIModEntry.uasset`, `S_AltUIModField.uasset`, `S_AltUIModAction.uasset` and `BPI_AltUIMod.uasset` from
-   [`uassets/`](../../uassets/) into `Content/Mod/AltUI/`, again at exactly that path. Do not ship those four in your
-   pak.
+1. Copy the nine files into your project at exactly `Content/Mod/AltUIMod_Example/` - that folder name, no other.
+2. Copy `S_AltUIModEntry.uasset`, `S_AltUIModField.uasset`, `S_AltUIModAction.uasset`, `S_AltUIModPreset.uasset`,
+   `BPI_AltUIMod.uasset` and `BPI_AltUIModFigure.uasset` from [`uassets/`](../../uassets/) into `Content/Mod/AltUI/`, again
+   at exactly that path. Do not ship those in your pak.
 3. The loader row needs the Blueprint Loader's `BlueprintToLoad_Struct` at `Content/Mod/TKA_BlueprintLoader/`, and
    `TKA_Mod_Table` needs the game's `DLC_Struct` at `Content/Project/Tables/` - both are in any project that already
    builds mods for the Blueprint Loader.

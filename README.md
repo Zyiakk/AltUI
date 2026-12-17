@@ -187,8 +187,16 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * "Mute sound" in the menu of a pose with a sound: it plays without its sound, the speaker on the tile is crossed out.
 * Custom poses: a pose you gave a Jodi copy in the Ragdolls tab ("use for Jodi" in its row, or in the menu of a saved pose
   chip) plays on Jodi herself from the sidebar entry Posture › Custom of the Poses tab – with fingers, lids and gaze. It ends with the use key, the jump key,
-  "Stop pose" or another pose. Needs a body converted for AltUI. Custom poses can be shared as text like looks.
-* "Measure all" sorts every pose by stance and shows which one it is measuring.
+  the weapon or flashlight key, "Stop pose" or another pose. Needs a body converted for AltUI. Custom poses can be shared as text like looks.
+* Animated custom poses (frames, loop, props in Jodi's hand) play in game time, so slow motion and time stop slow them; the tile shows a
+  small mark and the length. They are shared as text like still ones.
+* An animated pose can bring a partner: a zombie that plays its own part of the recording beside Jodi, in step with her, and
+  is gone with the pose. It is no enemy (no attack, no hits, not counted in the Enemies tab); right click on the tile switches it
+  on or off.
+* Record your own: the menu button (three lines) at the bottom right of the status bar › "Start recording" records what Jodi
+  does for the length set there (1–60 s, also with the panel closed) and saves it as an animated custom pose; "Start recording
+  with zombie" takes the nearest living zombie along as the partner; "Stop recording" ends it early. Also in the quick menu.
+* "Measure all" (in the same menu) sorts every pose by stance and shows which one it is measuring.
 
 ### Weapons
 
@@ -246,9 +254,19 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * Expressions blended (at most 100 % together) or added up; "Close mouth".
 * "Eyes closed": from open to fully shut, on converted bodies (like the body sliders); "Left eye closed" and "Right eye
   closed" for one eye, e.g. a wink in a pose.
+* Face shape: 40 sliders in 9 areas (eyes, brows, forehead, nose, cheeks, lips, chin, jaw, ears), −125 to +125, reset per
+  area or all at once. On bodies converted for AltUI with this version (bodypak adds the face morphs); greyed out on the
+  standard body and on bodies converted earlier. Kept in looks, saved faces and shared text, also for followers.
 * Saved faces with a photo; "View content" lists their values.
 * Your own order: right click moves a saved face left, right, to the start or to the end.
 * Share saved faces as text (see Looks).
+
+### Reactions
+
+* **Gaze** (by BenenG47, off by default, converted bodies): Jodi notices the camera when it is in front of her and looks at it
+  with her eyes, head, neck and a little upper back; her lids follow, she glances away now and then, blinks and smiles when
+  she notices you. A switch per situation (play, walking, scooter, flying, AltUI's cameras, photo mode, poses, close-up),
+  the rest under "Advanced". Other mods can make her look at a point.
 
 ### Mods
 
@@ -268,6 +286,8 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * Share your own presets as text (see Looks); an imported one goes to its mod's page, also when that mod is not installed.
 * A mod page can have a search box (it shows the matching settings of all its tabs) and a fixed head that stays in place
   while the rest of the page scrolls.
+* Picture fields: the mod's own picture and your own files from a folder the mod names, as chips with previews. A page can be
+  set per figure – "Settings for" picks Jodi or a follower.
 * Only shown when such a mod is installed – see [Settings of other mods](#settings-of-other-mods).
 
 ### Options
@@ -292,6 +312,7 @@ In categories, chosen in a list on the left:
 * **Map:** the map on / off (off: nothing is recorded or drawn), the legend, the minimap with its corner, shape, size,
   distance from the edge and view, three checks that hide the minimap in the free camera, the photo mode and the ragdolls
   mode (on by default; hiding the game's UI hides it too), and "Only take pictures for the active map style" for lighter recording.
+* **Fly:** the flying look on / off, double-tap Space, the mouse steers her, looseness, lean, hair and clothes float.
 * **Movement:** Jodi's own walk and run speed (50–200 %; crouching and jumping stay as they are), slow motion and its
   speed, "Jumping in the office" (off by default; she can jump and climb there, and the Esc menu pauses), and how she stands: the game's usual idle, six other idle animations of the game, or an idle mod converted with
   `idlepak.pyz` – see [Idle mods](#idle-mods).
@@ -408,11 +429,12 @@ it then runs on that key with the panel closed, also in the free camera and the 
 * Figures are kept in `AltUI_Followers.sav`, never in the game's save.
 * Vehicles of other mods (gear › "Vehicle ›": like Jodi, none or a vehicle of an installed mod): when Jodi gets into a
   vehicle, her followers call theirs, follow her in a wedge and land when she gets out. Quick menu: "Call vehicle" and
-  "Get out" for the follower in view and for all.
+  "Get out" for the follower in view and for all. When enemies come near, a vehicle that allows it sets its follower down to
+  fight; "All followers: come to me" lets a riding follower get out first.
 
 ### Codex
 
-* The AltUI manual in all seven languages.
+* The AltUI manual in all eleven languages.
 * The encyclopedia from Jodi's office computer: the entries unlocked in the game, or all of them (*Options › General*).
 * The code locks of the current level, nearest first; each code stays hidden until clicked.
 
@@ -432,6 +454,10 @@ it then runs on that key with the panel closed, also in the free camera and the 
 
 * *Fly* / *Land*: Jodi flies – move as usual, Space rises, Ctrl sinks, Shift is three times as fast, a slider sets the
   speed; walls stop her. *Land* drops her to the ground; a high fall hurts as in the game. Also in the quick menu (and on an own key).
+* Jodi's Flight (by BenenG47): while flying her whole body flies – she leans into the flight, banks in turns, dives head
+  first, her arms and legs trail, hair and clothes float, and she lands with weight. Set under *Options › Fly*; right click
+  *Fly / Land* for the same switches.
+* *Map picture*: the free camera with a 4:1 frame takes a picture of the map for a map selection mod (AltMapsUI).
 * The beds of the current level where Jodi can save, nearest first, with the room's name and the distance. *Teleport* puts
   Jodi next to the bed, facing it; saving works as usual by using the bed. Followers that follow her come along.
 * A teleport skips everything on the way: story steps the game starts when Jodi walks through an area happen only when she
@@ -469,7 +495,7 @@ it then runs on that key with the panel closed, also in the free camera and the 
 * The search finds a mod by its pak name too, in every tab.
 * The panel opens on the tab it was left on, with the same slot, category or weapon chosen.
 * Jodi looks the way you made her as soon as a level has loaded, and in the main menu and on the loading screen too.
-* Languages: English, German, Chinese, Russian, Spanish, Polish, French – detected from the game and switchable.
+* Languages: English, German, Chinese, Russian, Spanish, Polish, French, Japanese, Korean, Portuguese (Brazil), Italian – detected from the game and switchable.
 
 ### Controls
 
@@ -484,7 +510,8 @@ it then runs on that key with the panel closed, also in the free camera and the 
   * +/− changes the distance in 5 % steps, the mouse wheel over Jodi in 4 % steps.
 * The round buttons above +/−:
   * **camera light** (the bulb) – lights up what the camera sees beside the panel, in the free camera and in photo mode;
-    on / off, colour and brightness in its menu; only brightens, no shine spots;
+    on / off, colour and brightness in its menu; only brightens, no shine spots; the ring at the top of the menu
+    (a tick while on) keeps it on while you play with the panel closed;
   * **free camera** – the mouse turns, W A S D / Q E move, Shift is faster, the wheel sets the speed; within 6 m of Jodi,
     stops at walls; Esc goes back;
   * **photo mode** of the game – Esc goes back;
@@ -502,11 +529,12 @@ it then runs on that key with the panel closed, also in the free camera and the 
 Body replacer paks all overwrite the same game file, so only one can be active and nothing can switch between them. `bodypak.pyz` (in the release, Python 3.8+, no packages; GPL-3, see LICENSE) converts a replacer into a regular mod pak that keeps the mesh under its own path; any number of converted bodies can be installed side by side and appear as chips in the Body Shape tab. The choice is remembered and re-applied on every level load. Step-by-step instructions with a Windows and a Linux walk-through: [BODY_MODS.md](BODY_MODS.md).
 
 ```
-python3 bodypak.pyz <Original.pak> [--name BodyAltUI_<Name>] [--title "Display name"] [--out <folder>] [--force]
+python3 bodypak.pyz <Original.pak> [--name BodyAltUI_<Name>] [--title "Display name"] [--out <folder>] [--skins <Skin.pak> …] [--no-face] [--force]
 python3 bodypak.pyz SomeBodyReplacer.pak --name BodyAltUI_Some --title "Some body"
+python3 bodypak.pyz --add-face BodyAltUI_Some.pak
 ```
 
-`--name` must match `BodyAltUI_[A-Za-z0-9_]+` (default: derived from the file name); `--title` is the chip text. Copy the resulting `BodyAltUI_<Name>.pak` to `TheKillingAntidote/Mods/` and remove the original replacer from `Mods/` or `~mods/` (or keep it in `~mods/` – it then becomes the "Standard" chip). The mesh is taken byte for byte, together with the assets it uses from the same pak – some bodies get their shape from their own animation blueprint (bone scaling) rather than from the mesh, and without it the converted body would look like the standard one. Skin textures and other files the mesh does not use are left out; the converter lists them. Pak versions 3–11, uncompressed / zlib / Oodle (Kraken); the Oodle decoder is pure Python, ported from [ooz](https://github.com/powzix/ooz) (GPL-3).
+`--name` must match `BodyAltUI_[A-Za-z0-9_]+` (default: derived from the file name); `--title` is the chip text. Copy the resulting `BodyAltUI_<Name>.pak` to `TheKillingAntidote/Mods/` and remove the original replacer from `Mods/` or `~mods/` (or keep it in `~mods/` – it then becomes the "Standard" chip). The mesh is taken as it is (only AltUI's face morphs are added), together with the assets it uses from the same pak – some bodies get their shape from their own animation blueprint (bone scaling) rather than from the mesh, and without it the converted body would look like the standard one. The converter also adds AltUI's own face morphs for the Face tab's face shape sliders (`--no-face` leaves them out; `--add-face` adds them to a pak that is already converted, everything else in it stays). Skin textures become the chip's own skins (switchable per chip with a right click); other files the mesh does not use are left out; the converter lists them. Pak versions 3–11, uncompressed / zlib / Oodle (Kraken); the Oodle decoder is pure Python, ported from [ooz](https://github.com/powzix/ooz) (GPL-3).
 
 **For body-mod authors.** A body can also be built for AltUI directly in the Unreal Editor, without the converter. [`uassets/`](uassets/) holds the two assets that takes – the row structure of the `Body_Scale` table, which carries the body's own bone scales, and the post-process animation blueprint the shape sliders drive – and [uassets/README.md](uassets/README.md) describes where they go and what the mod folder has to look like. Such a pak needs AltUI and does nothing without it, so it is an extra file next to the replacer, not a replacement for it.
 
@@ -597,7 +625,9 @@ foldable sections with rows of the same table.
 [MOD_UI.md](MOD_UI.md) describes both, the assets are in [`uassets/`](uassets/), and a finished example to install and to
 rebuild is in [`examples/AltUIMod_Example/`](examples/AltUIMod_Example/).
 A mod can also add its own enemies to the Enemies tab and offer a vehicle to the followers (tables `AltUI_Enemies` and
-`AltUI_Vehicles`), and give its page a search box and a fixed head.
+`AltUI_Vehicles`), and give its page a search box, a fixed head, picture fields and settings per figure. Pose mods save, play
+and record animated poses – with a zombie partner – through `BPI_AltUIPoses`; a map selection mod opens AltUI's map through
+`BPI_AltUIMapView`.
 The same file describes two hooks for mods that pose Jodi themselves: [bone rotations and hand
 targets](MOD_UI.md#turning-jodis-bones-from-your-mod) added to the running animation, and a way to
 [pause "Feet follow the ground"](MOD_UI.md#pausing-feet-follow-the-ground-from-your-mod) for a while.
@@ -622,7 +652,8 @@ Everything in the paks is generated – no game assets are included.
 
 * Copy `bpgen/` to `<sample project>/Plugins/TKA_BPGen` and build the project once. Copy `config.example.sh` to `config.sh` and set the paths.
 * `./build.sh` – runs the generators (`assets/gen/*.py` → `assets/*.json`), the BPGen commandlet (adds the missing function stubs to the sample project's game classes and creates the widgets and the manager blueprint), cook, pak, verify, deploy (`--no-deploy` to skip). BPGen builds only the blueprints whose generated JSON changed since the last run, plus whatever refers to them; `--full` rebuilds everything from scratch.
-* Tests: `python3 -m unittest discover -s tests/unit`, editor tests `scripts/edtest.sh $PWD/tests/editor/test_<name>.py`.
+* Windows: `buildwin.cmd` runs the same `build.sh` in Git Bash, without the deploy step. Copy `config.windows.example.sh` to `config.sh`, then `buildwin.cmd --plugin` once (compiles `bpgen/` into the sample project).
+* Tests: `scripts/unit.py` (generates every asset once, then runs all unit test files in parallel; `scripts/unit.py 'test_cposes*'` for some), editor tests `scripts/edtest.sh $PWD/tests/editor/test_<name>.py`.
 * `scripts/bodypak_dist.sh` builds `bodypak.pyz` (Python files + `LICENSE-GPL-3.0.txt`, nothing native); `weaponpak_dist.sh`, `idlepak_dist.sh` and `altui_names_dist.sh` build the other tools. `scripts/oodle_kraken.py` is the Oodle Kraken decoder, a pure-Python port of [ooz](https://github.com/powzix/ooz) (GPL-3). `tools/fetch_ooz.sh` builds the original as `tools/ooz/libooz.so`; the repo's pak tooling and `tests/unit/test_kraken.py` use it through `scripts/oodle_native.py` (ctypes, much faster, reference for the port) – it never goes into the pyz.
 
 ## Screenshots

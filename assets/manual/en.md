@@ -92,6 +92,7 @@ The round buttons above + and −:
 - The topmost one (the bulb) is the camera light: it lights up what the camera sees – beside the panel, in the free camera and in photo mode.
 - A click on the bulb opens a small menu: on / off, the light's colour (palette) and a brightness slider.
 - The light only brightens (no shine spots, no beam in fog). It is off while you play and comes back as you left it when the panel opens again.
+- The ring at the top of the menu (a tick while on) keeps the light on while you play with the panel closed – the same light, following the game camera.
 
 ### Main menu
 - In the main menu, B opens a small menu: the three menu scenes and the loading scene, the next camera, and hiding the game's menu and texts (Esc brings them back).
@@ -273,7 +274,7 @@ Every action animation the game and your pose mods know – the list behind the 
 ### Sorting and finding
 - Poses are sorted by stance (standing, sitting, lying) and by chapter.
 - Chips filter by mod, the search finds titles.
-- "Measure all" plays every pose that has no stance yet once and sorts it; it shows the name of the pose being measured.
+- "Measure all" plays every pose that has no stance yet once and sorts it; it shows the name of the pose being measured. It sits in the menu button (three lines) at the bottom right of the status bar.
 
 ### Context menu
 - Right click: favourite, hide, mark as standing / sitting / lying / in motion, rename, add to the quick menu.
@@ -292,8 +293,11 @@ Every action animation the game and your pose mods know – the list behind the 
 ### Custom poses
 - A pose you gave a Jodi copy in the Ragdolls tab can be played on Jodi herself: in the copy's opened row type a name (without one it is called "Pose", "Pose 2" …) and click "use for Jodi", or right click a saved pose chip › "Use for Jodi". The pose is copied; from then on it lives on its own in the sidebar of the Poses tab under Posture › Custom (and under All).
 - Click its tile: Jodi blends into the pose and stays in it, with fingers, lids and gaze. A weapon is put away, the flashlight goes off. Hair, clothes and the body sliders keep working.
-- The pose ends with the use key, the jump key, "Stop pose", a second click on the tile or another pose.
+- The pose ends with the use key, the jump key, the weapon key, the flashlight key, "Stop pose", a second click on the tile or another pose.
 - Right click: favourite, hide, rename, delete, "Export (share)…". "Import…" in the status bar reads a shared pose.
+- Animated custom poses (made by pose mods, or imported as text) play in a loop, in game time: slow motion and time stop slow them down. Their tiles carry a small moving-picture mark and say "animated" in the tooltip. Some bring props that appear in Jodi's hand and vanish with the pose.
+- Some animated poses bring a partner: a zombie that plays its own part of the recording beside Jodi, in step with her, and is gone when the pose ends. It is no enemy – it does not attack, cannot be hit and does not count in the Enemies tab. Right click on the tile: "Partner: on" / "Partner: off". If the partner cannot be placed, the pose plays without it.
+- Record your own: the menu button (three lines) at the bottom right of the status bar › "Start recording" records what Jodi does for the length set there ("Recording length", 1–60 s; also with the panel closed) and saves it as an animated custom pose "Rec 1", "Rec 2" … "Start recording with zombie" takes the nearest living zombie within 3 m along as the partner. "Stop recording" ends it early and keeps what was recorded. All three are also in the quick menu.
 - Custom poses need a body converted for AltUI; on another body their tiles are dim.
 
 ## Weapons {#weapons}
@@ -413,10 +417,39 @@ Jodi's facial expression.
 - "Left eye closed" and "Right eye closed" close one eye (Jodi's left / right), e.g. for a wink.
 - Each eye closes as far as the larger of its row and "Eyes closed".
 
+### Face shape
+- 40 sliders in 9 areas: eyes, brows, forehead, nose, cheeks, lips, chin, jaw, ears. Each goes from −125 to +125; 0 leaves the face as it is.
+- "Reset this area" and "Reset face shape" set them back to 0; "All to the game" leaves the face shape as it is.
+- Only on bodies converted for AltUI with this version. On the standard body the rows are greyed out; on a body converted earlier the tooltip asks to convert it again.
+- The face shape is kept in looks, saved faces and shared text and works on followers too.
+
 ### Saved faces
 - The "+" tile saves the current face with a photo.
 - Right click: apply, view content, rename, update, move, delete.
 - Share: right click a face → "Export (share)…", "Import…" at the bottom right – as with looks.
+
+## Reactions {#reactions}
+
+How Jodi reacts to what happens around her: the entries on the left, the chosen one's settings on the right. The first entry is "Gaze", by BenenG47.
+
+### Gaze
+- "Jodi looks at the camera" switches it on; it is off by default.
+- When the camera is in front of her she notices it and looks at it with her eyes, head, neck and a little upper back; her lids follow the eyes. Now and then she glances away, she blinks and smiles when she notices you and tilts her head after a while.
+- Only on bodies converted for AltUI; convert a body again to get its exact eye angles. On any other body the rows are greyed out; the tooltip says why.
+- Other mods can make her look at a point of their own (MOD_UI.md).
+
+### When she looks
+- One switch per situation: "In play (camera turned to face her)", "While she walks or runs", "While she rides her Scoot", "While she flies" (off by default), "AltUI cameras (panel, free camera, ragdolls mode camera)", "Photo mode", "During poses", "Close-up camera (grabs)".
+- Below them the main settings: "Notice angle (deg)", "Distance, at most (cm)", "Follow strength (%)", "Glances away now and then", "Smile amount (%)", "Head tilt (deg)", "Shy (0) or bold (100)".
+
+### Advanced
+- The fine settings sit in six sections, folded at first: "Advanced: situations", "Advanced: eyes", "Advanced: head", "Advanced: lids", "Advanced: alive", "Advanced: reactions".
+- If the eyes look nearly shut when she looks down on a body whose lids are already half closed, lower "Lids follow the eyes down (share of a full close)" under "Advanced: lids".
+- "Back to the defaults" at the bottom sets every value of the page back; the main switch stays as it is.
+
+### Presets and search
+- As on the Mods tab: presets above the fields, a search box at the top that finds settings in every section.
+- The tab can be moved and hidden like any other tab.
 
 ## Mods {#mods}
 
@@ -498,6 +531,15 @@ Standing and walk styles:
 - "Standing" picks Jodi's idle: the game's standing animations (looking around, checking nails, checking leg, careful, injured, posing) and those of installed idle mods (IdleAltUI_…).
 - Walk / run mods (WalkAltUI_…) add chips to "Walk style" and "Run style"; those rows only show when there is a choice.
 - A walk mod beats a run mod or an idle mod chosen at the same time: that side plays normal and says so under its row.
+
+### Fly
+- Flying look: her whole body flies (on by default). Off: flying as before.
+- Double-tap Space starts and stops flying (off by default: Space also jumps, so a quick double jump would lift her off).
+- Mouse steers her (on by default): the mouse turns and tilts her flight. Off: look around her freely.
+- Looseness, from serious to noodles (0 to 100, 75 by default): how loosely arms and legs trail.
+- Lean (0 to 150 %, 150 by default): 0 keeps her upright, 100 is the normal lean.
+- Hair floats, Clothes float (on by default).
+- Every change works at once, also while she flies. Credit: BenenG47.
 
 ### Map
 - The minimap: three checks hide it in the free camera, in the photo mode and in the ragdolls mode (all on by default). "Hide / show the game's UI" hides the minimap as well.
@@ -672,6 +714,9 @@ Flying, and the beds of the current level to teleport to.
 - Fly: Jodi flies. Move as usual, Space rises, Ctrl sinks, Shift is three times as fast; the slider sets the speed. Walls stop her.
 - Land lets her drop to the ground – a high fall hurts as in the game.
 - Also in the quick menu, so it can have a key of its own (Actions › Own keys).
+- Flying look (Options › Fly, on by default): her whole body flies - she leans into the flight, banks in turns, dives head first, her arms and legs trail, hair and clothes float, and she lands with weight. The behaviour is "Jodi's Flight" by BenenG47. Arms and legs move on bodies converted for AltUI; on other bodies she still leans, hangs in her flying pose and her hair and clothes float.
+- Right click on "Fly / Land": switch the flying look, "Mouse steers her", double-tap Space and "Hair and clothes float" on or off (the menu shows the state), add or remove the entry in the quick menu, or "More options..." (opens Options › Fly).
+- Quick menu entry "Mouse steers her (flying)", so it can have a key of its own.
 
 ### Beds and teleport
 - Lists the beds of the current level where Jodi can save, nearest first, with the room's name and the distance.

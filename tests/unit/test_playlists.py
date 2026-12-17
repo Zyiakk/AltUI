@@ -64,7 +64,7 @@ class PlaylistData(unittest.TestCase):
 
     def test_texts(self):
         for k in ("Playlist_Word", "Lbl_Playlists", "Menu_Playlist", "Playlist_DeleteYes"):
-            self.assertEqual(len(strings.STRINGS[k]), 7, k); self.assertIn(k, strings_fr.FR, k)
+            self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k); self.assertIn(k, strings_fr.FR, k)
         for s in strings.STRINGS["Playlist_DeleteYes"]: self.assertIn("%s", s)
 
 
@@ -173,7 +173,7 @@ class PlayPosePlaylist(unittest.TestCase):
         g = mgr_graph("Pl Play Next"); c = next(c for c in chains(g) if c[0] == "entry")
         self.assertEqual(c[-4:], ["b1", "sp", "pc", "b0"]); n = by_id(g)
         self.assertEqual((n["b1"]["in"]["ListPlayBusy"], n["b0"]["in"]["ListPlayBusy"]), ("true", "false")); self.assertEqual(n["pc"]["function"], "Pose Clicked")
-        s = mgr_graph("Stop Pose"); self.assertEqual(next(c for c in chains(s) if c[0] == "entry")[1], "plq"); self.assertEqual(by_id(s)["plq"]["function"], "Pl Stop If Free")
+        s = mgr_graph("Stop Pose Now"); self.assertEqual(next(c for c in chains(s) if c[0] == "entry")[1], "plq"); self.assertEqual(by_id(s)["plq"]["function"], "Pl Stop If Free")
         f = mgr_graph("Pl Stop If Free"); self.assertIn(["b:else", "sp"], chains(f)); self.assertEqual(by_id(f)["b"]["in"]["Condition"], "@gb.ListPlayBusy")
         r = next(c for c in chains(mgr_graph("Pose Loop Tick")) if c[0] == "entry"); self.assertEqual(r[r.index("plb1"):r.index("plb0") + 1], ["plb1", "sp", "plb0"])
 
@@ -189,7 +189,7 @@ class PlayPosePlaylist(unittest.TestCase):
         # play test 2026-11-22: a pose mod's glass (spawned by a notify, lives 8 s) stood in the next pose of a playlist - the stopped
         # montage blends out for 0.4 s and its notify spawns the prop again. Stop Pose notes the mods and what was there; the tick
         # destroys new actors while Jodi has no action animation and a montage still plays.
-        s = mgr_graph("Stop Pose"); n = by_id(s); c = next(c for c in chains(s) if c[0] == "entry")
+        s = mgr_graph("Stop Pose Now"); n = by_id(s); c = next(c for c in chains(s) if c[0] == "entry")
         self.assertEqual(c[c.index("bsw"):], ["bsw", "swk", "swm", "swm2", "swt", "kp", "cmr"]); self.assertIn(["bsw:else", "cmr"], chains(s))
         self.assertEqual(n["swk"]["in"], {"SweepKnown": "@gpk.PoseKnown"}); self.assertEqual(n["kp"]["function"], "Kill Pose Props")
         t = mgr_graph("Pose Prop Sweep Tick"); m = by_id(t)
@@ -218,12 +218,12 @@ class PlayPosePlaylist(unittest.TestCase):
         self.assertEqual((n["lac"]["in"]["A"], n["lac"]["in"]["B"]), ("PlStop", "PlPlay")); self.assertEqual(n["sin"]["in"]["key"], "PlaylistSecs")
         self.assertEqual((n["sin"]["in"]["min"], n["sin"]["in"]["max"], n["sin"]["in"]["step"]), ("10.0", "600.0", "5.0"))
         import gen_manager_ui as ui
-        acts = {a_: f for a_, f, _ in ui.MENU_ACTIONS}; self.assertEqual((acts["PlPlay"], acts["PlStop"]), ("Pl Play Shown", "Stop Pose"))
+        acts = {a_: f for a_, f, _ in ui.MENU_ACTIONS}; self.assertEqual((acts["PlPlay"], acts["PlStop"]), ("Pl Play Shown", "Stop Pose Now"))
         self.assertTrue(calls(mgr_graph("Select Pose Cat"), "Rebuild Pose Links"))
         ls = mgr_graph("Link Slider Changed"); self.assertEqual(by_id(ls)["ss"]["var"], "PlaylistSecs"); self.assertTrue(calls(ls, "Save Settings Soon"))
 
     def test_emptied_playing_playlist_stops(self):
-        g = mgr_graph("Pl Changed"); n = by_id(g); self.assertEqual(n["pst"]["in"], {"A": "@ppl.ReturnValue", "B": "@pem.ReturnValue"}); self.assertEqual(n["psp"]["function"], "Stop Pose")
+        g = mgr_graph("Pl Changed"); n = by_id(g); self.assertEqual(n["pst"]["in"], {"A": "@ppl.ReturnValue", "B": "@pem.ReturnValue"}); self.assertEqual(n["psp"]["function"], "Stop Pose Now")
 
 
 

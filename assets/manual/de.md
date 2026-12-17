@@ -92,6 +92,7 @@ Die runden Knöpfe über + und −:
 - Der oberste (die Glühbirne) ist das Kameralicht: Es hellt auf, was die Kamera sieht – neben dem Panel, in der freien Kamera und im Fotomodus.
 - Ein Klick auf die Glühbirne öffnet ein kleines Menü: an / aus, die Lichtfarbe (Palette) und ein Helligkeitsregler.
 - Das Licht hellt nur auf (keine Glanzpunkte, kein Lichtkegel im Nebel). Es ist beim Spielen aus und kommt wieder, wie du es verlassen hast, wenn das Panel aufgeht.
+- Der Ring oben im Menü (mit Haken, wenn an) lässt das Licht auch beim Spielen mit geschlossenem Panel an – dasselbe Licht, es folgt der Spielkamera.
 
 ### Hauptmenü
 - Im Hauptmenü öffnet B ein kleines Menü: die drei Menü-Szenen und die Lade-Szene, die nächste Kamera, Menü und Texte des Spiels ausblenden (Esc holt sie zurück).
@@ -273,7 +274,7 @@ Jede Aktionsanimation, die das Spiel und deine Posen-Mods kennen – die Liste h
 ### Sortieren und Finden
 - Posen sind nach Haltung (stehend, sitzend, liegend) und nach Kapitel sortiert.
 - Chips filtern nach Mod, die Suche findet Titel.
-- „Alle einmessen“ spielt jede Pose ohne Einordnung einmal ab und ordnet sie ein; es zeigt den Namen der Pose, die gerade gemessen wird.
+- „Alle einmessen“ spielt jede Pose ohne Einordnung einmal ab und ordnet sie ein; es zeigt den Namen der Pose, die gerade gemessen wird. Es steht im Menüknopf (drei Striche) unten rechts in der Statusleiste.
 
 ### Kontextmenü
 - Rechtsklick: Favorit, Ausblenden, als stehend / sitzend / liegend / in Bewegung einordnen, umbenennen, ins Schnellmenü.
@@ -292,8 +293,11 @@ Jede Aktionsanimation, die das Spiel und deine Posen-Mods kennen – die Liste h
 ### Custom-Posen
 - Eine Pose, die du einer Jodi-Kopie im Reiter Ragdolls gegeben hast, lässt sich auf Jodi selbst spielen: in der aufgeklappten Zeile der Kopie einen Namen eingeben (ohne Namen heißt sie „Pose“, „Pose 2“ …) und „Für Jodi übernehmen“ klicken, oder Rechtsklick auf einen gespeicherten Posen-Chip › „Für Jodi übernehmen“. Die Pose wird kopiert; danach steht sie für sich in der Seitenleiste des Posen-Reiters unter Haltung › Custom (und unter Alle).
 - Klick auf ihre Kachel: Jodi geht weich in die Pose und bleibt darin, mit Fingern, Lidern und Blick. Eine Waffe wird weggesteckt, die Taschenlampe geht aus. Haare, Kleidung und die Körperregler wirken weiter.
-- Die Pose endet mit der Benutzen-Taste, der Sprungtaste, „Pose beenden“, einem zweiten Klick auf die Kachel oder einer anderen Pose.
+- Die Pose endet mit der Benutzen-Taste, der Sprungtaste, der Waffentaste, der Taschenlampentaste, „Pose beenden“, einem zweiten Klick auf die Kachel oder einer anderen Pose.
 - Rechtsklick: Favorit, Ausblenden, Umbenennen, Löschen, „Exportieren (teilen)…“. „Importieren…“ in der Statusleiste liest eine geteilte Pose.
+- Animierte Custom-Posen (von Pose-Mods oder als Text importiert) laufen in der Schleife und in Spielzeit: Zeitlupe und Zeitstopp bremsen sie. Ihre Kacheln tragen ein kleines Bewegtbild-Zeichen, der Tooltip sagt „animiert“. Manche bringen Requisiten mit, die in Jodis Hand erscheinen und mit der Pose verschwinden.
+- Manche animierten Posen bringen einen Partner mit: einen Zombie, der seinen Teil der Aufnahme neben Jodi spielt, im Takt mit ihr, und mit dem Ende der Pose verschwindet. Er ist kein Gegner – er greift nicht an, ist nicht zu treffen und zählt nicht im Reiter Gegner. Rechtsklick auf die Kachel: „Partner: an“ / „Partner: aus“. Lässt sich der Partner nicht aufstellen, läuft die Pose ohne ihn.
+- Selbst aufnehmen: Menüknopf (drei Striche) unten rechts in der Statusleiste › „Aufnahme starten“ nimmt auf, was Jodi tut, so lange wie dort eingestellt („Aufnahmelänge“, 1–60 s; auch bei geschlossenem Panel), und legt es als animierte Custom-Pose „Rec 1“, „Rec 2“ … ab. „Aufnahme mit Zombie starten“ nimmt den nächsten lebenden Zombie im Umkreis von 3 m als Partner mit. „Aufnahme beenden“ beendet sie vorzeitig und behält, was aufgenommen ist. Alle drei gibt es auch im Schnellmenü.
 - Custom-Posen brauchen einen für AltUI konvertierten Body; auf einem anderen sind ihre Kacheln abgedunkelt.
 
 ## Waffen {#weapons}
@@ -413,10 +417,39 @@ Jodis Gesichtsausdruck.
 - „Linkes Auge zu“ und „Rechtes Auge zu“ schließen ein Auge (Jodis links/rechts), etwa zum Zwinkern.
 - Jedes Auge geht so weit zu wie der größere Wert aus seiner Zeile und „Augen geschlossen“.
 
+### Gesichtsform
+- 40 Regler in 9 Bereichen: Augen, Brauen, Stirn, Nase, Wangen, Lippen, Kinn, Kiefer, Ohren. Jeder reicht von −125 bis +125; 0 lässt das Gesicht, wie es ist.
+- „Bereich zurücksetzen“ und „Gesichtsform zurücksetzen“ stellen sie auf 0; „Alle ans Spiel“ lässt die Gesichtsform, wie sie ist.
+- Nur mit Bodies, die mit dieser Version für AltUI konvertiert sind. Beim Standard-Körper sind die Zeilen ausgegraut; bei einem früher konvertierten Body bittet der Tooltip, ihn neu zu konvertieren.
+- Die Gesichtsform steckt in Looks, gespeicherten Gesichtern und geteiltem Text und wirkt auch bei Begleitern.
+
 ### Gespeicherte Gesichter
 - Die „+“-Kachel speichert das aktuelle Gesicht mit Foto.
 - Rechtsklick: Anwenden, Inhalt anzeigen, Umbenennen, Aktualisieren, Verschieben, Löschen.
 - Teilen: Rechtsklick auf ein Gesicht → „Exportieren (teilen)…“, „Importieren…“ unten rechts – wie bei Looks.
+
+## Reaktionen {#reactions}
+
+Wie Jodi auf das reagiert, was um sie herum geschieht: links die Einträge, rechts die Einstellungen des gewählten. Der erste Eintrag ist „Blick“, von BenenG47.
+
+### Blick
+- „Jodi schaut in die Kamera“ schaltet ihn ein; ab Werk ist er aus.
+- Steht die Kamera vor ihr, bemerkt sie sie und schaut hinein, mit Augen, Kopf, Hals und ein wenig oberem Rücken; die Lider folgen den Augen. Ab und zu schaut sie weg, sie blinzelt und lächelt, wenn sie dich bemerkt, und neigt nach einer Weile den Kopf.
+- Nur mit Bodies, die für AltUI konvertiert sind; einen Body neu konvertieren, damit er seine genauen Blickwinkel bekommt. Bei jedem anderen Body sind die Zeilen ausgegraut; der Tooltip sagt, warum.
+- Andere Mods können sie auf einen eigenen Punkt schauen lassen (MOD_UI.md).
+
+### Wann sie schaut
+- Ein Schalter je Situation: „Im Spiel (Kamera von vorn auf sie gedreht)“, „Beim Gehen oder Laufen“, „Beim Fahren mit ihrem Scoot“, „Beim Fliegen“ (ab Werk aus), „AltUI-Kameras (Panel, freie Kamera, Kamera im Ragdoll-Modus)“, „Fotomodus“, „Bei Posen“, „Nahaufnahme-Kamera (Grabs)“.
+- Darunter die wichtigsten Einstellungen: „Bemerk-Winkel (°)“, „Abstand, höchstens (cm)“, „Folgestärke (%)“, „Schaut ab und zu weg“, „Stärke des Lächelns (%)“, „Kopfneigung (°)“, „Schüchtern (0) oder forsch (100)“.
+
+### Erweitert
+- Die Feineinstellungen liegen in sechs Abschnitten, anfangs zugeklappt: „Erweitert: Situationen“, „Erweitert: Augen“, „Erweitert: Kopf“, „Erweitert: Lider“, „Erweitert: Lebendigkeit“, „Erweitert: Reaktionen“.
+- Wirken die Augen beim Blick nach unten fast geschlossen, weil die Lider des Bodys schon halb zu sind: unter „Erweitert: Lider“ den Wert „Lider folgen den Augen nach unten (Anteil vom vollen Schließen)“ senken.
+- „Zurück zu den Standardwerten“ ganz unten stellt alle Werte der Seite zurück; der Hauptschalter bleibt, wie er ist.
+
+### Presets und Suche
+- Wie im Mods-Tab: Presets über den Feldern, oben ein Suchfeld, das Einstellungen in allen Abschnitten findet.
+- Der Tab lässt sich wie jeder andere verschieben und ausblenden.
 
 ## Mods {#mods}
 
@@ -498,6 +531,15 @@ Stehen, Geh- und Rennstil:
 - „Stehen“ wählt Jodis Steh-Animation: die des Spiels (Umsehen, Nägel ansehen, Bein ansehen, Vorsichtig, Verletzt, Posieren) und die installierter Idle-Mods (IdleAltUI_…).
 - Geh-/Renn-Mods (WalkAltUI_…) bringen Chips bei „Gehstil“ und „Rennstil“; diese Zeilen erscheinen nur, wenn es eine Wahl gibt.
 - Eine Geh-Mod gewinnt gegen eine gleichzeitig gewählte Renn- oder Idle-Mod: diese Seite läuft normal, ein Hinweis unter ihrer Zeile sagt das.
+
+### Fliegen
+- Flugbild: Ihr ganzer Körper fliegt (ab Werk an). Aus: Fliegen wie bisher.
+- Doppeltipp auf die Leertaste startet und beendet das Fliegen (ab Werk aus: die Leertaste springt auch, ein schneller Doppelsprung würde sie sonst abheben lassen).
+- Maus steuert sie (ab Werk an): Die Maus dreht und neigt ihren Flug. Aus: frei um sie herumschauen.
+- Lockerheit, von ernst bis Nudel (0 bis 100, ab Werk 75): wie locker Arme und Beine nachwehen.
+- Neigung (0 bis 150 %, ab Werk 150): 0 hält sie aufrecht, 100 ist die normale Neigung.
+- Haare schweben, Kleidung schwebt (ab Werk an).
+- Jede Änderung wirkt sofort, auch im Flug. Dank an BenenG47.
 
 ### Karte
 - Die Minikarte: Drei Häkchen blenden sie in der freien Kamera, im Fotomodus und im Ragdoll-Modus aus (Standard: alle an). „Spiel-UI aus- / einblenden“ blendet auch die Minikarte aus.
@@ -672,6 +714,9 @@ Fliegen, und die Betten des aktuellen Levels als Ziel für einen Teleport.
 - Fliegen: Jodi fliegt. Bewegen wie gewohnt, Leertaste steigt, Strg sinkt, Shift ist dreimal so schnell; der Regler stellt das Tempo ein. Wände halten sie auf.
 - Landen lässt sie zu Boden fallen – ein tiefer Fall schadet wie im Spiel.
 - Auch im Schnellmenü, damit auch auf eigener Taste (Aktionen › Eigene Tasten).
+- Flugbild (Optionen › Fliegen, ab Werk an): Ihr ganzer Körper fliegt – sie lehnt sich in den Flug, neigt sich in Kurven, taucht mit dem Kopf voraus, Arme und Beine wehen nach, Haare und Kleidung schweben, und sie landet mit Gewicht. Das Verhalten ist „Jodi's Flight“ von BenenG47. Arme und Beine bewegen sich auf für AltUI umgewandelten Körpern; auf anderen Körpern neigt sie sich trotzdem, hängt in ihrer Flugpose, und Haare und Kleidung schweben.
+- Rechtsklick auf „Fliegen / Landen“: Flugbild, „Maus steuert sie“, Doppeltipp auf die Leertaste und „Haare und Kleidung schweben“ ein- oder ausschalten (das Menü zeigt den Zustand), den Eintrag ins Schnellmenü legen oder daraus nehmen, oder „Weitere Optionen...“ (öffnet Optionen › Fliegen).
+- Schnellmenü-Eintrag „Maus steuert sie (Flug)“, damit er eine eigene Taste haben kann.
 
 ### Betten und Teleport
 - Listet die Betten des aktuellen Levels, an denen Jodi speichern kann, das nächste zuerst, mit dem Namen des Raums und der Entfernung.

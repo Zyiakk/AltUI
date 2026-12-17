@@ -92,6 +92,7 @@ Les boutons ronds au-dessus de + et − :
 - Celui du haut (l'ampoule) est la lumière de caméra : elle éclaire ce que voit la caméra – à côté du panneau, dans la caméra libre et en mode photo.
 - Un clic sur l'ampoule ouvre un petit menu : allumer / éteindre, la couleur de la lumière (palette) et un curseur de luminosité.
 - La lumière ne fait qu'éclaircir (pas de reflets, pas de faisceau dans le brouillard). Elle s'éteint pendant le jeu et revient comme vous l'avez laissée quand le panneau s'ouvre.
+- L'anneau en haut du menu (coché quand il est actif) garde la lumière allumée pendant le jeu, panneau fermé – la même lumière, qui suit la caméra du jeu.
 
 ### Menu principal
 - Dans le menu principal, B ouvre un petit menu : les trois scènes du menu et la scène de chargement, la caméra suivante, et masquer le menu et les textes du jeu (Échap les rétablit).
@@ -273,7 +274,7 @@ Chaque animation d'action que connaissent le jeu et vos mods de poses – la lis
 ### Trier et trouver
 - Les poses sont triées par posture (debout, assise, allongée) et par chapitre.
 - Les puces filtrent par mod, la recherche trouve les titres.
-- « Tout mesurer » joue une fois chaque pose qui n'a pas encore de posture et la classe ; il affiche le nom de la pose en cours de mesure.
+- « Tout mesurer » joue une fois chaque pose qui n'a pas encore de posture et la classe ; il affiche le nom de la pose en cours de mesure. Il se trouve dans le bouton de menu (trois traits) en bas à droite de la barre d'état.
 
 ### Menu contextuel
 - Clic droit : favori, masquer, classer comme debout / assise / allongée / en mouvement, renommer, ajouter au menu rapide.
@@ -292,8 +293,11 @@ Chaque animation d'action que connaissent le jeu et vos mods de poses – la lis
 ### Poses personnalisées
 - Une pose donnée à une copie de Jodi dans l'onglet Ragdolls peut être jouée sur Jodi elle-même : dans la ligne dépliée de la copie, saisissez un nom (sans nom, elle s'appelle « Pose », « Pose 2 » …) et cliquez sur « utiliser pour Jodi », ou clic droit sur une pose enregistrée › « Utiliser pour Jodi ». La pose est copiée ; elle existe ensuite à part, dans la barre latérale de l'onglet Poses, sous Posture › Custom (et sous Tout).
 - Clic sur sa tuile : Jodi passe en douceur dans la pose et y reste, avec les doigts, les paupières et le regard. L'arme est rangée, la lampe s'éteint. Les cheveux, les vêtements et les curseurs du corps continuent d'agir.
-- La pose se termine avec la touche d'utilisation, la touche de saut, « Arrêter la pose », un second clic sur la tuile ou une autre pose.
+- La pose se termine avec la touche d'utilisation, la touche de saut, la touche d'arme, la touche de lampe, « Arrêter la pose », un second clic sur la tuile ou une autre pose.
 - Clic droit : favori, masquer, renommer, supprimer, « Exporter (partager)… ». « Importer… » dans la barre d'état lit une pose partagée.
+- Les poses personnalisées animées (de mods de poses, ou importées sous forme de texte) tournent en boucle, en temps de jeu : le ralenti et l'arrêt du temps les ralentissent. Leurs tuiles portent une petite marque d'image animée et l'info-bulle dit « animée ». Certaines apportent des accessoires qui apparaissent dans la main de Jodi et disparaissent avec la pose.
+- Certaines poses animées amènent un partenaire : un zombie qui joue sa propre part de l'enregistrement à côté de Jodi, au même rythme qu'elle, et disparaît à la fin de la pose. Ce n'est pas un ennemi : il n'attaque pas, ne peut pas être touché et ne compte pas dans l'onglet Ennemis. Clic droit sur la tuile : « Partenaire : oui » / « Partenaire : non ». Si le partenaire ne peut pas être placé, la pose se joue sans lui.
+- Enregistrer les vôtres : bouton de menu (trois traits) en bas à droite de la barre d'état › « Démarrer l'enregistrement » enregistre ce que fait Jodi pendant la durée réglée là (« Durée d'enregistrement », 1–60 s ; aussi panneau fermé) et le garde comme pose personnalisée animée « Rec 1 », « Rec 2 »… « Démarrer l'enregistrement avec zombie » prend comme partenaire le zombie vivant le plus proche à moins de 3 m. « Arrêter l'enregistrement » l'arrête plus tôt et garde ce qui est enregistré. Les trois sont aussi dans le menu rapide.
 - Les poses personnalisées demandent un corps converti pour AltUI ; sur un autre corps, leurs tuiles sont assombries.
 
 ## Armes {#weapons}
@@ -413,10 +417,39 @@ L'expression du visage de Jodi.
 - « Œil gauche fermé » et « Œil droit fermé » ferment un seul œil (gauche / droit de Jodi), par exemple pour un clin d'œil.
 - Chaque œil se ferme autant que la plus grande valeur entre sa ligne et « Yeux fermés ».
 
+### Forme du visage
+- 40 curseurs dans 9 zones : yeux, sourcils, front, nez, joues, lèvres, menton, mâchoire, oreilles. Chacun va de −125 à +125 ; 0 laisse le visage tel quel.
+- « Réinitialiser cette zone » et « Réinitialiser la forme du visage » les remettent à 0 ; « Tout au jeu » ne touche pas à la forme du visage.
+- Seulement avec les corps convertis pour AltUI avec cette version. Sur le corps standard, les lignes sont grisées ; pour un corps converti plus tôt, l'infobulle demande de le convertir à nouveau.
+- La forme du visage est conservée dans les looks, les visages enregistrés et le texte partagé, et fonctionne aussi pour les compagnons.
+
 ### Visages enregistrés
 - La tuile « + » enregistre le visage actuel avec une photo.
 - Clic droit : appliquer, voir le contenu, renommer, mettre à jour, déplacer, supprimer.
 - Partager : clic droit sur un visage → « Exporter (partager)… », « Importer… » en bas à droite – comme pour les looks.
+
+## Réactions {#reactions}
+
+Comment Jodi réagit à ce qui se passe autour d'elle : les entrées à gauche, les réglages de celle choisie à droite. La première entrée est « Regard », par BenenG47.
+
+### Regard
+- « Jodi regarde la caméra » l'active ; désactivé par défaut.
+- Quand la caméra est devant elle, elle la remarque et la regarde avec les yeux, la tête, le cou et un peu le haut du dos ; ses paupières suivent les yeux. De temps en temps elle détourne le regard, elle cligne des yeux et sourit quand elle te remarque et penche la tête au bout d'un moment.
+- Seulement avec les corps convertis pour AltUI ; convertis un corps à nouveau pour obtenir ses angles de regard exacts. Sur tout autre corps, les lignes sont grisées ; l'infobulle explique pourquoi.
+- D'autres mods peuvent lui faire regarder un point à eux (MOD_UI.md).
+
+### Quand elle regarde
+- Un interrupteur par situation : « En jeu (caméra tournée face à elle) », « Quand elle marche ou court », « Quand elle roule en Scoot », « Quand elle vole » (désactivé par défaut), « Caméras d'AltUI (panneau, caméra libre, caméra du mode ragdoll) », « Mode photo », « Pendant les poses », « Caméra en gros plan (saisies) ».
+- En dessous, les réglages principaux : « Angle de détection (°) », « Distance maximale (cm) », « Force du suivi (%) », « Détourne le regard de temps en temps », « Intensité du sourire (%) », « Inclinaison de la tête (°) », « Timide (0) ou audacieuse (100) ».
+
+### Avancé
+- Les réglages fins sont dans six sections, repliées au départ : « Avancé : situations », « Avancé : yeux », « Avancé : tête », « Avancé : paupières », « Avancé : vivacité », « Avancé : réactions ».
+- Si, sur un corps aux paupières déjà mi-closes, les yeux paraissent presque fermés quand elle regarde en bas, baisse « Les paupières suivent les yeux en bas (part d'une fermeture) » sous « Avancé : paupières ».
+- « Revenir aux valeurs par défaut », tout en bas, remet toutes les valeurs de la page ; l'interrupteur principal reste tel quel.
+
+### Préréglages et recherche
+- Comme dans l'onglet Mods : préréglages au-dessus des champs, en haut un champ de recherche qui trouve les réglages de toutes les sections.
+- L'onglet se déplace et se masque comme n'importe quel autre.
 
 ## Mods {#mods}
 
@@ -498,6 +531,15 @@ Debout, styles de marche et de course :
 - « Debout » choisit l'animation au repos de Jodi : celles du jeu (regarde autour, regarde ses ongles, regarde sa jambe, prudente, blessée, pose) et celles des mods de repos installés (IdleAltUI_…).
 - Les mods de marche / course (WalkAltUI_…) ajoutent des choix à « Style de marche » et « Style de course » ; ces lignes n'apparaissent que s'il y a un choix.
 - Un mod de marche l'emporte sur un mod de course ou d'attente choisi en même temps : ce côté reste normal et le dit sous sa ligne.
+
+### Voler
+- Allure de vol : tout son corps vole (activé par défaut). Désactivé : on vole comme avant.
+- Double appui sur Espace : démarre et arrête le vol (désactivé par défaut : Espace fait aussi sauter, un double saut rapide la ferait décoller).
+- La souris la dirige (activé par défaut) : la souris tourne et incline son vol. Désactivé : regarder librement autour d'elle.
+- Souplesse, de sérieux à nouille (0 à 100, 75 par défaut) : à quel point bras et jambes flottent librement.
+- Inclinaison (0 à 150 %, 150 par défaut) : 0 la garde droite, 100 est l'inclinaison normale.
+- Les cheveux flottent, Les vêtements flottent (activés par défaut).
+- Chaque changement agit tout de suite, aussi pendant le vol. Remerciements : BenenG47.
 
 ### Carte
 - La mini-carte : trois cases la masquent en caméra libre, en mode photo et en mode ragdoll (toutes cochées par défaut). « Masquer / afficher l'interface du jeu » masque aussi la mini-carte.
@@ -672,6 +714,9 @@ Le vol, et les lits du niveau actuel vers lesquels se téléporter.
 - Voler : Jodi vole. Se déplacer comme d'habitude, Espace monte, Ctrl descend, Maj va trois fois plus vite ; le curseur règle la vitesse. Les murs l'arrêtent.
 - Atterrir la laisse tomber au sol – une longue chute blesse comme dans le jeu.
 - Aussi dans le menu rapide, donc aussi sur une touche à soi (Actions › Touches personnelles).
+- Allure de vol (Options › Voler, activé par défaut) : tout son corps vole – elle se penche dans le vol, s'incline dans les virages, pique la tête la première, bras et jambes flottent derrière elle, cheveux et vêtements flottent, et elle atterrit avec du poids. Le comportement est « Jodi's Flight » de BenenG47. Les bras et les jambes bougent sur les corps convertis pour AltUI ; sur les autres corps, elle se penche quand même, reste suspendue dans sa pose de vol, et les cheveux et les vêtements flottent.
+- Clic droit sur « Voler / Atterrir » : activer ou désactiver l'allure de vol, « La souris la dirige », le double appui sur Espace et « Cheveux et vêtements flottent » (le menu montre l'état), ajouter ou retirer l'entrée du menu rapide, ou « Plus d'options... » (ouvre Options › Voler).
+- Entrée du menu rapide « La souris la dirige (en vol) », pour qu'elle puisse avoir une touche à elle.
 
 ### Lits et téléportation
 - Liste les lits du niveau actuel où Jodi peut sauvegarder, le plus proche d'abord, avec le nom de la pièce et la distance.

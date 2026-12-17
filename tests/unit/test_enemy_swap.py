@@ -29,7 +29,7 @@ class EnemySwap(unittest.TestCase):
 
     def test_notice_in_all_languages(self):
         import strings
-        self.assertEqual(len(strings.STRINGS["En_NoSwap"]), 7)
+        self.assertEqual(len(strings.STRINGS["En_NoSwap"]), len(strings.LANGS))
 
 
 if __name__ == "__main__":

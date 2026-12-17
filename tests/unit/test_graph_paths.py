@@ -29,7 +29,7 @@ EXEC_KINDS = {"set", "branch", "foreach", "spawn", "macro"}
 # output as default - 2026-09-21: `Save Worn` saved a null object). Extend when it happens again.
 IMPURE_CALLS = {"CreateSaveGameObject", "LoadGameFromSlot", "SaveGameToSlot", "SphereTraceSingle", "LineTraceSingle", "K2_SetActorLocation",
                 "K2_SetActorRotation", "K2_DestroyActor", "SetViewTargetWithBlend", "EnableInput", "DisableInput", "SetVisibility", "SetKeyboardFocus",
-                "SetInputMode_GameOnly", "SetInputMode_GameAndUIEx", "K2_SetTimer", "K2_ClearTimer", "AddToViewport", "RemoveFromParent", "Array_Add",
+                "SetInputMode_GameOnly", "SetInputMode_GameAndUIEx", "GetActorOfClass", "K2_SetTimer", "K2_ClearTimer", "AddToViewport", "RemoveFromParent", "Array_Add",
                 "Array_Clear", "Array_Remove", "Set_Add", "Set_Remove", "Set_Clear", "Set_AddItems", "Map_Add", "Map_Remove", "Map_Clear", "ExecuteConsoleCommand"}
 
 

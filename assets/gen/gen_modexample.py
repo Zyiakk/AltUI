@@ -27,6 +27,10 @@ CUSTOM = len(COLOURS)   # the index of "Custom" in the choice: takes the colour 
 # what the lamp keeps: (variable, type, default) - the actor's variables, the SaveGame's, and the defaults of Reset
 STATE = [("LightOn", "bool", "true"), ("Brightness", "float", str(DEF_BRIGHT)), ("Colour", "int", "0"), ("Height", "float", str(DEF_HEIGHT)),
          ("CustomColor", S_LINCOLOR, DEF_CUSTOM), ("Note", "string", ""), ("LightKey", mu.KEY_TYPE, "L")]
+# 2026-12-14 the second entry "Example prints" (PerFigure, internal design notes): a Picture field and a colour per
+# figure - kept by figure id ("" = Jodi) in two maps, saved with the lamp; Fig = the figure AltUI announced last (On AltUI Figure)
+PRINT_DIR = NAME + "/Prints"; PRINT_PREFIX = "Print_"; PRINT_COUNT = 30; DEF_TINT = "(R=1,G=1,B=1,A=1)"
+SAVED_MAPS = [("PrintOf", "string"), ("TintOf", S_LINCOLOR)]   # (variable, map value type), key = figure id
 
 
 def key_is(g, id, key_pin, key):
@@ -47,7 +51,10 @@ def f_get_value():
 
 def f_get_color():
     """Get AltUI Color(Key): the custom colour (the only colour field)."""
-    g = G(); g.get("gc", "CustomColor"); g.link("gc.CustomColor", "return.Color"); g.chain("entry", "return")
+    g = G(); g.get("gc", "CustomColor"); g.get("gm", "TintOf"); g.get("gf", "Fig"); g.call("f", K_MAP, "Map_Find", inp={"TargetMap": "@gm.TintOf", "Key": "@gf.Fig"})
+    g.call("t", K_MATH, "SelectColor", inp={"A": "@f.Value", "B": DEF_TINT, "bPickA": "@f.ReturnValue"})   # a figure without its own tint: white
+    g.call("o", K_MATH, "SelectColor", inp={"A": "@t.ReturnValue", "B": "@gc.CustomColor", "bPickA": key_is(g, "kt", "@entry.Key", "Tint")})
+    g.link("o.ReturnValue", "return.Color"); g.chain("entry", "return")
     return fn(mu.GET_COLOR, graph=g)
 
 
@@ -76,7 +83,14 @@ def f_get_text():
     g.call("c5", K_STR, "Concat_StrStr", inp={"A": "@c4.ReturnValue", "B": "@gn.Note"})
     g.call("stat", K_MATH, "SelectString", inp={"A": "@c3.ReturnValue", "B": "@c5.ReturnValue", "bPickA": "@ne.ReturnValue"})
     g.call("out", K_MATH, "SelectString", inp={"A": "@stat.ReturnValue", "B": "@gn.Note", "bPickA": key_is(g, "ks", "@entry.Key", "Status")})
-    g.link("out.ReturnValue", "return.Text"); g.chain("entry", "return")
+    # the prints page: Print = the figure's file name ("" = the built-in picture), PrintNow = whose page it is and which picture
+    g.get("gpm", "PrintOf"); g.get("gf", "Fig"); g.call("pf", K_MAP, "Map_Find", inp={"TargetMap": "@gpm.PrintOf", "Key": "@gf.Fig"})
+    g.call("fe", K_STR, "IsEmpty", inp={"InString": "@gf.Fig"}); g.call("who", K_MATH, "SelectString", inp={"A": "Jodi", "B": "@gf.Fig", "bPickA": "@fe.ReturnValue"})
+    g.call("pe", K_STR, "IsEmpty", inp={"InString": "@pf.Value"}); g.call("what", K_MATH, "SelectString", inp={"A": "built-in picture", "B": "@pf.Value", "bPickA": "@pe.ReturnValue"})
+    g.call("n1", K_STR, "Concat_StrStr", inp={"A": "@who.ReturnValue", "B": ": "}); g.call("n2", K_STR, "Concat_StrStr", inp={"A": "@n1.ReturnValue", "B": "@what.ReturnValue"})
+    g.call("o2", K_MATH, "SelectString", inp={"A": "@pf.Value", "B": "@out.ReturnValue", "bPickA": key_is(g, "kp", "@entry.Key", "Print")})
+    g.call("o3", K_MATH, "SelectString", inp={"A": "@n2.ReturnValue", "B": "@o2.ReturnValue", "bPickA": key_is(g, "kn", "@entry.Key", "PrintNow")})
+    g.link("o3.ReturnValue", "return.Text"); g.chain("entry", "return")
     return fn(mu.GET_TEXT, graph=g)
 
 
@@ -105,6 +119,8 @@ def f_save():
     tail = ["entry", "mk"]
     for v, _, _ in STATE:
         g.get("g" + v, v); g.n("s" + v, "set", var=v, cls=SG_LAMP, inp={"self": "@mk.ReturnValue", v: "@g%s.%s" % (v, v)}); tail.append("s" + v)
+    for v, _ in SAVED_MAPS:
+        g.get("g" + v, v); g.n("s" + v, "set", var=v, cls=SG_LAMP, inp={"self": "@mk.ReturnValue", v: "@g%s.%s" % (v, v)}); tail.append("s" + v)
     g.call("sv", K_GS, "SaveGameToSlot", inp={"SaveGameObject": "@mk.ReturnValue", "SlotName": SLOT, "UserIndex": "0"})
     g.chain(*tail, "sv")
     return fn("Save", graph=g)
@@ -117,7 +133,7 @@ def event_graph():
     g.call("ex", K_GS, "DoesSaveGameExist", inp={"SlotName": SLOT, "UserIndex": "0"}); g.branch("bex", "@ex.ReturnValue")
     g.call("ld", K_GS, "LoadGameFromSlot", inp={"SlotName": SLOT, "UserIndex": "0"}); g.cast("csg", SG_LAMP, "@ld.ReturnValue", pure=False, miss="ignore")
     tail = ["bp0", "ex", "bex", "ld", "csg"]
-    for v, _, _ in STATE:
+    for v in [v for v, _, _ in STATE] + [v for v, _ in SAVED_MAPS]:
         g.get("lg" + v, v, cls=SG_LAMP); g.link("csg.AsSG_ExampleLamp", "lg%s.self" % v); g.set("ls" + v, v, inp={v: "@lg%s.%s" % (v, v)}); tail.append("ls" + v)
     # the light key needs the actor's input: enabled here; the Any Key event below must not consume, or the game gets no keys
     g.call("pcn", K_GS, "GetPlayerController", inp={"PlayerIndex": "0"}); g.self_("me")
@@ -160,10 +176,18 @@ def event_graph():
     # ... a colour field (the custom colour: choosing it also switches the choice to Custom)
     g.event("occ", mu.INTERFACE_CLASS, mu.ON_COLOR)
     g.set("scc", "CustomColor", inp={"CustomColor": "@occ.Color"}); g.set("scu", "Colour", inp={"Colour": str(CUSTOM)})
-    g.n("ap3", "call_self", function="Apply"); g.n("sv3", "call_self", function="Save"); g.chain("occ", "scc", "scu", "ap3", "sv3")
+    g.n("ap3", "call_self", function="Apply"); g.n("sv3", "call_self", function="Save")
+    g.branch("bti", key_is(g, "kti", "@occ.Key", "Tint")); g.get("gtm", "TintOf"); g.get("gfi", "Fig")   # the prints page: the tint of the figure shown
+    g.call("ati", K_MAP, "Map_Add", inp={"TargetMap": "@gtm.TintOf", "Key": "@gfi.Fig", "Value": "@occ.Color"}); g.n("sv6", "call_self", function="Save")
+    g.chain("occ", "bti", "ati", "sv6"); g.chain("bti:else", "scc", "scu", "ap3", "sv3")
     # ... a text field
     g.event("oct", mu.INTERFACE_CLASS, mu.ON_TEXT)
-    g.set("snt", "Note", inp={"Note": "@oct.Text"}); g.n("sv4", "call_self", function="Save"); g.chain("oct", "snt", "sv4")
+    g.set("snt", "Note", inp={"Note": "@oct.Text"}); g.n("sv4", "call_self", function="Save")
+    g.branch("bpr", key_is(g, "kpr", "@oct.Key", "Print")); g.get("gpm", "PrintOf"); g.get("gfp", "Fig")   # ... or the chosen picture of the figure shown
+    g.call("apr", K_MAP, "Map_Add", inp={"TargetMap": "@gpm.PrintOf", "Key": "@gfp.Fig", "Value": "@oct.Text"})
+    g.chain("oct", "bpr", "apr", "sv4"); g.chain("bpr:else", "snt", "sv4")
+    # the figure the prints page is about (BPI_AltUIModFigure): kept until AltUI names another; "" = Jodi
+    g.event("ofg", mu.FIGURE_INTERFACE_CLASS, mu.ON_FIGURE); g.set("sfg", "Fig", inp={"Fig": "@ofg.Figure"}); g.chain("ofg", "sfg")
     # ... a key field (an empty key: the light has no key)
     g.event("ock", mu.INTERFACE_CLASS, mu.ON_KEY)
     g.set("slk", "LightKey", inp={"LightKey": "@ock.Pressed"}); g.n("sv5", "call_self", function="Save"); g.chain("ock", "slk", "sv5")
@@ -191,12 +215,19 @@ def build():
     }
     fields = {"Lamp_" + k: v for k, v in fields.items()}   # row names unique across mods (MOD_UI.md, "Row names"); values go by Key
     variables = [var(v, t, default=d or None) for v, t, d in STATE]
+    maps = [var(v, "string", "map", value_type=t) for v, t in SAVED_MAPS]
+    # the prints page: a picture of the player's own (Saved/SaveGames/AltUIMod_Example/Prints/Print_1.png ...) or the built-in one, a tint, per figure
+    fields.update({"Prints_Print": {"Entry": "Prints", "Key": "Print", "Type": "Picture", "Label": "Print", "Order": 1, "PicFolder": PRINT_DIR,
+                                    "PicPrefix": PRINT_PREFIX, "PicCount": PRINT_COUNT, "PicDefault": T_ACTION + ".T_ExampleAction"},
+                   "Prints_Tint": {"Entry": "Prints", "Key": "Tint", "Type": "Color", "Label": "Tint", "Order": 2},
+                   "Prints_Now": {"Entry": "Prints", "Key": "PrintNow", "Type": "Info", "Label": "Now", "Order": 0}})
     return [
-        blueprint(SG_LAMP, "/Script/Engine.SaveGame", variables=[var(v, t, default=d or None) for v, t, d in STATE]),
-        blueprint(BP, E_ACTOR, interfaces=[mu.INTERFACE],
-                  variables=[var("Light", "object:" + E_PLIGHT)] + variables,
+        blueprint(SG_LAMP, "/Script/Engine.SaveGame", variables=[var(v, t, default=d or None) for v, t, d in STATE] + maps),
+        blueprint(BP, E_ACTOR, interfaces=[mu.INTERFACE, mu.FIGURE_INTERFACE],
+                  variables=[var("Light", "object:" + E_PLIGHT), var("Fig", "string")] + variables + maps,
                   functions=[f_get_value(), f_get_color(), f_get_text(), f_get_key(), f_get_greyed(), f_apply(), f_save()], event_graph=event_graph()),
-        datatable(MOD + "/" + mu.ENTRIES_TABLE, mu.ENTRY_STRUCT, rows={"Lamp": {"Caption": "Example lamp", "Actor": BP_CLASS, "Order": 0}}),
+        datatable(MOD + "/" + mu.ENTRIES_TABLE, mu.ENTRY_STRUCT, rows={"Lamp": {"Caption": "Example lamp", "Actor": BP_CLASS, "Order": 0},
+                                                                      "Prints": {"Caption": "Example prints", "Actor": BP_CLASS, "Order": 1, "PerFigure": True}}),
         datatable(MOD + "/" + mu.FIELDS_TABLE, mu.FIELD_STRUCT, rows=fields),
         # the quick menu: an action that is no field - with an icon of its own (the toggle "Light" is offered there anyway)
         {"type": "texture", "path": T_ACTION, "file": "tex/example_action.png", "props": {"CompressionSettings": "TC_EditorIcon", "LODGroup": "TEXTUREGROUP_UI",

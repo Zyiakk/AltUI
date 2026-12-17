@@ -6,8 +6,9 @@ psa keys -> UE local: (x, -y, z, w) (internal design notes, assets/anim/blender/
   scripts/rag_detail_measure.py            prints REF_ROT, grip axes / angles, lid delta"""
 import os, sys, math, struct
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EX = os.environ.get("EXTRACTED") or os.path.join(W, "build", "extracted")   # game extracts (config.sh)
 sys.path.insert(0, os.path.join(W, "scripts")); sys.path.insert(0, os.path.join(W, "assets", "anim")); sys.path.insert(0, os.path.join(W, "assets", "gen"))
-PSA = os.path.join(W, "build", "anim", "psa", "Project", "Character", "Jodi", "Animations")
+PSA = os.path.join(EX, "anim", "psa", "Project", "Character", "Jodi", "Animations")
 
 
 def qmul(a, b):

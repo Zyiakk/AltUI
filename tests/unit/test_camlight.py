@@ -64,6 +64,16 @@ class Manager(unittest.TestCase):
         self.assertEqual(sorted(vis), ["false", "true"])
         self.assertTrue(any(n.get("kind") == "spawn" and n["class"].endswith("/BP_AltUILight") for n in g["nodes"]))   # spawned anew after a level change
 
+    def test_light_step_keep(self):
+        """LightOn and (Jodi view or LightKeep): the check keeps the same light on with the panel closed."""
+        g = self.fns["Light Step"]["graph"]; n = {x["id"]: x for x in g["nodes"]}
+        self.assertEqual(n["vk"]["in"], {"A": "@view.ReturnValue", "B": "@gkp.LightKeep"})
+        self.assertEqual(n["want"]["in"]["B"], "@vk.ReturnValue")
+
+    def test_toggle_light_keep(self):
+        g = self.fns["Toggle Light Keep"]["graph"]; self.assertTrue(exec_has(g, "entry", "s", "sv", "rf"))
+        self.assertIn("Toggle Light Keep", {n.get("function") for n in self.fns["On Menu Action"]["graph"]["nodes"]})
+
     def test_light_apply_power_squared(self):
         g = self.fns["Light Apply"]["graph"]; fs = [n.get("function") for n in g["nodes"]]
         self.assertIn("SetLightColor", fs); self.assertIn("SetIntensity", fs)
@@ -86,6 +96,10 @@ class Manager(unittest.TestCase):
             for k in ("LightOn", "LightColor", "LightPower"): self.assertIn(k, g, f)
         v = {x["name"]: x for x in self.sg["variables"]}
         self.assertNotIn("default", v["LightOn"])   # off
+        self.assertNotIn("default", v["LightKeep"])   # off: only beside the panel
+        for f in ("Load Settings", "Save Settings"):
+            g = json.dumps(self.fns[f]["graph"]) if f in self.fns else json.dumps(next(o for o in walk(load("30_manager.json")) if o.get("name") == f and "graph" in o)["graph"])
+            self.assertIn("LightKeep", g, f)
         self.assertEqual(v["LightPower"]["default"], "0.5"); self.assertEqual(v["LightColor"]["default"], "(R=1,G=0.76,B=0.515,A=1)")
 
 class Panel(unittest.TestCase):
@@ -102,7 +116,19 @@ class Panel(unittest.TestCase):
         sld = next(o for o in walk(self.panel) if o.get("name") == "SldLight")
         self.assertEqual(sld["props"]["Orientation"], "Orient_Vertical")
         menu = next(o for o in walk(self.panel) if o.get("name") == "LightMenu")
-        self.assertEqual([c["name"] for c in menu["children"]], ["SldLightBox", "BtnLightColor", "BtnLightPower"])   # top to bottom = bottom to top: on/off, colour, slider
+        self.assertEqual([c["name"] for c in menu["children"]], ["BtnLightKeep", "SldLightBox", "BtnLightColor", "BtnLightPower"])   # top to bottom = bottom to top: on/off, colour, slider, keep
+        self.assertNotIn("LightKeep", self.names)   # no check box (its look and engine tooltip did not fit, 2026-12-10)
+
+    def test_keep_button(self):
+        """2026-12-10: BtnLightKeep keeps the light on with the panel closed - a round button (W_Tooltip from Init), empty ring / ring
+        with tick and lit while on (Update Light Menu), a click on it leaves the menu open."""
+        g = json.dumps(self.pfn["Init Buttons"]["graph"])
+        for a in ("BtnLightKeep", "Tip_LightKeep", "T_KeepOff"): self.assertIn(a, g)
+        u = self.pfn["Update Light Menu"]; ug = json.dumps(u["graph"])
+        self.assertIn("keep", [p["name"] for p in u["inputs"]])
+        for a in ("Set Lit", "Set Icon", "T_KeepOn", "T_KeepOff"): self.assertIn(a, ug)
+        self.assertIn("BtnLightKeep", json.dumps(self.pfn["OnPreviewMouseButtonDown"]["graph"]))
+        self.assertIn("Set Icon", {f["name"] for f in self.round["functions"]})
 
     def test_init_buttons(self):
         g = json.dumps(self.pfn["Init Buttons"]["graph"])

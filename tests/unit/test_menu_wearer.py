@@ -40,13 +40,13 @@ class MenuWearer(unittest.TestCase):
     def test_level_applies_the_look_at_once(self):
         """No level-load timers any more: the game dresses Jodi in her own BeginPlay (and on possession), before the
         manager exists - the look goes on at the end of BeginPlay, in the order body, underwear, several pieces per slot, colours, face (then the walk
-        speed / style, the invisible hand and Foot IK, which need no look)."""
+        speed / style, the invisible hand, Foot IK and the look-at driver, which need no look)."""
         nodes = {n["id"]: n for n in self.eg["nodes"]}
         timers = {n["in"].get("FunctionName") for n in self.eg["nodes"] if n.get("function") == "K2_SetTimer"}
         self.assertFalse(timers & {"Apply Saved Body", "Fix Loaded Underwear", "Apply Saved Colors", "Apply Face"})
         chain = next(c for c in self.eg["exec"] if c and c[0] == "bvg")   # BeginPlay goes on after the Version Gate
         order = [nodes[i].get("function") for i in chain if nodes.get(i, {}).get("kind") == "call_self"]
-        self.assertEqual(order[-10:], ["Apply Saved Body", "Fix Loaded Underwear", "Restore Multi Worn", "Restore Slot Moves", "Restore Kept Damage", "Apply Saved Colors", "Apply Face", "Apply Move", "Apply Hand", "Apply Foot IK"])
+        self.assertEqual(order[-12:], ["Apply Saved Body", "Fix Loaded Underwear", "Restore Multi Worn", "Restore Slot Moves", "Restore Kept Damage", "Apply Saved Colors", "Apply Face", "Apply Move", "Apply Hand", "Apply Foot IK", "Apply Gaze", "Apply Flight"])
         self.assertLess(order.index("Catalog Begin"), order.index("Fix Loaded Underwear"))   # Worn In Slot needs ItemSlot (Catalog Begin builds it at once)
 
     def test_find_menu_wearer_searches_jodi_base_and_retries(self):

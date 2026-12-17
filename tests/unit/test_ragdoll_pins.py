@@ -73,7 +73,7 @@ class Data(unittest.TestCase):
     def test_texts_in_all_languages(self):
         import strings
         for k in ("Rag_Pinned", "Rag_UnpinAll", "Rag_MarkersOn", "Rag_MarkersOff"):
-            self.assertEqual(len(strings.STRINGS[k]), 7, k)
+            self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k)
 
 
 class Grab(unittest.TestCase):

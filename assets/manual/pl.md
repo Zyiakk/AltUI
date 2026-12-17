@@ -92,6 +92,7 @@ Okrągłe przyciski nad + i −:
 - Najwyższy z nich (żarówka) to światło kamery: rozjaśnia to, co widzi kamera – obok panelu, w swobodnej kamerze i w trybie zdjęć.
 - Kliknięcie żarówki otwiera małe menu: wł. / wył., kolor światła (paleta) i suwak jasności.
 - Światło tylko rozjaśnia (bez odblasków, bez snopu we mgle). W czasie gry jest wyłączone i wraca takie, jak je zostawiono, gdy panel się otworzy.
+- Pierścień na górze menu (z ptaszkiem, gdy włączony) zostawia światło włączone podczas gry przy zamkniętym panelu – to samo światło, podąża za kamerą gry.
 
 ### Menu główne
 - W menu głównym B otwiera małe menu: trzy sceny menu i scenę ładowania, następną kamerę oraz ukrywanie menu i tekstów gry (Esc je przywraca).
@@ -273,7 +274,7 @@ Każda animacja akcji, którą znają gra i twoje mody z pozami – lista za apl
 ### Sortowanie i wyszukiwanie
 - Pozy są posortowane według postawy (stojąca, siedząca, leżąca) i rozdziału.
 - Chipy filtrują według moda, wyszukiwanie znajduje tytuły.
-- „Zmierz wszystkie” odtwarza raz każdą pozę, która nie ma jeszcze postawy, i ją sortuje; pokazuje przy tym nazwę mierzonej pozy.
+- „Zmierz wszystkie” odtwarza raz każdą pozę, która nie ma jeszcze postawy, i ją sortuje; pokazuje przy tym nazwę mierzonej pozy. Znajduje się pod przyciskiem menu (trzy kreski) w prawym dolnym rogu paska stanu.
 
 ### Menu kontekstowe
 - Prawy przycisk: ulubione, ukryj, oznacz jako stojąca / siedząca / leżąca / w ruchu, zmień nazwę, dodaj do szybkiego menu.
@@ -292,8 +293,11 @@ Każda animacja akcji, którą znają gra i twoje mody z pozami – lista za apl
 ### Własne pozy
 - Pozę nadaną kopii Jodi w zakładce Ragdolle można odtworzyć na samej Jodi: w rozwiniętym wierszu kopii wpisz nazwę (bez nazwy nazywa się „Pose”, „Pose 2” …) i kliknij „użyj dla Jodi” albo kliknij prawym przyciskiem zapisaną pozę › „Użyj dla Jodi”. Poza zostaje skopiowana i odtąd istnieje osobno: w panelu bocznym zakładki Pozy, Postawa › Custom (i we Wszystko).
 - Kliknięcie jej kafelka: Jodi płynnie przyjmuje pozę i w niej zostaje, razem z palcami, powiekami i spojrzeniem. Broń zostaje schowana, latarka gaśnie. Włosy, ubrania i suwaki ciała działają dalej.
-- Poza kończy się klawiszem użycia, klawiszem skoku, „Zakończ pozę”, drugim kliknięciem kafelka albo inną pozą.
+- Poza kończy się klawiszem użycia, klawiszem skoku, klawiszem broni, klawiszem latarki, „Zakończ pozę”, drugim kliknięciem kafelka albo inną pozą.
 - Prawy przycisk: ulubione, ukryj, zmień nazwę, usuń, „Eksportuj (udostępnij)…”. „Importuj…” na pasku stanu wczytuje udostępnioną pozę.
+- Animowane pozy własne (z modów pozowania albo zaimportowane jako tekst) działają w pętli, w czasie gry: zwolnione tempo i zatrzymanie czasu je spowalniają. Ich kafelki mają mały znak ruchomego obrazu, a podpowiedź mówi „animowana”. Niektóre mają rekwizyty, które pojawiają się w dłoni Jodi i znikają razem z pozą.
+- Niektóre animowane pozy mają partnera: zombie, który obok Jodi gra własną część nagrania, w tym samym rytmie co ona, i znika, gdy poza się kończy. To nie wróg – nie atakuje, nie można go trafić i nie liczy się w karcie Wrogowie. Prawy klik na kafelek: „Partner: wł.” / „Partner: wył.”. Jeśli partnera nie da się ustawić, poza działa bez niego.
+- Nagraj własne: przycisk menu (trzy kreski) w prawym dolnym rogu paska stanu › „Rozpocznij nagrywanie” nagrywa to, co robi Jodi, przez ustawiony tam czas („Długość nagrania”, 1–60 s; także przy zamkniętym panelu), i zapisuje jako animowaną własną pozę „Rec 1”, „Rec 2”… „Rozpocznij nagrywanie z zombie” bierze jako partnera najbliższego żywego zombie w promieniu 3 m. „Zatrzymaj nagrywanie” kończy je wcześniej i zachowuje to, co nagrane. Wszystkie trzy są też w szybkim menu.
 - Własne pozy wymagają ciała przekonwertowanego dla AltUI; na innym ciele ich kafelki są przyciemnione.
 
 ## Broń {#weapons}
@@ -413,10 +417,39 @@ Mimika Jodi.
 - „Lewe oko zamknięte” i „Prawe oko zamknięte” zamykają jedno oko (lewe / prawe Jodi), np. do mrugnięcia.
 - Każde oko zamyka się tak, jak większa z wartości jego wiersza i „Zamknięte oczy”.
 
+### Kształt twarzy
+- 40 suwaków w 9 obszarach: oczy, brwi, czoło, nos, policzki, usta, podbródek, żuchwa, uszy. Każdy od −125 do +125; 0 zostawia twarz bez zmian.
+- „Zresetuj ten obszar” i „Zresetuj kształt twarzy” ustawiają je na 0; „Wszystko grze” nie zmienia kształtu twarzy.
+- Tylko na ciałach przekonwertowanych dla AltUI tą wersją. Na standardowym ciele wiersze są wyszarzone; przy ciele przekonwertowanym wcześniej podpowiedź prosi o ponowną konwersję.
+- Kształt twarzy zapisuje się w stylizacjach, zapisanych twarzach i udostępnianym tekście i działa też u towarzyszy.
+
 ### Zapisane twarze
 - Kafelek „+” zapisuje aktualną twarz ze zdjęciem.
 - Prawy przycisk: zastosuj, pokaż zawartość, zmień nazwę, aktualizuj, przesuń, usuń.
 - Udostępnianie: prawy przycisk na twarzy → „Eksportuj (udostępnij)…”, „Importuj…” w prawym dolnym rogu – jak przy lookach.
+
+## Reakcje {#reactions}
+
+Jak Jodi reaguje na to, co dzieje się wokół niej: wpisy po lewej, ustawienia wybranego po prawej. Pierwszy wpis to „Spojrzenie”, autor BenenG47.
+
+### Spojrzenie
+- „Jodi patrzy w kamerę” włącza je; domyślnie jest wyłączone.
+- Gdy kamera jest przed nią, zauważa ją i patrzy w nią oczami, głową, szyją i trochę górną częścią pleców; powieki podążają za oczami. Od czasu do czasu odwraca wzrok, mruga i uśmiecha się, gdy cię zauważy, a po chwili przechyla głowę.
+- Tylko na ciałach przekonwertowanych dla AltUI; przekonwertuj ciało ponownie, aby dostało dokładne kąty oczu. Na każdym innym ciele wiersze są wyszarzone; podpowiedź wyjaśnia dlaczego.
+- Inne mody mogą kazać jej patrzeć na własny punkt (MOD_UI.md).
+
+### Kiedy patrzy
+- Jeden przełącznik na sytuację: „W grze (kamera obrócona przodem do niej)”, „Gdy idzie lub biegnie”, „Podczas jazdy na Scoot”, „Podczas lotu” (domyślnie wyłączone), „Kamery AltUI (panel, wolna kamera, kamera trybu ragdolli)”, „Tryb zdjęć”, „Podczas póz”, „Kamera zbliżenia (chwyty)”.
+- Pod nimi główne ustawienia: „Kąt zauważenia (°)”, „Odległość maks. (cm)”, „Siła podążania (%)”, „Od czasu do czasu odwraca wzrok”, „Siła uśmiechu (%)”, „Przechylenie głowy (°)”, „Nieśmiała (0) lub śmiała (100)”.
+
+### Zaawansowane
+- Szczegółowe ustawienia są w sześciu sekcjach, na początku zwiniętych: „Zaawansowane: sytuacje”, „Zaawansowane: oczy”, „Zaawansowane: głowa”, „Zaawansowane: powieki”, „Zaawansowane: żywość”, „Zaawansowane: reakcje”.
+- Jeśli na ciele z już półprzymkniętymi powiekami oczy przy patrzeniu w dół wyglądają na prawie zamknięte, zmniejsz „Powieki podążają za oczami w dół (część pełnego zamknięcia)” w „Zaawansowane: powieki”.
+- „Przywróć wartości domyślne” na dole przywraca wszystkie wartości strony; główny przełącznik zostaje bez zmian.
+
+### Presety i wyszukiwanie
+- Jak w zakładce modów: presety nad polami, u góry pole wyszukiwania, które znajduje ustawienia we wszystkich sekcjach.
+- Zakładkę można przesuwać i ukrywać jak każdą inną.
 
 ## Mody {#mods}
 
@@ -498,6 +531,15 @@ Stanie, styl chodu i biegu:
 - „Stanie” wybiera animację bezczynności Jodi: animacje gry (rozglądanie się, oglądanie paznokci, oglądanie nogi, ostrożnie, ranna, pozowanie) i zainstalowanych modów bezczynności (IdleAltUI_…).
 - Mody chodu/biegu (WalkAltUI_…) dodają wybory do „Styl chodu” i „Styl biegu”; te wiersze pokazują się tylko, gdy jest wybór.
 - Mod chodu wygrywa z wybranym jednocześnie modem biegu lub bezczynności: ta strona działa zwykle, a pod jej wierszem jest o tym informacja.
+
+### Latanie
+- Wygląd lotu: leci całe jej ciało (domyślnie włączony). Wyłączony: lot jak dotąd.
+- Dwukrotne naciśnięcie spacji zaczyna i kończy lot (domyślnie wyłączone: spacja też skacze, więc szybki podwójny skok by ją podniósł).
+- Mysz ją steruje (domyślnie włączone): mysz obraca i przechyla jej lot. Wyłączone: swobodne rozglądanie się wokół niej.
+- Luźność, od poważnie do makaron (0 do 100, domyślnie 75): jak luźno powiewają ręce i nogi.
+- Pochylenie (0 do 150 %, domyślnie 150): 0 trzyma ją prosto, 100 to normalne pochylenie.
+- Włosy unoszą się, Ubrania unoszą się (domyślnie włączone).
+- Każda zmiana działa od razu, także w locie. Podziękowania: BenenG47.
 
 ### Mapa
 - Minimapa: trzy pola ukrywają ją w wolnej kamerze, w trybie zdjęć i w trybie ragdolli (domyślnie wszystkie włączone). „Ukryj / pokaż interfejs gry” ukrywa też minimapę.
@@ -672,6 +714,9 @@ Latanie oraz łóżka bieżącego poziomu, do których można się teleportować
 - Leć: Jodi lata. Ruch jak zwykle, Spacja w górę, Ctrl w dół, Shift trzy razy szybciej; suwak ustawia tempo. Ściany ją zatrzymują.
 - Wyląduj pozwala jej spaść na ziemię – upadek z wysoka rani jak w grze.
 - Także w szybkim menu, więc także pod własnym klawiszem (Akcje › Własne klawisze).
+- Wygląd lotu (Opcje › Latanie, domyślnie włączony): leci całe jej ciało – pochyla się w locie, przechyla w zakrętach, nurkuje głową w dół, ręce i nogi powiewają za nią, włosy i ubrania unoszą się, a ląduje z ciężarem. Zachowanie to „Jodi's Flight” autorstwa BenenG47. Ręce i nogi poruszają się na ciałach przekonwertowanych dla AltUI; na innych ciałach nadal się pochyla, wisi w swojej pozie lotu, a włosy i ubrania unoszą się.
+- Prawy klik na „Leć / Wyląduj”: włączanie i wyłączanie wyglądu lotu, „Mysz ją steruje”, dwukrotnego naciśnięcia spacji i „Włosy i ubrania unoszą się” (menu pokazuje stan), dodanie lub usunięcie wpisu w szybkim menu albo „Więcej opcji...” (otwiera Opcje › Latanie).
+- Wpis szybkiego menu „Mysz ją steruje (w locie)”, żeby mógł mieć własny klawisz.
 
 ### Łóżka i teleport
 - Pokazuje łóżka bieżącego poziomu, na których Jodi może zapisać grę, najbliższe najpierw, z nazwą pomieszczenia i odległością.

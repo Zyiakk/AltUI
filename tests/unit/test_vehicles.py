@@ -49,7 +49,7 @@ class Contract(unittest.TestCase):
     def test_interface_functions(self):
         a = vh.interface_asset(); self.assertEqual(a["path"], "/Game/Mod/AltUI/BPI_AltUIVehicle")
         f = {x["name"]: x for x in a["functions"]}
-        self.assertEqual(set(f), {vh.FN_SUMMON, vh.FN_FOLLOW, vh.FN_DISEMBARK, vh.FN_BOARD, vh.FN_DISMISS, vh.FN_STATE})
+        self.assertEqual(set(f), {vh.FN_SUMMON, vh.FN_FOLLOW, vh.FN_DISEMBARK, vh.FN_BOARD, vh.FN_DISMISS, vh.FN_STATE, vh.FN_FIGHT})   # FN_FIGHT optional (2026-12-15)
         self.assertEqual([p["name"] for p in f[vh.FN_SUMMON]["inputs"]], ["Pilot"])
         self.assertEqual([p["name"] for p in f[vh.FN_SUMMON]["outputs"]], ["Accepted"])
         self.assertEqual([p["name"] for p in f[vh.FN_FOLLOW]["inputs"]], ["Target", "Offset"])

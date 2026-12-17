@@ -15,6 +15,12 @@ PAKS = {
                                "Mods/TKA-UN_Dv1-fix1.3d.pak"),
     "Jodi_New_Pussy.pak": ("53af31d863aaf674c3840ed6a0b5ee2d02f2810f4d31f464e817d6b5b1050d3a", 7034647,
                            "workshop/3612645999/Jodi_New_Pussy.pak"),
+    "Elysia_P.pak": ("302e296d1c779685137dbd9abebbcb75baabd542b484b170f891dfdcdf8bca18", 20010000,
+                     "workshop/3789304237/Elysia_P.pak"),   # body with skin_adeline + skin_2_n (own skins of body chips)
+    "MY_Body_Mesh_P.pak": ("151408c6a47a17070a7161b6c8b6427b3863b6dcbe44fc2c4c4a2b30e7aa72e7", 97070260,
+                           "MY_Body_Mesh_P.pak"),   # body with all five skins, game normals (own skins of body chips)
+    "BodyAltUI_JodiHD.pak": ("b24e46495139a141f6cf67fa285301eea5456605ea8a47009feaa6bb9ea71d38", 47453994,
+                             "Mods/BodyAltUI_JodiHD.pak"),   # chip shipped converted, 21 morphs (face shape)
     "FemaleOGMORPH-0.6_P.pak": ("81f89aac44ce21f744c1c871f4d1d44d0a43b490456c771f50a93891a0814e17", 1914217,
                                 "workshop/3432791726/FemaleOGMORPH-0.6_P.pak"),
     "HMs_Shoes.pak": ("7b21029a9e2f7f3b7ee75523624fe0161ff6263b906911e058f6db5a3e32d2b4", 1171225, "Mods/HMs_Shoes.pak"),

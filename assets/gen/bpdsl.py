@@ -1,5 +1,5 @@
 """Small DSL for producing BPGen JSON (blueprints, graphs, widgets, tables) from Python."""
-import json
+import json, os
 
 # Engine libraries
 K_SYS = "/Script/Engine.KismetSystemLibrary"
@@ -263,18 +263,20 @@ def struct(path, members):
 def enum(path, values): return {"type": "enum", "path": path, "values": list(values)}
 
 
-def animblueprint(path, skeleton, variables, nodes, snapshot_var=None, additive=()):
+def animblueprint(path, skeleton, variables, nodes, snapshot_var=None, additive=(), source=None):
     """AnimBlueprint: variables + a chain of ModifyBone nodes (component space), see BPGenAssets MakeAnimBlueprint. Without snapshot_var a
-    post-process ABP (Input Pose first); with it a standalone ABP whose pose comes from that PoseSnapshot variable (Pose Snapshot node).
+    post-process ABP (Input Pose first); with it a standalone ABP whose pose comes from that PoseSnapshot variable (Pose Snapshot node);
+    source="refpose": a standalone ABP starting from the skeleton's reference pose (Local Ref Pose node; the pose partner, posepartner.py).
     additive = [(animation path, float variable, time[, bones])]: Apply Additive nodes before the bone nodes, the animation held at `time`
     (sequence evaluator), alpha = the variable; with bones only on those bones (Layered Blend per Bone against its identity frame).
     Node kinds: scale (default) / translate / rotate (additive, component space), twoboneik (its variable an offset in the IK bone's
     own space, or with "effector_space": "component" an absolute component-space position), and for custom poses pose_rotate (replaces
     the rotation; "space": "parent" = the bone's local rotation, the default, or "component") and pose_translate (replaces the
-    component-space translation)."""
+    component-space translation). rotate also takes "space": "bone" (the bone's own axes)."""
     d = {"type": "animblueprint", "path": path, "skeleton": skeleton, "variables": list(variables), "nodes": list(nodes)}
     if additive: d["additive"] = [dict({"asset": a[0], "alpha": a[1], "time": a[2]}, **({"bones": list(a[3])} if len(a) > 3 else {})) for a in additive]
     if snapshot_var: d.update(source="snapshot", snapshot_var=snapshot_var)
+    elif source: d["source"] = source
     return d
 
 
@@ -520,5 +522,8 @@ def mod_table_load(g, p, pak_pin, table):
 
 
 def write(path, assets):
+    """ALTUI_GEN_NOWRITE=1 (scripts/unit.py, the parallel unit run): nothing is written - the run generated every file once before, and
+    tests importing a generator must not rewrite a file another test process is reading."""
+    if os.environ.get("ALTUI_GEN_NOWRITE") == "1": return
     json.dump({"assets": list(assets)}, open(path, "w"), indent=1, ensure_ascii=False)
     print("wrote", path, len(assets), "assets")

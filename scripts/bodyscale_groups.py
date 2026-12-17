@@ -128,8 +128,17 @@ def member_internal(i, name):
     return "%s_%d_%s" % (name, 2 + 2 * i, hashlib.md5((STRUCT_PATH + "/" + name).encode()).hexdigest().upper())
 
 
+# 2026-12-12 (look-at): degrees one full gaze morph (Face_Eye2Left/Right/Up/Down) turns the eyes on this body (average of both
+# eyes, or the single measurable eye), measured by bodypak (gazemeasure.py), float members APPENDED behind the groups - the groups
+# keep their index and internal name; a table written before has none of them and reads 0 (the manager's Apply Body Gaze then
+# uses the game body's angles, lookat.GAZE_DEFAULT_DEG)
+GAZE_MEMBERS = ["GazeLeftDeg", "GazeRightDeg", "GazeUpDeg", "GazeDownDeg"]
+
+
 def struct_members():
-    return [(v, member_internal(i, v)) for i, (v, _, _) in enumerate(GROUPS)]
+    """(member, internal name, "vector" | "float") of S_BodyScale in struct order: the groups (vectors), then GAZE_MEMBERS (floats)."""
+    kinds = [(v, "vector") for v, _, _ in GROUPS] + [(v, "float") for v in GAZE_MEMBERS]
+    return [(v, member_internal(i, v), k) for i, (v, k) in enumerate(kinds)]
 
 
 FACTOR_MIN, FACTOR_MAX = 0.5, 2.0

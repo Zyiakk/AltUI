@@ -6,18 +6,24 @@ H = os.path.dirname(os.path.abspath(__file__)); ASSETS = os.path.join(H, "..", "
 
 
 def call_targets():
-    decl = collections.defaultdict(set); calls = collections.defaultdict(list)
+    decl = collections.defaultdict(set); calls = collections.defaultdict(list); parents = {}
     for f in sorted(os.listdir(ASSETS)):
         if not f.endswith(".json"):
             continue
         for a in json.load(open(os.path.join(ASSETS, f))).get("assets", []):
             path = a.get("path")
+            if a.get("parent"):
+                parents[path] = a["parent"].split(".")[0]
             for fn in a.get("functions", []):
                 decl[path].add(fn["name"])
             for g in [fn.get("graph") for fn in a.get("functions", [])] + [a.get("event_graph")]:
                 for n in (g or {}).get("nodes", []):
                     if n.get("kind") == "call_self":
                         calls[path].append((f, n.get("function")))
+    for path in list(parents):   # a child class (e.g. the pose partner, a BP_AltUIRagdoll) also calls what its parents declare
+        p, seen = parents.get(path), {path}
+        while p and p not in seen:
+            decl[path] |= decl.get(p, set()); seen.add(p); p = parents.get(p)
     return decl, calls
 
 

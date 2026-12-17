@@ -48,7 +48,7 @@ class RandomOutfit(unittest.TestCase):
     def test_right_click_opens_the_table(self):
         g = mgr_graph("On Link Context"); b = by_id(g)
         self.assertEqual(b["isr"]["in"]["B"], "RandomOutfit"); self.assertEqual(b["orm"]["function"], "Open Random Menu")
-        self.assertIn(["b:else", "oma"], g["exec"]); self.assertEqual(b["oma"]["function"], "On Menu Action")   # other links as before
+        self.assertIn(["bf:else", "oma"], g["exec"]); self.assertEqual(b["oma"]["function"], "On Menu Action")   # other links as before
         g = mgr_graph("Open Random Menu"); b = by_id(g)
         self.assertEqual(b["hi"]["in"]["head"], "true"); self.assertEqual(b["ri"]["in"]["head"], "false")
         self.assertEqual(b["ri"]["in"]["undress"], "@nu.ReturnValue"); self.assertEqual(b["ri"]["in"]["dress"], "@nd.ReturnValue")

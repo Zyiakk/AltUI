@@ -17,10 +17,13 @@ INTERFACE_CLASS = INTERFACE + ".BPI_AltUIMod_C"
 ENTRIES_TABLE = "AltUI_Entries"
 FIELDS_TABLE = "AltUI_Fields"
 
-ENTRY_MEMBERS = [("Caption", "text", ""), ("Actor", "softclass:/Script/Engine.Actor", ""), ("Order", "int", "")]
+ENTRY_MEMBERS = [("Caption", "text", ""), ("Actor", "softclass:/Script/Engine.Actor", ""), ("Order", "int", ""),
+                 ("PerFigure", "bool", "")]   # PerFigure (2026-12-14): the page gets a figure row (Jodi, the followers); internal design notes
 FIELD_MEMBERS = [("Entry", "name", ""), ("Key", "name", ""), ("Type", "name", ""), ("Label", "text", ""),
                  ("Min", "float", ""), ("Max", "float", ""), ("Step", "float", ""), ("Options", "text", "array"),
-                 ("Order", "int", ""), ("NoQuickMenu", "bool", "")]   # NoQuickMenu (2026-11-16): a Button / Toggle field the quick menu does not offer
+                 ("Order", "int", ""), ("NoQuickMenu", "bool", ""),   # NoQuickMenu (2026-11-16): a Button / Toggle field the quick menu does not offer
+                 # 2026-12-14 Picture fields (internal design notes), appended: older tables leave them empty
+                 ("PicFolder", "string", ""), ("PicPrefix", "string", ""), ("PicCount", "int", ""), ("PicDefault", "softobject:/Script/Engine.Texture2D", "")]
 # quick menu: a mod's actions of its own (AltUI_Actions, row struct S_AltUIModAction) - run as On AltUI Changed(Key, 1) on the
 # actor of class Actor; Button and Toggle fields of AltUI_Fields are offered as well (a toggle flips: 1 - Get AltUI Value)
 ACTION_STRUCT = M + "/S_AltUIModAction"
@@ -40,12 +43,50 @@ VEHICLES_TABLE = "AltUI_Vehicles"
 VEHICLE_MEMBERS = [("Vehicle", "softclass:/Script/Engine.Actor", ""), ("Caption", "text", ""), ("Icon", "softobject:/Script/Engine.Texture2D", ""),
                    ("Order", "int", ""), ("Spacing", "float", "")]
 QUICK_TYPES = ["Button", "Toggle"]      # field types the quick menu offers (unless the field has NoQuickMenu)
-TYPES = ["Header", "Button", "Toggle", "Slider", "Choice", "Number", "Color", "Text", "Info", "Key", "Tab", "Pin", "Search"]   # Tab: the fields after it are on that tab (needs a label)
+TYPES = ["Header", "Button", "Toggle", "Slider", "Choice", "Number", "Color", "Text", "Info", "Key", "Tab", "Pin", "Search", "Picture"]   # Tab: the fields after it are on that tab (needs a label)
 # 2026-11-26 (internal design notes): rows that structure the page - no W_ModField, no value. Pin = the end of
 # the fixed head (the fields before it stay above the scroll area), Search = the page gets a search box that filters by label
 NO_WIDGET = ["Tab", "Pin", "Search"]
 RANGED = ["Slider", "Number"]            # need Min < Max
-TEXTUAL = ["Text", "Info"]              # read with Get AltUI Text
+TEXTUAL = ["Text", "Info", "Picture"]   # read with Get AltUI Text
+# 2026-12-14 Picture: chips of the files <PicPrefix><n><ext> (n = 1..PicCount, ext in PIC_EXT) that exist in Saved/SaveGames/<PicFolder>/,
+# after a chip for PicDefault; the value is the chosen file name ("Deck_3.jpg"), "" = the default. Previews: square, written once to
+# Saved/SaveGames/<PIC_THUMB_DIR>/<folder and file, "/" and "." as "_">.png; a right click on a chip draws its preview again
+PICTURE = "Picture"
+PIC_EXT = [".png", ".jpg", ".jpeg"]
+PIC_MAX = 99                              # PicCount is clamped to it (every number costs three file checks)
+PIC_THUMB_DIR = "SaveGames/AltUI/ModThumbs/"   # under ProjectSavedDir
+PIC_CHIP = "MPic:"                        # chip group: MPic:<field key>|<file> ("" = the default picture)
+FIG_CHIP = "MFig:"                        # chip group: MFig:<figure id> ("" = Jodi)
+# 2026-12-14 the figure of a PerFigure page: a separate, optional interface on the mod's actor (BPI_AltUIMod stays as it was) - On AltUI Figure
+# (Figure: "" = Jodi, else the follower's id), then AltUI reads every field again with the usual Get functions
+FIGURE_INTERFACE = M + "/BPI_AltUIModFigure"
+FIGURE_INTERFACE_CLASS = FIGURE_INTERFACE + ".BPI_AltUIModFigure_C"
+ON_FIGURE = "On AltUI Figure"
+FIGURE_TAG = "AltUI.Figure."              # every figure AltUI spawns carries the actor tag AltUI.Figure.<id> (the same id as in On AltUI Figure)
+
+
+def pic_files(existing, prefix, count):
+    """The chips of a Picture field after the default one, in their order: for n = 1..count (clamped to PIC_MAX), every extension of
+    PIC_EXT whose file exists. existing = the file names that exist in the folder (the reference for Mod Pic Files)."""
+    out = []
+    for n in range(1, max(0, min(count, PIC_MAX)) + 1):
+        for ext in PIC_EXT:
+            name = "%s%d%s" % (prefix, n, ext)
+            if name in existing: out.append(name)
+    return out
+
+
+def pic_thumb_name(folder, file):
+    """The preview's file name in PIC_THUMB_DIR: "DeadSk8/Decks", "Deck_3.jpg" -> "DeadSk8_Decks_Deck_3_jpg.png"."""
+    return (folder.strip("/") + "/" + file).replace("/", "_").replace(".", "_") + ".png"
+
+
+def figure_rows(records, follower_mode=1):
+    """The figure row of a PerFigure page: [("", "Jodi")] + (id, name) of every record that is a follower (Mode 1), active and not fallen, in
+    the save's order; empty when there is no such follower (the row is hidden then). records: dicts with Id, Name, Mode, Active, Fallen."""
+    fol = [(r["Id"], r["Name"]) for r in records if r["Mode"] == follower_mode and r["Active"] and not r["Fallen"]]
+    return [("", "Jodi")] + fol if fol else []
 
 GET_VALUE = "Get AltUI Value"
 ON_CHANGED = "On AltUI Changed"
@@ -103,7 +144,8 @@ TEST_ENTRIES = {"Second": {"Caption": "Second", "Actor": "/Script/Engine.PointLi
                 "Tabs": {"Caption": "Tabs", "Actor": "/Script/Engine.PointLight", "Order": 4},
                 "Pinned": {"Caption": "Pinned", "Actor": "/Script/Engine.PointLight", "Order": 5},
                 "PinGap": {"Caption": "PinGap", "Actor": "/Script/Engine.PointLight", "Order": 6},
-                "PinLate": {"Caption": "PinLate", "Actor": "/Script/Engine.PointLight", "Order": 7}}
+                "PinLate": {"Caption": "PinLate", "Actor": "/Script/Engine.PointLight", "Order": 7},
+                "Figures": {"Caption": "Figures", "Actor": "/Script/Engine.PointLight", "Order": 8, "PerFigure": True}}   # 2026-12-14 figure row + Picture
 TEST_FIELDS = {
     "F_Slider": {"Entry": "First", "Key": "Size", "Type": "Slider", "Label": "Size", "Min": 0.0, "Max": 10.0, "Step": 0.5, "Order": 2},
     "F_Header": {"Entry": "First", "Key": "Head", "Type": "Header", "Label": "Section", "Order": 1},
@@ -153,12 +195,23 @@ TEST_FIELDS = {
     "L_A": {"Entry": "PinLate", "Key": "LA", "Type": "Toggle", "Label": "Alpha", "Order": 2},
     "L_Pin": {"Entry": "PinLate", "Key": "None", "Type": "Pin", "Label": "", "Order": 3},
     "L_B": {"Entry": "PinLate", "Key": "LB", "Type": "Toggle", "Label": "Beta", "Order": 4},
+    # 2026-12-14 Figures (PerFigure): a Picture field (files TEST_PIC_FILES in Saved/SaveGames/TEST_PIC_DIR, made by the editor test) and a colour
+    "Q_Pic": {"Entry": "Figures", "Key": "Deck", "Type": "Picture", "Label": "Deck", "Order": 1, "PicFolder": "AltUITest/Pics", "PicPrefix": "Pic_", "PicCount": 3,
+              "PicDefault": "/Engine/EngineResources/DefaultTexture.DefaultTexture"},
+    "Q_Grip": {"Entry": "Figures", "Key": "Grip", "Type": "Color", "Label": "Grip", "Order": 2},
     # left out: unknown type, choice without options, slider without range, unknown entry
     "X_Type": {"Entry": "First", "Key": "Bad1", "Type": "Colour", "Label": "x", "Order": 9},
     "X_NoOpts": {"Entry": "First", "Key": "Bad2", "Type": "Choice", "Label": "x", "Order": 9},
     "X_Range": {"Entry": "First", "Key": "Bad3", "Type": "Slider", "Label": "x", "Min": 5.0, "Max": 5.0, "Order": 9},
     "X_Entry": {"Entry": "Nowhere", "Key": "Bad4", "Type": "Toggle", "Label": "x", "Order": 9},
 }
+
+# editor test test_modui_picture (2026-12-14): the files the test puts into Saved/SaveGames/<TEST_PIC_DIR>/ and the chips expected of Q_Pic; BP_ModFigure
+# implements both interfaces - On AltUI Figure keeps the figure, Get AltUI Text answers "<figure>|<key>"
+TEST_PIC_DIR = "AltUITest/Pics"
+TEST_PIC_FILES = ["Pic_1.png", "Pic_2.jpeg", "Pic_3.jpg", "Pic_3.png", "Pic_4.png", "Other_1.png", "Pic_10.png"]
+TEST_PIC_CHIPS = ["Pic_1.png", "Pic_2.jpeg", "Pic_3.png", "Pic_3.jpg"]
+TEST_FIGURE = "/Game/Mod/AltUIMod_Test/BP_ModFigure"
 
 # presets for a mod page (internal design notes): the player's own in Saved/SaveGames/<PRESET_SLOT_PREFIX><pak>.sav,
 # a mod's own in /Game/Mod/<Pak>/AltUI_Presets (row struct S_AltUIModPreset) - Values: field Key -> value as text, read by the field's type

@@ -5,10 +5,13 @@ values of a character and every visible mesh attached to it (clothes and hair fo
 meshes sit at their socket); Go Ragdoll switches the body to physics like the game's own Enable Ragdoll Ex; Toggle Lock
 stiffens the joint between a bone and its parent in its current angle with a runtime PhysicsConstraintComponent (the game
 does the same when Jodi drags a body)."""
-import os, sys, re; sys.path.insert(0, os.path.dirname(__file__))
+import os, sys, re; sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "scripts"))
 from bpdsl import *
+import face_shape as fsh
 from rag_detail import (FINGER_BONES, LID_BONES, DETAIL_BONES, GROUP_BONES, DETAIL_GROUP, REF_ROT, curl_axis, curl_deg, spread_deg, LID_AXIS, LID_DEG,
-                        HAND_POSES, DETAIL_NEAR, DETAIL_TICK, DETAIL_SCALE, DETAIL_COLOR, GAZE_SIDE_DEG, GAZE_UP_DEG, GAZE_SIDE_SIGN, vec_lit)
+                        HAND_POSES, DETAIL_NEAR, DETAIL_TICK, DETAIL_SCALE, DETAIL_COLOR, GAZE_SIDE_SIGN, vec_lit)
+import bodyscale_groups as bg
+import lookat
 E_PCM = "/Script/Engine.PlayerCameraManager"
 
 RAGDOLL = "/Game/Mod/AltUI/BP_AltUIRagdoll"; RAG_ABP = "/Game/Mod/AltUI/ABP_AltUIRagdoll"; S_POSE = "/Script/Engine.PoseSnapshot"
@@ -757,14 +760,21 @@ def f_eye_lids_step():
 
 
 def f_gaze_from_target():
-    """Gaze toward `target` from `eyes` with the head's world transform: side (+ her right) and up, each -1..1 (full morph at
-    GAZE_SIDE_DEG / GAZE_UP_DEG). Head bone space of the game's mesh: +Y forward, +X up, +Z her right."""
+    """Gaze toward `target` from `eyes` with the head's world transform: side (+ her right) and up, each -1..1 (full morph at the body's
+    angles: BodyGazeRightDeg / BodyGazeLeftDeg to each side, BodyGazeUpDeg / BodyGazeDownDeg up / down - a copy of Jodi gets hers from
+    the manager when it is made, any other figure keeps the game body's, lookat.GAZE_DEFAULT_DEG). Head bone space of the game's mesh:
+    +Y forward, +X up, +Z her right."""
     g = G(); g.call("v", K_MATH, "Subtract_VectorVector", inp={"A": "@entry.target", "B": "@entry.eyes"})
     g.call("l", K_MATH, "InverseTransformDirection", inp={"T": "@entry.head", "Direction": "@v.ReturnValue"}); g.call("b", K_MATH, "BreakVector", inp={"InVec": "@l.ReturnValue"})
     g.call("ys", K_MATH, "DegAtan2", inp={"Y": "@b.Z", "X": "@b.Y"}); g.call("hv", K_MATH, "MakeVector", inp={"X": "0.0", "Y": "@b.Y", "Z": "@b.Z"}); g.call("hl", K_MATH, "VSize", inp={"A": "@hv.ReturnValue"})
     g.call("up", K_MATH, "DegAtan2", inp={"Y": "@b.X", "X": "@hl.ReturnValue"})
-    g.call("s1", K_MATH, "Multiply_FloatFloat", inp={"A": "@ys.ReturnValue", "B": str(GAZE_SIDE_SIGN / GAZE_SIDE_DEG)}); g.call("s2", K_MATH, "FClamp", inp={"Value": "@s1.ReturnValue", "Min": "-1.0", "Max": "1.0"})
-    g.call("u1", K_MATH, "Divide_FloatFloat", inp={"A": "@up.ReturnValue", "B": str(GAZE_UP_DEG)}); g.call("u2", K_MATH, "FClamp", inp={"Value": "@u1.ReturnValue", "Min": "-1.0", "Max": "1.0"})
+    g.call("s0", K_MATH, "Multiply_FloatFloat", inp={"A": "@ys.ReturnValue", "B": str(GAZE_SIDE_SIGN)})
+    g.call("sp", K_MATH, "GreaterEqual_FloatFloat", inp={"A": "@s0.ReturnValue", "B": "0.0"}); g.get("gr", "BodyGazeRightDeg"); g.get("gl", "BodyGazeLeftDeg")
+    g.call("sd", K_MATH, "SelectFloat", inp={"A": "@gr.BodyGazeRightDeg", "B": "@gl.BodyGazeLeftDeg", "bPickA": "@sp.ReturnValue"})
+    g.call("s1", K_MATH, "Divide_FloatFloat", inp={"A": "@s0.ReturnValue", "B": "@sd.ReturnValue"}); g.call("s2", K_MATH, "FClamp", inp={"Value": "@s1.ReturnValue", "Min": "-1.0", "Max": "1.0"})
+    g.call("upp", K_MATH, "GreaterEqual_FloatFloat", inp={"A": "@up.ReturnValue", "B": "0.0"}); g.get("gu", "BodyGazeUpDeg"); g.get("gd", "BodyGazeDownDeg")
+    g.call("ud", K_MATH, "SelectFloat", inp={"A": "@gu.BodyGazeUpDeg", "B": "@gd.BodyGazeDownDeg", "bPickA": "@upp.ReturnValue"})
+    g.call("u1", K_MATH, "Divide_FloatFloat", inp={"A": "@up.ReturnValue", "B": "@ud.ReturnValue"}); g.call("u2", K_MATH, "FClamp", inp={"Value": "@u1.ReturnValue", "Min": "-1.0", "Max": "1.0"})
     g.link("s2.ReturnValue", "return.side"); g.link("u2.ReturnValue", "return.up"); g.chain("entry", "return")
     return fn("Gaze From Target", [param("head", S_TF), param("eyes", S_VEC), param("target", S_VEC)], [param("side", "float"), param("up", "float")], graph=g, pure=True)
 
@@ -1119,6 +1129,8 @@ def build():
                                  var("DetailGroup", "int", "array"), var("DetailBuilt", "bool"), var("DetailHold", "name"),
                                  var("DetailPose", "struct:" + S_POSE), var("ThumbSpread", "float", "array"), var("GazeSide", "float"), var("GazeUp", "float"),
                                  var("GazeSet", "bool"), var("LidL", "float"), var("LidR", "float"), var("TmpGaze", S_VEC),
+                                 # the body's gaze angles (Gaze From Target): the game body's; Spawn Ragdoll Copy gives a copy of Jodi hers
+                                 *[var("Body" + k, "float", default=repr(d)) for k, d in zip(bg.GAZE_MEMBERS, lookat.GAZE_DEFAULT_DEG)],
                                  var("TurnPose", "struct:" + S_POSE), var("TurnIdx", "int"), var("TurnRot", S_ROT), var("TurnJoint", S_VEC), var("TurnParent", S_TF),
                                  var("TurnPointLocal", S_VEC), var("TurnAxisLocal", S_VEC), var("RingBone", "name"), var("RingAxisLocal", S_VEC), var("TurnFar", S_VEC), var("TurnFarDist", "float"),
                                  var("TmpTurnDelta", S_ROT), var("TmpTurnWorld", S_ROT), var("TmpTurnLocal", S_ROT),

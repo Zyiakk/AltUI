@@ -92,6 +92,7 @@ Los botones redondos sobre + y −:
 - El de arriba (la bombilla) es la luz de cámara: ilumina lo que ve la cámara – junto al panel, en la cámara libre y en el modo foto.
 - Un clic en la bombilla abre un pequeño menú: encender / apagar, el color de la luz (paleta) y un control de brillo.
 - La luz solo aclara (sin brillos, sin haz en la niebla). Está apagada mientras juegas y vuelve como la dejaste cuando se abre el panel.
+- El anillo de arriba del menú (con una marca cuando está activo) mantiene la luz encendida mientras juegas con el panel cerrado: la misma luz, que sigue a la cámara del juego.
 
 ### Menú principal
 - En el menú principal, B abre un pequeño menú: las tres escenas del menú y la escena de carga, la cámara siguiente, y ocultar el menú y los textos del juego (Esc los recupera).
@@ -273,7 +274,7 @@ Cada animación de acción que conocen el juego y tus mods de poses: la lista de
 ### Ordenar y buscar
 - Las poses están ordenadas por postura (de pie, sentada, tumbada) y por capítulo.
 - Las fichas filtran por mod y la búsqueda encuentra títulos.
-- «Medir todas» reproduce una vez cada pose que aún no tiene postura y la ordena; muestra el nombre de la pose que se está midiendo.
+- «Medir todas» reproduce una vez cada pose que aún no tiene postura y la ordena; muestra el nombre de la pose que se está midiendo. Está en el botón de menú (tres rayas) abajo a la derecha de la barra de estado.
 
 ### Menú contextual
 - Clic derecho: favorito, ocultar, marcar como de pie / sentada / tumbada / en movimiento, renombrar, añadir al menú rápido.
@@ -292,8 +293,11 @@ Cada animación de acción que conocen el juego y tus mods de poses: la lista de
 ### Poses propias
 - Una pose que le diste a una copia de Jodi en la pestaña Ragdolls se puede usar en la propia Jodi: en la fila desplegada de la copia escribe un nombre (sin nombre se llama «Pose», «Pose 2» …) y pulsa «usar para Jodi», o clic derecho en una pose guardada › «Usar para Jodi». La pose se copia; desde entonces vive por su cuenta en la barra lateral de la pestaña Poses, en Postura › Custom (y en Todo).
 - Clic en su casilla: Jodi pasa suavemente a la pose y se queda en ella, con dedos, párpados y mirada. El arma se guarda y la linterna se apaga. El pelo, la ropa y los controles del cuerpo siguen funcionando.
-- La pose termina con la tecla de usar, la tecla de salto, «Detener pose», un segundo clic en la casilla u otra pose.
+- La pose termina con la tecla de usar, la tecla de salto, la tecla del arma, la tecla de la linterna, «Detener pose», un segundo clic en la casilla u otra pose.
 - Clic derecho: favorito, ocultar, renombrar, borrar, «Exportar (compartir)…». «Importar…» en la barra de estado lee una pose compartida.
+- Las poses personalizadas animadas (de mods de poses o importadas como texto) se repiten en bucle y en tiempo de juego: la cámara lenta y la parada del tiempo las frenan. Sus casillas llevan una pequeña marca de imagen en movimiento y el aviso dice «animada». Algunas traen accesorios que aparecen en la mano de Jodi y desaparecen con la pose.
+- Algunas poses animadas traen un compañero: un zombi que interpreta su propia parte de la grabación junto a Jodi, al mismo ritmo que ella, y desaparece cuando termina la pose. No es un enemigo: no ataca, no se le puede golpear y no cuenta en la pestaña Enemigos. Clic derecho en la casilla: «Compañero: sí» / «Compañero: no». Si no se puede colocar al compañero, la pose se reproduce sin él.
+- Graba las tuyas: botón de menú (tres rayas) abajo a la derecha de la barra de estado › «Empezar a grabar» graba lo que hace Jodi durante el tiempo fijado allí («Duración de la grabación», 1–60 s; también con el panel cerrado) y lo guarda como pose propia animada «Rec 1», «Rec 2»… «Empezar a grabar con zombi» incluye como compañero al zombi vivo más cercano a menos de 3 m. «Detener grabación» la termina antes y conserva lo grabado. Las tres están también en el menú rápido.
 - Las poses propias necesitan un cuerpo convertido para AltUI; en otro cuerpo sus casillas se ven atenuadas.
 
 ## Armas {#weapons}
@@ -413,10 +417,39 @@ La expresión facial de Jodi.
 - «Ojo izquierdo cerrado» y «Ojo derecho cerrado» cierran un solo ojo (izquierdo / derecho de Jodi), por ejemplo para guiñar.
 - Cada ojo se cierra tanto como el mayor valor entre su fila y «Ojos cerrados».
 
+### Forma del rostro
+- 40 controles en 9 zonas: ojos, cejas, frente, nariz, mejillas, labios, barbilla, mandíbula, orejas. Cada uno va de −125 a +125; 0 deja el rostro como está.
+- «Restablecer esta zona» y «Restablecer forma del rostro» los devuelven a 0; «Todo al juego» deja la forma del rostro como está.
+- Solo con cuerpos convertidos para AltUI con esta versión. En el cuerpo estándar las filas aparecen en gris; en un cuerpo convertido antes, la descripción emergente pide convertirlo de nuevo.
+- La forma del rostro se guarda en looks, rostros guardados y texto compartido, y también funciona con los seguidores.
+
 ### Rostros guardados
 - La casilla «+» guarda el rostro actual con una foto.
 - Clic derecho: aplicar, ver contenido, renombrar, actualizar, mover, borrar.
 - Compartir: clic derecho en un rostro → «Exportar (compartir)…», «Importar…» abajo a la derecha, como con los looks.
+
+## Reacciones {#reactions}
+
+Cómo reacciona Jodi a lo que pasa a su alrededor: las entradas a la izquierda, los ajustes de la elegida a la derecha. La primera entrada es «Mirada», de BenenG47.
+
+### Mirada
+- «Jodi mira a la cámara» la activa; viene desactivada.
+- Cuando la cámara está delante de ella, la nota y la mira con los ojos, la cabeza, el cuello y un poco la espalda alta; los párpados siguen a los ojos. De vez en cuando aparta la mirada, parpadea y sonríe cuando te nota e inclina la cabeza al cabo de un rato.
+- Solo con cuerpos convertidos para AltUI; convierte un cuerpo de nuevo para obtener sus ángulos de ojos exactos. En cualquier otro cuerpo las filas aparecen en gris; la descripción emergente explica por qué.
+- Otros mods pueden hacer que mire a un punto propio (MOD_UI.md).
+
+### Cuándo mira
+- Un interruptor por situación: «En el juego (cámara girada hacia su cara)», «Mientras camina o corre», «Mientras va en su Scoot», «Mientras vuela» (desactivado por defecto), «Cámaras de AltUI (panel, cámara libre, cámara del modo ragdoll)», «Modo foto», «Durante las poses», «Cámara de primer plano (agarres)».
+- Debajo, los ajustes principales: «Ángulo de detección (°)», «Distancia máxima (cm)», «Fuerza de seguimiento (%)», «De vez en cuando aparta la mirada», «Intensidad de la sonrisa (%)», «Inclinación de la cabeza (°)», «Tímida (0) o atrevida (100)».
+
+### Avanzado
+- Los ajustes finos están en seis secciones, plegadas al principio: «Avanzado: situaciones», «Avanzado: ojos», «Avanzado: cabeza», «Avanzado: párpados», «Avanzado: vivacidad», «Avanzado: reacciones».
+- Si en un cuerpo con los párpados ya medio cerrados los ojos parecen casi cerrados al mirar abajo, baja «Los párpados siguen los ojos hacia abajo (parte del cierre)» en «Avanzado: párpados».
+- «Volver a los valores por defecto», abajo del todo, restablece todos los valores de la página; el interruptor principal se queda como está.
+
+### Preajustes y búsqueda
+- Como en la pestaña de mods: preajustes encima de los campos y arriba un cuadro de búsqueda que encuentra ajustes en todas las secciones.
+- La pestaña se puede mover y ocultar como cualquier otra.
 
 ## Mods {#mods}
 
@@ -498,6 +531,15 @@ De pie, estilos al andar y al correr:
 - «De pie» elige la animación en reposo de Jodi: las del juego (mirando alrededor, mirando las uñas, mirando la pierna, cautelosa, herida, posando) y las de los mods de reposo instalados (IdleAltUI_…).
 - Los mods de andar/correr (WalkAltUI_…) añaden opciones a «Estilo al andar» y «Estilo al correr»; esas filas solo aparecen si hay elección.
 - Un mod de andar gana a un mod de correr o de reposo elegido a la vez: ese lado se reproduce normal y lo indica bajo su fila.
+
+### Volar
+- Aspecto de vuelo: vuela todo su cuerpo (activado por defecto). Desactivado: se vuela como antes.
+- Pulsar dos veces Espacio inicia y detiene el vuelo (desactivado por defecto: Espacio también salta, y un doble salto rápido la haría despegar).
+- El ratón la dirige (activado por defecto): el ratón gira e inclina su vuelo. Desactivado: mirar libremente a su alrededor.
+- Soltura, de serio a fideo (de 0 a 100, 75 por defecto): con qué soltura ondean brazos y piernas.
+- Inclinación (de 0 a 150 %, 150 por defecto): 0 la mantiene erguida, 100 es la inclinación normal.
+- El pelo flota, La ropa flota (activados por defecto).
+- Cada cambio actúa al instante, también mientras vuela. Créditos: BenenG47.
 
 ### Mapa
 - El minimapa: tres casillas lo ocultan en la cámara libre, en el modo foto y en el modo ragdoll (todas activadas por defecto). «Ocultar / mostrar la interfaz del juego» oculta también el minimapa.
@@ -672,6 +714,9 @@ Volar, y las camas del nivel actual a las que teletransportarse.
 - Volar: Jodi vuela. Moverse como siempre, Espacio sube, Ctrl baja, Mayús va tres veces más rápido; el control deslizante fija la velocidad. Las paredes la detienen.
 - Aterrizar la deja caer al suelo: una caída alta hace daño como en el juego.
 - También en el menú rápido, así que también con una tecla propia (Acciones › Teclas propias).
+- Aspecto de vuelo (Opciones › Volar, activado por defecto): vuela todo su cuerpo: se inclina hacia el vuelo, se ladea en las curvas, se lanza de cabeza, brazos y piernas ondean detrás, el pelo y la ropa flotan, y aterriza con peso. El comportamiento es «Jodi's Flight» de BenenG47. Brazos y piernas se mueven en cuerpos convertidos para AltUI; en otros cuerpos igualmente se inclina, cuelga en su pose de vuelo y el pelo y la ropa flotan.
+- Clic derecho en «Volar / Aterrizar»: activar o desactivar el aspecto de vuelo, «El ratón la dirige», pulsar dos veces Espacio y «Pelo y ropa flotan» (el menú muestra el estado), añadir o quitar la entrada del menú rápido, o «Más opciones...» (abre Opciones › Volar).
+- Entrada del menú rápido «El ratón la dirige (volando)», para poder darle una tecla propia.
 
 ### Camas y teletransporte
 - Muestra las camas del nivel actual donde Jodi puede guardar, la más cercana primero, con el nombre de la sala y la distancia.

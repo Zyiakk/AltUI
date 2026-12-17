@@ -39,6 +39,18 @@
      "name": "LightKey",
      "type": "struct:/Script/InputCore.Key",
      "default": "L"
+    },
+    {
+     "name": "PrintOf",
+     "type": "string",
+     "container": "map",
+     "value_type": "string"
+    },
+    {
+     "name": "TintOf",
+     "type": "string",
+     "container": "map",
+     "value_type": "struct:/Script/CoreUObject.LinearColor"
     }
    ]
   },
@@ -48,12 +60,17 @@
    "mode": "create",
    "parent": "/Script/Engine.Actor",
    "interfaces": [
-    "/Game/Mod/AltUI/BPI_AltUIMod"
+    "/Game/Mod/AltUI/BPI_AltUIMod",
+    "/Game/Mod/AltUI/BPI_AltUIModFigure"
    ],
    "variables": [
     {
      "name": "Light",
      "type": "object:/Script/Engine.PointLight"
+    },
+    {
+     "name": "Fig",
+     "type": "string"
     },
     {
      "name": "LightOn",
@@ -88,6 +105,18 @@
      "name": "LightKey",
      "type": "struct:/Script/InputCore.Key",
      "default": "L"
+    },
+    {
+     "name": "PrintOf",
+     "type": "string",
+     "container": "map",
+     "value_type": "string"
+    },
+    {
+     "name": "TintOf",
+     "type": "string",
+     "container": "map",
+     "value_type": "struct:/Script/CoreUObject.LinearColor"
     }
    ],
    "functions": [
@@ -242,11 +271,63 @@
         "id": "gc",
         "kind": "get",
         "var": "CustomColor"
+       },
+       {
+        "id": "gm",
+        "kind": "get",
+        "var": "TintOf"
+       },
+       {
+        "id": "gf",
+        "kind": "get",
+        "var": "Fig"
+       },
+       {
+        "id": "f",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@gm.TintOf",
+         "Key": "@gf.Fig"
+        }
+       },
+       {
+        "id": "t",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectColor",
+        "in": {
+         "A": "@f.Value",
+         "B": "(R=1,G=1,B=1,A=1)",
+         "bPickA": "@f.ReturnValue"
+        }
+       },
+       {
+        "id": "kt",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@entry.Key",
+         "B": "Tint"
+        }
+       },
+       {
+        "id": "o",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectColor",
+        "in": {
+         "A": "@t.ReturnValue",
+         "B": "@gc.CustomColor",
+         "bPickA": "@kt.ReturnValue"
+        }
        }
       ],
       "links": [
        [
-        "gc.CustomColor",
+        "o.ReturnValue",
         "return.Color"
        ]
       ],
@@ -396,11 +477,133 @@
          "B": "@gn.Note",
          "bPickA": "@ks.ReturnValue"
         }
+       },
+       {
+        "id": "gpm",
+        "kind": "get",
+        "var": "PrintOf"
+       },
+       {
+        "id": "gf",
+        "kind": "get",
+        "var": "Fig"
+       },
+       {
+        "id": "pf",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@gpm.PrintOf",
+         "Key": "@gf.Fig"
+        }
+       },
+       {
+        "id": "fe",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "IsEmpty",
+        "in": {
+         "InString": "@gf.Fig"
+        }
+       },
+       {
+        "id": "who",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "Jodi",
+         "B": "@gf.Fig",
+         "bPickA": "@fe.ReturnValue"
+        }
+       },
+       {
+        "id": "pe",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "IsEmpty",
+        "in": {
+         "InString": "@pf.Value"
+        }
+       },
+       {
+        "id": "what",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "built-in picture",
+         "B": "@pf.Value",
+         "bPickA": "@pe.ReturnValue"
+        }
+       },
+       {
+        "id": "n1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@who.ReturnValue",
+         "B": ": "
+        }
+       },
+       {
+        "id": "n2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@n1.ReturnValue",
+         "B": "@what.ReturnValue"
+        }
+       },
+       {
+        "id": "kp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@entry.Key",
+         "B": "Print"
+        }
+       },
+       {
+        "id": "o2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@pf.Value",
+         "B": "@out.ReturnValue",
+         "bPickA": "@kp.ReturnValue"
+        }
+       },
+       {
+        "id": "kn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@entry.Key",
+         "B": "PrintNow"
+        }
+       },
+       {
+        "id": "o3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@n2.ReturnValue",
+         "B": "@o2.ReturnValue",
+         "bPickA": "@kn.ReturnValue"
+        }
        }
       ],
       "links": [
        [
-        "out.ReturnValue",
+        "o3.ReturnValue",
         "return.Text"
        ]
       ],
@@ -811,6 +1014,36 @@
         }
        },
        {
+        "id": "gPrintOf",
+        "kind": "get",
+        "var": "PrintOf"
+       },
+       {
+        "id": "sPrintOf",
+        "kind": "set",
+        "var": "PrintOf",
+        "class": "/Game/Mod/AltUIMod_Example/SG_ExampleLamp",
+        "in": {
+         "self": "@mk.ReturnValue",
+         "PrintOf": "@gPrintOf.PrintOf"
+        }
+       },
+       {
+        "id": "gTintOf",
+        "kind": "get",
+        "var": "TintOf"
+       },
+       {
+        "id": "sTintOf",
+        "kind": "set",
+        "var": "TintOf",
+        "class": "/Game/Mod/AltUIMod_Example/SG_ExampleLamp",
+        "in": {
+         "self": "@mk.ReturnValue",
+         "TintOf": "@gTintOf.TintOf"
+        }
+       },
+       {
         "id": "sv",
         "kind": "call",
         "class": "/Script/Engine.GameplayStatics",
@@ -834,6 +1067,8 @@
         "sCustomColor",
         "sNote",
         "sLightKey",
+        "sPrintOf",
+        "sTintOf",
         "sv"
        ]
       ]
@@ -981,6 +1216,34 @@
       "var": "LightKey",
       "in": {
        "LightKey": "@lgLightKey.LightKey"
+      }
+     },
+     {
+      "id": "lgPrintOf",
+      "kind": "get",
+      "var": "PrintOf",
+      "class": "/Game/Mod/AltUIMod_Example/SG_ExampleLamp"
+     },
+     {
+      "id": "lsPrintOf",
+      "kind": "set",
+      "var": "PrintOf",
+      "in": {
+       "PrintOf": "@lgPrintOf.PrintOf"
+      }
+     },
+     {
+      "id": "lgTintOf",
+      "kind": "get",
+      "var": "TintOf",
+      "class": "/Game/Mod/AltUIMod_Example/SG_ExampleLamp"
+     },
+     {
+      "id": "lsTintOf",
+      "kind": "set",
+      "var": "TintOf",
+      "in": {
+       "TintOf": "@lgTintOf.TintOf"
       }
      },
      {
@@ -1491,6 +1754,49 @@
       "function": "Save"
      },
      {
+      "id": "kti",
+      "kind": "call",
+      "class": "/Script/Engine.KismetMathLibrary",
+      "function": "EqualEqual_NameName",
+      "in": {
+       "A": "@occ.Key",
+       "B": "Tint"
+      }
+     },
+     {
+      "id": "bti",
+      "kind": "branch",
+      "in": {
+       "Condition": "@kti.ReturnValue"
+      }
+     },
+     {
+      "id": "gtm",
+      "kind": "get",
+      "var": "TintOf"
+     },
+     {
+      "id": "gfi",
+      "kind": "get",
+      "var": "Fig"
+     },
+     {
+      "id": "ati",
+      "kind": "call",
+      "class": "/Script/Engine.BlueprintMapLibrary",
+      "function": "Map_Add",
+      "in": {
+       "TargetMap": "@gtm.TintOf",
+       "Key": "@gfi.Fig",
+       "Value": "@occ.Color"
+      }
+     },
+     {
+      "id": "sv6",
+      "kind": "call_self",
+      "function": "Save"
+     },
+     {
       "id": "oct",
       "kind": "event",
       "class": "/Game/Mod/AltUI/BPI_AltUIMod.BPI_AltUIMod_C",
@@ -1508,6 +1814,58 @@
       "id": "sv4",
       "kind": "call_self",
       "function": "Save"
+     },
+     {
+      "id": "kpr",
+      "kind": "call",
+      "class": "/Script/Engine.KismetMathLibrary",
+      "function": "EqualEqual_NameName",
+      "in": {
+       "A": "@oct.Key",
+       "B": "Print"
+      }
+     },
+     {
+      "id": "bpr",
+      "kind": "branch",
+      "in": {
+       "Condition": "@kpr.ReturnValue"
+      }
+     },
+     {
+      "id": "gpm",
+      "kind": "get",
+      "var": "PrintOf"
+     },
+     {
+      "id": "gfp",
+      "kind": "get",
+      "var": "Fig"
+     },
+     {
+      "id": "apr",
+      "kind": "call",
+      "class": "/Script/Engine.BlueprintMapLibrary",
+      "function": "Map_Add",
+      "in": {
+       "TargetMap": "@gpm.PrintOf",
+       "Key": "@gfp.Fig",
+       "Value": "@oct.Text"
+      }
+     },
+     {
+      "id": "ofg",
+      "kind": "event",
+      "class": "/Game/Mod/AltUI/BPI_AltUIModFigure.BPI_AltUIModFigure_C",
+      "name": "On AltUI Figure"
+     },
+     {
+      "id": "sfg",
+      "kind": "set",
+      "var": "Fig",
+      "in": {
+       "Fig": "@ofg.Figure"
+      }
      },
      {
       "id": "ock",
@@ -1559,6 +1917,14 @@
       "lgLightKey.self"
      ],
      [
+      "csg.AsSG_ExampleLamp",
+      "lgPrintOf.self"
+     ],
+     [
+      "csg.AsSG_ExampleLamp",
+      "lgTintOf.self"
+     ],
+     [
       "sp.ReturnValue",
       "gmc.self"
      ]
@@ -1577,6 +1943,8 @@
       "lsCustomColor",
       "lsNote",
       "lsLightKey",
+      "lsPrintOf",
+      "lsTintOf",
       "ein"
      ],
      [
@@ -1655,6 +2023,12 @@
      ],
      [
       "occ",
+      "bti",
+      "ati",
+      "sv6"
+     ],
+     [
+      "bti:else",
       "scc",
       "scu",
       "ap3",
@@ -1662,8 +2036,18 @@
      ],
      [
       "oct",
+      "bpr",
+      "apr",
+      "sv4"
+     ],
+     [
+      "bpr:else",
       "snt",
       "sv4"
+     ],
+     [
+      "ofg",
+      "sfg"
      ],
      [
       "ock",
@@ -1683,6 +2067,12 @@
      "Caption": "Example lamp",
      "Actor": "/Game/Mod/AltUIMod_Example/BP_AltUIModExample.BP_AltUIModExample_C",
      "Order": 0
+    },
+    "Prints": {
+     "Caption": "Example prints",
+     "Actor": "/Game/Mod/AltUIMod_Example/BP_AltUIModExample.BP_AltUIModExample_C",
+     "Order": 1,
+     "PerFigure": true
     }
    }
   },
@@ -1809,6 +2199,31 @@
      "Type": "Button",
      "Label": "Back to the defaults",
      "Order": 25
+    },
+    "Prints_Print": {
+     "Entry": "Prints",
+     "Key": "Print",
+     "Type": "Picture",
+     "Label": "Print",
+     "Order": 1,
+     "PicFolder": "AltUIMod_Example/Prints",
+     "PicPrefix": "Print_",
+     "PicCount": 30,
+     "PicDefault": "/Game/Mod/AltUIMod_Example/T_ExampleAction.T_ExampleAction"
+    },
+    "Prints_Tint": {
+     "Entry": "Prints",
+     "Key": "Tint",
+     "Type": "Color",
+     "Label": "Tint",
+     "Order": 2
+    },
+    "Prints_Now": {
+     "Entry": "Prints",
+     "Key": "PrintNow",
+     "Type": "Info",
+     "Label": "Now",
+     "Order": 0
     }
    }
   },

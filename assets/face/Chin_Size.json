@@ -1,0 +1,5 @@
+{"area": "Chin", "kind": "Size", "note": "chin larger (+): longer down, a little further out and wider / smaller (-); stays behind the lower lip",
+ "pos": [{"center": [-2.0, 9.0, 0.0], "radius": [2.2, 2.8, 3.0], "mirror": false, "move": [-0.48, 0.14, 0.0]},
+         {"center": [-1.3, 9.4, 0.0], "radius": [2.2, 2.6, 40.0], "mirror": false, "scale": [1.0, 1.0, 1.08]}],
+ "neg": [{"center": [-2.0, 9.0, 0.0], "radius": [2.2, 2.8, 3.0], "mirror": false, "move": [0.4, -0.22, 0.0]},
+         {"center": [-1.3, 9.4, 0.0], "radius": [2.2, 2.6, 40.0], "mirror": false, "scale": [1.0, 1.0, 0.93]}]}

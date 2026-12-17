@@ -89,6 +89,12 @@
      "type": "object:/Script/Engine.TextureRenderTarget2D"
     },
     {
+     "name": "LookFaceValues",
+     "type": "name",
+     "container": "map",
+     "value_type": "float"
+    },
+    {
      "name": "HeldComps",
      "type": "object:/Game/Project/Classes/Misc/Clothes_Comp",
      "container": "array"
@@ -1482,6 +1488,11 @@
         "id": "ast",
         "kind": "call_self",
         "function": "Apply Skin Tex"
+       },
+       {
+        "id": "alf",
+        "kind": "call_self",
+        "function": "Apply Look Face"
        }
       ],
       "links": [
@@ -1536,6 +1547,7 @@
        ],
        [
         "fmn:Completed",
+        "alf",
         "bhh",
         "chx",
         "fhc"
@@ -1575,6 +1587,9 @@
        ]
       ]
      }
+    },
+    {
+     "name": "Apply Look Face"
     },
     {
      "name": "Init Npc Appearance",

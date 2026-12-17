@@ -83,6 +83,9 @@ class Writer(unittest.TestCase):
 
 @NEED_ARCHIVE
 class Convert(unittest.TestCase):
+    """Byte-exact checks of the mesh patch: conversions here run with face=False (the face morphs grow Female.uexp;
+    they are tested in test_bodypak_face)."""
+
     def setUp(self):
         self.d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.d, ignore_errors=True)
 
@@ -104,7 +107,7 @@ class Convert(unittest.TestCase):
                         and os.path.realpath("/proc/self/fd/" + fd) in (os.path.realpath(src), os.path.realpath(dst)))
             real(src, dst)
         with mock.patch.object(bodybones.os, "replace", replace):
-            out, log = bodypak.convert(DV1, name="Body_Dv1", out_dir=self.d)
+            out, log = bodypak.convert(DV1, name="Body_Dv1", out_dir=self.d, face=False)
         self.assertEqual(log["bones_added"], ["Cam", "Prop_R2"]); self.assertEqual(held, [])
         self.assertFalse(os.path.exists(out + ".tmp"))
 
@@ -113,7 +116,7 @@ class Convert(unittest.TestCase):
         self.assertEqual(bodypak.derive_name("Body_Foo.pak"), "Body_Foo")
 
     def test_v11_source(self):
-        out, log = bodypak.convert(DV1, out_dir=self.d)
+        out, log = bodypak.convert(DV1, out_dir=self.d, face=False)
         self.assertEqual(os.path.basename(out), bg.MOD_PREFIX + "TKA_UN_Dv1_fix1_3d.pak"); self.assertEqual(log["status"], "ok"); self.assertEqual(log["verify"], [])
         self.assertEqual(log["title"], "TKA_UN_Dv1_fix1_3d")
         pk = Pak(out); src = Pak(DV1)
@@ -131,19 +134,20 @@ class Convert(unittest.TestCase):
         self.assertEqual(row["Tables_21_CE3E42574FF40670AE5465BCDC6ABBCB"], [])
 
     def test_v11_nested_mount(self):
-        out, log = bodypak.convert(PUSSY, name="Body_NewPussy", title="New Pussy", out_dir=self.d)
+        out, log = bodypak.convert(PUSSY, name="Body_NewPussy", title="New Pussy", out_dir=self.d, face=False)
         pk = Pak(out); src = Pak(PUSSY)
-        self.assertEqual(sorted(pk.files), ["/Body_Scale.uasset", "/Body_Scale.uexp", "/Female.uasset", "/Female.uexp", "/TKA_Mod_Table.uasset", "/TKA_Mod_Table.uexp"])   # skin_hye/Eyelashes are left out
+        self.assertEqual(sorted(pk.files), ["/Body_NewPussy_Skins.uasset", "/Body_NewPussy_Skins.uexp", "/Body_Scale.uasset", "/Body_Scale.uexp",
+                                            "/Female.uasset", "/Female.uexp", "/Mod_SkinTable.uasset", "/Mod_SkinTable.uexp", "/TKA_Mod_Table.uasset",
+                                            "/TKA_Mod_Table.uexp", "Skin/skin_hye.uasset", "Skin/skin_hye.ubulk", "Skin/skin_hye.uexp"])   # skin_hye comes along as the chip's own skin; Eyelashes are left out
         self.assertTagAdded(pk.read("/Female.uexp"), src.read("Jodi/Body/Female.uexp")); self.assertEqual(log["title"], "New Pussy")
         self.assertEqual(log["companions"], {}); self.assertEqual(log["abp"], "AltUI")
-        self.assertEqual(sorted(log["dropped"]), ["Jodi/Body/Skin/skin_hye.uasset", "Jodi/Body/Skin/skin_hye.ubulk", "Jodi/Body/Skin/skin_hye.uexp",
-                                                  "Makeup/Eyelashes_1.uasset", "Makeup/Eyelashes_1.ubulk", "Makeup/Eyelashes_1.uexp"])
+        self.assertEqual(sorted(log["dropped"]), ["Makeup/Eyelashes_1.uasset", "Makeup/Eyelashes_1.ubulk", "Makeup/Eyelashes_1.uexp"])
 
     def test_game_skeleton_and_physics_stay(self):
         """JodiCustomWIP ships Female_Skeleton and Female_PhysicsAsset from an older editor project. Moved into the mod folder the
         skeleton would be another USkeleton and the game's animations would not run on the mesh: the mesh keeps the game's."""
         from uasset_pkg import Package
-        out, log = bodypak.convert(CUSTOM, name="Body_JodiCustomWIP", title="Jodi Custom WIP", out_dir=self.d)
+        out, log = bodypak.convert(CUSTOM, name="Body_JodiCustomWIP", title="Jodi Custom WIP", out_dir=self.d, face=False)
         pk = Pak(out)
         self.assertEqual(sorted(pk.files), ["/Body_Scale.uasset", "/Body_Scale.uexp", "/Female.uasset", "/Female.uexp",
                                             "/TKA_Mod_Table.uasset", "/TKA_Mod_Table.uexp"])
@@ -158,7 +162,7 @@ class Convert(unittest.TestCase):
         mod pak. Without it the body loads without its bone scaling = looks like vanilla. The companion is relocated into the mod
         folder and the mesh import is rewritten; TESTABP itself (imports only vanilla) stays byte-identical."""
         from uasset_pkg import Package
-        out, log = bodypak.convert(THICC, name="Body_Thicc", title="Thicc", out_dir=self.d, keep_abp=True)
+        out, log = bodypak.convert(THICC, name="Body_Thicc", title="Thicc", out_dir=self.d, face=False, keep_abp=True)
         pk = Pak(out); src = Pak(THICC)
         new = "/Game/Mod/Body_Thicc/Project/Character/Jodi/Body/TESTABP"
         self.assertEqual(sorted(pk.files), ["/Female.uasset", "/Female.uexp", "/TKA_Mod_Table.uasset", "/TKA_Mod_Table.uexp",
@@ -178,7 +182,7 @@ class Convert(unittest.TestCase):
         """Default: the mod's ABP import is redirected to AltUI's ABP_BodyScale, its defaults land in Body_Scale, TESTABP is not shipped."""
         from uasset_pkg import Package
         import bodyscale_groups as bg, uasset_props
-        out, log = bodypak.convert(THICC, name="Body_Thicc", title="Thicc", out_dir=self.d)
+        out, log = bodypak.convert(THICC, name="Body_Thicc", title="Thicc", out_dir=self.d, face=False)
         pk = Pak(out); src = Pak(THICC)
         self.assertEqual(sorted(pk.files), ["/Body_Scale.uasset", "/Body_Scale.uexp", "/Female.uasset", "/Female.uexp", "/TKA_Mod_Table.uasset", "/TKA_Mod_Table.uexp"])
         self.assertEqual(log["abp"], "AltUI"); self.assertEqual(log["warnings"], []); self.assertEqual(log["companions"], {})
@@ -197,7 +201,7 @@ class Convert(unittest.TestCase):
         """A mesh without a post-process ABP gets the imports and the PostProcessAnimBlueprint tag; every other tag stays byte-identical."""
         from uasset_pkg import Package
         import bodyscale_groups as bg, uasset_props
-        out, log = bodypak.convert(DV1, name="Body_Dv1", out_dir=self.d)
+        out, log = bodypak.convert(DV1, name="Body_Dv1", out_dir=self.d, face=False)
         pk = Pak(out); src = Pak(DV1)
         self.assertEqual(log["abp"], "AltUI"); self.assertEqual(log["scale_defaults"], {v: [1.0, 1.0, 1.0] for v, _, _ in bg.GROUPS})
         a = Package.from_bytes(pk.read("/Female.uasset"), pk.read("/Female.uexp")); b = Package.from_bytes(src.read("/Female.uasset"), src.read("/Female.uexp"))
@@ -220,24 +224,24 @@ class Convert(unittest.TestCase):
         self.assertEqual([e.data for e in a.exports if e.object_name != "Female"], [e.data for e in b.exports if e.object_name != "Female"])
 
     def test_keep_abp(self):
-        out, log = bodypak.convert(THICC, name="Body_Keep", out_dir=self.d, keep_abp=True)
+        out, log = bodypak.convert(THICC, name="Body_Keep", out_dir=self.d, face=False, keep_abp=True)
         pk = Pak(out); src = Pak(THICC)
         self.assertEqual(log["abp"], "kept"); self.assertNotIn("scale_defaults", log)
         self.assertIn("Project/Character/Jodi/Body/TESTABP.uexp", pk.files); self.assertNotIn("/Body_Scale.uasset", pk.files)
         self.assertEqual(pk.read("/Female.uexp"), src.read("/Female.uexp"))
 
     def test_v3_source_stored_uncompressed(self):
-        out, log = bodypak.convert(OG, name="Body_OGMORPH", title="OGMORPH 0.6", out_dir=self.d)
+        out, log = bodypak.convert(OG, name="Body_OGMORPH", title="OGMORPH 0.6", out_dir=self.d, face=False)
         pk = Pak(out); src = open_pak(OG); self.assertEqual(src.ver, 3)
         self.assertEqual(pk.entry(pk.files["/Female.uexp"])["comp"], 0)
         self.assertTagAdded(pk.read("/Female.uexp"), src.read("Female.uexp"))
 
     def test_errors(self):
-        with self.assertRaises(SystemExit): bodypak.convert(SHOES, out_dir=self.d)                       # no body mesh
-        with self.assertRaises(SystemExit): bodypak.convert(DV1, name="Body_Ä", out_dir=self.d)          # invalid name
-        bodypak.convert(DV1, out_dir=self.d)
-        with self.assertRaises(SystemExit): bodypak.convert(DV1, out_dir=self.d)                         # target exists
-        bodypak.convert(DV1, out_dir=self.d, force=True)
+        with self.assertRaises(SystemExit): bodypak.convert(SHOES, out_dir=self.d, face=False)                       # no body mesh
+        with self.assertRaises(SystemExit): bodypak.convert(DV1, name="Body_Ä", out_dir=self.d, face=False)          # invalid name
+        bodypak.convert(DV1, out_dir=self.d, face=False)
+        with self.assertRaises(SystemExit): bodypak.convert(DV1, out_dir=self.d, face=False)                         # target exists
+        bodypak.convert(DV1, out_dir=self.d, face=False, force=True)
 
     def test_cli(self):
         r = subprocess.run([sys.executable, os.path.join(H, "..", "..", "scripts", "bodypak.py"), DV1, "--name", "Body_CLI", "--title", "CLI", "--out", self.d], capture_output=True, text=True)
@@ -247,7 +251,7 @@ class Convert(unittest.TestCase):
     @NEED_UNREALPAK
     def test_unrealpak_test_passes(self):
         for src, name in ((DV1, "Body_A"), (OG, "Body_B"), (THICC, "Body_C"), (PUSSY, "Body_D")):
-            out, _ = bodypak.convert(src, name=name, out_dir=self.d)
+            out, _ = bodypak.convert(src, name=name, out_dir=self.d, face=False)
             r = subprocess.run([UNREALPAK, out, "-Test"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-3000:])
 

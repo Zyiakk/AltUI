@@ -18,7 +18,7 @@ from footik import VEC, ROT, V0, R0
 FOOTIK = M + "/BP_AltUIFootIK"
 ABP = bg.ABP_PATH
 MGR = M + "/BP_AltUIManager"   # FootIKOn / FootContactOn (options), JodiHidden, CamMode (0 play / 1 free cam / 2 photo / 3 ragdoll), PanelOpen
-E_PRIMC = "/Script/Engine.PrimitiveComponent"; E_NAVMC = "/Script/Engine.NavMovementComponent"
+E_ACTCOMP = "/Script/Engine.ActorComponent"; E_PRIMC = "/Script/Engine.PrimitiveComponent"; E_NAVMC = "/Script/Engine.NavMovementComponent"
 E_CAPSULE = "/Script/Engine.CapsuleComponent"; E_CMC = "/Script/Engine.CharacterMovementComponent"
 MESH_T = "object:" + E_SKELMESHCOMP
 E_PC_ = "/Script/Engine.PlayerController"; E_ANIMI = "/Script/Engine.AnimInstance"
@@ -302,6 +302,11 @@ def f_foot_tick():
     g.get("gm", "Mesh", cls=E_CHARACTER); g.link("gpc.ReturnValue", "gm.self"); MESH = "@gm.Mesh"
     g.call("ppi", E_SKELMESHCOMP, "GetPostProcessInstance", inp={"self": MESH})
     g.cast("cab", ABP, R("ppi"), pure=False); AB = "@cab.AsABP Body Scale"   # AltUI: ABP_BodyScale
+    # LOOKAT_RULES A8: her mesh ticks after us (Foot IK subtracts its last change from the shown pose), once per ABP instance
+    g.self_("me"); g.get("gOrd", "OrderABP")
+    g.branch("bor", m("onw", "NotEqual_ObjectObject", A=AB, B="@gOrd.OrderABP"))
+    g.call("ord", E_ACTCOMP, "AddTickPrerequisiteActor", inp={"self": MESH, "PrerequisiteActor": "@me.self"})
+    g.set("sOrdA", "OrderABP", inp={"OrderABP": AB})
     g.set("rnb", "Reason", inp={"Reason": "no Foot IK body"}); g.set("rnw", "W", inp={"W": "0.0"})
     zero_w = ["WB", "WKL", "WKR", "WHL", "WHR", "PelAp", "HEzL", "HEzR", "ThL", "ThR", "FwdL", "FwdR", "EcL", "EcR", "HStillL", "HStillR"]   # + review M1, round 4
     for wv in zero_w: g.set("rz" + wv, wv, inp={wv: V0 if wv in ("EcL", "EcR") else "0.0"})
@@ -542,8 +547,9 @@ def f_foot_tick():
     zero = m.AND("iz", m("iz0", "EqualEqual_FloatFloat", A="@nW.W", B="0.0"), m("iz1", "EqualEqual_FloatFloat", A=wsum, B="0.0"))
     g.branch("bidl", m.AND("idl", all_off("io"), zero)); g.call("tidl", E_ACTOR, "SetActorTickEnabled", inp={"bEnabled": "false"})
     g.branch("bidf", all_off("if")); g.call("tidf", E_ACTOR, "SetActorTickEnabled", inp={"bEnabled": "false"})
-    g.chain("entry", "swOn", "swKn", "swHn", "bvp", "cab", "sqp", "sPose", "sLegs", "sMW", "sCom", "sR", "sPAF", "sFHL", "sFHR", "sig", "aig", "trl", "trr", "tfl", "tfr", "sAcL", "sFtL", "sAcR", "sFtR",
+    g.chain("entry", "swOn", "swKn", "swHn", "bvp", "cab", "bor", "ord", "sOrdA", "sqp", "sPose", "sLegs", "sMW", "sCom", "sR", "sPAF", "sFHL", "sFHR", "sig", "aig", "trl", "trr", "tfl", "tfr", "sAcL", "sFtL", "sAcR", "sFtR",
             "sW", "sOL", "sOR", "sP", "sFL", "sFR", "sTL", "sTR", "ckt", "sPN", "chk", "sHe", "cht", *ec_sets, *[s[0] for s in sets], "sPA", "bidl", "tidl")
+    g.chain("bor:else", "sqp")
     g.chain("cab:CastFailed", "rnb", "rnw", *["rz" + wv for wv in zero_w + [w_ for w_, _ in words]], "bidf", "tidf")
     return fn("FootTick", [param("dt", "float")], graph=g)
 
@@ -611,7 +617,7 @@ def build():
     values = [var(k, "bool", default="false") for k in SWITCHES] + [var(k, "float", default=repr(float(S.DEFAULTS[k]))) for k in VALUE_KEYS]
     # another mod's pause (SetExternalOwner / ClearExternalOwner); read-only for everybody else
     ext = [var("ExternalOwner", OBJ_T), var("ExtPauseFeet", "bool", default="false"), var("ExtPauseContact", "bool", default="false")]
-    work = ext + [var("Reason", "string", default="off"), *map(flt, ("W", "OffL", "OffR", "Pel", "PAF", "FHL", "FHR")), var("TiltL", ROT, default=R0),
+    work = ext + [var("OrderABP", "object:" + ABP), var("Reason", "string", default="off"), *map(flt, ("W", "OffL", "OffR", "Pel", "PAF", "FHL", "FHR")), var("TiltL", ROT, default=R0),
             var("TiltR", ROT, default=R0), var("Ignore", "object:" + E_ACTOR, "array"),
             var("Pose", "string", default="stand"), var("Legs", "bool", default="false"), var("Manager", "object:" + MGR), var("SeqOn", "bool", default="false"),
             var("SeqLoop", "object:" + E_ACTOR, "array"),

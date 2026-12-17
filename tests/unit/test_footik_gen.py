@@ -46,7 +46,7 @@ def test_push_every_tick():
     # entry -> valid-pawn branch -> cast -> ... -> the sets: no other branch on the way (nothing "only on change");
     # AltUI: the idle check (tick off) comes after the sets
     upto = chain[1:max(chain.index(s) for s in sets)]
-    assert chain[0] == "entry" and [kinds[i] for i in upto if i in kinds and kinds[i] == "branch"] == ["branch"]
+    assert chain[0] == "entry" and [kinds[i] for i in upto if i in kinds and kinds[i] == "branch" and i != "bor"] == ["branch"]   # bor: the once-per-ABP tick order
     assert "cab" in chain and chain.index("cab") < min(chain.index(s) for s in sets)
     ev = graphs()["EventGraph"]
     tick = nodes(ev, kind="event", name="ReceiveTick")[0]["id"]
@@ -599,6 +599,28 @@ def test_cast_to_body_scale():
 def test_json_written():
     with open(os.path.join(W, "assets", "45_footik.json")) as f: data = json.load(f)["assets"]
     assert [a["path"] for a in data] == [g.FOOTIK] and data == json.loads(json.dumps(g.build()))
+
+
+def test_mesh_ticks_after_driver_once_per_abp():
+    """LOOKAT_RULES A8 / R14: Foot IK reads the shown pose minus its last change, so her mesh must tick after the driver.
+    Set once per ABP instance (a body switch makes a new one)."""
+    gr = graphs()["FootTick"]
+    calls = nodes(gr, kind="call", function="AddTickPrerequisiteActor")
+    assert len(calls) == 1
+    assert calls[0]["class"] == "/Script/Engine.ActorComponent" and calls[0]["in"]["PrerequisiteActor"] == "@me.self"
+    assert calls[0]["in"]["self"] == "@gm.Mesh"
+    assert nodes(gr, kind="self", id="me")
+    sor = nodes(gr, kind="set", var="OrderABP")
+    assert len(sor) == 1 and sor[0]["in"]["OrderABP"] == "@cab.AsABP Body Scale"
+    chain = next(c for c in gr["exec"] if c[0] == "entry")
+    bor = nodes(gr, kind="branch", id="bor")[0]
+    assert chain[chain.index("cab") + 1:chain.index("cab") + 4] == ["bor", calls[0]["id"], sor[0]["id"]]
+    assert ["bor:else", "sqp"] in gr["exec"]
+    ne = next(n for n in gr["nodes"] if n["id"] == bor["in"]["Condition"][1:].split(".")[0])
+    assert ne["function"] == "NotEqual_ObjectObject"
+    assert {ne["in"]["A"], ne["in"]["B"]} == {"@cab.AsABP Body Scale", "@gOrd.OrderABP"}
+    assert nodes(gr, kind="get", id="gOrd", var="OrderABP")
+    assert any(v["name"] == "OrderABP" for v in bp()["variables"])
 
 
 import footik_funcs

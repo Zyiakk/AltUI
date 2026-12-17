@@ -2384,6 +2384,19 @@
      "name": "update body mask"
     },
     {
+     "name": "Change Skin Textures",
+     "inputs": [
+      {
+       "name": "diffuse",
+       "type": "object:/Script/Engine.Texture"
+      },
+      {
+       "name": "normal",
+       "type": "object:/Script/Engine.Texture"
+      }
+     ]
+    },
+    {
      "name": "Change Breast Constraint Profile",
      "inputs": [
       {
@@ -2801,6 +2814,22 @@
     {
      "name": "current weapon",
      "type": "object:/Game/Project/Actors/Weapons/Weapon_Base"
+    },
+    {
+     "name": "Input Vector Worldspace",
+     "type": "struct:/Script/CoreUObject.Vector"
+    },
+    {
+     "name": "Wanna Move",
+     "type": "bool"
+    },
+    {
+     "name": "is First Person View",
+     "type": "bool"
+    },
+    {
+     "name": "Input Enabled",
+     "type": "bool"
     }
    ],
    "functions": [
@@ -2881,6 +2910,16 @@
     },
     {
      "name": "Wanna Running"
+    },
+    {
+     "name": "is aimming",
+     "outputs": [
+      {
+       "name": "yes",
+       "type": "bool"
+      }
+     ],
+     "pure": true
     },
     {
      "name": "Use Clothes from Bag",
@@ -3144,6 +3183,42 @@
     {
      "name": "Action Out Montage",
      "type": "object:/Script/Engine.AnimMontage"
+    },
+    {
+     "name": "Align Rotating Mode",
+     "type": "name"
+    },
+    {
+     "name": "moving focus",
+     "type": "struct:/Script/CoreUObject.Vector"
+    },
+    {
+     "name": "Will Move",
+     "type": "bool"
+    },
+    {
+     "name": "Player Action State",
+     "type": "name"
+    },
+    {
+     "name": "Capsule Half Height Stand",
+     "type": "float"
+    },
+    {
+     "name": "Start Jump Location",
+     "type": "struct:/Script/CoreUObject.Vector"
+    },
+    {
+     "name": "mesh position z",
+     "type": "float"
+    },
+    {
+     "name": "Mesh height changing",
+     "type": "bool"
+    },
+    {
+     "name": "Zombie Biting",
+     "type": "object:/Game/Project/Classes/Character_Base"
     }
    ],
    "functions": [
@@ -3734,6 +3809,25 @@
     }
    ],
    "functions": [
+    {
+     "name": "Trace Zombie Target",
+     "inputs": [
+      {
+       "name": "character transform",
+       "type": "struct:/Script/CoreUObject.Transform"
+      },
+      {
+       "name": "Distance",
+       "type": "float"
+      }
+     ],
+     "outputs": [
+      {
+       "name": "zombie",
+       "type": "object:/Game/Project/Classes/Character_Base"
+      }
+     ]
+    },
     {
      "name": "Enter Photo Mode"
     },

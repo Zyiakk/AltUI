@@ -43,7 +43,7 @@ class PanelRows(unittest.TestCase):
         self.assertEqual(b["oClothFit_tti"]["in"]["text"], "@oClothFit_dct.ReturnValue")
 
     def test_text(self):
-        self.assertEqual(len(strings.STRINGS["Tip_ConvertedOnly"]), 7); self.assertTrue(all(strings.STRINGS["Tip_ConvertedOnly"]))
+        self.assertEqual(len(strings.STRINGS["Tip_ConvertedOnly"]), len(strings.LANGS)); self.assertTrue(all(strings.STRINGS["Tip_ConvertedOnly"]))
 
 
 class FaceRows(unittest.TestCase):
@@ -55,7 +55,7 @@ class FaceRows(unittest.TestCase):
 
     def test_eye_rows_marked_on_the_face_page(self):
         g = mgr_graph("Rebuild Face Right")
-        marked = len(calls(g, "Mark Converted Only")); self.assertEqual(marked, len(fc.ANIM_KEYS))
+        marked = len(calls(g, "Mark Converted Only")); self.assertEqual(marked, len(fc.ANIM_KEYS) + len(__import__("face_shape").ENTRIES))   # eye lids + face shape rows
         self.assertEqual(len(calls(g, "Set Supported")), marked)
 
 

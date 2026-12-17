@@ -76,6 +76,14 @@ A mod that brings enemies of its own can offer them in AltUI's Enemies tab, as t
 
 A mod with a vehicle can let AltUI's followers ride it: a table `AltUI_Vehicles` in your mod folder, on the row structure `S_AltUIModVehicle` from [uassets/](../../uassets/README.md), with one row per vehicle (class, caption, picture, order, the spacing it keeps in a formation), and the interface `BPI_AltUIVehicle` on the vehicle's actor. AltUI spawns the vehicle for a follower, asks it to take her in (`AltUI Vehicle Summon`), to follow a target at an offset, to land, to take her aboard again and to go away; the vehicle flies or drives itself. For AltUI to notice that Jodi herself got in, the vehicle sets her movement mode to `MOVE_None` and attaches her when she boards (in either order), and detaches her and gives her another mode when she leaves. AltUI spawns extra instances of your vehicle class for followers, so your own "find my vehicle" logic must skip those with a follower pilot. A vehicle with a follower as pilot reads no keys or mouse. The details are in [MOD_UI.md](../../MOD_UI.md#your-vehicle-for-followers).
 
+## Pictures and settings per figure on a Mods tab page
+
+A page of the Mods tab can let the player choose a picture: a field of type `Picture` with a folder under `Saved/SaveGames/`, a name prefix, a highest number and a built-in default texture; AltUI shows the default and every `<prefix><n>.png/.jpg/.jpeg` that exists as chips with previews, and the value (the file name, empty for the default) goes through `Get AltUI Text` / `On AltUI Text Changed`. An entry with `PerFigure` gets a row of figures (Jodi and each follower); AltUI tells the actor the chosen one through the separate interface `BPI_AltUIModFigure` (`On AltUI Figure`, empty = Jodi) before it reads the values, and every figure AltUI places carries the actor tag `AltUI.Figure.<id>`. The details are in [MOD_UI.md](../../MOD_UI.md#pictures-from-a-folder-picture).
+
+## Map selection screens
+
+A mod that lists maps in the main menu can show AltUI's map of a level there and use the map pictures players take in AltUI: the interface `BPI_AltUIMapView` from [uassets/](../../uassets/README.md) on AltUI's manager (`Map Has`, `Map Show`, `Map View Version`), the pictures under `Saved/SaveGames/AltUI/Thumbs/<Level>/<n>.png` (1200 × 300, from 1 up to the first missing number). Only levels played with the map on since AltUI's map view came are known. The details are in [MOD_UI.md](../../MOD_UI.md#map-view-for-map-selection-mods-bpi_altuimapview).
+
 ## Where it goes wrong
 
 * **Rows without a mod table.** The pieces work, but they look vanilla in the panel: no chip, no filter, no attribution.

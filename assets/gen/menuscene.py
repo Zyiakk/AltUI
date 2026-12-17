@@ -37,7 +37,8 @@ def log(g, id, text):
     g.n(id, "call_self", function="Log Line", inp={"text": text}); return [id]
 
 
-VARS = [var("SceneOn", "bool"), var("SceneLoad", "bool"), var("SceneHidden", "bool"), var("SceneView", "int"), var("SceneWidgets", "object:" + E_USERWIDGET, "array")]
+VARS = [   # SceneOn is declared in gen_manager.py (BP_AltUIFlight reads it, compiled before this augment)
+        var("SceneLoad", "bool"), var("SceneHidden", "bool"), var("SceneView", "int"), var("SceneWidgets", "object:" + E_USERWIDGET, "array")]
 
 SIGNATURES = [fn("Scene Init"), fn("Scene Key", [param("key", "struct:/Script/InputCore.Key")]), fn("Toggle Scene Menu"), fn("Open Scene Menu"),
               fn("Scene Action", [param("name", "name")]), fn("Scene Open", [param("level", "string")]), fn("Scene Next Camera"),
@@ -80,7 +81,8 @@ def f_scene_init():
 
 
 def f_scene_key():
-    """A key released in a picker scene: the panel key opens / closes the menu; Esc closes it, else shows a hidden game menu again."""
+    """A key released in a picker scene: the panel key opens / closes the menu; Esc closes it, else shows a hidden game menu again.
+    Nothing while AltUI's map of a level is open in the main menu (MapMenuOn)."""
     g = G()
     g.call("kdn", K_IN, "Key_GetDisplayName", inp={"Key": "@entry.key"}); g.call("kds", K_TXT, "Conv_TextToString", inp={"InText": "@kdn.ReturnValue"})
     g.get("gtk", "ToggleKey"); g.call("tks", K_STR, "Conv_NameToString", inp={"InName": "@gtk.ToggleKey"})
@@ -92,7 +94,9 @@ def f_scene_key():
     g.n("cm", "call_self", function="Close Menu")
     g.get("gh", "SceneHidden"); g.branch("bh", "@gh.SceneHidden"); g.n("th", "call_self", function="Scene Toggle Hidden")
     if SCENELOG: g.call("lkc", K_STR, "Concat_StrStr", inp={"A": "scene key ", "B": "@kds.ReturnValue"})
-    g.chain("entry", *log(g, "lk", "@lkc.ReturnValue"), "bk", "tsm", *log(g, "lk2", "scene key toggled")); g.chain("bk:else", "be", "bo", "cm"); g.chain("bo:else", "bh", "th")
+    # AltUI's map of a level open (AltMapsUI, navmap.py Map Menu Open): Esc and the panel key belong to it (W_MapMenu)
+    g.get("gmo", "MapMenuOn"); g.branch("bmo", "@gmo.MapMenuOn"); g.chain("entry", "bmo")
+    g.chain("bmo:else", *log(g, "lk", "@lkc.ReturnValue"), "bk", "tsm", *log(g, "lk2", "scene key toggled")); g.chain("bk:else", "be", "bo", "cm"); g.chain("bo:else", "bh", "th")
     return fn("Scene Key", [param("key", "struct:/Script/InputCore.Key")], graph=g)
 
 

@@ -117,6 +117,46 @@
      "default": "0.0"
     },
     {
+     "name": "FaceLidMoveL",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "default": "(X=0,Y=0,Z=0)"
+    },
+    {
+     "name": "FaceLidMoveR",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "default": "(X=0,Y=0,Z=0)"
+    },
+    {
+     "name": "FaceLidGrowL",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "default": "(X=1,Y=1,Z=1)"
+    },
+    {
+     "name": "FaceLidGrowR",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "default": "(X=1,Y=1,Z=1)"
+    },
+    {
+     "name": "FaceLidRollL",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "FaceLidRollR",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "FaceLidCloseL",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
+     "name": "FaceLidCloseR",
+     "type": "struct:/Script/CoreUObject.Rotator",
+     "default": "(P=0,Y=0,R=0)"
+    },
+    {
      "name": "IKPelvis",
      "type": "struct:/Script/CoreUObject.Vector",
      "default": "(X=0,Y=0,Z=0)"
@@ -663,6 +703,40 @@
     },
     {
      "name": "AExt_HandR",
+     "type": "float",
+     "default": "0.0"
+    },
+    {
+     "name": "SpineRot",
+     "type": "struct:/Script/CoreUObject.Rotator"
+    },
+    {
+     "name": "NeckRot",
+     "type": "struct:/Script/CoreUObject.Rotator"
+    },
+    {
+     "name": "HeadRot",
+     "type": "struct:/Script/CoreUObject.Rotator"
+    },
+    {
+     "name": "ArmRot",
+     "type": "struct:/Script/CoreUObject.Rotator"
+    },
+    {
+     "name": "LidRotL",
+     "type": "struct:/Script/CoreUObject.Rotator"
+    },
+    {
+     "name": "LidRotR",
+     "type": "struct:/Script/CoreUObject.Rotator"
+    },
+    {
+     "name": "AHead",
+     "type": "float",
+     "default": "0.0"
+    },
+    {
+     "name": "ALid",
      "type": "float",
      "default": "0.0"
     }
@@ -1223,6 +1297,50 @@
      "alpha_var": "AExt"
     },
     {
+     "bone": "spine_03",
+     "kind": "rotate",
+     "var": "SpineRot",
+     "alpha_var": "AHead"
+    },
+    {
+     "bone": "neck_01",
+     "kind": "rotate",
+     "var": "NeckRot",
+     "alpha_var": "AHead"
+    },
+    {
+     "bone": "head",
+     "kind": "rotate",
+     "var": "HeadRot",
+     "alpha_var": "AHead"
+    },
+    {
+     "bone": "upperarm_l",
+     "kind": "rotate",
+     "var": "ArmRot",
+     "alpha_var": "AHead"
+    },
+    {
+     "bone": "upperarm_r",
+     "kind": "rotate",
+     "var": "ArmRot",
+     "alpha_var": "AHead"
+    },
+    {
+     "bone": "Eye_L",
+     "kind": "rotate",
+     "var": "LidRotL",
+     "alpha_var": "ALid",
+     "space": "bone"
+    },
+    {
+     "bone": "Eye_R",
+     "kind": "rotate",
+     "var": "LidRotR",
+     "alpha_var": "ALid",
+     "space": "bone"
+    },
+    {
      "bone": "root",
      "kind": "translate",
      "var": "RootShift"
@@ -1381,6 +1499,52 @@
      "bone": "Hip_R",
      "kind": "rotate",
      "var": "GlutesAngle"
+    },
+    {
+     "bone": "Eye_L",
+     "kind": "rotate",
+     "space": "parent",
+     "var": "FaceLidCloseL"
+    },
+    {
+     "bone": "Eye_R",
+     "kind": "rotate",
+     "space": "parent",
+     "var": "FaceLidCloseR"
+    },
+    {
+     "bone": "Eye_L",
+     "kind": "translate",
+     "space": "parent",
+     "var": "FaceLidMoveL"
+    },
+    {
+     "bone": "Eye_R",
+     "kind": "translate",
+     "space": "parent",
+     "var": "FaceLidMoveR"
+    },
+    {
+     "bone": "Eye_L",
+     "mode": "Additive",
+     "var": "FaceLidGrowL"
+    },
+    {
+     "bone": "Eye_R",
+     "mode": "Additive",
+     "var": "FaceLidGrowR"
+    },
+    {
+     "bone": "Eye_L",
+     "kind": "rotate",
+     "space": "parent",
+     "var": "FaceLidRollL"
+    },
+    {
+     "bone": "Eye_R",
+     "kind": "rotate",
+     "space": "parent",
+     "var": "FaceLidRollR"
     },
     {
      "bone": "pelvis",

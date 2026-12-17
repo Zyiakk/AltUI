@@ -90,11 +90,54 @@ def f_sh_unescape():
     return fn("Sh Unescape", [param("s", "string")], [param("out", "string")], graph=g, pure=True)
 
 
+BULK_CHARS = "0123456789.-+eE,[] \t\r\n"   # what a bulk list may consist of
+
+
+def f_sh_tok_bulk():
+    """A long part (share_format.BULK_MIN) that is ':' + a list of nothing but numbers (an animated pose's rotations: 111 600 rotators for a
+    minute) + closing brackets / commas: ':' and the list as ONE token (kind "bulk", its text from the first '[' to the last ']') - the
+    readers of number lists split it once (Sh R Bulk); token by token it would be ~800 000 tokens. rest / off: what is left of the part
+    after the list and where it starts (the whole part and 0 otherwise). The check runs on the whole list with Replace (native, no loop)."""
+    g = G(); S = "@entry.seg"; g.call("ln", K_STR, "Len", inp={"S": S}); g.call("lg", K_MATH, "GreaterEqual_IntInt", inp={"A": "@ln.ReturnValue", "B": str(sf.BULK_MIN)})
+    g.call("i0", K_STR, "FindSubstring", inp={"SearchIn": S, "Substring": "[", "bUseCase": "true", "bSearchFromEnd": "false", "StartPosition": "-1"})
+    g.call("i1", K_STR, "FindSubstring", inp={"SearchIn": S, "Substring": "]", "bUseCase": "true", "bSearchFromEnd": "true", "StartPosition": "-1"})
+    g.call("h0", K_MATH, "Greater_IntInt", inp={"A": "@i0.ReturnValue", "B": "0"}); g.call("h1", K_MATH, "Greater_IntInt", inp={"A": "@i1.ReturnValue", "B": "@i0.ReturnValue"})
+    g.call("pre", K_STR, "Left", inp={"SourceString": S, "Count": "@i0.ReturnValue"}); g.call("pt", K_STR, "Trim", inp={"SourceString": "@pre.ReturnValue"})
+    g.call("ptt", K_STR, "TrimTrailing", inp={"SourceString": "@pt.ReturnValue"}); g.call("col", K_STR, "EqualEqual_StrStr", inp={"A": "@ptt.ReturnValue", "B": ":"})
+    g.call("d", K_MATH, "Subtract_IntInt", inp={"A": "@i1.ReturnValue", "B": "@i0.ReturnValue"}); g.call("al", K_MATH, "Add_IntInt", inp={"A": "@d.ReturnValue", "B": "1"})
+    g.call("a", K_STR, "GetSubstring", inp={"SourceString": S, "StartIndex": "@i0.ReturnValue", "Length": "@al.ReturnValue"}); A = "@a.ReturnValue"
+    rest = A
+    for i, c in enumerate(BULK_CHARS):
+        g.call("x%d" % i, K_STR, "Replace", inp={"SourceString": rest, "From": c, "To": "", "SearchCase": "CaseSensitive"}); rest = "@x%d.ReturnValue" % i
+    g.call("cl", K_STR, "IsEmpty", inp={"InString": rest})
+    g.call("ro", K_STR, "Replace", inp={"SourceString": A, "From": "[", "To": "", "SearchCase": "CaseSensitive"}); g.call("lo", K_STR, "Len", inp={"S": "@ro.ReturnValue"})
+    g.call("rc", K_STR, "Replace", inp={"SourceString": A, "From": "]", "To": "", "SearchCase": "CaseSensitive"}); g.call("lc", K_STR, "Len", inp={"S": "@rc.ReturnValue"})
+    g.call("bal", K_MATH, "EqualEqual_IntInt", inp={"A": "@lo.ReturnValue", "B": "@lc.ReturnValue"})
+    ok = "@h0.ReturnValue"   # short parts leave at the first branch: the checks below are pure and would all run
+    for i, c in enumerate(("@h1.ReturnValue", "@col.ReturnValue", "@cl.ReturnValue", "@bal.ReturnValue")):
+        g.call("and%d" % i, K_MATH, "BooleanAND", inp={"A": ok, "B": c}); ok = "@and%d.ReturnValue" % i
+    g.branch("bl", "@lg.ReturnValue"); g.branch("b", ok); g.get("gc", "ShCur")
+    g.call("cp", K_STR, "FindSubstring", inp={"SearchIn": "@pre.ReturnValue", "Substring": ":", "bUseCase": "true", "bSearchFromEnd": "false", "StartPosition": "-1"})
+    g.call("cpp", K_MATH, "Add_IntInt", inp={"A": "@gc.ShCur", "B": "@cp.ReturnValue"}); g.n("ec", "call_self", function="Sh Emit", inp={"kind": str(T[":"]), "s": "", "n": "0.0", "pos": "@cpp.ReturnValue"})
+    g.call("bp", K_MATH, "Add_IntInt", inp={"A": "@gc.ShCur", "B": "@i0.ReturnValue"}); g.n("eb", "call_self", function="Sh Emit", inp={"kind": str(T["bulk"]), "s": A, "n": "0.0", "pos": "@bp.ReturnValue"})
+    g.call("off", K_MATH, "Add_IntInt", inp={"A": "@i1.ReturnValue", "B": "1"}); g.call("rch", K_STR, "RightChop", inp={"SourceString": S, "Count": "@off.ReturnValue"})
+    g.set("sr", "ShBulkRest", inp={"ShBulkRest": "@rch.ReturnValue"}); g.set("so", "ShBulkOff", inp={"ShBulkOff": "@off.ReturnValue"})
+    g.set("sr0", "ShBulkRest", inp={"ShBulkRest": S}); g.set("so0", "ShBulkOff", inp={"ShBulkOff": "0"})
+    g.get("rr", "ShBulkRest"); g.get("ro2", "ShBulkOff"); g.link("rr.ShBulkRest", "return.rest"); g.link("ro2.ShBulkOff", "return.off")
+    g.chain("entry", "bl", "b", "ec", "eb", "sr", "so", "return"); g.chain("b:else", "sr0", "so0", "return"); g.chain("bl:else", "sr0")
+    return fn("Sh Tok Bulk", [param("seg", "string")], [param("rest", "string"), param("off", "int")], graph=g)
+
+
 def f_sh_tok_out():
     """A part outside strings: pieces between commas (a comma token between them); not the last part -> a string starts at the
-    quote after it (ShStrPos)."""
+    quote after it (ShStrPos). A long list of numbers in it is one token (Sh Tok Bulk), the pieces are what follows it."""
     g = G(); g.call("sp", K_STR, "ParseIntoArray", inp={"SourceString": "@entry.seg", "Delimiter": ",", "CullEmptyStrings": "false"}); g.set("sps", "ShPieces", inp={"ShPieces": "@sp.ReturnValue"})
     g.get("gc", "ShCur"); g.set("po", "ShPieceOff", inp={"ShPieceOff": "@gc.ShCur"})
+    # a long part may hold a bulk list (nearly all parts are short: no call for them - the 50-look tokenizer budget is 0.25 s)
+    g.call("lsg", K_STR, "Len", inp={"S": "@entry.seg"}); g.call("lng", K_MATH, "GreaterEqual_IntInt", inp={"A": "@lsg.ReturnValue", "B": str(sf.BULK_MIN)}); g.branch("blg", "@lng.ReturnValue")
+    g.n("bk", "call_self", function="Sh Tok Bulk", inp={"seg": "@entry.seg"})
+    g.call("spb", K_STR, "ParseIntoArray", inp={"SourceString": "@bk.rest", "Delimiter": ",", "CullEmptyStrings": "false"}); g.set("spsb", "ShPieces", inp={"ShPieces": "@spb.ReturnValue"})
+    g.get("gcb", "ShCur"); g.call("gco", K_MATH, "Add_IntInt", inp={"A": "@gcb.ShCur", "B": "@bk.off"}); g.set("pob", "ShPieceOff", inp={"ShPieceOff": "@gco.ReturnValue"})
     g.get("gp", "ShPieces"); g.foreach("fe", "@gp.ShPieces")
     g.call("gt", K_MATH, "Greater_IntInt", inp={"A": "@fe.Array Index", "B": "0"}); g.branch("bc", "@gt.ReturnValue")
     g.get("go", "ShPieceOff"); g.call("cp", K_MATH, "Subtract_IntInt", inp={"A": "@go.ShPieceOff", "B": "1"})
@@ -109,7 +152,7 @@ def f_sh_tok_out():
     g.call("o2", K_MATH, "Add_IntInt", inp={"A": "@o1.ReturnValue", "B": "1"}); g.set("so", "ShPieceOff", inp={"ShPieceOff": "@o2.ReturnValue"})
     g.get("gl", "ShLastSeg"); g.branch("bl", "@gl.ShLastSeg"); g.set("si", "ShInStr", inp={"ShInStr": "true"})
     g.get("gc2", "ShCur"); g.call("ln", K_STR, "Len", inp={"S": "@entry.seg"}); g.call("qp", K_MATH, "Add_IntInt", inp={"A": "@gc2.ShCur", "B": "@ln.ReturnValue"}); g.set("ssp", "ShStrPos", inp={"ShStrPos": "@qp.ReturnValue"})
-    g.chain("entry", "sps", "po", "fe"); g.chain("fe", "bc", "ec", "bpe", "so"); g.chain("bc:else", "bpe"); g.chain("bpe:else", "bpn", "pen", "so"); g.chain("bpn:else", "tp", "so")
+    g.chain("entry", "blg", "bk", "spsb", "pob", "fe"); g.chain("blg:else", "sps", "po", "fe"); g.chain("fe", "bc", "ec", "bpe", "so"); g.chain("bc:else", "bpe"); g.chain("bpe:else", "bpn", "pen", "so"); g.chain("bpn:else", "tp", "so")
     g.chain("fe:Completed", "bl"); g.chain("bl:else", "si", "ssp")
     return fn("Sh Tok Out", [param("seg", "string")], graph=g)
 
@@ -160,7 +203,7 @@ def f_sh_tok_value():
 
 
 def tokenizer_functions():
-    return [f_sh_emit(), f_sh_fail(), f_share_tokenize(), f_sh_tok_in(), f_sh_unescape(), f_sh_tok_out(), f_sh_tok_piece(), f_sh_tok_value()]
+    return [f_sh_emit(), f_sh_fail(), f_share_tokenize(), f_sh_tok_in(), f_sh_unescape(), f_sh_tok_bulk(), f_sh_tok_out(), f_sh_tok_piece(), f_sh_tok_value()]
 
 
 # ---------------- reading (ShPos walks the tokens) and writing (pieces into ShOut) ----------------
@@ -361,12 +404,188 @@ def f_sh_r_rot():
     return fn("Sh R Rot", [], [param("r", S_ROT)], graph=g)
 
 
+S_VEC = "struct:/Script/CoreUObject.Vector"; S_TF = "struct:/Script/CoreUObject.Transform"
+S_POSEPROP = "/Game/Mod/AltUI/S_PoseProp"; S_POSEPARTNER = "/Game/Mod/AltUI/S_PosePartner"   # gen_manager's (an animated pose's props and partner)
+
+
+def fmt_list(g, p, parts):
+    """parts = [(float pin, decimals)] -> a string pin "[a,b,...]", each rounded to its decimals (as Sh W Rot)."""
+    pins = []
+    for i, (pin, d) in enumerate(parts):
+        k = str(float(10 ** d)); q = "%s%d" % (p, i)   # not GridSnap_Float: its float product writes 12.35 as "12.349999"
+        g.call(q + "m", K_MATH, "Multiply_FloatFloat", inp={"A": pin, "B": k}); g.call(q + "r", K_MATH, "Round", inp={"A": "@%sm.ReturnValue" % q})
+        g.call(q + "f", K_MATH, "Conv_IntToFloat", inp={"InInt": "@%sr.ReturnValue" % q}); g.call(q + "d", K_MATH, "Divide_FloatFloat", inp={"A": "@%sf.ReturnValue" % q, "B": k})
+        g.call(q + "s", K_STR, "Conv_FloatToString", inp={"InFloat": "@%sd.ReturnValue" % q}); pins.append("@%ss.ReturnValue" % q)
+    g.call(p + "j0", K_STR, "Concat_StrStr", inp={"A": "[", "B": pins[0]}); acc = "@%sj0.ReturnValue" % p
+    for i in range(1, len(pins)):
+        g.call("%sk%d" % (p, i), K_STR, "Concat_StrStr", inp={"A": acc, "B": ","}); g.call("%sj%d" % (p, i), K_STR, "Concat_StrStr", inp={"A": "@%sk%d.ReturnValue" % (p, i), "B": pins[i]}); acc = "@%sj%d.ReturnValue" % (p, i)
+    g.call(p + "jz", K_STR, "Concat_StrStr", inp={"A": acc, "B": "]"}); return "@%sjz.ReturnValue" % p
+
+
+def vec_parts(pin, g, p, d=None):
+    g.call(p, K_MATH, "BreakVector", inp={"InVec": pin}); return [("@%s.%s" % (p, c), sf.ROT_DECIMALS if d is None else d) for c in "XYZ"]
+
+
+def rot_parts(pin, g, p):
+    g.call(p, K_MATH, "BreakRotator", inp={"InRot": pin}); return [("@%s.%s" % (p, c), sf.ROT_DECIMALS) for c in ROT_PARTS]
+
+
+def tf_parts(pin, g, p):
+    g.call(p, K_MATH, "BreakTransform", inp={"InTransform": pin})
+    return vec_parts("@%s.Location" % p, g, p + "l") + rot_parts("@%s.Rotation" % p, g, p + "r") + vec_parts("@%s.Scale" % p, g, p + "s", sf.SCALE_DECIMALS)
+
+
+def f_sh_w_one(name, arg, typ, parts):
+    """One vector / transform as a list of numbers."""
+    g = G(); s_ = fmt_list(g, "f", parts("@entry." + arg, g, "br"))
+    g.get("go", "ShOut"); g.call("a", K_ARR, "Array_Add", inp={"TargetArray": "@go.ShOut", "NewItem": s_}); g.chain("entry", "a")
+    return fn(name, [param(arg, typ)], graph=g)
+
+
+def f_sh_w_list(name, typ, parts):
+    """A whole list of rotators / vectors: each one formatted into ShWTmp, joined once with commas - no call and no branch per element (a
+    minute of an animated pose has 111 600 rotators; the same text as element by element)."""
+    g = G(); g.get("gt", "ShWTmp"); g.call("cl", K_ARR, "Array_Clear", inp={"TargetArray": "@gt.ShWTmp"})
+    g.foreach("fe", "@entry.a"); s_ = fmt_list(g, "f", parts("@fe.Array Element", g, "br"))
+    g.get("gt2", "ShWTmp"); g.call("ad", K_ARR, "Array_Add", inp={"TargetArray": "@gt2.ShWTmp", "NewItem": s_})
+    g.get("gt3", "ShWTmp"); g.call("jn", K_STR, "JoinStringArray", inp={"SourceArray": "@gt3.ShWTmp", "Separator": ","})
+    g.call("c1", K_STR, "Concat_StrStr", inp={"A": "[", "B": "@jn.ReturnValue"}); g.call("c2", K_STR, "Concat_StrStr", inp={"A": "@c1.ReturnValue", "B": "]"})
+    g.get("go", "ShOut"); g.call("a", K_ARR, "Array_Add", inp={"TargetArray": "@go.ShOut", "NewItem": "@c2.ReturnValue"})
+    g.get("gt4", "ShWTmp"); g.call("cl2", K_ARR, "Array_Clear", inp={"TargetArray": "@gt4.ShWTmp"})   # no copy of a minute's text kept
+    g.chain("entry", "cl", "fe"); g.chain("fe", "ad"); g.chain("fe:Completed", "a", "cl2")
+    return fn(name, [param("a", typ, "array")], graph=g)
+
+
+def f_sh_w_prop():
+    """[mesh, bone, tf] (S_PoseProp)."""
+    g = G(); g.brk("b", S_POSEPROP, "@entry.v"); raw(g, "o", "["); g.n("m", "call_self", function="Sh W Str", inp={"s": "@b.Mesh"}); raw(g, "c1", ",")
+    g.call("bn", K_STR, "Conv_NameToString", inp={"InName": "@b.Bone"}); g.n("bw", "call_self", function="Sh W Str", inp={"s": "@bn.ReturnValue"}); raw(g, "c2", ",")
+    g.n("t", "call_self", function="Sh W Tf", inp={"t": "@b.Rel"}); raw(g, "x", "]"); g.chain("entry", "o", "m", "c1", "bw", "c2", "t", "x")
+    return fn("Sh W Prop", [param("v", "struct:" + S_POSEPROP)], graph=g)
+
+
+def f_sh_w_partner_opt():
+    """The partner of a pose: {} when there is none (Kind empty), else its object (Sh W Partner)."""
+    g = G(); g.brk("b", S_POSEPARTNER, "@entry.v"); g.call("e", K_STR, "IsEmpty", inp={"InString": "@b.Kind"}); g.branch("be", "@e.ReturnValue")
+    raw(g, "n", "{}"); g.n("w", "call_self", function="Sh W Partner", inp={"v": "@entry.v"}); g.chain("entry", "be", "n"); g.chain("be:else", "w")
+    return fn("Sh W Partner Opt", [param("v", "struct:" + S_POSEPARTNER)], graph=g)
+
+
+def f_sh_w_int():
+    def p(g): g.call("c", K_STR, "Conv_IntToString", inp={"InInt": "@entry.i"}); return "@c.ReturnValue"
+    return writer("Sh W Int", [param("i", "int")], p)
+
+
+def read_nums(g, n):
+    """Sh Expect '[', n numbers with commas, ']'; returns (exec ids, number pins)."""
+    g.n("o", "call_self", function="Sh Expect", inp={"kind": str(T["["])}); ids = ["o"]; pins = []
+    for i in range(n):
+        if i: g.n("cm%d" % i, "call_self", function="Sh Expect", inp={"kind": str(T[","])}); ids.append("cm%d" % i)
+        g.n("r%d" % i, "call_self", function="Sh R Num"); ids.append("r%d" % i); pins.append("@r%d.n" % i)
+    g.n("cl", "call_self", function="Sh Expect", inp={"kind": str(T["]"])}); ids.append("cl"); return ids, pins
+
+
+def f_sh_r_vec():
+    g = G(); ids, n = read_nums(g, 3); g.call("mk", K_MATH, "MakeVector", inp={"X": n[0], "Y": n[1], "Z": n[2]}); g.link("mk.ReturnValue", "return.v")
+    g.chain("entry", *ids, "return"); return fn("Sh R Vec", [], [param("v", S_VEC)], graph=g)
+
+
+def f_sh_r_tf():
+    """[x, y, z, pitch, yaw, roll, sx, sy, sz] -> Transform (MakeRotator: no rotator literal)."""
+    g = G(); ids, n = read_nums(g, 9)
+    g.call("l", K_MATH, "MakeVector", inp={"X": n[0], "Y": n[1], "Z": n[2]}); g.call("r", K_MATH, "MakeRotator", inp={"Roll": n[5], "Pitch": n[3], "Yaw": n[4]})
+    g.call("s", K_MATH, "MakeVector", inp={"X": n[6], "Y": n[7], "Z": n[8]})
+    g.call("mk", K_MATH, "MakeTransform", inp={"Location": "@l.ReturnValue", "Rotation": "@r.ReturnValue", "Scale": "@s.ReturnValue"}); g.link("mk.ReturnValue", "return.t")
+    g.chain("entry", *ids, "return"); return fn("Sh R Tf", [], [param("t", S_TF)], graph=g)
+
+
+def f_sh_r_prop():
+    """[mesh, bone, tf] -> S_PoseProp."""
+    g = G(); g.n("o", "call_self", function="Sh Expect", inp={"kind": str(T["["])}); g.n("m", "call_self", function="Sh R Str"); g.set("sm", "ShRMesh", inp={"ShRMesh": "@m.s"})   # not ShRS: Sh R Str of the bone overwrites it
+    g.n("c1", "call_self", function="Sh Expect", inp={"kind": str(T[","])}); g.n("b", "call_self", function="Sh R Str"); g.call("bn", K_STR, "Conv_StringToName", inp={"InString": "@b.s"})
+    g.n("c2", "call_self", function="Sh Expect", inp={"kind": str(T[","])}); g.n("t", "call_self", function="Sh R Tf"); g.n("cl", "call_self", function="Sh Expect", inp={"kind": str(T["]"])})
+    g.get("gm", "ShRMesh"); g.make("mk", S_POSEPROP, Mesh="@gm.ShRMesh", Bone="@bn.ReturnValue", Rel="@t.t"); g.link("mk.S_PoseProp", "return.v")
+    g.chain("entry", "o", "m", "sm", "c1", "b", "c2", "t", "cl", "return")
+    return fn("Sh R Prop", [], [param("v", "struct:" + S_POSEPROP)], graph=g)
+
+
+def f_sh_r_bulk():
+    """The current token is a bulk list (Sh Tok Bulk): its brackets dropped, split once at the commas into ShBulk (the numbers as text, in
+    order - [[1,2,3],[4,5,6]] gives 1..6)."""
+    g = G(); g.get("gp", "ShPos"); t = tok_get(g, "v", "ShTokS", "@gp.ShPos")
+    g.call("r1", K_STR, "Replace", inp={"SourceString": t, "From": "[", "To": "", "SearchCase": "CaseSensitive"})
+    g.call("r2", K_STR, "Replace", inp={"SourceString": "@r1.ReturnValue", "From": "]", "To": "", "SearchCase": "CaseSensitive"})
+    g.call("sp", K_STR, "ParseIntoArray", inp={"SourceString": "@r2.ReturnValue", "Delimiter": ",", "CullEmptyStrings": "true"}); g.set("ss", "ShBulk", inp={"ShBulk": "@sp.ReturnValue"})
+    g.n("nx", "call_self", function="Sh Next"); g.chain("entry", "ss", "nx")
+    return fn("Sh R Bulk", graph=g)
+
+
+BULK_UNROLL = 4   # elements per loop pass of a bulk reader: the editor's runaway guard counts loop steps (a minute with a partner: 220 000 rotators)
+
+
+def f_sh_r_bulk_list(name, k, typ, make):
+    """A bulk list into an array: k numbers per element (1 float, 3 rotator / vector, 9 transform); a count that is no multiple of k -> Sh Fail.
+    The array is sized once, then BULK_UNROLL elements are set per loop pass (past the end the last one is set again - same value)."""
+    g = G(); var_ = {"float": "ShBulkN", S_ROT: "ShBulkR", S_VEC: "ShBulkV", S_TF: "ShBulkT"}[typ]
+    g.get("g0", var_); g.call("c0", K_ARR, "Array_Clear", inp={"TargetArray": "@g0.%s" % var_}); g.n("rb", "call_self", function="Sh R Bulk")
+    g.get("gb", "ShBulk"); g.call("ln", K_ARR, "Array_Length", inp={"TargetArray": "@gb.ShBulk"})
+    g.call("md", K_MATH, "Percent_IntInt", inp={"A": "@ln.ReturnValue", "B": str(k)}); g.call("bad", K_MATH, "NotEqual_IntInt", inp={"A": "@md.ReturnValue", "B": "0"}); g.branch("bb", "@bad.ReturnValue")
+    g.n("fl", "call_self", function="Sh Fail", inp={"key": "Share_ErrJson", "pos": "-1"})
+    g.call("dv", K_MATH, "Divide_IntInt", inp={"A": "@ln.ReturnValue", "B": str(k)}); g.call("lm", K_MATH, "Subtract_IntInt", inp={"A": "@dv.ReturnValue", "B": "1"})
+    g.call("ne", K_MATH, "Greater_IntInt", inp={"A": "@dv.ReturnValue", "B": "0"}); g.branch("bne", "@ne.ReturnValue")
+    g.get("g2", var_); g.call("rs", K_ARR, "Array_Resize", inp={"TargetArray": "@g2.%s" % var_, "Size": "@dv.ReturnValue"})
+    g.call("lu", K_MATH, "Divide_IntInt", inp={"A": "@lm.ReturnValue", "B": str(BULK_UNROLL)})
+    g.n("lp", "macro", name="ForLoopWithBreak", inp={"First Index": "0", "Last Index": "@lu.ReturnValue"})
+    g.call("i0", K_MATH, "Multiply_IntInt", inp={"A": "@lp.Index", "B": str(BULK_UNROLL)}); sets = []
+    for u in range(BULK_UNROLL):
+        q = "u%d_" % u
+        g.call(q + "e0", K_MATH, "Add_IntInt", inp={"A": "@i0.ReturnValue", "B": str(u)}); g.call(q + "e", K_MATH, "Min", inp={"A": "@%se0.ReturnValue" % q, "B": "@lm.ReturnValue"})
+        g.call(q + "b", K_MATH, "Multiply_IntInt", inp={"A": "@%se.ReturnValue" % q, "B": str(k)}); nums = []
+        for j in range(k):
+            idx = "@%sb.ReturnValue" % q
+            if j: g.call("%six%d" % (q, j), K_MATH, "Add_IntInt", inp={"A": idx, "B": str(j)}); idx = "@%six%d.ReturnValue" % (q, j)
+            g.get("%sga%d" % (q, j), "ShBulk"); g.call("%sag%d" % (q, j), K_ARR, "Array_Get", inp={"TargetArray": "@%sga%d.ShBulk" % (q, j), "Index": idx})
+            g.call("%scf%d" % (q, j), K_STR, "Conv_StringToFloat", inp={"InString": "@%sag%d.Item" % (q, j)}); nums.append("@%scf%d.ReturnValue" % (q, j))
+        val = make(g, nums, q)
+        g.get(q + "g1", var_); g.call(q + "st", K_ARR, "Array_Set", inp={"TargetArray": "@%sg1.%s" % (q, var_), "Index": "@%se.ReturnValue" % q, "Item": val, "bSizeToFit": "false"}); sets.append(q + "st")
+    g.get("rv", var_); g.link("rv." + var_, "return.v")
+    g.get("gz", "ShBulk"); g.call("cz", K_ARR, "Array_Clear", inp={"TargetArray": "@gz.ShBulk"})   # the numbers as text are not kept
+    g.chain("entry", "c0", "rb", "bb", "fl", "cz", "return"); g.chain("bb:else", "bne", "rs", "lp"); g.chain("bne:else", "cz"); g.chain("lp", *sets); g.chain("lp:Completed", "cz")
+    return fn(name, [], [param("v", typ, "array")], graph=g)
+
+
+def _mk_rot(g, n, q): g.call(q + "mk", K_MATH, "MakeRotator", inp={"Roll": n[2], "Pitch": n[0], "Yaw": n[1]}); return "@%smk.ReturnValue" % q
+def _mk_vec(g, n, q): g.call(q + "mk", K_MATH, "MakeVector", inp={"X": n[0], "Y": n[1], "Z": n[2]}); return "@%smk.ReturnValue" % q
+
+
+def _mk_tf(g, n, q):
+    g.call(q + "l", K_MATH, "MakeVector", inp={"X": n[0], "Y": n[1], "Z": n[2]}); g.call(q + "r", K_MATH, "MakeRotator", inp={"Roll": n[5], "Pitch": n[3], "Yaw": n[4]})
+    g.call(q + "s", K_MATH, "MakeVector", inp={"X": n[6], "Y": n[7], "Z": n[8]})
+    g.call(q + "mk", K_MATH, "MakeTransform", inp={"Location": "@%sl.ReturnValue" % q, "Rotation": "@%sr.ReturnValue" % q, "Scale": "@%ss.ReturnValue" % q}); return "@%smk.ReturnValue" % q
+
+
+# every list of numbers only (a long one comes as a bulk token): a partner's Offset of a minute is 1800 transforms
+BULK_READERS = {"nums": ("Sh R Bulk Nums", 1, "float", lambda g, n, q: n[0]), "rots": ("Sh R Bulk Rots", 3, S_ROT, _mk_rot), "vecs": ("Sh R Bulk Vecs", 3, S_VEC, _mk_vec),
+                "tfs": ("Sh R Bulk Tfs", 9, S_TF, _mk_tf)}
+
+
+def new_primitive_functions():
+    return [f_sh_w_one("Sh W Vec", "v", S_VEC, vec_parts), f_sh_w_one("Sh W Tf", "t", S_TF, tf_parts), f_sh_w_list("Sh W Rots", S_ROT, rot_parts), f_sh_w_list("Sh W Vecs", S_VEC, vec_parts), f_sh_w_list("Sh W Tfs", S_TF, tf_parts),
+            f_sh_w_prop(), f_sh_w_partner_opt(), f_sh_w_int(), f_sh_r_vec(), f_sh_r_tf(), f_sh_r_prop(), f_sh_r_bulk()] + [f_sh_r_bulk_list(*v) for v in BULK_READERS.values()]
+
+
+NEW_PRIMITIVE_SIGNATURES = [fn("Sh W Vec", [param("v", S_VEC)]), fn("Sh W Tf", [param("t", S_TF)]), fn("Sh W Rots", [param("a", S_ROT, "array")]), fn("Sh W Vecs", [param("a", S_VEC, "array")]), fn("Sh W Tfs", [param("a", S_TF, "array")]),
+                            fn("Sh W Prop", [param("v", "struct:" + S_POSEPROP)]), fn("Sh W Partner Opt", [param("v", "struct:" + S_POSEPARTNER)]), fn("Sh W Int", [param("i", "int")]),
+                            fn("Sh R Vec", [], [param("v", S_VEC)]), fn("Sh R Tf", [], [param("t", S_TF)]), fn("Sh R Prop", [], [param("v", "struct:" + S_POSEPROP)]), fn("Sh R Bulk")] + \
+                           [fn(n, [], [param("v", t, "array")]) for n, _, t, _ in BULK_READERS.values()]
+
+
 def primitive_functions():
-    return [f_sh_w_rot(), f_sh_r_rot(), f_sh_noop(), f_sh_peek(), f_sh_next(), f_sh_expect(), f_sh_r_str(), f_sh_r_num(), f_sh_r_bool(), f_sh_r_color(), f_sh_r_color(byte=True), f_sh_skip_value(),
+    return new_primitive_functions() + [f_sh_w_rot(), f_sh_r_rot(), f_sh_noop(), f_sh_peek(), f_sh_next(), f_sh_expect(), f_sh_r_str(), f_sh_r_num(), f_sh_r_bool(), f_sh_r_color(), f_sh_r_color(byte=True), f_sh_skip_value(),
             f_sh_esc(), f_sh_w_raw(), f_sh_w_str(), f_sh_w_key(), f_sh_w_num(), f_sh_w_bool(), f_sh_w_color(), f_sh_w_color(byte=True)]
 
 
-PRIMITIVE_SIGNATURES = [fn("Sh W Rot", [param("r", S_ROT)]), fn("Sh R Rot", [], [param("r", S_ROT)]), fn("Sh Noop"), fn("Sh Peek", [], [param("kind", "int")], pure=True), fn("Sh Next"), fn("Sh Expect", [param("kind", "int")], [param("ok", "bool")]),
+PRIMITIVE_SIGNATURES = NEW_PRIMITIVE_SIGNATURES + [fn("Sh W Rot", [param("r", S_ROT)]), fn("Sh R Rot", [], [param("r", S_ROT)]), fn("Sh Noop"), fn("Sh Peek", [], [param("kind", "int")], pure=True), fn("Sh Next"), fn("Sh Expect", [param("kind", "int")], [param("ok", "bool")]),
                         fn("Sh R Str", [], [param("s", "string")]), fn("Sh R Num", [], [param("n", "float")]), fn("Sh R Bool", [], [param("b", "bool")]),
                         fn("Sh R Color", [], [param("c", S_LINCOLOR)]), fn("Sh R BColor", [], [param("c", S_COLOR)]), fn("Sh Skip Value"),
                         fn("Sh Esc", [param("s", "string")], [param("out", "string")], pure=True), fn("Sh W Raw", [param("s", "string")]), fn("Sh W Str", [param("s", "string")]),
@@ -384,23 +603,35 @@ S_SHAREAPP = "/Game/Mod/AltUI/S_ShareAppearance"
 S_JPOSE_PATH = "/Game/Mod/AltUI/S_JodiPose"   # gen_manager.S_JPOSE: a custom pose (cposes.py)
 SCHEMAS = {"Snap": (S_SNAP_PATH, sf.SNAP_SCHEMA), "Mut": (mutn.S_MUT, sf.MUT_SCHEMA), "Outfit": (S_SHAREOUTFIT, sf.OUTFIT_SCHEMA),
            "Face": ("/Game/Mod/AltUI/S_Face", sf.FACE_SCHEMA), "BodyP": ("/Game/Mod/AltUI/S_BodyPreset", sf.BODYP_SCHEMA),
-           "ModP": ("/Game/Mod/AltUI/S_ModPreset", sf.MODP_SCHEMA), "App": (S_SHAREAPP, sf.APP_SCHEMA), "JPose": (S_JPOSE_PATH, sf.JPOSE_SCHEMA)}
+           "ModP": ("/Game/Mod/AltUI/S_ModPreset", sf.MODP_SCHEMA), "App": (S_SHAREAPP, sf.APP_SCHEMA), "JPose": (S_JPOSE_PATH, sf.JPOSE_SCHEMA),
+           "Partner": (S_POSEPARTNER, sf.PARTNER_SCHEMA)}
+STRING_FIELDS = {("Partner", "Kind"), ("Partner", "Meshes")}   # "str" / "strs" fields that are strings (not names) in their struct
+
+
+def bp_type(sname, field, t):
+    """The type as the Blueprint side handles it: "int" for share_format.INT_FIELDS, "sstr" / "sstrs" for STRING_FIELDS."""
+    if t == "num" and field in sf.INT_FIELDS: return "int"
+    if (sname, field) in STRING_FIELDS: return {"str": "sstr", "strs": "sstrs"}[t]
+    return t
 VAR_TYPE = {"str": ("name", None, None), "num": ("float", None, None), "bool": ("bool", None, None), "color": (S_LINCOLOR, None, None),
             "bcolor": (S_COLOR, None, None), "strs": ("name", "array", None), "nums": ("float", "array", None),
             "map_color": ("name", "map", S_LINCOLOR), "map_num": ("name", "map", "float"), "map_bcolor": ("name", "map", S_COLOR),
             "map_list": ("name", "map", "struct:" + S_MDATA), "mut": ("struct:" + mutn.S_MUT, None, None), "map_str": ("name", "map", "string"),
-            "rot": (S_ROT, None, None), "rots": (S_ROT, "array", None)}
-DEFAULT = {"str": "None", "num": "0.0", "bool": "false", "color": "(R=0.000000,G=0.000000,B=0.000000,A=0.000000)", "bcolor": "(B=0,G=0,R=0,A=0)"}
+            "rot": (S_ROT, None, None), "rots": (S_ROT, "array", None),
+            "int": ("int", None, None), "sstr": ("string", None, None), "sstrs": ("string", "array", None), "vecs": (S_VEC, "array", None), "tfs": (S_TF, "array", None),
+            "props": ("struct:" + S_POSEPROP, "array", None), "partner": ("struct:" + S_POSEPARTNER, None, None)}
+DEFAULT = {"str": "None", "num": "0.0", "bool": "false", "color": "(R=0.000000,G=0.000000,B=0.000000,A=0.000000)", "bcolor": "(B=0,G=0,R=0,A=0)", "int": "0", "sstr": ""}
 
 
 def field_var(schema, field): return "ShF%s_%s" % (schema, field)
 
 
 def field_vars():
-    out = [var("ShListTmp", "name", "array")]
+    out = [var("ShListTmp", "name", "array"), var("ShBulkRest", "string"), var("ShBulkOff", "int"), var("ShBulk", "string", "array"), var("ShBulkN", "float", "array"),
+           var("ShBulkR", S_ROT, "array"), var("ShBulkV", S_VEC, "array"), var("ShBulkT", S_TF, "array"), var("ShWTmp", "string", "array"), var("ShRMesh", "string")]
     for sname, (_, sch) in SCHEMAS.items():
         for f, t in sch:
-            base, cont, vt = VAR_TYPE[t]
+            base, cont, vt = VAR_TYPE[bp_type(sname, f, t)]
             out.append(var(field_var(sname, f), base, cont, value_type=vt) if cont else var(field_var(sname, f), base))
     return out
 
@@ -411,7 +642,9 @@ def raw(g, id, text):
 
 def w_value(g, p, t, pin):
     """Write value `pin` of type t; returns (head, tail)."""
-    single = {"num": ("Sh W Num", "n"), "bool": ("Sh W Bool", "b"), "color": ("Sh W Color", "c"), "bcolor": ("Sh W BColor", "c"), "mut": ("Sh W Mut", "v"), "rot": ("Sh W Rot", "r")}
+    single = {"num": ("Sh W Num", "n"), "bool": ("Sh W Bool", "b"), "color": ("Sh W Color", "c"), "bcolor": ("Sh W BColor", "c"), "mut": ("Sh W Mut", "v"), "rot": ("Sh W Rot", "r"),
+              "rots": ("Sh W Rots", "a"), "vecs": ("Sh W Vecs", "a"), "tfs": ("Sh W Tfs", "a"), "vec": ("Sh W Vec", "v"), "tf": ("Sh W Tf", "t"), "prop": ("Sh W Prop", "v"), "partner": ("Sh W Partner Opt", "v"),
+              "int": ("Sh W Int", "i"), "sstr": ("Sh W Str", "s")}
     if t in single:
         f, arg = single[t]; g.n(p + "w", "call_self", function=f, inp={arg: pin}); return p + "w", p + "w"
     if t == "str":
@@ -433,7 +666,7 @@ def w_value(g, p, t, pin):
             else: vh, vt = w_value(g, p + "v", {"map_color": "color", "map_num": "num", "map_bcolor": "bcolor"}[t], val)
             g.chain(p + "k", vh); eh, et = p + "k", vt
     else:
-        eh, et = w_value(g, p + "e", {"strs": "str", "rots": "rot"}.get(t, "num"), E)
+        eh, et = w_value(g, p + "e", {"strs": "str", "sstrs": "sstr", "props": "prop"}.get(t, "num"), E)
     g.chain(p + "fe", p + "b", p + "c", eh); g.chain(p + "b:else", eh)
     raw(g, p + "x", "}" if is_map else "]"); g.chain(p + "o", *([p + "ks"] if is_map else []), p + "fe"); g.chain(p + "fe:Completed", p + "x")   # Map_Keys is impure
     return p + "o", p + "x"
@@ -446,17 +679,19 @@ def f_sh_w_schema(sname):
         k = "k%d" % i; g.n(k, "call_self", function="Sh W Key", inp={"k": f})
         if i: raw(g, "cm%d" % i, ","); g.chain(prev, "cm%d" % i, k)
         else: g.chain(prev, k)
-        h, tl = w_value(g, "f%d_" % i, t, "@bv." + f); g.chain(k, h); prev = tl
+        h, tl = w_value(g, "f%d_" % i, bp_type(sname, f, t), "@bv." + f); g.chain(k, h); prev = tl
     raw(g, "x", "}"); g.chain(prev, "x"); g.chain("entry", "o")
     return fn("Sh W " + sname, [param("v", "struct:" + path)], graph=g)
 
 
 def r_value(g, p, t, target):
     """Read a value of type t into Manager variable `target`; returns (head, tail)."""
-    single = {"num": ("Sh R Num", "n"), "bool": ("Sh R Bool", "b"), "color": ("Sh R Color", "c"), "bcolor": ("Sh R BColor", "c"), "mut": ("Sh R Mut", "v"), "str": ("Sh R Str", "s"), "rot": ("Sh R Rot", "r")}
+    single = {"num": ("Sh R Num", "n"), "bool": ("Sh R Bool", "b"), "color": ("Sh R Color", "c"), "bcolor": ("Sh R BColor", "c"), "mut": ("Sh R Mut", "v"), "str": ("Sh R Str", "s"), "rot": ("Sh R Rot", "r"),
+              "vec": ("Sh R Vec", "v"), "tf": ("Sh R Tf", "t"), "partner": ("Sh R Partner", "v"), "int": ("Sh R Num", "n"), "sstr": ("Sh R Str", "s")}
     if t in single:
         f, out = single[t]; g.n(p + "r", "call_self", function=f); val = "@%sr.%s" % (p, out)
         if t == "str": g.call(p + "cn", K_STR, "Conv_StringToName", inp={"InString": val}); val = "@%scn.ReturnValue" % p
+        if t == "int": g.call(p + "rd", K_MATH, "Round", inp={"A": val}); val = "@%srd.ReturnValue" % p
         g.set(p + "s", target, inp={target: val}); g.chain(p + "r", p + "s"); return p + "r", p + "s"
     is_map = t.startswith("map_")
     g.get(p + "g0", target)
@@ -482,23 +717,29 @@ def r_value(g, p, t, target):
         g.get(p + "g1", target); g.call(p + "add", K_MAP, "Map_Add", inp={"TargetMap": "@%sg1.%s" % (p, target), "Key": "@%skn.ReturnValue" % p, "Value": val})
         eh = p + "k"; g.chain(last, p + "add")
     else:
-        f, out = {"strs": ("Sh R Str", "s"), "rots": ("Sh R Rot", "r")}.get(t, ("Sh R Num", "n"))
+        f, out = {"strs": ("Sh R Str", "s"), "sstrs": ("Sh R Str", "s"), "rots": ("Sh R Rot", "r"), "vecs": ("Sh R Vec", "v"), "tfs": ("Sh R Tf", "t"), "props": ("Sh R Prop", "v")}.get(t, ("Sh R Num", "n"))
         g.n(p + "v", "call_self", function=f); val = "@%sv.%s" % (p, out)
         if t == "strs": g.call(p + "vn", K_STR, "Conv_StringToName", inp={"InString": val}); val = "@%svn.ReturnValue" % p
         g.get(p + "g1", target); g.call(p + "add", K_ARR, "Array_Add", inp={"TargetArray": "@%sg1.%s" % (p, target), "NewItem": val}); eh = p + "v"; g.chain(p + "v", p + "add")
     g.n(p + "pk2", "call_self", function="Sh Peek"); g.call(p + "isco", K_MATH, "EqualEqual_IntInt", inp={"A": "@%spk2.kind" % p, "B": str(T[","])}); g.branch(p + "bc", "@%sisco.ReturnValue" % p)
     g.n(p + "nx2", "call_self", function="Sh Next")
     g.chain(p + "cl", p + "op", p + "fl"); g.chain(p + "fl", p + "bs", p + "nx", p + "fl:Break"); g.chain(p + "bs:else", eh); g.chain(p + "add", p + "bc", p + "nx2")
-    return p + "cl", p + "fl:Completed"
+    if t not in BULK_READERS: return p + "cl", p + "fl:Completed"
+    # a number list may come as one bulk token (Sh Tok Bulk): split once, no token loop
+    g.n(p + "xp", "call_self", function="Sh Peek"); g.call(p + "xi", K_MATH, "EqualEqual_IntInt", inp={"A": "@%sxp.kind" % p, "B": str(T["bulk"])}); g.branch(p + "xb", "@%sxi.ReturnValue" % p)
+    g.n(p + "xk", "call_self", function=BULK_READERS[t][0]); g.set(p + "xs", target, inp={target: "@%sxk.v" % p}); g.n(p + "xe", "call_self", function="Sh Noop")
+    g.chain(p + "xb", p + "xk", p + "xs", p + "xe"); g.chain(p + "xb:else", p + "cl"); g.chain(p + "fl:Completed", p + "xe")
+    return p + "xb", p + "xe"
 
 
 def reset_field(g, p, sname, f, t):
     """A field starts empty: a missing key in the JSON leaves it so."""
-    v = field_var(sname, f); base, cont, _ = VAR_TYPE[t]
+    t = bp_type(sname, f, t); v = field_var(sname, f); base, cont, _ = VAR_TYPE[t]
     if cont == "map": g.get(p + "g", v); g.call(p, K_MAP, "Map_Clear", inp={"TargetMap": "@%sg.%s" % (p, v)})
     elif cont == "array": g.get(p + "g", v); g.call(p, K_ARR, "Array_Clear", inp={"TargetArray": "@%sg.%s" % (p, v)})
     elif t == "mut": g.make(p + "m", mutn.S_MUT); g.set(p, v, inp={v: "@%sm.S_Mutation" % p})
     elif t == "rot": g.call(p + "m", K_MATH, "MakeRotator", inp={"Roll": "0.0", "Pitch": "0.0", "Yaw": "0.0"}); g.set(p, v, inp={v: "@%sm.ReturnValue" % p})
+    elif t == "partner": g.make(p + "m", S_POSEPARTNER); g.set(p, v, inp={v: "@%sm.S_PosePartner" % p})   # Kind empty: no partner
     else: g.set(p, v, inp={v: DEFAULT[t]})
     return p
 
@@ -515,7 +756,7 @@ def f_sh_r_schema(sname):
     prev = "co"
     for i, (f, t) in enumerate(sch):
         g.call("ke%d" % i, K_STR, "EqualEqual_StrStr", inp={"A": "@k.s", "B": f}); g.branch("kb%d" % i, "@ke%d.ReturnValue" % i); g.chain(prev, "kb%d" % i)
-        h, tl = r_value(g, "r%d_" % i, t, field_var(sname, f)); g.chain("kb%d" % i, h); g.chain(tl, "after"); prev = "kb%d:else" % i
+        h, tl = r_value(g, "r%d_" % i, bp_type(sname, f, t), field_var(sname, f)); g.chain("kb%d" % i, h); g.chain(tl, "after"); prev = "kb%d:else" % i
     g.n("sk", "call_self", function="Sh Skip Value"); g.chain(prev, "sk", "after")
     g.n("pk3", "call_self", function="Sh Peek"); g.call("isco", K_MATH, "EqualEqual_IntInt", inp={"A": "@pk3.kind", "B": str(T[","])}); g.branch("bc", "@isco.ReturnValue")
     g.n("nx2", "call_self", function="Sh Next")
@@ -710,7 +951,7 @@ DOCUMENT_SIGNATURES = [fn(n) for n in ("Share Read Mods", "Share Read Ref", "Sha
                        fn("Share Export Look", [param("index", "int")]), fn("Share Export Outfit", [param("index", "int")])] + \
                       [fn("Share Add " + k, [param("index", "int")]) for k in ("Face", "Appearance", "Body Preset", "Mod Preset")] + \
                       [fn("Share Export " + k, [param("index", "int")]) for k in ("Face", "Appearance", "Body Preset", "Mod Preset")] + \
-                      [fn("Share Add Pose", [param("index", "int")]), fn("Share Export Pose", [param("name", "name")])]   # gen_manager_ui; a custom pose is exported by its tile's name (cposes.py)
+                      [fn("Share Add Pose", [param("index", "int")]), fn("Share Pose Same", [param("index", "int")], [param("same", "bool")]), fn("Share Export Pose", [param("name", "name")])]   # gen_manager_ui; a custom pose is exported by its tile's name (cposes.py)
 DOCUMENT_VARS = [var("ShDupN", "name", "map", value_type="int"), var("ShDupNames", "string", "array"), var("ShDupShown", "string", "array"), var("ShKeepNames", "string", "array"), var("ShDupIdx", "int", "array"),
                  var("ShHave", "string", "array"), var("ShCanon", "string"), var("ShLeft", "int"), var("ShUnowned", "string", "array"), var("ShHasRef", "bool"),
                  var("ShLooks", "struct:" + S_LOOK_PATH, "array"), var("ShOutfits", "struct:" + S_SHAREOUTFIT, "array"), var("ShRefs", "struct:" + S_SHAREREF, "array"),
@@ -725,11 +966,12 @@ DOCUMENT_VARS = [var("ShDupN", "name", "map", value_type="int"), var("ShDupNames
                  *[var(v, "struct:" + path, "array") for _, _, path, v, _ in KIND_STAGING], var("ShParts", "string", "array"), var("ShImpN", "name", "map", value_type="int"),
                  var("ShImpApp", "struct:" + S_SHAREAPP), var("ShImpPaks", "name", "array"), var("ShImpPak", "name"), var("ShImpRow", "name"), var("ShIconN", "int"), var("ShIconUsed", "bool"),
                  var("ShPageKeys", "string", "array"), var("ShPageNames", "string", "array"), var("ShPageSubs", "string", "array"), var("ShPageKinds", "name", "map", value_type="int"), var("ShPagePaks", "name", "array"),
-                 var("ShareSel", "string", "array"), var("ShPageRows", "string", "map", value_type="object:/Script/UMG.UserWidget"), var("ShShareKey", "name")]
+                 var("ShareSel", "string", "array"), var("ShPoseIdx", "string", "map", value_type="int"), var("ShPageRows", "string", "map", value_type="object:/Script/UMG.UserWidget"), var("ShShareKey", "name")]
 
 
 SIGNATURES = [fn("Share Tokenize", [param("text", "string")], [param("ok", "bool")]),
               fn("Sh Emit", [param("kind", "int"), param("s", "string"), param("n", "float"), param("pos", "int")]),
               fn("Sh Fail", [param("key", "string"), param("pos", "int")]), fn("Sh Tok In", [param("seg", "string")]), fn("Sh Tok Out", [param("seg", "string")]),
+              fn("Sh Tok Bulk", [param("seg", "string")], [param("rest", "string"), param("off", "int")]),
               fn("Sh Unescape", [param("s", "string")], [param("out", "string")], pure=True), fn("Sh Tok Piece", [param("p", "string"), param("pos", "int")]),
               fn("Sh Tok Value", [param("v", "string"), param("pos", "int")], [param("len", "int")])] + PRIMITIVE_SIGNATURES + SCHEMA_SIGNATURES + DOCUMENT_SIGNATURES

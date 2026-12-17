@@ -1,7 +1,11 @@
 """Material swap between clothing items, core (spec internal design notes): SlotMats
 (<piece>#<slot> -> "<source piece>#<source slot>"), resolution, putting on and taking off."""
 import json
+import os
+import sys
 import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "gen"))   # share_bp, share_format, hair_colors also when run alone
 from tests.unit.test_slot_colors_per_save import fn_graph, calls
 
 
@@ -295,7 +299,7 @@ class SlotMatsContextMenu(unittest.TestCase):
     def test_texts_in_all_languages(self):
         from assets.gen import strings, strings_fr
         for k in ("Menu_Material", "Menu_MaterialReset"):
-            self.assertEqual(len(strings.STRINGS[k]), 7, k)   # en de zh ru es pl + fr
+            self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k)   # every language
             self.assertIn(k, open("assets/gen/strings_fr.py").read())
 
 
@@ -468,7 +472,7 @@ class SlotMatsPicker(unittest.TestCase):
     def test_texts_in_all_languages(self):
         from assets.gen import strings
         for k in ("Menu_MatFor", "MatFrom"):
-            self.assertEqual(len(strings.STRINGS[k]), 7, k)
+            self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k)
             self.assertIn(k, open("assets/gen/strings_fr.py").read())
         self.assertEqual(strings.STRINGS["Menu_MatFor"][1], "Material für: %s")
         self.assertEqual(strings.STRINGS["MatFrom"][1], "%s, aus %s")

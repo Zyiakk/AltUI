@@ -355,7 +355,7 @@ class LoadIcons(unittest.TestCase):
 
     def test_strings(self):
         import strings, strings_fr
-        self.assertEqual(len(strings.STRINGS["Lbl_ObjLoad"]), 7); self.assertIn("Lbl_ObjLoad", open(strings_fr.__file__).read())
+        self.assertEqual(len(strings.STRINGS["Lbl_ObjLoad"]), len(strings.LANGS)); self.assertIn("Lbl_ObjLoad", open(strings_fr.__file__).read())
 
     def test_tooltip(self):
         """ui-test-207 feedback: "Load" explains itself and warns about the many picture files (W_Tooltip on ObjLoadRow)."""
@@ -363,5 +363,5 @@ class LoadIcons(unittest.TestCase):
         sg = [f for f in gen_widgets.obj_load_fns() if f["name"] == "Set Obj Load"][0]["graph"]
         nodes = sg["nodes"] if isinstance(sg, dict) else sg.nodes
         self.assertIn("SetToolTip", [n.get("function") for n in nodes]); self.assertIn("ObjLoadRow", [n.get("var") for n in nodes])
-        self.assertIn("Tip_ObjLoad", json.dumps(nodes)); self.assertEqual(len(strings.STRINGS["Tip_ObjLoad"]), 7)
+        self.assertIn("Tip_ObjLoad", json.dumps(nodes)); self.assertEqual(len(strings.STRINGS["Tip_ObjLoad"]), len(strings.LANGS))
         self.assertIn("Tip_ObjLoad", open(strings_fr.__file__).read())

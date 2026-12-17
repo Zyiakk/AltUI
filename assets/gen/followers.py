@@ -101,7 +101,8 @@ def _units(t):
 
 def column_widths(k, keys):
     """Per language (strings.LANGS order) - a symbol column is as wide as its symbol in every language."""
-    return [int(FOL_ICON_W + CHIP_PAD)] * 7 if k in FOL_ICON_COLS else col_widths(keys)
+    import strings
+    return [int(FOL_ICON_W + CHIP_PAD)] * len(strings.LANGS) if k in FOL_ICON_COLS else col_widths(keys)
 
 
 def col_widths(keys):

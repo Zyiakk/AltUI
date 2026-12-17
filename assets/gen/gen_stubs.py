@@ -280,6 +280,7 @@ assets = [
         fn("Get Clothes Damage", [param("clothes", "name", ref=True)], [param("damage", "float")], pure=True), fn("Store Clothes Damage", [param("clothes", "name"), param("damage", "float")]),   # Save Clothes Damaged: per piece, worn or not
         fn("Remove Clothing From Bag", [param("clothing name", "name")]), fn("Reset Clothes Physics"),
         fn("update body mask"),   # sets MaskThreshold, the morph "Nipple" and the breast constraint profile
+        fn("Change Skin Textures", [param("diffuse", "object:/Script/Engine.Texture"), param("normal", "object:/Script/Engine.Texture")]),   # MainTex / NormalTex on Body Material (own skins of body chips)
         fn("Change Breast Constraint Profile", [param("morph", "float")]),
         fn("Is Wanna Run ?", outputs=[param("Yes", "bool")], pure=True), fn("Change Wanna Run", [param("run", "bool")]),
         # inventory tab: the item functions the game's inventory / storage box panels call
@@ -313,11 +314,14 @@ assets = [
               functions=[fn("Init", [param("invisible Comp", "object:" + P_IHC)])]),
     blueprint(P_JODI, mode="augment", variables=[var("InvisibleHand_Comp", "object:" + P_IHC), var("View Data Unarmed ", "struct:" + P_WVS), var("need update camera view data", "bool"),   # zoom in play (the game's name ends in a space)
                                                 var("Skin Wet Alpha Target", "float"), var("previous weapon", "object:" + P_WEAPON), var("wanna toggle weapon", "bool"),   # inventory tab: Got A Gun's equip request (Inv Got Gun)
-                                                var("Settings", "object:" + P_SETTINGS_SAVE), var("Eye Material", "object:/Script/Engine.MaterialInstanceDynamic"), var("Eyelashes Material", "object:/Script/Engine.MaterialInstanceDynamic"), var("Makeup Tex", "object:/Script/Engine.TextureRenderTarget2D"), var("Camera", "object:/Script/Engine.CameraComponent"), var("Action Animation Name Next", "name"), var("Action Animation Name Current", "name"), var("current weapon", "object:" + P_WEAPON)], functions=[fn("Change Body Scars", [param("Value", "float")]), fn("Wet Skin", [param("wet", "bool")]),   # AltUI actions "Clean Jodi" / "Dry Jodi": what the game's shower calls
+                                                var("Settings", "object:" + P_SETTINGS_SAVE), var("Eye Material", "object:/Script/Engine.MaterialInstanceDynamic"), var("Eyelashes Material", "object:/Script/Engine.MaterialInstanceDynamic"), var("Makeup Tex", "object:/Script/Engine.TextureRenderTarget2D"), var("Camera", "object:/Script/Engine.CameraComponent"), var("Action Animation Name Next", "name"), var("Action Animation Name Current", "name"), var("current weapon", "object:" + P_WEAPON),
+                                                var("Input Vector Worldspace", "struct:/Script/CoreUObject.Vector"), var("Wanna Move", "bool"), var("is First Person View", "bool"), var("Input Enabled", "bool")],   # Jodi's Flight driver (flight_bp.py): variables only, never a function Jodi also declares
+                                                functions=[fn("Change Body Scars", [param("Value", "float")]), fn("Wet Skin", [param("wet", "bool")]),   # AltUI actions "Clean Jodi" / "Dry Jodi": what the game's shower calls
                                                 fn("Set Input Control Enabled", [param("control", "bool")]),   # Focus Guard: a hit gave Jodi her input back (PlayingHud.Hide All Visible Panels)
                                                 fn("Wanna Use This Item", [param("item name", "name")]), fn("on Menu Displayed", [param("show", "bool")]),   # panel open/close: what PlayingHud does for the game's menus (aim ends, Wanna Aim reset)
                                                 fn("Add Item to Shortcut", [param("item name", "name"), param("group", "int"), param("gun", "object:" + P_WEAPON)]),   # inventory tab
                                                 fn("Save Appearance"), fn("Is Input Enabled ?", outputs=[param("yes", "bool")], pure=True), fn("Wanna Running"),
+                                                fn("is aimming", outputs=[param("yes", "bool")], pure=True),   # the look-at driver (gen_lookat.py): aiming ends a look (the game's spelling)
                                                 fn("Use Clothes from Bag", [param("clothes name", "name"), param("is wear", "bool")]),
                                                 fn("Got Clothes", [param("clothes name", "name"), param("wear", "bool")]),
                                                 fn("Get Makeup Data", outputs=[param("Makeup Data", "object:" + P_MAKEUP_SAVE)]),
@@ -344,7 +348,10 @@ assets = [
                                                 var("Save Clothes Damaged", "name", "map", value_type="float"),   # damage per piece (Store / Get Clothes Damage)
                                                 var("Hair Comps", "object:" + P_HAIRC, "array"), var("clothes component list", "object:" + P_CC, "array"),
                                                 var("Zombie in front of me", "object:" + P_CB), var("is paralleled animation playing", "bool"),   # ALTUI_FOLLOG (Fol Debug)
-                                                var("Action Out Montage", "object:/Script/Engine.AnimMontage")],   # figure in a pose: its stand-up montage (Fol Pose End)
+                                                var("Action Out Montage", "object:/Script/Engine.AnimMontage"),   # figure in a pose: its stand-up montage (Fol Pose End)
+                                                var("Align Rotating Mode", "name"), var("moving focus", "struct:/Script/CoreUObject.Vector"), var("Will Move", "bool"),   # Jodi's Flight driver (flight_bp.py)
+                                                var("Player Action State", "name"), var("Capsule Half Height Stand", "float"), var("Start Jump Location", "struct:/Script/CoreUObject.Vector"),
+                                                var("mesh position z", "float"), var("Mesh height changing", "bool"), var("Zombie Biting", "object:" + P_CB)],
               functions=[fn("Check Appearence"), fn("Set Heel Height", [param("height ratio", "float"), param("thickness", "float")]),
                          fn("Change Hairstyle Ex", [param("hairstyle", "name")]),   # the hairstyle's Hair_Comps (HairstyleTable), unknown row -> the first
                          fn("check clothes covering"),
@@ -399,7 +406,10 @@ assets = [
     blueprint(P_GS2, mode="augment", variables=[var("Music", "object:/Script/Engine.AudioComponent"),   # what Play Background Music started last - a pose's sound too (bytecode 2026-11-22)
                                                 var("UserInterface", "object:" + P_HUD), var("Default Underwear", "name", "array"),
                                                  var("photo mode camera", "object:/Script/Engine.Actor"), var("Allow Player Climbing And Jumping", "bool")],   # Camera_Free_C: held at real speed while AltUI stops time
-              functions=[# photo mode (Camera_Free + PhotoModeUI): entered from the game's pause menu; Is In Photo Mode = IsValid(photo mode camera)
+              functions=[# followers' vehicles (Veh Fight): the game's enemy search of a follower (Npc_Controller.Search Zombie, bytecode 2026-12-15)
+                         fn("Trace Zombie Target", [param("character transform", "struct:/Script/CoreUObject.Transform"), param("Distance", "float")],
+                            [param("zombie", "object:" + P_CB)]),
+                         # photo mode (Camera_Free + PhotoModeUI): entered from the game's pause menu; Is In Photo Mode = IsValid(photo mode camera)
                          fn("Enter Photo Mode"), fn("Try Exit Photo Mode"), fn("Is In Photo Mode", outputs=[param("yes", "bool")]),
                          fn("Show UI", [param("show", "bool")]), fn("Is UI Visible", outputs=[param("yes", "bool")]),   # the HUD (UserInterface), as the photo mode hides it
                          fn("Get Note Save", outputs=[param("note save", "object:" + P_NOTE_SAVE)]),

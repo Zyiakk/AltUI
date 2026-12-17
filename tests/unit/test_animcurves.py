@@ -1,8 +1,9 @@
 """scripts/animcurves.py: curves of a cooked AnimSequence (internal design notes). Needs the game's Female_Walk /
-Female_Run extracted to build/anim/src (scripts/anim_extract.sh); skipped otherwise."""
+Female_Run extracted to $EXTRACTED/anim/src (scripts/anim_extract.sh); skipped otherwise."""
 import unittest, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "..", "..", "scripts"))
-SRC = os.path.join(H, "..", "..", "build", "anim", "src", "TheKillingAntidote", "Content", "Project", "Character", "Jodi", "Animations")
+EX = os.environ.get("EXTRACTED") or os.path.join(H, "..", "..", "build", "extracted")
+SRC = os.path.join(EX, "anim", "src", "TheKillingAntidote", "Content", "Project", "Character", "Jodi", "Animations")
 
 
 def src(name):

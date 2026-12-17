@@ -6,11 +6,12 @@ build/anim/out/<name>.json for bpgen's animimport: curves (scripts/animcurves.py
   scripts/anim_build.py [name ...]"""
 import os, sys, json, subprocess
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [os.path.join(W, "scripts"), os.path.join(W, "assets", "anim")]
+EX = os.environ.get("EXTRACTED") or os.path.join(W, "build", "extracted")   # game extracts (config.sh)
 import animcurves
 from anims import ANIMS
-SRC = os.path.join(W, "build", "anim", "src", "TheKillingAntidote", "Content", "Project", "Character", "Jodi", "Animations")
-PSA = os.path.join(W, "build", "anim", "psa", "Project", "Character", "Jodi", "Animations")
-OUT = os.path.join(W, "build", "anim", "out"); BODY = os.path.join(W, "build", "kit", "female.fbx")
+SRC = os.path.join(EX, "anim", "src", "TheKillingAntidote", "Content", "Project", "Character", "Jodi", "Animations")
+PSA = os.path.join(EX, "anim", "psa", "Project", "Character", "Jodi", "Animations")
+OUT = os.path.join(W, "build", "anim", "out"); BODY = os.path.join(EX, "kit", "female.fbx")
 
 
 def source_data(src):

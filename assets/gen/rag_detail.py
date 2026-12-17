@@ -59,7 +59,7 @@ DETAIL_NEAR = 100.0    # cm camera -> hand / head: its fine spheres show
 DETAIL_TICK = 0.2      # s between proximity checks while spheres show
 DETAIL_SCALE = 0.013   # sphere mesh scale: 1.3 cm
 DETAIL_COLOR = "(R=0.9,G=0.9,B=0.9,A=1.0)"
-GAZE_SIDE_DEG, GAZE_UP_DEG = 25.0, 20.0   # degrees off straight ahead for a full gaze morph
+# a full gaze morph turns the eyes by the body's angles: BodyGaze*Deg on the ragdoll (Gaze From Target; no fixed degrees here since 2026-12-12)
 GAZE_SIDE_SIGN = 1.0   # +1: Face_Eye2Right looks to her right (play test ui-test-174 item 6; -1 if the eyes go the other way)
 RAG_CURL_PX = 150.0    # mouse pixels along tip -> knuckle for a full curl
 RAG_LID_STEP = 0.1     # lid closed share per wheel notch

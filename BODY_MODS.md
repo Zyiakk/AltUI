@@ -8,7 +8,7 @@ Every body mod for *The Killing Antidote* – whether it comes from Nexus Mods o
 
 `bodypak.pyz` rewrites such a pak into a regular TKA mod pak named `BodyAltUI_<Name>.pak`. Inside, the mesh lives under its own path (`/Game/Mod/BodyAltUI_<Name>/Female`) instead of the game's, and a small mod table is added so the game lists the pak like any other mod. AltUI reads that list, shows one chip per `BodyAltUI_*` mod and loads the chosen mesh onto Jodi. Any number of converted bodies can be installed side by side.
 
-The mesh itself is copied byte for byte, so the result is exactly the body the modder made. Anything the mesh needs from the same pak (materials, or an animation blueprint that shapes the body by scaling bones) travels with it. Files the mesh does *not* use – typically skin textures shipped in the same pak – are left out; the converter tells you when that happens.
+The mesh itself is copied as it is, so the result is exactly the body the modder made; the converter only adds the face shape morphs of AltUI's Face tab (section 6). Anything the mesh needs from the same pak (materials, or an animation blueprint that shapes the body by scaling bones) travels with it. Files the mesh does *not* use are left out; skin textures under `Project/Character/Jodi/Body/Skin/` are the exception – they become the chip's own skins (section 6).
 
 ### Bodies converted with an earlier release
 
@@ -57,8 +57,8 @@ You need the mod's `.pak` file on disk.
 The command is the same on every platform; only the Python command name and the path style differ:
 
 ```
-python  bodypak.pyz <Original.pak> [--name BodyAltUI_<Name>] [--title "Display name"] [--out <folder>] [--force]     (Windows)
-python3 bodypak.pyz <Original.pak> [--name BodyAltUI_<Name>] [--title "Display name"] [--out <folder>] [--force]     (Linux)
+python  bodypak.pyz <Original.pak> [--name BodyAltUI_<Name>] [--title "Display name"] [--out <folder>] [--skins <Skin.pak> …] [--force]     (Windows)
+python3 bodypak.pyz <Original.pak> [--name BodyAltUI_<Name>] [--title "Display name"] [--out <folder>] [--skins <Skin.pak> …] [--force]     (Linux)
 ```
 
 | Option | Meaning | Default |
@@ -67,6 +67,7 @@ python3 bodypak.pyz <Original.pak> [--name BodyAltUI_<Name>] [--title "Display n
 | `--name BodyAltUI_<Name>` | File name of the converted pak and its internal mod name. Must start with `BodyAltUI_` and may contain only letters, digits and `_` (`BodyAltUI_[A-Za-z0-9_]+`). `Body_` from earlier releases is still accepted. No spaces, no hyphens, no dots. | Taken from the input file name: every character that is not a letter, digit or `_` becomes `_`, and `BodyAltUI_` is put in front. `Curvy-Body-v1.2_P.pak` → `BodyAltUI_Curvy_Body_v1_2_P`. |
 | `--title "…"` | The text on the chip in the Body Shape tab and in the game's "Installed DLC" list. Any text, spaces allowed. | The name without `BodyAltUI_`. |
 | `--out <folder>` | Where to write the result. Created if it does not exist. | Next to the input pak. |
+| `--skins <Skin.pak>` | A pak with skin textures for this body, when the body mod ships them separately (e.g. a body and its skin pack). May be given more than once; a later pak wins a file of the same name. A pak without any skin texture is refused. | none |
 | `--force` | Overwrite an existing `BodyAltUI_<Name>.pak`. | Without it the converter stops if the target exists. |
 
 Choose a short `--name` and a readable `--title`; the default name is derived from the file name and is rarely what you want to read on a chip.
@@ -91,14 +92,15 @@ BodyAltUI_Slim.pak (833601 bytes, Female.uasset, Female.uexp, Project/Character/
 companion asset used by the mesh: /Game/Project/Character/Jodi/Body/ABP_Slim -> /Game/Mod/BodyAltUI_Slim/Project/Character/Jodi/Body/ABP_Slim
 ```
 
-A pak that also contains files the mesh does not use – here a skin texture and eyelashes. They are not part of the body and are left out; the line is informational:
+A pak that also contains skin textures and files the mesh does not use – here two skins and eyelashes. The skins become the chip's own skins (section 6); the other files are not part of the body and are left out, which is informational:
 
 ```
-BodyAltUI_Example.pak (1981917 bytes, Female.uasset, Female.uexp, TKA_Mod_Table.uasset, TKA_Mod_Table.uexp) -> copy to <game>/TheKillingAntidote/Mods/
-not used by the mesh, left out: Jodi/Body/Skin/Skin_Tan.uasset, Jodi/Body/Skin/Skin_Tan.ubulk, Jodi/Body/Skin/Skin_Tan.uexp, Makeup/Eyelashes_Long.uasset, Makeup/Eyelashes_Long.ubulk, Makeup/Eyelashes_Long.uexp
+BodyAltUI_Example.pak (…) -> copy to <game>/TheKillingAntidote/Mods/
+own skins: skin_adeline -> Skin_3 (own normal), skin_tan -> extra entry (game normal)
+not used by the mesh, left out: Makeup/Eyelashes_Long.uasset, Makeup/Eyelashes_Long.ubulk, Makeup/Eyelashes_Long.uexp
 ```
 
-If you want those extras (a skin that comes with the body, say), keep the original pak installed as well – it then also acts as the "Standard" body (section 5) – or look for the skin as a separate mod.
+If you want such extras (eyelashes, say), keep the original pak installed as well – it then also acts as the "Standard" body (section 5) – or look for them as a separate mod.
 
 Before it finishes, the converter reads the new pak back and compares every byte with what it meant to write. If that check fails it says `verify failed: …` and exits with an error; a pak that prints the `-> copy to` line has passed.
 
@@ -121,6 +123,22 @@ Repeat for every body you want. Each needs its own `--name`.
 * **Looks** store the body together with clothes, hair, makeup and sliders, so applying a look also switches the body.
 * If the saved body's pak is no longer installed, a short notice **"Body mod not found: BodyAltUI_<Name>"** appears once after loading and the standard body is used. The setting is kept – put the pak back and the body returns – or click another chip to change it.
 * Without AltUI the converted paks are harmless but do nothing: the mesh sits under a path the game never loads. They are not a replacement for the original replacer if you uninstall AltUI.
+
+### Skins that come with a body
+
+A texture named like one of the game's five skins replaces that skin on this chip automatically. Any other name becomes an extra entry in Appearance › Skin, shown as "<Name> (<chip title>)" and wearable on every body. Right click on the chip › "Use the game's skins" / "Use the body's own skins" switches this per chip (remembered). Looks and shared looks keep the game's skin name, so they stay interchangeable between chips. A chip converted before this version has no own skins until it is converted again. The AltUI Mod Converter does the same when the body and its skin paks are dropped together.
+
+### Face shape
+
+The Face tab's face shape sliders (eyes, brows, forehead, nose, cheeks, lips, chin, jaw, ears) work through morphs of AltUI's own that the converter adds to the body's head. So they need a body converted with this version; the standard body has none, and there the rows stay greyed out. On a body converted with an earlier release the tooltip asks to convert it again – or add the morphs to the converted pak you already have: `bodypak.pyz --add-face BodyAltUI_<Name>.pak` (everything else in it stays; the old file is kept as `.bak`). The same command adds the body's gaze angles when the pak has none – how far its eyes turn, which *Reactions › Gaze* needs to look straight into the camera; without them AltUI uses the standard body's, and Jodi's eyes turn too far to the sides on bodies whose eyes turn further. A body converted with the first face shape version (30 sliders, `version 1` in the converter's line) keeps those 30 working; the ten newer sliders stay greyed out on it until it is converted again (`--add-face` updates it only while its `.bak` from that run is still next to it). A body that brings face morphs of its own keeps them; AltUI's sliders come on top. `--no-face` converts without the face morphs.
+
+The converter checks the morphs it wrote and prints one line about them:
+
+```
+face shape morphs: 40 sliders (version 2)
+```
+
+A slider whose morph would not move this head at all (a nose or mouth shaped very differently from the standard head) is left out and named at the end of the line, e.g. `face shape morphs: 40 sliders (version 2), no effect on this head: Nose_Width, Lips_Open (+)` (`(+)` / `(-)`: only that direction); all other sliders work. If the morphs would deform the head wrongly, the line says `face shape morphs: failed (…)` instead; the body is converted all the same, only without face shape.
 
 ## 7. Walk-throughs
 
@@ -260,7 +278,7 @@ The Body Shape tab then shows **Standard**, **Slim**, **Curvy**, **Athletic** (p
 
 **"Body mod not found: BodyAltUI_<Name>" after loading.** The saved body's pak is gone from `Mods/`. Put it back or select another chip.
 
-**The body is right but the skin looks wrong.** The mod shipped its own skin texture next to the mesh, and the converter left it out (it is not part of the body – the "left out" line in the output lists it). Keep the original pak installed as the Standard body, or install the skin as a separate mod.
+**The body is right but the skin looks wrong.** Convert the body again with this version: skins in the body's pak are taken over. If the skins come as a separate pak, add it with `--skins` (or drop both into the AltUI Mod Converter together). Right click on the chip shows whether its own skins are switched on.
 
 ## 10. What is inside a converted pak
 
@@ -268,9 +286,13 @@ For the curious. `BodyAltUI_<Name>.pak` is an unencrypted pak in the format of t
 
 | File | Content |
 |---|---|
-| `Female.uasset`, `Female.uexp` (+ `Female.ubulk` if the source has one) | The body mesh, copied byte for byte from the original. Only the pak-level metadata around it is new. |
+| `Female.uasset`, `Female.uexp` (+ `Female.ubulk` if the source has one) | The body mesh, copied from the original; only the face shape morphs are added (none with `--no-face`). |
 | `<path>/<Asset>.uasset` + `.uexp` for each companion | Assets the mesh imports from the same pak (its animation blueprint, materials). Copied as they are; the mesh's import table is pointed at the new location. |
-| `TKA_Mod_Table.uasset`, `.uexp` | The mod table the game reads at start: one row named `BodyAltUI_<Name>`, caption = your `--title`, description = "Body mod, converted from `<original file>`". |
+| `Skin/<texture>` | The skin textures, copied as they are. |
+| `BodyAltUI_<Name>_Skins` | The game's skin rows this chip replaces: Skin_0…Skin_4 with the chip's diffuse and the own or the game's normal. |
+| `Mod_SkinTable` | One extra skin per own texture, merged by the game into its skin list. |
+| `Face_Morphs` | Which face shape morphs the mesh carries and their version; the mesh itself gets the morphs (`AUIFace_…`) added next to its own. |
+| `TKA_Mod_Table.uasset`, `.uexp` | The mod table the game reads at start: one row named `BodyAltUI_<Name>`, caption = your `--title`, description = "Body mod, converted from `<original file>`". It names the table kind `Skin` when the chip has own skins. |
 
 Supported input: pak versions 3–11, uncompressed, zlib or Oodle. Oodle-compressed data is passed through unchanged; the built-in Oodle decoder (pure Python, ported from [ooz](https://github.com/powzix/ooz), GPL-3) is only used to *read* the mesh's import table so companion assets can be found.
 

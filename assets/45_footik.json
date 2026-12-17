@@ -186,6 +186,10 @@
      "default": "false"
     },
     {
+     "name": "OrderABP",
+     "type": "object:/Game/Mod/AltUI/ABP_BodyScale"
+    },
+    {
      "name": "Reason",
      "type": "string",
      "default": "off"
@@ -4888,6 +4892,50 @@
         "pure": false,
         "in": {
          "Object": "@ppi.ReturnValue"
+        }
+       },
+       {
+        "id": "me",
+        "kind": "self"
+       },
+       {
+        "id": "gOrd",
+        "kind": "get",
+        "var": "OrderABP"
+       },
+       {
+        "id": "onw",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_ObjectObject",
+        "in": {
+         "A": "@cab.AsABP Body Scale",
+         "B": "@gOrd.OrderABP"
+        }
+       },
+       {
+        "id": "bor",
+        "kind": "branch",
+        "in": {
+         "Condition": "@onw.ReturnValue"
+        }
+       },
+       {
+        "id": "ord",
+        "kind": "call",
+        "class": "/Script/Engine.ActorComponent",
+        "function": "AddTickPrerequisiteActor",
+        "in": {
+         "self": "@gm.Mesh",
+         "PrerequisiteActor": "@me.self"
+        }
+       },
+       {
+        "id": "sOrdA",
+        "kind": "set",
+        "var": "OrderABP",
+        "in": {
+         "OrderABP": "@cab.AsABP Body Scale"
         }
        },
        {
@@ -10395,6 +10443,9 @@
         "swHn",
         "bvp",
         "cab",
+        "bor",
+        "ord",
+        "sOrdA",
         "sqp",
         "sPose",
         "sLegs",
@@ -10454,6 +10505,10 @@
         "sPA",
         "bidl",
         "tidl"
+       ],
+       [
+        "bor:else",
+        "sqp"
        ],
        [
         "cab:CastFailed",

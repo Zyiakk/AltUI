@@ -17,14 +17,14 @@ def calls(g, f): return [n for n in g["nodes"] if n.get("function") == f]
 class Texts(unittest.TestCase):
     def test_all_languages(self):
         for k in KEYS:
-            self.assertEqual(len(strings.STRINGS[k]), 7, k); self.assertIn(k, strings_fr.FR, k)
+            self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k); self.assertIn(k, strings_fr.FR, k)
         for s in strings.STRINGS["Usage_Count"]: self.assertIn("%s", s)
 
     def test_cat_keys(self):
         # place cats, their plurals and the kind column are looked up by a key built at run time
         import gen_manager_ui as ui
         for k in list(ui.USAGE_CATS) + [c + "_Pl" for c in ui.USAGE_PLURAL] + ["Usage_K_" + k for k in ui.USAGE_KINDS]:
-            self.assertEqual(len(strings.STRINGS[k]), 7, k); self.assertIn(k, strings_fr.FR, k)
+            self.assertEqual(len(strings.STRINGS[k]), len(strings.LANGS), k); self.assertIn(k, strings_fr.FR, k)
 
 
 def wnames(tree):

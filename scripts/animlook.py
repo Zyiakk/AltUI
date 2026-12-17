@@ -3,11 +3,12 @@
 second animation is drawn below for comparison (internal design notes for animations).
 
   scripts/animlook.py <anim.psa|anim.fbx> [--ref <anim.psa|fbx>] [--phases 8] [--views front,left,back,top] [--out file.png]
-A .psa needs umodel's .config next to it (translation bones). Body: build/kit/female.fbx (exported from the kit by scripts/anim_extract.sh). Prints the sheet path."""
+A .psa needs umodel's .config next to it (translation bones). Body: $EXTRACTED/kit/female.fbx (exported from the kit by scripts/anim_extract.sh). Prints the sheet path."""
 import os, sys, json, subprocess, argparse, tempfile
 from PIL import Image, ImageDraw
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(W, "assets", "anim"))
-PSA = os.path.join(W, "build", "anim", "psa", "Project", "Character", "Jodi", "Animations")
+EX = os.environ.get("EXTRACTED") or os.path.join(W, "build", "extracted")   # game extracts (config.sh)
+PSA = os.path.join(EX, "anim", "psa", "Project", "Character", "Jodi", "Animations")
 
 
 def resolve(anim, spec):
@@ -18,7 +19,7 @@ def resolve(anim, spec):
                                      modifier=a.get("modifier"), params=a.get("params", {}))
     elif anim.endswith(".psa"): spec.update(psa=anim, config=anim[:-4] + ".config")
     else: spec["anim_fbx"] = anim
-BODY = os.path.join(W, "build", "kit", "female.fbx"); ZOOM = {}
+BODY = os.path.join(EX, "kit", "female.fbx"); ZOOM = {}
 
 
 def render(anim, phases, views, out):

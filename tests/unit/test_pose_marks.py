@@ -10,9 +10,9 @@ def calls(g, f): return [n for n in g["nodes"] if n.get("function") == f]
 
 class PoseMarks(unittest.TestCase):
     def test_click_and_stop_do_not_rebuild(self):
-        for name in ("Pose Clicked", "Stop Pose", "Pose Loop Tick", "Scan Tick"):
+        for name in ("Pose Clicked", "Stop Pose Now", "Pose Loop Tick", "Scan Tick"):
             g = mgr_graph(name); self.assertFalse(calls(g, "Rebuild Poses"), name)
-        for name in ("Pose Clicked", "Stop Pose"):
+        for name in ("Pose Clicked", "Stop Pose Now"):
             self.assertTrue(calls(mgr_graph(name), "Refresh Pose Marks"), name)
 
     def test_rebuild_keeps_the_tiles(self):
@@ -29,7 +29,7 @@ class PoseMarks(unittest.TestCase):
     def test_second_click_only_stops(self):
         """ui-test-158: stop branch and play branch shared one Stop Pose node, so the stop branch went on to play the pose again."""
         g = mgr_graph("Pose Clicked"); ex = g["exec"]
-        stops = [n["id"] for n in calls(g, "Stop Pose")]; self.assertEqual(len(stops), 2)
+        stops = [n["id"] for n in calls(g, "Stop Pose Now")]; self.assertEqual(len(stops), 2)
         play = next(n["id"] for n in calls(g, "Change Next Action Animation"))
         nxt = {}
         for c in ex:
