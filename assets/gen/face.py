@@ -8,7 +8,8 @@ A bipolar entry (gaze) is one slider over two morphs: negative -> the first at |
 M = "/Game/Mod/AltUI"
 S_FACE = M + "/S_Face"; SG_FACES = M + "/SG_Faces"; FACES_SLOT = "AltUI_Faces"
 
-GROUPS = ["FaceExpr", "FaceEyes", "FaceMouth"]   # slider groups, in the order of the left column
+GROUPS = ["FaceExpr", "FaceEyes", "FaceMouth", "FaceSurvivor"]   # slider groups, in the order of the left column
+SURVIVOR_GROUP = "FaceSurvivor"                  # rows usable only on the Survivor chip (greyed elsewhere)
 SAVED = "FaceSaved"                              # the saved faces (tiles)
 
 # (key, group, neg_morph or None, morph); caption string key = "Face_" + key
@@ -34,6 +35,8 @@ ENTRIES = [
     ("MouthBPM", "FaceMouth", None, "Mouth_BPM"),
     ("MouthSH", "FaceMouth", None, "Mouth_Zh Ch SH RI"),
     ("MouthClose", "FaceMouth", None, "Mouth_Close"),   # virtual: pulls Mouth_AH below 0 (see VIRTUAL)
+    ("Head1", "FaceSurvivor", None, "Head_1"),   # head shapes of the game's survivor body NPC_Fe (survivor.py); only that mesh has them
+    ("Head2", "FaceSurvivor", None, "Head_2"),
 ]
 
 # keys of FaceValues that are no morph of their own: key -> (morph, factor). Mouth_Close counters the opening every

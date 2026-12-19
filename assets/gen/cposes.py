@@ -972,12 +972,13 @@ def f_play_pose():
     return fn("Play Pose", [param("Name", "string")], [param("Ok", "bool")], graph=g)
 
 
-POSE_VERSION = 2
+POSE_VERSION = 3
 
 
 def f_pose_version():
     """BPI_AltUIPoses.Pose Version: the state of the interface; newer fields are asked for through it. 1: Save / Play / Stop Pose (AltUI 3.3);
-    2: Record Pose / Stop Recording / Recording State (2026-12-15)."""
+    2: Record Pose / Stop Recording / Recording State (2026-12-15);
+    3: ABP_BodyScale has the hold block for other mods (AHoldLegs / AHoldUpper / AHoldArmR, hold_legs.py; 2026-12-18)."""
     g = G()
     g.link(g.lit_int("v", str(POSE_VERSION))[1:], "return.Version"); g.chain("entry", "return")
     return fn("Pose Version", outputs=[param("Version", "int")], graph=g)

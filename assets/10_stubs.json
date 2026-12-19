@@ -2584,6 +2584,15 @@
      ]
     },
     {
+     "name": "Play Voice With Name",
+     "inputs": [
+      {
+       "name": "voice name",
+       "type": "name"
+      }
+     ]
+    },
+    {
      "name": "Get Ai Mode",
      "outputs": [
       {

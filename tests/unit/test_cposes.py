@@ -512,7 +512,7 @@ class ModInterface(unittest.TestCase):
 
     def test_play_and_version(self):
         self.assertEqual(len(calls(fn_graph("Play Pose"), "Start Custom Pose")), 1)
-        self.assertIn('"Value": "2"', json.dumps(fn_graph("Pose Version")))   # 2: the recorder (2026-12-15)
+        self.assertIn('"Value": "3"', json.dumps(fn_graph("Pose Version")))   # 2: the recorder (2026-12-15); 3: the hold block in ABP_BodyScale (2026-12-18)
         # Stop Pose has no output, so it is an event of the manager (its function of the same name is "Stop Pose Now": a graph name cannot be used twice)
         ev = next(a for a in assets_of("50_manager_ui.json") if a.get("path") == "/Game/Mod/AltUI/BP_AltUIManager")["event_graph"]
         e = [n for n in ev["nodes"] if n.get("kind") == "event" and n.get("name") == "Stop Pose"]; self.assertEqual(len(e), 1)
@@ -697,7 +697,7 @@ class Recorder(unittest.TestCase):
         self.assertEqual([p["name"] for p in fs["Record Pose"]["outputs"]], ["Ok"])
         self.assertEqual([p["name"] for p in fs["Stop Recording"]["outputs"]], ["Name", "Result"])
         self.assertEqual([p["name"] for p in fs["Recording State"]["outputs"]], ["Recording", "Seconds", "Name", "Result"])
-        f = self.fns(assets_of("50_manager_ui.json")); self.assertIn('"2"', json.dumps(f["Pose Version"]))
+        f = self.fns(assets_of("50_manager_ui.json")); self.assertIn('"3"', json.dumps(f["Pose Version"]))
 
     def test_record_pose_checks_and_settings(self):
         """Ok false without starting: one running, no Jodi, empty name, Seconds outside (0, 60], a partner that is no Zombie_Base.

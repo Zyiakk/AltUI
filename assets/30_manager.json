@@ -3616,6 +3616,71 @@
      "pt": "Mods",
      "it": "Mod"
     },
+    "Body_Survivor": {
+     "en": "Survivor",
+     "de": "Survivor",
+     "zh": "幸存者",
+     "ru": "Survivor",
+     "es": "Survivor",
+     "pl": "Survivor",
+     "fr": "Survivor",
+     "ja": "Survivor",
+     "ko": "Survivor",
+     "pt": "Survivor",
+     "it": "Survivor"
+    },
+    "Skin_SurvivorOnly": {
+     "en": "Only on the Survivor body",
+     "de": "Nur auf dem Körper Survivor",
+     "zh": "仅限幸存者身体",
+     "ru": "Только для тела Survivor",
+     "es": "Solo con el cuerpo Survivor",
+     "pl": "Tylko na ciele Survivor",
+     "fr": "Uniquement sur le corps Survivor",
+     "ja": "Survivor ボディ専用",
+     "ko": "Survivor 몸에서만",
+     "pt": "Só no corpo Survivor",
+     "it": "Solo sul corpo Survivor"
+    },
+    "Cat_FaceSurvivor": {
+     "en": "Survivor",
+     "de": "Survivor",
+     "zh": "幸存者",
+     "ru": "Survivor",
+     "es": "Survivor",
+     "pl": "Survivor",
+     "fr": "Survivor",
+     "ja": "Survivor",
+     "ko": "Survivor",
+     "pt": "Survivor",
+     "it": "Survivor"
+    },
+    "Face_Head1": {
+     "en": "Head 1",
+     "de": "Kopf 1",
+     "zh": "头型 1",
+     "ru": "Голова 1",
+     "es": "Cabeza 1",
+     "pl": "Głowa 1",
+     "fr": "Tête 1",
+     "ja": "頭 1",
+     "ko": "머리 1",
+     "pt": "Cabeça 1",
+     "it": "Testa 1"
+    },
+    "Face_Head2": {
+     "en": "Head 2",
+     "de": "Kopf 2",
+     "zh": "头型 2",
+     "ru": "Голова 2",
+     "es": "Cabeza 2",
+     "pl": "Głowa 2",
+     "fr": "Tête 2",
+     "ja": "頭 2",
+     "ko": "머리 2",
+     "pt": "Cabeça 2",
+     "it": "Testa 2"
+    },
     "Tab_Reactions": {
      "en": "Reactions",
      "de": "Reaktionen",
@@ -4787,17 +4852,17 @@
      "it": "Reset forma"
     },
     "Msg_NoScale": {
-     "en": "This body has no shape sliders – convert it again with bodypak 1.4",
-     "de": "Dieser Body hat keine Form-Regler – mit bodypak 1.4 neu konvertieren",
-     "zh": "此身体没有体型滑块 – 请用 bodypak 1.4 重新转换",
-     "ru": "У этого тела нет ползунков формы – сконвертируйте его заново с bodypak 1.4",
-     "es": "Este cuerpo no tiene deslizadores de forma – conviértelo de nuevo con bodypak 1.4",
-     "pl": "To ciało nie ma suwaków kształtu – przekonwertuj je ponownie za pomocą bodypak 1.4",
-     "fr": "Ce corps n'a pas de curseurs de forme – convertissez-le à nouveau avec bodypak 1.4",
-     "ja": "この体には体型スライダーがありません。bodypak 1.4で変換し直してください",
-     "ko": "이 바디에는 체형 슬라이더가 없습니다 – bodypak 1.4로 다시 변환하세요",
-     "pt": "Este corpo não tem controles de forma – converta-o de novo com o bodypak 1.4",
-     "it": "Questo corpo non ha cursori di forma: convertilo di nuovo con bodypak 1.4"
+     "en": "This body has no shape sliders – convert it again with the current bodypak",
+     "de": "Dieser Body hat keine Form-Regler – mit dem aktuellen bodypak neu konvertieren",
+     "zh": "此身体没有体型滑块 – 请用最新的 bodypak 重新转换",
+     "ru": "У этого тела нет ползунков формы – сконвертируйте его заново текущей версией bodypak",
+     "es": "Este cuerpo no tiene deslizadores de forma – conviértelo de nuevo con el bodypak actual",
+     "pl": "To ciało nie ma suwaków kształtu – przekonwertuj je ponownie aktualnym bodypak",
+     "fr": "Ce corps n'a pas de curseurs de forme – convertissez-le à nouveau avec le bodypak actuel",
+     "ja": "この体には体型スライダーがありません。最新のbodypakで変換し直してください",
+     "ko": "이 바디에는 체형 슬라이더가 없습니다 – 최신 bodypak으로 다시 변환하세요",
+     "pt": "Este corpo não tem controles de forma – converta-o de novo com o bodypak atual",
+     "it": "Questo corpo non ha cursori di forma: convertilo di nuovo con il bodypak attuale"
     },
     "Lbl_GroupLen": {
      "en": "Group names: max. characters",
@@ -8490,6 +8555,71 @@
      "ko": "없음",
      "pt": "Nenhum",
      "it": "Nessuno"
+    },
+    "Fol_Voice": {
+     "en": "Voice ›",
+     "de": "Stimme ›",
+     "zh": "声音 ›",
+     "ru": "Голос ›",
+     "es": "Voz ›",
+     "pl": "Głos ›",
+     "fr": "Voix ›",
+     "ja": "声 ›",
+     "ko": "목소리 ›",
+     "pt": "Voz ›",
+     "it": "Voce ›"
+    },
+    "Fol_Voice1": {
+     "en": "Voice 1",
+     "de": "Stimme 1",
+     "zh": "声音 1",
+     "ru": "Голос 1",
+     "es": "Voz 1",
+     "pl": "Głos 1",
+     "fr": "Voix 1",
+     "ja": "声 1",
+     "ko": "목소리 1",
+     "pt": "Voz 1",
+     "it": "Voce 1"
+    },
+    "Fol_Voice2": {
+     "en": "Voice 2",
+     "de": "Stimme 2",
+     "zh": "声音 2",
+     "ru": "Голос 2",
+     "es": "Voz 2",
+     "pl": "Głos 2",
+     "fr": "Voix 2",
+     "ja": "声 2",
+     "ko": "목소리 2",
+     "pt": "Voz 2",
+     "it": "Voce 2"
+    },
+    "Fol_Voice3": {
+     "en": "Voice 3",
+     "de": "Stimme 3",
+     "zh": "声音 3",
+     "ru": "Голос 3",
+     "es": "Voz 3",
+     "pl": "Głos 3",
+     "fr": "Voix 3",
+     "ja": "声 3",
+     "ko": "목소리 3",
+     "pt": "Voz 3",
+     "it": "Voce 3"
+    },
+    "Fol_Voice4": {
+     "en": "Voice 4",
+     "de": "Stimme 4",
+     "zh": "声音 4",
+     "ru": "Голос 4",
+     "es": "Voz 4",
+     "pl": "Głos 4",
+     "fr": "Voix 4",
+     "ja": "声 4",
+     "ko": "목소리 4",
+     "pt": "Voz 4",
+     "it": "Voce 4"
     },
     "Quick_VehCall": {
      "en": "Call vehicle",
@@ -21659,7 +21789,9 @@
      "Caption": "AltUI",
      "Desc": "Wardrobe and appearance panel, opens with B",
      "Version": 1.4,
-     "Tables": []
+     "Tables": [
+      "Skin"
+     ]
     }
    }
   },
@@ -25604,6 +25736,12 @@
      "container": "array"
     },
     {
+     "name": "SlotMatsTmp",
+     "type": "name",
+     "container": "map",
+     "value_type": "object:/Script/Engine.MaterialInterface"
+    },
+    {
      "name": "WeaponActors",
      "type": "name",
      "container": "map",
@@ -27807,6 +27945,14 @@
      "type": "bool"
     },
     {
+     "name": "KeyWaitMouse",
+     "type": "bool"
+    },
+    {
+     "name": "KeyWaitArmed",
+     "type": "bool"
+    },
+    {
      "name": "ModScanned",
      "type": "bool"
     },
@@ -28297,6 +28443,10 @@
     {
      "name": "BodySupportShown",
      "type": "bool"
+    },
+    {
+     "name": "BodySupportShownBody",
+     "type": "name"
     },
     {
      "name": "FaceShapeShown",
@@ -70953,6 +71103,24 @@
      "name": "Cancel Key Capture"
     },
     {
+     "name": "Arm Key Wait"
+    },
+    {
+     "name": "Key Wait Mouse",
+     "inputs": [
+      {
+       "name": "button",
+       "type": "struct:/Script/InputCore.Key"
+      }
+     ],
+     "outputs": [
+      {
+       "name": "taken",
+       "type": "bool"
+      }
+     ]
+    },
+    {
      "name": "Close Light Menu"
     },
     {
@@ -72278,6 +72446,24 @@
     },
     {
      "name": "Scan Body Mods"
+    },
+    {
+     "name": "Keep Slot Materials",
+     "inputs": [
+      {
+       "name": "mesh",
+       "type": "object:/Script/Engine.SkinnedMeshComponent"
+      }
+     ]
+    },
+    {
+     "name": "Restore Slot Materials",
+     "inputs": [
+      {
+       "name": "mesh",
+       "type": "object:/Script/Engine.SkinnedMeshComponent"
+      }
+     ]
     },
     {
      "name": "Apply Body",
@@ -74296,6 +74482,22 @@
       {
        "name": "choice",
        "type": "string"
+      }
+     ]
+    },
+    {
+     "name": "Voice Submenu"
+    },
+    {
+     "name": "Voice Set Choice",
+     "inputs": [
+      {
+       "name": "index",
+       "type": "int"
+      },
+      {
+       "name": "voice",
+       "type": "name"
       }
      ]
     },

@@ -260,8 +260,8 @@ class FaceShapeBlock(unittest.TestCase):
             self.assertEqual(len([n for n in g["nodes"] if n.get("function") == f and n.get("class", "").endswith("/W_FaceRow")]) >= len(fsh.ENTRIES), True, f)
         fss = nodes(g, kind="call_self", function="Face Shape Supported"); self.assertEqual(len(fss), len(fsh.SINCES))   # one per since
         fsince = {n["id"]: int(n["in"]["since"]) for n in fss}
-        tips = [n for n in g["nodes"] if n.get("function") == "Set Support Tip"]
-        for n in tips: self.assertIn(n["in"]["tip"][1:].split(".")[0], fsince)
+        tips = [n for n in g["nodes"] if n.get("function") == "Set Support Tip" and n["in"]["tip"][1:].split(".")[0] in fsince]   # not the survivor head rows' own tip
+        self.assertEqual(len(tips), len(fsh.ENTRIES))
         sup = [n for n in g["nodes"] if n.get("function") == "Set Supported" and n["in"].get("enabled", "")[1:].split(".")[0] in fsince]
         self.assertEqual(len(sup), len(fsh.ENTRIES))
         # each row: Mark Shape(since), tip and ok from the Face Shape Supported of the same since
@@ -338,12 +338,12 @@ class FaceShapeBlock(unittest.TestCase):
         self.assertTrue([n for n in g["nodes"] if n.get("function") == "Set Support Tip" and n["in"].get("tip") == "@%s.tip" % fss[0]["id"]])
         self.assertTrue([n for n in g["nodes"] if n.get("function") == "StartsWith" and n["in"].get("InPrefix") == fsh.GROUP_PREFIX])
         # exec: face rows loop -> shape branch -> tip -> supported; the else branch keeps the eye-lid Set Supported(ScaleActive)
-        fst = next(n["id"] for n in g["nodes"] if n.get("function") == "Set Support Tip")
+        fst = next(n["id"] for n in g["nodes"] if n.get("function") == "Set Support Tip" and n["in"]["tip"] == "@%s.tip" % fss[0]["id"])
         fsu = next(n["id"] for n in g["nodes"] if n.get("function") == "Set Supported" and n["in"].get("enabled") == "@%s.ok" % fss[0]["id"])
-        ss = [n for n in g["nodes"] if n.get("function") == "Set Supported" and n["id"] != fsu]; self.assertEqual(len(ss), 1)
+        ss = [n for n in g["nodes"] if n.get("function") == "Set Supported" and n["id"] != fsu and n["id"] != "shu"]; self.assertEqual(len(ss), 1)   # shu: the survivor head rows (own branch)
         sa = [n["id"] for n in nodes(g, kind="get", var="ScaleActive")]
         self.assertIn(ss[0]["in"]["enabled"].split(".")[0][1:], sa)
-        self.assertIn(["fe", "bfs", fst, fsu], g["exec"]); self.assertIn(["bfs:else", ss[0]["id"]], g["exec"])
+        self.assertIn(["fe", "bfs", fst, fsu], g["exec"]); self.assertIn(["bsv:else", ss[0]["id"]], g["exec"]); self.assertIn(["bfs:else", "bsv", "shk", "shu"], g["exec"])   # not a shape row: the survivor head rows, else the eye-lid rows
         self.assertTrue(nodes(g, kind="set", var="FaceShapeShown"))
 
     def test_check_body_support_compares_face_shape(self):
@@ -352,7 +352,7 @@ class FaceShapeBlock(unittest.TestCase):
         for v in ("ScaleActive", "BodySupportShown", "FaceShapeOk", "FaceShapeShown", "FaceShapeVersion", "FaceShapeShownVersion"): self.assertIn('"%s"' % v, js)
         ne = [n for n in g["nodes"] if n.get("function") == "NotEqual_BoolBool"]; self.assertEqual(len(ne), 2)
         nei = [n for n in g["nodes"] if n.get("function") == "NotEqual_IntInt"]; self.assertEqual(len(nei), 1)   # v1 -> v2 chip: same FaceShapeOk, other rows
-        orn = [n for n in g["nodes"] if n.get("function") == "BooleanOR"]; self.assertEqual(len(orn), 2)
+        orn = [n for n in g["nodes"] if n.get("function") == "BooleanOR"]; self.assertEqual(len(orn), 3)   # + the shown body (survivor head rows)
         ins = {v.split(".")[0][1:] for n in orn for v in (n["in"]["A"], n["in"]["B"])}
         self.assertTrue({n["id"] for n in ne + nei} <= ins)
         br = nodes(g, kind="branch"); self.assertEqual(len(br), 1); self.assertTrue(nodes(g, kind="call_self", function="Apply Body Support"))

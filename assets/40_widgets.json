@@ -63311,6 +63311,20 @@
         }
        },
        {
+        "id": "gm1a",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "x1a",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Arm Key Wait",
+        "in": {
+         "self": "@gm1a.Manager"
+        }
+       },
+       {
         "id": "x2",
         "kind": "call_self",
         "function": "Step Choice",
@@ -63577,6 +63591,7 @@
        [
         "db1",
         "x1",
+        "x1a",
         "clr"
        ],
        [
@@ -144987,12 +145002,57 @@
         "in": {
          "self": "@gml.Manager"
         }
+       },
+       {
+        "id": "btn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetInputLibrary",
+        "function": "PointerEvent_GetEffectingButton",
+        "in": {
+         "Input": "@entry.MouseEvent"
+        }
+       },
+       {
+        "id": "gmw",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "kwm",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Key Wait Mouse",
+        "in": {
+         "self": "@gmw.Manager",
+         "button": "@btn.ReturnValue"
+        }
+       },
+       {
+        "id": "bkw",
+        "kind": "branch",
+        "in": {
+         "Condition": "@kwm.taken"
+        }
+       },
+       {
+        "id": "rh",
+        "kind": "return_new"
+       },
+       {
+        "id": "hk",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Handled"
        }
       ],
       "links": [
        [
         "u.ReturnValue",
         "return.ReturnValue"
+       ],
+       [
+        "hk.ReturnValue",
+        "rh.ReturnValue"
        ]
       ],
       "exec": [
@@ -145001,6 +145061,12 @@
         "cm",
         "blh",
         "bc",
+        "kwm",
+        "bkw",
+        "rh"
+       ],
+       [
+        "bkw:else",
         "cn",
         "return"
        ],
@@ -145012,6 +145078,109 @@
        [
         "bc:else",
         "return"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "OnMouseButtonDoubleClick",
+     "override": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "gmc",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "cap",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Capturing Key",
+        "in": {
+         "self": "@gmc.Manager"
+        }
+       },
+       {
+        "id": "bc",
+        "kind": "branch",
+        "in": {
+         "Condition": "@cap.yes"
+        }
+       },
+       {
+        "id": "btn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetInputLibrary",
+        "function": "PointerEvent_GetEffectingButton",
+        "in": {
+         "Input": "@entry.InMouseEvent"
+        }
+       },
+       {
+        "id": "gmw",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "kwm",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Key Wait Mouse",
+        "in": {
+         "self": "@gmw.Manager",
+         "button": "@btn.ReturnValue"
+        }
+       },
+       {
+        "id": "bkw",
+        "kind": "branch",
+        "in": {
+         "Condition": "@kwm.taken"
+        }
+       },
+       {
+        "id": "h",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Handled"
+       },
+       {
+        "id": "r2",
+        "kind": "return_new"
+       },
+       {
+        "id": "u",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Unhandled"
+       }
+      ],
+      "links": [
+       [
+        "h.ReturnValue",
+        "return.ReturnValue"
+       ],
+       [
+        "u.ReturnValue",
+        "r2.ReturnValue"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "bc",
+        "kwm",
+        "bkw",
+        "return"
+       ],
+       [
+        "bc:else",
+        "r2"
+       ],
+       [
+        "bkw:else",
+        "r2"
        ]
       ]
      }

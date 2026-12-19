@@ -25,9 +25,11 @@ def asset(path, fname="30_manager.json"):
 
 class FaceTable(unittest.TestCase):
     def test_morphs_exist_on_the_mesh(self):
-        self.assertEqual(len(fc.ENTRIES), 21); self.assertEqual(len(fc.MORPHS), 19); self.assertEqual(len(set(fc.MORPHS)), 19)
-        for m in fc.MORPHS: self.assertIn(m, FEMALE_MORPHS)
-        for k in fc.KEYS: self.assertTrue(k in FEMALE_MORPHS or k in fc.VIRTUAL or k in fc.ANIM_KEYS, k)
+        self.assertEqual(len(fc.ENTRIES), 23); self.assertEqual(len(fc.MORPHS), 21); self.assertEqual(len(set(fc.MORPHS)), 21)
+        sm = {e[3] for e in fc.ENTRIES if e[1] == fc.SURVIVOR_GROUP}   # Survivor body only (test_survivor)
+        for m in fc.MORPHS:
+            if m not in sm: self.assertIn(m, FEMALE_MORPHS)
+        for k in fc.KEYS: self.assertTrue(k in FEMALE_MORPHS or k in sm or k in fc.VIRTUAL or k in fc.ANIM_KEYS, k)
         # the eyelids are bones: ABP_BodyScale variables (one per lid), no morph; "Eyes closed" drives both
         self.assertEqual(fc.ANIM_KEYS, {"AltUI_EyesClosed": ("EyeClosedL", "EyeClosedR"), "AltUI_EyeClosedL": ("EyeClosedL",), "AltUI_EyeClosedR": ("EyeClosedR",)})
 
