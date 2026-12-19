@@ -7,6 +7,7 @@ import footik
 import face_shape as fsh
 import pose_bones as pb
 import ext_bones as eb
+import hold_legs as hl
 import lookat
 
 SKELETON = "/Game/Project/Character/Jodi/Body/Female_Skeleton"
@@ -23,6 +24,7 @@ assets = [animsequence_stub(EYE_CLOSED, SKELETON, additive=True),
                                   + [var(n, t, default=d) for n, t, d in fsh.ABP_VARS]
                                   + [var(n, t, default=d) for n, t, d in footik.ABP_VARS]
                                   + [var(n, t, default=d) for n, t, d in pb.ABP_VARS]
+                                  + [var(n, t, default=d) for n, t, d in hl.ABP_VARS]
                                   + [var(n, t, default=d) for n, t, d in eb.ABP_VARS]
                                   + [var(n, t, **({"default": d} if d is not None else {})) for n, t, d in lookat.ABP_VARS],
                         additive=[(EYE_CLOSED, v, 1.0, [b]) for v, b in EYE_VARS],   # its last frame (eyes shut), as Jodi_Anim's evaluator
@@ -30,10 +32,13 @@ assets = [animsequence_stub(EYE_CLOSED, SKELETON, additive=True),
                         # (thigh translation, see bg.LATE_SHIFTS), then the additive rotations (breast / glutes angle; the game's
                         # physics may override them while it simulates), then Foot IK, which reads the scaled and shifted pose
                         # In front of all of them the custom pose (pose_bones.py): it replaces the body's rotations, alpha APose;
-                        # right behind it the additive rotations for other mods (ext_bones.py), alpha AExt - AltUI never writes them
+                        # right behind it the held legs + hips for other mods (hold_legs.py), alpha AHoldLegs, then
+                        # the additive rotations for other mods (ext_bones.py), alpha AExt - AltUI never writes either
                         # then BenenG47's look-at (head chain and lids, after Ext so Scoot / Flight lean and she looks; nothing after it
                         # turns spine_03 / neck_01 / head)
-                        nodes=pb.abp_nodes() + eb.abp_nodes() + lookat.abp_nodes()
+                        # the held upper body for other mods right after the held legs (hold_legs.upper_nodes, alphas AHoldUpper / AHoldArmR:
+                        # fed with the mod's own riding pose, so Ext and the look-at still act on top)
+                        nodes=pb.abp_nodes() + hl.abp_nodes() + hl.upper_nodes() + eb.abp_nodes() + lookat.abp_nodes()
                               + [{"bone": b, "kind": "translate", "var": v} for v, bs in bg.SHIFTS for b in bs]
                               + [{"bone": b, "mode": m, "var": v} for v, bs, m in bg.GROUPS for b in bs]
                               + [{"bone": b, "kind": "translate", "var": v} for v, bs in bg.LATE_SHIFTS for b in bs]

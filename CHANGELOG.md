@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.4.0 – 2026-12-19
+
+* **Body chip "Survivor".** A built-in chip next to the converted bodies puts the game's survivor body on Jodi and on any
+  look. With it come the survivors' three skins (Erika, Camdyn, Juniper) and their two head shapes (Face tab, group
+  Survivor). Skins and head shapes only work on this chip; elsewhere they are greyed out.
+* **Followers: choose a voice.** The gear menu of a follower, an NPC figure or an enemy figure has **Voice ›** with the
+  game's four survivor voices; picking one plays a short line in it. Jodi's voice is not touched.
+* **Mods tab: key fields take mouse buttons.** A `Key` field whose row has `Min` 1 lets the player bind the left, right,
+  middle and thumb mouse buttons as well (never the wheel); the click that starts the wait does not count, and only Esc
+  cancels. A right click on the field still clears it while it is not waiting. Fields without `Min` are unchanged; see
+  MOD_UI.md.
+* **For other mods: hold Jodi's legs and upper body (by BenenG47).** `ABP_BodyScale` has a new block that replaces the pelvis
+  and legs, her torso, neck, head and left arm, and the right arm with a mod's own rotations (`AHoldLegs`, `AHoldUpper`,
+  `AHoldArmR`; 0 = off, AltUI never writes them). The next Jodi's Scoot (2.0) uses it so Jodi stays seated while she fights
+  or heals from the scooter. `Pose Version` is now 3, so a mod can tell the block is there; see MOD_UI.md.
+
 ## 3.3.0 – 2026-12-17
 
 * **Mods tab: pictures and settings per figure.** A mod page can offer a choice of pictures (field type `Picture`): the mod's

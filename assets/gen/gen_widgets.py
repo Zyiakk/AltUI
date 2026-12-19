@@ -2990,15 +2990,16 @@ def w_mod_field():
     mu_.branch("bo", over)
     mu_.get("gm", "Manager"); mu_.get("gk", "Key"); mu_.call("x0", MGR, "Mod Field Changed", inp={"self": "@gm.Manager", "key": "@gk.Key", "value": "1.0"})
     mu_.self_("me1"); mu_.get("gm1", "Manager"); mu_.call("x1", MGR, "Begin Key Capture", inp={"self": "@gm1.Manager", "field": "@me1.self"})
+    mu_.get("gm1a", "Manager"); mu_.call("x1a", MGR, "Arm Key Wait", inp={"self": "@gm1a.Manager"})   # this release is the starting click's: a mouse button from now on is a new press
     mu_.n("x2", "call_self", function="Step Choice", inp={"dir": "-1"}); mu_.n("x3", "call_self", function="Step Choice", inp={"dir": "1"})
     mu_.n("x4", "call_self", function="Step Number", inp={"sign": "-1.0"}); mu_.n("x5", "call_self", function="Step Number", inp={"sign": "1.0"})
     mu_.get("gm6", "Manager"); mu_.get("gsc", "Section"); mu_.call("x6", MGR, "Toggle Mod Section", inp={"self": "@gm6.Manager", "section": "@gsc.Section"})
-    acts = [("Act", "x0"), ("KeyBg", "x1"), ("Prev", "x2"), ("Next", "x3"), ("Minus", "x4"), ("Plus", "x5"), ("HeadBtn", "x6")]
+    acts = [("Act", "x0"), ("KeyBg", ("x1", "x1a")), ("Prev", "x2"), ("Next", "x3"), ("Minus", "x4"), ("Plus", "x5"), ("HeadBtn", "x6")]
     mu_.set("clr", "PressPart", inp={"PressPart": ""})
     prev = "bo"
     for i, (p, act) in enumerate(acts):
         mu_.get("dp%d" % i, "PressPart"); mu_.call("de%d" % i, K_STR, "EqualEqual_StrStr", inp={"A": "@dp%d.PressPart" % i, "B": p}); mu_.branch("db%d" % i, "@de%d.ReturnValue" % i)
-        mu_.chain(prev, "db%d" % i); mu_.chain("db%d" % i, act, "clr"); prev = "db%d:else" % i
+        mu_.chain(prev, "db%d" % i); mu_.chain("db%d" % i, *(act if isinstance(act, tuple) else (act,)), "clr"); prev = "db%d:else" % i
     mu_.chain(prev, "clr"); mu_.chain("bo:else", "clr")
     mu_.call("h", K_WBL, "Handled"); mu_.call("rel", K_WBL, "ReleaseMouseCapture", inp={"Reply": "@h.ReturnValue"}); mu_.link("rel.ReturnValue", "return.ReturnValue")
     mu_.n("r2", "return_new"); mu_.call("u", K_WBL, "Unhandled"); mu_.link("u.ReturnValue", "r2.ReturnValue")
@@ -4564,7 +4565,8 @@ def w_panel():
         pk.get("gmfl", "Manager"); pk.call("pkl", MGR, "Focus Log Key", inp={"self": "@gmfl.Manager", "what": "@pk3.ReturnValue"}); pk_head.append("pkl")
     pk.chain(*pk_head, "bc", "blk", "r3"); pk.chain("blk:else", "be", "cn", "ssu", "return"); pk.chain("be:else", "kc", "ssu"); pk.chain("bc:else", "b", "return"); pk.chain("b:else", "r2")
     # OnPreviewMouseButtonDown: a click anywhere while a Key field waits cancels it and goes on as the click it is (on the
-    # same field it starts the wait again). Mouse buttons are no keys for a Key field. (pvm: pm is the panel's own
+    # same field it starts the wait again). Mouse buttons are no keys for a Key field - unless its row has Min >= 1 (2026-12-17,
+    # Manager.Key Wait Mouse): then the click is taken (Handled), a mouse button is the new key, and only Esc cancels. (pvm: pm is the panel's own
     # OnMouseButtonDown further down - the same name once made both events run that one.)
     # It also closes an open context menu first: a tile handles its own click, so the panel's OnMouseButtonDown (closes the
     # menu) never saw a click on another tile and the menu stayed open (2026-10-16). The menu is a viewport widget of its
@@ -4580,7 +4582,19 @@ def w_panel():
         if hov: pvm.call("lo%d" % i, K_MATH, "BooleanOR", inp={"A": hov, "B": "@lv%d.ReturnValue" % i}); hov = "@lo%d.ReturnValue" % i
         else: hov = "@lv%d.ReturnValue" % i
     pvm.branch("blh", hov); pvm.get("gml", "Manager"); pvm.call("clm", MGR, "Close Light Menu", inp={"self": "@gml.Manager"})
-    pvm.chain("entry", "cm", "blh", "bc", "cn", "return"); pvm.chain("blh:else", "clm", "bc"); pvm.chain("bc:else", "return")
+    pvm.call("btn", K_IN, "PointerEvent_GetEffectingButton", inp={"Input": "@entry.MouseEvent"})
+    pvm.get("gmw", "Manager"); pvm.call("kwm", MGR, "Key Wait Mouse", inp={"self": "@gmw.Manager", "button": "@btn.ReturnValue"}); pvm.branch("bkw", "@kwm.taken")
+    pvm.n("rh", "return_new"); pvm.call("hk", K_WBL, "Handled"); pvm.link("hk.ReturnValue", "rh.ReturnValue")
+    pvm.chain("entry", "cm", "blh", "bc", "kwm", "bkw", "rh"); pvm.chain("bkw:else", "cn", "return"); pvm.chain("blh:else", "clm", "bc"); pvm.chain("bc:else", "return")
+    # OnMouseButtonDoubleClick: a quick second click comes as a double click, not through OnPreviewMouseButtonDown; it bubbles up here
+    # from the field (W_ModField has no double click) - a Key field taking mouse buttons takes it like a press
+    pdc = G()
+    pdc.get("gmc", "Manager"); pdc.call("cap", MGR, "Capturing Key", inp={"self": "@gmc.Manager"}); pdc.branch("bc", "@cap.yes")
+    pdc.call("btn", K_IN, "PointerEvent_GetEffectingButton", inp={"Input": "@entry.InMouseEvent"})
+    pdc.get("gmw", "Manager"); pdc.call("kwm", MGR, "Key Wait Mouse", inp={"self": "@gmw.Manager", "button": "@btn.ReturnValue"}); pdc.branch("bkw", "@kwm.taken")
+    pdc.call("h", K_WBL, "Handled"); pdc.link("h.ReturnValue", "return.ReturnValue")
+    pdc.n("r2", "return_new"); pdc.call("u", K_WBL, "Unhandled"); pdc.link("u.ReturnValue", "r2.ReturnValue")
+    pdc.chain("entry", "bc", "kwm", "bkw", "return"); pdc.chain("bc:else", "r2"); pdc.chain("bkw:else", "r2")
     # OnKeyUp: search -> Manager.On Search Changed(text); Esc or the panel key (without focus in a search box) -> Panel Key Close (Esc with the palette open: the palette, else the panel); Handled except Shift (see OnKeyDown)
     ku = G()
     ku.get("gs", "Search"); ku.call("t", E_EDIT, "GetText", inp={"self": "@gs.Search"})
@@ -5507,7 +5521,7 @@ def w_panel():
              fn("Get Look Search", outputs=[param("text", "text")], graph=gls, pure=True), fn("Clear Look Search", graph=cls_), clear("Clear Look Search Links", "LookSearchLinks"), add("Add Look Search Link", "LookSearchLinks", U_HBOX, "AddChildToHorizontalBox"), clear("Clear Manage Search Links", "ManageSearchLinks"), add("Add Manage Search Link", "ManageSearchLinks", U_HBOX, "AddChildToHorizontalBox"),
              fn("Set Filter Toggles", [param("owned", "bool"), param("fav", "bool"), param("vanilla", "bool"), param("worn", "bool")], graph=ft),
              fn("OnKeyDown", override=True, graph=kd), fn("OnKeyUp", override=True, graph=ku), fn("OnPreviewKeyDown", override=True, graph=pk),
-             fn("OnPreviewMouseButtonDown", override=True, graph=pvm)] + share_fns(clear, add)
+             fn("OnPreviewMouseButtonDown", override=True, graph=pvm), fn("OnMouseButtonDoubleClick", override=True, graph=pdc)] + share_fns(clear, add)
     tree["children"].append(map_full_layer())   # the fullscreen map: over the panel (ZOrder 45), under the share window
     tree["children"].append(share_layer())   # last child: over everything of the panel
     return blueprint(W_PANEL, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("ScrollMem", "float", "array"), var("ShownOptCat", "name"), var("ShownActCat", "name"), var("TmpKnown", "bool"), var("CheckSize", "float"), var("FitDone", "bool"), var("FitSum", "float"),

@@ -150,7 +150,8 @@ class MenuClosesOnOtherTile(unittest.TestCase):
         """2026-10-16: a click on another tile closes an open context menu - the panel's preview (tunnel) handler, before the tile."""
         a = next(x for x in json.load(open(os.path.join(H, "..", "..", "assets", "40_widgets.json")))["assets"] if x["path"].endswith("/W_AltUI"))
         g = next(f for f in a["functions"] if f["name"] == "OnPreviewMouseButtonDown")["graph"]
-        self.assertIn(["entry", "cm", "blh", "bc", "cn", "return"], g["exec"])   # blh: a click beside the light submenu closes it
+        self.assertEqual(g["exec"][0][:4], ["entry", "cm", "blh", "bc"])   # blh: a click beside the light submenu closes it
+        self.assertIn(["bkw:else", "cn", "return"], g["exec"])   # a waiting Key field without mouse buttons (Min < 1): the click cancels it
         self.assertEqual(next(n for n in g["nodes"] if n["id"] == "cm")["function"], "Close Menu")
         self.assertEqual(next(n for n in g["nodes"] if n["id"] == "u")["function"], "Unhandled")   # the tile still gets the click
 

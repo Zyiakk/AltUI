@@ -354,7 +354,7 @@ class SlotMatsPicker(unittest.TestCase):
         self.assertNotIn("Close Menu", fs, "the menu stays open")
         self.assertNotIn("Rebuild List", fs)
         # the branch sits before the usual Close Menu: drawer rows, then MatPick:, then everything else after Close Menu
-        self.assertEqual(ch[0], "bfvs:else"); br = ch[1]   # behind the drawer and slot rows (slotmove.py) and "Vehicle ›" (bfvs, 2026-12-08)
+        self.assertEqual(ch[0], "bfvo:else"); br = ch[1]   # behind the drawer and slot rows (slotmove.py) and "Vehicle ›" (bfvs, 2026-12-08)
         sw = self._src(nodes, nodes[br]["in"]["Condition"])
         self.assertEqual(sw["in"]["InPrefix"], "MatPick:")
         nxt = next(c for c in g["exec"] if c[0] == br + ":else")

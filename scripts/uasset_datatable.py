@@ -85,12 +85,31 @@ def new_datatable(package_path, object_name, struct_package, struct_name):
     return pkg, sidx
 
 
+def split_fname(s):
+    """(base, number) of a name the way the engine stores it: a trailing "_<digits>" becomes the number + 1 ("Skin_0" -> ("Skin", 1)),
+    except digits with a leading zero ("Tex_01") or none at all. The game's SkinTable carries its icons /Game/.../Icon/Skin_0..4 so;
+    an import written as plain "Skin_0" (number 0) is a different name and the engine does not find the texture (no picture on the
+    skin tile, play test 2026-12-18)."""
+    base, sep, digits = s.rpartition("_")
+    if not sep or not base or not digits.isdigit() or (len(digits) > 1 and digits[0] == "0"):
+        return s, 0
+    return base, int(digits) + 1
+
+
+def _import(pkg, class_package, class_name, outer, name):
+    base, num = split_fname(name)
+    k = pkg.find_import(class_name, base, outer, num)
+    if k:
+        return k
+    k = pkg.add_import(class_package, class_name, outer, base); pkg.imports[-k - 1].object_number = num
+    return k
+
+
 def texture_import(pkg, package_path, object_name=None, class_name="Texture2D"):
-    """Import of an asset in another package (a texture by default; a SoundCue / SoundWave for the sound table)."""
-    eng = pkg.find_import("Package", "/Script/Engine")
-    p = pkg.find_import("Package", package_path) or pkg.add_import("/Script/CoreUObject", "Package", 0, package_path)
-    obj = object_name or package_path.rsplit("/", 1)[1]
-    return pkg.find_import(class_name, obj, p) or pkg.add_import("/Script/Engine", class_name, p, obj)
+    """Import of an asset in another package (a texture by default; a SoundCue / SoundWave for the sound table). Package and object
+    names are split like the engine's (split_fname)."""
+    p = _import(pkg, "/Script/CoreUObject", "Package", 0, package_path)
+    return _import(pkg, "/Script/Engine", class_name, p, object_name or package_path.rsplit("/", 1)[1])
 
 
 def finish_table(pkg, struct_index, rows):

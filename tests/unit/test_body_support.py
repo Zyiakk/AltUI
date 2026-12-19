@@ -55,7 +55,7 @@ class FaceRows(unittest.TestCase):
 
     def test_eye_rows_marked_on_the_face_page(self):
         g = mgr_graph("Rebuild Face Right")
-        marked = len(calls(g, "Mark Converted Only")); self.assertEqual(marked, len(fc.ANIM_KEYS) + len(__import__("face_shape").ENTRIES))   # eye lids + face shape rows
+        marked = len(calls(g, "Mark Converted Only")); self.assertEqual(marked, len(fc.ANIM_KEYS) + len(__import__("face_shape").ENTRIES) + len([e for e in fc.ENTRIES if e[1] == fc.SURVIVOR_GROUP]))   # eye lids + face shape rows + survivor head rows
         self.assertEqual(len(calls(g, "Set Supported")), marked)
 
 

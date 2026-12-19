@@ -4964,6 +4964,30 @@
         }
        },
        {
+        "id": "rm19",
+        "kind": "call",
+        "class": "/Script/Engine.SkeletalMeshComponent",
+        "function": "SetMorphTarget",
+        "in": {
+         "self": "@gmc.Mesh",
+         "MorphTargetName": "Head_1",
+         "Value": "0.0",
+         "bRemoveZeroWeight": "true"
+        }
+       },
+       {
+        "id": "rm20",
+        "kind": "call",
+        "class": "/Script/Engine.SkeletalMeshComponent",
+        "function": "SetMorphTarget",
+        "in": {
+         "self": "@gmc.Mesh",
+         "MorphTargetName": "Head_2",
+         "Value": "0.0",
+         "bRemoveZeroWeight": "true"
+        }
+       },
+       {
         "id": "x0g",
         "kind": "get",
         "var": "FaceValues"
@@ -6300,6 +6324,92 @@
         }
        },
        {
+        "id": "m19fg",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "m19fk",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "m19f",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@m19fg.FaceValues",
+         "Key": "@m19fk.ReturnValue"
+        }
+       },
+       {
+        "id": "m19b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@m19f.ReturnValue"
+        }
+       },
+       {
+        "id": "m19set",
+        "kind": "call",
+        "class": "/Script/Engine.SkeletalMeshComponent",
+        "function": "SetMorphTarget",
+        "in": {
+         "self": "@gmc.Mesh",
+         "MorphTargetName": "Head_1",
+         "Value": "@m19f.Value",
+         "bRemoveZeroWeight": "false"
+        }
+       },
+       {
+        "id": "m20fg",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "m20fk",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "m20f",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@m20fg.FaceValues",
+         "Key": "@m20fk.ReturnValue"
+        }
+       },
+       {
+        "id": "m20b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@m20f.ReturnValue"
+        }
+       },
+       {
+        "id": "m20set",
+        "kind": "call",
+        "class": "/Script/Engine.SkeletalMeshComponent",
+        "function": "SetMorphTarget",
+        "in": {
+         "self": "@gmc.Mesh",
+         "MorphTargetName": "Head_2",
+         "Value": "@m20f.Value",
+         "bRemoveZeroWeight": "false"
+        }
+       },
+       {
         "id": "aec",
         "kind": "call_self",
         "function": "Apply Eyes Closed"
@@ -6394,6 +6504,14 @@
         "m18set"
        ],
        [
+        "m19b",
+        "m19set"
+       ],
+       [
+        "m20b",
+        "m20set"
+       ],
+       [
         "entry",
         "bv",
         "rm0",
@@ -6415,6 +6533,8 @@
         "rm16",
         "rm17",
         "rm18",
+        "rm19",
+        "rm20",
         "sfac"
        ],
        [
@@ -6567,10 +6687,26 @@
        ],
        [
         "m18set",
-        "aec"
+        "m19b"
        ],
        [
         "m18b:else",
+        "m19b"
+       ],
+       [
+        "m19set",
+        "m20b"
+       ],
+       [
+        "m19b:else",
+        "m20b"
+       ],
+       [
+        "m20set",
+        "aec"
+       ],
+       [
+        "m20b:else",
         "aec"
        ],
        [
@@ -28047,6 +28183,236 @@
         }
        },
        {
+        "id": "e21eq",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@entry.key",
+         "B": "Head1"
+        }
+       },
+       {
+        "id": "e21b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@e21eq.ReturnValue"
+        }
+       },
+       {
+        "id": "e21gw",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "e21kw",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "e21was",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Contains",
+        "in": {
+         "TargetMap": "@e21gw.FaceValues",
+         "Key": "@e21kw.ReturnValue"
+        }
+       },
+       {
+        "id": "e21flip",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_BoolBool",
+        "in": {
+         "A": "@e21was.ReturnValue",
+         "B": "@entry.fixed"
+        }
+       },
+       {
+        "id": "e21sf",
+        "kind": "set",
+        "var": "TmpBool",
+        "in": {
+         "TmpBool": "@e21flip.ReturnValue"
+        }
+       },
+       {
+        "id": "e21bf",
+        "kind": "branch",
+        "in": {
+         "Condition": "@entry.fixed"
+        }
+       },
+       {
+        "id": "e21ga0",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "e21ka0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "e21add0",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Add",
+        "in": {
+         "TargetMap": "@e21ga0.FaceValues",
+         "Key": "@e21ka0.ReturnValue",
+         "Value": "@entry.value"
+        }
+       },
+       {
+        "id": "e21gr0",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "e21kr0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "e21rem0",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Remove",
+        "in": {
+         "TargetMap": "@e21gr0.FaceValues",
+         "Key": "@e21kr0.ReturnValue"
+        }
+       },
+       {
+        "id": "e22eq",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@entry.key",
+         "B": "Head2"
+        }
+       },
+       {
+        "id": "e22b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@e22eq.ReturnValue"
+        }
+       },
+       {
+        "id": "e22gw",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "e22kw",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "e22was",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Contains",
+        "in": {
+         "TargetMap": "@e22gw.FaceValues",
+         "Key": "@e22kw.ReturnValue"
+        }
+       },
+       {
+        "id": "e22flip",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_BoolBool",
+        "in": {
+         "A": "@e22was.ReturnValue",
+         "B": "@entry.fixed"
+        }
+       },
+       {
+        "id": "e22sf",
+        "kind": "set",
+        "var": "TmpBool",
+        "in": {
+         "TmpBool": "@e22flip.ReturnValue"
+        }
+       },
+       {
+        "id": "e22bf",
+        "kind": "branch",
+        "in": {
+         "Condition": "@entry.fixed"
+        }
+       },
+       {
+        "id": "e22ga0",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "e22ka0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "e22add0",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Add",
+        "in": {
+         "TargetMap": "@e22ga0.FaceValues",
+         "Key": "@e22ka0.ReturnValue",
+         "Value": "@entry.value"
+        }
+       },
+       {
+        "id": "e22gr0",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "e22kr0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "e22rem0",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Remove",
+        "in": {
+         "TargetMap": "@e22gr0.FaceValues",
+         "Key": "@e22kr0.ReturnValue"
+        }
+       },
+       {
         "id": "af",
         "kind": "call_self",
         "function": "Apply Face"
@@ -29155,6 +29521,38 @@
        [
         "e20bf:else",
         "e20rem0",
+        "af"
+       ],
+       [
+        "e20b:else",
+        "e21b"
+       ],
+       [
+        "e21b",
+        "e21sf",
+        "e21bf",
+        "e21add0",
+        "af"
+       ],
+       [
+        "e21bf:else",
+        "e21rem0",
+        "af"
+       ],
+       [
+        "e21b:else",
+        "e22b"
+       ],
+       [
+        "e22b",
+        "e22sf",
+        "e22bf",
+        "e22add0",
+        "af"
+       ],
+       [
+        "e22bf:else",
+        "e22rem0",
         "af"
        ],
        [
@@ -30666,6 +31064,136 @@
         }
        },
        {
+        "id": "gc23",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "kc23",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "c23",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Contains",
+        "in": {
+         "TargetMap": "@gc23.FaceValues",
+         "Key": "@kc23.ReturnValue"
+        }
+       },
+       {
+        "id": "b23",
+        "kind": "branch",
+        "in": {
+         "Condition": "@c23.ReturnValue"
+        }
+       },
+       {
+        "id": "ga23",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "ka23",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "va23",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralFloat",
+        "in": {
+         "Value": "0.0"
+        }
+       },
+       {
+        "id": "a23",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Add",
+        "in": {
+         "TargetMap": "@ga23.FaceValues",
+         "Key": "@ka23.ReturnValue",
+         "Value": "@va23.ReturnValue"
+        }
+       },
+       {
+        "id": "gc24",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "kc24",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "c24",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Contains",
+        "in": {
+         "TargetMap": "@gc24.FaceValues",
+         "Key": "@kc24.ReturnValue"
+        }
+       },
+       {
+        "id": "b24",
+        "kind": "branch",
+        "in": {
+         "Condition": "@c24.ReturnValue"
+        }
+       },
+       {
+        "id": "ga24",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "ka24",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "va24",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralFloat",
+        "in": {
+         "Value": "0.0"
+        }
+       },
+       {
+        "id": "a24",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Add",
+        "in": {
+         "TargetMap": "@ga24.FaceValues",
+         "Key": "@ka24.ReturnValue",
+         "Value": "@va24.ReturnValue"
+        }
+       },
+       {
         "id": "af",
         "kind": "call_self",
         "function": "Apply Face"
@@ -30957,10 +31485,34 @@
        ],
        [
         "b22",
-        "af"
+        "b23"
        ],
        [
         "a22",
+        "b23"
+       ],
+       [
+        "b23:else",
+        "a23"
+       ],
+       [
+        "b23",
+        "b24"
+       ],
+       [
+        "a23",
+        "b24"
+       ],
+       [
+        "b24:else",
+        "a24"
+       ],
+       [
+        "b24",
+        "af"
+       ],
+       [
+        "a24",
         "af"
        ],
        [
@@ -31528,6 +32080,54 @@
         }
        },
        {
+        "id": "gf23",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "kr23",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "rm23",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Remove",
+        "in": {
+         "TargetMap": "@gf23.FaceValues",
+         "Key": "@kr23.ReturnValue"
+        }
+       },
+       {
+        "id": "gf24",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "kr24",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "rm24",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Remove",
+        "in": {
+         "TargetMap": "@gf24.FaceValues",
+         "Key": "@kr24.ReturnValue"
+        }
+       },
+       {
         "id": "af",
         "kind": "call_self",
         "function": "Apply Face"
@@ -31570,6 +32170,8 @@
         "rm20",
         "rm21",
         "rm22",
+        "rm23",
+        "rm24",
         "af",
         "sv",
         "rp"
@@ -35354,6 +35956,189 @@
         "in": {
          "self": "@g2gp.Panel",
          "widget": "@g2w.AsW_SlotTab"
+        }
+       },
+       {
+        "id": "g3e0gv",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "g3e0k",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "g3e0c",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Contains",
+        "in": {
+         "TargetMap": "@g3e0gv.FaceValues",
+         "Key": "@g3e0k.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e0i",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectInt",
+        "in": {
+         "A": "1",
+         "B": "0",
+         "bPickA": "@g3e0c.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e0s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Add_IntInt",
+        "in": {
+         "A": "0",
+         "B": "@g3e0i.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e1gv",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "g3e1k",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "g3e1c",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Contains",
+        "in": {
+         "TargetMap": "@g3e1gv.FaceValues",
+         "Key": "@g3e1k.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e1i",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectInt",
+        "in": {
+         "A": "1",
+         "B": "0",
+         "bPickA": "@g3e1c.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e1s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Add_IntInt",
+        "in": {
+         "A": "@g3e0s.ReturnValue",
+         "B": "@g3e1i.ReturnValue"
+        }
+       },
+       {
+        "id": "g3w_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "g3w_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_SlotTab",
+         "OwningPlayer": "@g3w_pc.PC"
+        }
+       },
+       {
+        "id": "g3w",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_SlotTab",
+        "pure": true,
+        "in": {
+         "Object": "@g3w_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "g3sm_me",
+        "kind": "self"
+       },
+       {
+        "id": "g3sm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_SlotTab",
+        "in": {
+         "self": "@g3w.AsW_SlotTab",
+         "Manager": "@g3sm_me.self"
+        }
+       },
+       {
+        "id": "g3gg",
+        "kind": "get",
+        "var": "FaceGroup"
+       },
+       {
+        "id": "g3sel",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@g3gg.FaceGroup",
+         "B": "FaceSurvivor"
+        }
+       },
+       {
+        "id": "g3t",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Cat_FaceSurvivor"
+        }
+       },
+       {
+        "id": "g3ti",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_SlotTab",
+        "function": "Init",
+        "in": {
+         "self": "@g3w.AsW_SlotTab",
+         "slot": "FaceSurvivor",
+         "caption": "@g3t.text",
+         "count": "@g3e1s.ReturnValue",
+         "worn icon": "None",
+         "selected": "@g3sel.ReturnValue",
+         "has items": "true",
+         "filtered": "-1",
+         "indent": "false"
+        }
+       },
+       {
+        "id": "g3gp",
+        "kind": "get",
+        "var": "Panel"
+       },
+       {
+        "id": "g3ad",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_AltUI",
+        "function": "Add Face Group",
+        "in": {
+         "self": "@g3gp.Panel",
+         "widget": "@g3w.AsW_SlotTab"
         }
        },
        {
@@ -39425,80 +40210,80 @@
         }
        },
        {
-        "id": "g3fa_s",
+        "id": "g4fa_s",
         "kind": "get",
         "var": "FacesSave"
        },
        {
-        "id": "g3fa",
+        "id": "g4fa",
         "kind": "get",
         "var": "Faces",
         "class": "/Game/Mod/AltUI/SG_Faces"
        },
        {
-        "id": "g3n",
+        "id": "g4n",
         "kind": "call",
         "class": "/Script/Engine.KismetArrayLibrary",
         "function": "Array_Length",
         "in": {
-         "TargetArray": "@g3fa.Faces"
+         "TargetArray": "@g4fa.Faces"
         }
        },
        {
-        "id": "g3w_pc",
+        "id": "g4w_pc",
         "kind": "get",
         "var": "PC"
        },
        {
-        "id": "g3w_cr",
+        "id": "g4w_cr",
         "kind": "call",
         "class": "/Script/UMG.WidgetBlueprintLibrary",
         "function": "Create",
         "in": {
          "WidgetType": "/Game/Mod/AltUI/W_SlotTab",
-         "OwningPlayer": "@g3w_pc.PC"
+         "OwningPlayer": "@g4w_pc.PC"
         }
        },
        {
-        "id": "g3w",
+        "id": "g4w",
         "kind": "cast",
         "class": "/Game/Mod/AltUI/W_SlotTab",
         "pure": true,
         "in": {
-         "Object": "@g3w_cr.ReturnValue"
+         "Object": "@g4w_cr.ReturnValue"
         }
        },
        {
-        "id": "g3sm_me",
+        "id": "g4sm_me",
         "kind": "self"
        },
        {
-        "id": "g3sm",
+        "id": "g4sm",
         "kind": "set",
         "var": "Manager",
         "class": "/Game/Mod/AltUI/W_SlotTab",
         "in": {
-         "self": "@g3w.AsW_SlotTab",
-         "Manager": "@g3sm_me.self"
+         "self": "@g4w.AsW_SlotTab",
+         "Manager": "@g4sm_me.self"
         }
        },
        {
-        "id": "g3gg",
+        "id": "g4gg",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "g3sel",
+        "id": "g4sel",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@g3gg.FaceGroup",
+         "A": "@g4gg.FaceGroup",
          "B": "FaceSaved"
         }
        },
        {
-        "id": "g3t",
+        "id": "g4t",
         "kind": "call_self",
         "function": "T",
         "in": {
@@ -39506,42 +40291,42 @@
         }
        },
        {
-        "id": "g3ti",
+        "id": "g4ti",
         "kind": "call",
         "class": "/Game/Mod/AltUI/W_SlotTab",
         "function": "Init",
         "in": {
-         "self": "@g3w.AsW_SlotTab",
+         "self": "@g4w.AsW_SlotTab",
          "slot": "FaceSaved",
-         "caption": "@g3t.text",
-         "count": "@g3n.ReturnValue",
+         "caption": "@g4t.text",
+         "count": "@g4n.ReturnValue",
          "worn icon": "None",
-         "selected": "@g3sel.ReturnValue",
+         "selected": "@g4sel.ReturnValue",
          "has items": "true",
          "filtered": "-1",
          "indent": "false"
         }
        },
        {
-        "id": "g3gp",
+        "id": "g4gp",
         "kind": "get",
         "var": "Panel"
        },
        {
-        "id": "g3ad",
+        "id": "g4ad",
         "kind": "call",
         "class": "/Game/Mod/AltUI/W_AltUI",
         "function": "Add Face Group",
         "in": {
-         "self": "@g3gp.Panel",
-         "widget": "@g3w.AsW_SlotTab"
+         "self": "@g4gp.Panel",
+         "widget": "@g4w.AsW_SlotTab"
         }
        }
       ],
       "links": [
        [
-        "g3fa_s.FacesSave",
-        "g3fa.self"
+        "g4fa_s.FacesSave",
+        "g4fa.self"
        ]
       ],
       "exec": [
@@ -39584,6 +40369,13 @@
        ],
        [
         "g2ad",
+        "g3w_cr",
+        "g3sm",
+        "g3ti",
+        "g3ad"
+       ],
+       [
+        "g3ad",
         "fsh_cr",
         "fshm",
         "fshi",
@@ -39654,10 +40446,10 @@
        ],
        [
         "fs8ad",
-        "g3w_cr",
-        "g3sm",
-        "g3ti",
-        "g3ad"
+        "g4w_cr",
+        "g4sm",
+        "g4ti",
+        "g4ad"
        ]
       ]
      }
@@ -43255,6 +44047,396 @@
         }
        },
        {
+        "id": "rg3",
+        "kind": "get",
+        "var": "FaceGroup"
+       },
+       {
+        "id": "req3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@rg3.FaceGroup",
+         "B": "FaceSurvivor"
+        }
+       },
+       {
+        "id": "r3",
+        "kind": "branch",
+        "in": {
+         "Condition": "@req3.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e0w_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "g3e0w_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_FaceRow",
+         "OwningPlayer": "@g3e0w_pc.PC"
+        }
+       },
+       {
+        "id": "g3e0w",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "pure": true,
+        "in": {
+         "Object": "@g3e0w_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e0sm_me",
+        "kind": "self"
+       },
+       {
+        "id": "g3e0sm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "in": {
+         "self": "@g3e0w.AsW_FaceRow",
+         "Manager": "@g3e0sm_me.self"
+        }
+       },
+       {
+        "id": "g3e0t",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Face_Head1"
+        }
+       },
+       {
+        "id": "g3e0in",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Init",
+        "in": {
+         "self": "@g3e0w.AsW_FaceRow",
+         "key": "Head1",
+         "caption": "@g3e0t.text",
+         "bipolar": "false"
+        }
+       },
+       {
+        "id": "g3e0gv",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "g3e0kp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "g3e0fp",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@g3e0gv.FaceValues",
+         "Key": "@g3e0kp.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e0ss",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Set State",
+        "in": {
+         "self": "@g3e0w.AsW_FaceRow",
+         "fixed": "@g3e0fp.ReturnValue",
+         "value": "@g3e0fp.Value"
+        }
+       },
+       {
+        "id": "g3e0gp",
+        "kind": "get",
+        "var": "Panel"
+       },
+       {
+        "id": "g3e0ad",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_AltUI",
+        "function": "Add Face Row",
+        "in": {
+         "self": "@g3e0gp.Panel",
+         "widget": "@g3e0w.AsW_FaceRow"
+        }
+       },
+       {
+        "id": "g3e0ga",
+        "kind": "get",
+        "var": "FaceRows"
+       },
+       {
+        "id": "g3e0aa",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Add",
+        "in": {
+         "TargetArray": "@g3e0ga.FaceRows",
+         "NewItem": "@g3e0w.AsW_FaceRow"
+        }
+       },
+       {
+        "id": "g3e0mc",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Mark Converted Only",
+        "in": {
+         "self": "@g3e0w.AsW_FaceRow"
+        }
+       },
+       {
+        "id": "g3e0stt",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Skin_SurvivorOnly"
+        }
+       },
+       {
+        "id": "g3e0st",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Set Support Tip",
+        "in": {
+         "self": "@g3e0w.AsW_FaceRow",
+         "tip": "@g3e0stt.text"
+        }
+       },
+       {
+        "id": "g3e0os_cb",
+        "kind": "get",
+        "var": "CurrentBody"
+       },
+       {
+        "id": "g3e0os_ck",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "g3e0os",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@g3e0os_cb.CurrentBody",
+         "B": "@g3e0os_ck.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e0su",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Set Supported",
+        "in": {
+         "self": "@g3e0w.AsW_FaceRow",
+         "enabled": "@g3e0os.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e1w_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "g3e1w_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_FaceRow",
+         "OwningPlayer": "@g3e1w_pc.PC"
+        }
+       },
+       {
+        "id": "g3e1w",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "pure": true,
+        "in": {
+         "Object": "@g3e1w_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e1sm_me",
+        "kind": "self"
+       },
+       {
+        "id": "g3e1sm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "in": {
+         "self": "@g3e1w.AsW_FaceRow",
+         "Manager": "@g3e1sm_me.self"
+        }
+       },
+       {
+        "id": "g3e1t",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Face_Head2"
+        }
+       },
+       {
+        "id": "g3e1in",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Init",
+        "in": {
+         "self": "@g3e1w.AsW_FaceRow",
+         "key": "Head2",
+         "caption": "@g3e1t.text",
+         "bipolar": "false"
+        }
+       },
+       {
+        "id": "g3e1gv",
+        "kind": "get",
+        "var": "FaceValues"
+       },
+       {
+        "id": "g3e1kp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "g3e1fp",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@g3e1gv.FaceValues",
+         "Key": "@g3e1kp.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e1ss",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Set State",
+        "in": {
+         "self": "@g3e1w.AsW_FaceRow",
+         "fixed": "@g3e1fp.ReturnValue",
+         "value": "@g3e1fp.Value"
+        }
+       },
+       {
+        "id": "g3e1gp",
+        "kind": "get",
+        "var": "Panel"
+       },
+       {
+        "id": "g3e1ad",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_AltUI",
+        "function": "Add Face Row",
+        "in": {
+         "self": "@g3e1gp.Panel",
+         "widget": "@g3e1w.AsW_FaceRow"
+        }
+       },
+       {
+        "id": "g3e1ga",
+        "kind": "get",
+        "var": "FaceRows"
+       },
+       {
+        "id": "g3e1aa",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Add",
+        "in": {
+         "TargetArray": "@g3e1ga.FaceRows",
+         "NewItem": "@g3e1w.AsW_FaceRow"
+        }
+       },
+       {
+        "id": "g3e1mc",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Mark Converted Only",
+        "in": {
+         "self": "@g3e1w.AsW_FaceRow"
+        }
+       },
+       {
+        "id": "g3e1stt",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Skin_SurvivorOnly"
+        }
+       },
+       {
+        "id": "g3e1st",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Set Support Tip",
+        "in": {
+         "self": "@g3e1w.AsW_FaceRow",
+         "tip": "@g3e1stt.text"
+        }
+       },
+       {
+        "id": "g3e1os_cb",
+        "kind": "get",
+        "var": "CurrentBody"
+       },
+       {
+        "id": "g3e1os_ck",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "g3e1os",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@g3e1os_cb.CurrentBody",
+         "B": "@g3e1os_ck.ReturnValue"
+        }
+       },
+       {
+        "id": "g3e1su",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Set Supported",
+        "in": {
+         "self": "@g3e1w.AsW_FaceRow",
+         "enabled": "@g3e1os.ReturnValue"
+        }
+       },
+       {
         "id": "fss1",
         "kind": "call_self",
         "function": "Face Shape Supported",
@@ -43271,25 +44453,25 @@
         }
        },
        {
-        "id": "rg3",
+        "id": "rg4",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "req3",
+        "id": "req4",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@rg3.FaceGroup",
+         "A": "@rg4.FaceGroup",
          "B": "FS_Eyes"
         }
        },
        {
-        "id": "r3",
+        "id": "r4",
         "kind": "branch",
         "in": {
-         "Condition": "@req3.ReturnValue"
+         "Condition": "@req4.ReturnValue"
         }
        },
        {
@@ -44655,25 +45837,25 @@
         }
        },
        {
-        "id": "rg4",
+        "id": "rg5",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "req4",
+        "id": "req5",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@rg4.FaceGroup",
+         "A": "@rg5.FaceGroup",
          "B": "FS_Brows"
         }
        },
        {
-        "id": "r4",
+        "id": "r5",
         "kind": "branch",
         "in": {
-         "Condition": "@req4.ReturnValue"
+         "Condition": "@req5.ReturnValue"
         }
        },
        {
@@ -45358,25 +46540,25 @@
         }
        },
        {
-        "id": "rg5",
+        "id": "rg6",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "req5",
+        "id": "req6",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@rg5.FaceGroup",
+         "A": "@rg6.FaceGroup",
          "B": "FS_Forehead"
         }
        },
        {
-        "id": "r5",
+        "id": "r6",
         "kind": "branch",
         "in": {
-         "Condition": "@req5.ReturnValue"
+         "Condition": "@req6.ReturnValue"
         }
        },
        {
@@ -45834,25 +47016,25 @@
         }
        },
        {
-        "id": "rg6",
+        "id": "rg7",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "req6",
+        "id": "req7",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@rg6.FaceGroup",
+         "A": "@rg7.FaceGroup",
          "B": "FS_Nose"
         }
        },
        {
-        "id": "r6",
+        "id": "r7",
         "kind": "branch",
         "in": {
-         "Condition": "@req6.ReturnValue"
+         "Condition": "@req7.ReturnValue"
         }
        },
        {
@@ -47445,25 +48627,25 @@
         }
        },
        {
-        "id": "rg7",
+        "id": "rg8",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "req7",
+        "id": "req8",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@rg7.FaceGroup",
+         "A": "@rg8.FaceGroup",
          "B": "FS_Cheeks"
         }
        },
        {
-        "id": "r7",
+        "id": "r8",
         "kind": "branch",
         "in": {
-         "Condition": "@req7.ReturnValue"
+         "Condition": "@req8.ReturnValue"
         }
        },
        {
@@ -48148,25 +49330,25 @@
         }
        },
        {
-        "id": "rg8",
+        "id": "rg9",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "req8",
+        "id": "req9",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@rg8.FaceGroup",
+         "A": "@rg9.FaceGroup",
          "B": "FS_Lips"
         }
        },
        {
-        "id": "r8",
+        "id": "r9",
         "kind": "branch",
         "in": {
-         "Condition": "@req8.ReturnValue"
+         "Condition": "@req9.ReturnValue"
         }
        },
        {
@@ -50440,25 +51622,25 @@
         }
        },
        {
-        "id": "rg9",
+        "id": "rg10",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "req9",
+        "id": "req10",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@rg9.FaceGroup",
+         "A": "@rg10.FaceGroup",
          "B": "FS_Chin"
         }
        },
        {
-        "id": "r9",
+        "id": "r10",
         "kind": "branch",
         "in": {
-         "Condition": "@req9.ReturnValue"
+         "Condition": "@req10.ReturnValue"
         }
        },
        {
@@ -51143,25 +52325,25 @@
         }
        },
        {
-        "id": "rg10",
+        "id": "rg11",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "req10",
+        "id": "req11",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@rg10.FaceGroup",
+         "A": "@rg11.FaceGroup",
          "B": "FS_Jaw"
         }
        },
        {
-        "id": "r10",
+        "id": "r11",
         "kind": "branch",
         "in": {
-         "Condition": "@req10.ReturnValue"
+         "Condition": "@req11.ReturnValue"
         }
        },
        {
@@ -51846,25 +53028,25 @@
         }
        },
        {
-        "id": "rg11",
+        "id": "rg12",
         "kind": "get",
         "var": "FaceGroup"
        },
        {
-        "id": "req11",
+        "id": "req12",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
-         "A": "@rg11.FaceGroup",
+         "A": "@rg12.FaceGroup",
          "B": "FS_Ears"
         }
        },
        {
-        "id": "r11",
+        "id": "r12",
         "kind": "branch",
         "in": {
-         "Condition": "@req11.ReturnValue"
+         "Condition": "@req12.ReturnValue"
         }
        },
        {
@@ -52772,6 +53954,31 @@
        ],
        [
         "r3",
+        "g3e0w_cr",
+        "g3e0sm",
+        "g3e0in",
+        "g3e0ss",
+        "g3e0ad",
+        "g3e0aa",
+        "g3e0mc",
+        "g3e0st",
+        "g3e0su",
+        "g3e1w_cr",
+        "g3e1sm",
+        "g3e1in",
+        "g3e1ss",
+        "g3e1ad",
+        "g3e1aa",
+        "g3e1mc",
+        "g3e1st",
+        "g3e1su"
+       ],
+       [
+        "r3:else",
+        "r4"
+       ],
+       [
+        "r4",
         "f0e0w_cr",
         "f0e0sm",
         "f0e0in",
@@ -52840,11 +54047,11 @@
         "f0e5su"
        ],
        [
-        "r3:else",
-        "r4"
+        "r4:else",
+        "r5"
        ],
        [
-        "r4",
+        "r5",
         "f1e0w_cr",
         "f1e0sm",
         "f1e0in",
@@ -52880,11 +54087,11 @@
         "f1e2su"
        ],
        [
-        "r4:else",
-        "r5"
+        "r5:else",
+        "r6"
        ],
        [
-        "r5",
+        "r6",
         "f2e0w_cr",
         "f2e0sm",
         "f2e0in",
@@ -52909,11 +54116,11 @@
         "f2e1su"
        ],
        [
-        "r5:else",
-        "r6"
+        "r6:else",
+        "r7"
        ],
        [
-        "r6",
+        "r7",
         "f3e0w_cr",
         "f3e0sm",
         "f3e0in",
@@ -52993,11 +54200,11 @@
         "f3e6su"
        ],
        [
-        "r6:else",
-        "r7"
+        "r7:else",
+        "r8"
        ],
        [
-        "r7",
+        "r8",
         "f4e0w_cr",
         "f4e0sm",
         "f4e0in",
@@ -53033,11 +54240,11 @@
         "f4e2su"
        ],
        [
-        "r7:else",
-        "r8"
+        "r8:else",
+        "r9"
        ],
        [
-        "r8",
+        "r9",
         "f5e0w_cr",
         "f5e0sm",
         "f5e0in",
@@ -53150,11 +54357,11 @@
         "f5e9su"
        ],
        [
-        "r8:else",
-        "r9"
+        "r9:else",
+        "r10"
        ],
        [
-        "r9",
+        "r10",
         "f6e0w_cr",
         "f6e0sm",
         "f6e0in",
@@ -53190,11 +54397,11 @@
         "f6e2su"
        ],
        [
-        "r9:else",
-        "r10"
+        "r10:else",
+        "r11"
        ],
        [
-        "r10",
+        "r11",
         "f7e0w_cr",
         "f7e0sm",
         "f7e0in",
@@ -53230,11 +54437,11 @@
         "f7e2su"
        ],
        [
-        "r10:else",
-        "r11"
+        "r11:else",
+        "r12"
        ],
        [
-        "r11",
+        "r12",
         "f8e0w_cr",
         "f8e0sm",
         "f8e0in",
@@ -85047,13 +86254,34 @@
         }
        },
        {
+        "id": "fol_po",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "StartsWith",
+        "in": {
+         "SourceString": "@inv_s.ReturnValue",
+         "InPrefix": "FolVoice:",
+         "SearchCase": "CaseSensitive"
+        }
+       },
+       {
+        "id": "fol_pq",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@fol_pv.ReturnValue",
+         "B": "@fol_po.ReturnValue"
+        }
+       },
+       {
         "id": "fol_p",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "BooleanOR",
         "in": {
          "A": "@fol_p0.ReturnValue",
-         "B": "@fol_pv.ReturnValue"
+         "B": "@fol_pq.ReturnValue"
         }
        },
        {
@@ -85309,6 +86537,28 @@
         "id": "fvs_a",
         "kind": "call_self",
         "function": "Veh Submenu"
+       },
+       {
+        "id": "fvo_p",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "EqualEqual_StrStr",
+        "in": {
+         "A": "@cfs.ReturnValue",
+         "B": "FolVoice:Sub"
+        }
+       },
+       {
+        "id": "bfvo",
+        "kind": "branch",
+        "in": {
+         "Condition": "@fvo_p.ReturnValue"
+        }
+       },
+       {
+        "id": "fvo_a",
+        "kind": "call_self",
+        "function": "Voice Submenu"
        },
        {
         "id": "plm_p",
@@ -92912,6 +94162,11 @@
        ],
        [
         "bfvs:else",
+        "bfvo",
+        "fvo_a"
+       ],
+       [
+        "bfvo:else",
         "bmpk",
         "mpk_h",
         "bmpe",
@@ -210786,6 +212041,60 @@
         }
        },
        {
+        "id": "fslk_s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Conv_NameToString",
+        "in": {
+         "InName": "@ff.Array Element"
+        }
+       },
+       {
+        "id": "fslk_p",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "StartsWith",
+        "in": {
+         "SourceString": "@fslk_s.ReturnValue",
+         "InPrefix": "AltUISurvivor_",
+         "SearchCase": "CaseSensitive"
+        }
+       },
+       {
+        "id": "fslk_cb",
+        "kind": "get",
+        "var": "CurrentBody"
+       },
+       {
+        "id": "fslk_ck",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "fslk_ne",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_NameName",
+        "in": {
+         "A": "@fslk_cb.CurrentBody",
+         "B": "@fslk_ck.ReturnValue"
+        }
+       },
+       {
+        "id": "fslk",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@fslk_p.ReturnValue",
+         "B": "@fslk_ne.ReturnValue"
+        }
+       },
+       {
         "id": "fst_tp",
         "kind": "call_self",
         "function": "Item Tip",
@@ -210793,6 +212102,72 @@
          "item": "@fsmi.S_ClothesItem",
          "kind": "skin",
          "category": "@fscap.caption"
+        }
+       },
+       {
+        "id": "fst_lt",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Skin_SurvivorOnly"
+        }
+       },
+       {
+        "id": "fst_l1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@fst_lt.text"
+        }
+       },
+       {
+        "id": "fst_l2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@fst_tp.tip"
+        }
+       },
+       {
+        "id": "fst_l3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@fst_l1.ReturnValue",
+         "B": "\n"
+        }
+       },
+       {
+        "id": "fst_l4",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@fst_l3.ReturnValue",
+         "B": "@fst_l2.ReturnValue"
+        }
+       },
+       {
+        "id": "fst_l5",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@fst_l4.ReturnValue",
+         "B": "@fst_l2.ReturnValue",
+         "bPickA": "@fslk.ReturnValue"
+        }
+       },
+       {
+        "id": "fst_l6",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@fst_l5.ReturnValue"
         }
        },
        {
@@ -210845,8 +212220,8 @@
          "owned": "true",
          "fav": "true",
          "damaged": "false",
-         "tip": "@fst_tp.tip",
-         "dim": "false"
+         "tip": "@fst_l6.ReturnValue",
+         "dim": "@fslk.ReturnValue"
         }
        },
        {
@@ -211448,6 +212823,60 @@
         }
        },
        {
+        "id": "aslk_s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Conv_NameToString",
+        "in": {
+         "InName": "@fe.Array Element"
+        }
+       },
+       {
+        "id": "aslk_p",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "StartsWith",
+        "in": {
+         "SourceString": "@aslk_s.ReturnValue",
+         "InPrefix": "AltUISurvivor_",
+         "SearchCase": "CaseSensitive"
+        }
+       },
+       {
+        "id": "aslk_cb",
+        "kind": "get",
+        "var": "CurrentBody"
+       },
+       {
+        "id": "aslk_ck",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "aslk_ne",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_NameName",
+        "in": {
+         "A": "@aslk_cb.CurrentBody",
+         "B": "@aslk_ck.ReturnValue"
+        }
+       },
+       {
+        "id": "aslk",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@aslk_p.ReturnValue",
+         "B": "@aslk_ne.ReturnValue"
+        }
+       },
+       {
         "id": "ast_tp",
         "kind": "call_self",
         "function": "Item Tip",
@@ -211455,6 +212884,72 @@
          "item": "@asmi.S_ClothesItem",
          "kind": "skin",
          "category": "@ascap.caption"
+        }
+       },
+       {
+        "id": "ast_lt",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Skin_SurvivorOnly"
+        }
+       },
+       {
+        "id": "ast_l1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@ast_lt.text"
+        }
+       },
+       {
+        "id": "ast_l2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@ast_tp.tip"
+        }
+       },
+       {
+        "id": "ast_l3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@ast_l1.ReturnValue",
+         "B": "\n"
+        }
+       },
+       {
+        "id": "ast_l4",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@ast_l3.ReturnValue",
+         "B": "@ast_l2.ReturnValue"
+        }
+       },
+       {
+        "id": "ast_l5",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@ast_l4.ReturnValue",
+         "B": "@ast_l2.ReturnValue",
+         "bPickA": "@aslk.ReturnValue"
+        }
+       },
+       {
+        "id": "ast_l6",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@ast_l5.ReturnValue"
         }
        },
        {
@@ -211507,8 +213002,8 @@
          "owned": "true",
          "fav": "@efv.yes",
          "damaged": "false",
-         "tip": "@ast_tp.tip",
-         "dim": "false"
+         "tip": "@ast_l6.ReturnValue",
+         "dim": "@aslk.ReturnValue"
         }
        },
        {
@@ -213037,6 +214532,80 @@
         "function": "Push History"
        },
        {
+        "id": "lkc_s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Conv_NameToString",
+        "in": {
+         "InName": "@entry.name"
+        }
+       },
+       {
+        "id": "lkc_p",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "StartsWith",
+        "in": {
+         "SourceString": "@lkc_s.ReturnValue",
+         "InPrefix": "AltUISurvivor_",
+         "SearchCase": "CaseSensitive"
+        }
+       },
+       {
+        "id": "lkc_cb",
+        "kind": "get",
+        "var": "CurrentBody"
+       },
+       {
+        "id": "lkc_ck",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "lkc_ne",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_NameName",
+        "in": {
+         "A": "@lkc_cb.CurrentBody",
+         "B": "@lkc_ck.ReturnValue"
+        }
+       },
+       {
+        "id": "lkc",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@lkc_p.ReturnValue",
+         "B": "@lkc_ne.ReturnValue"
+        }
+       },
+       {
+        "id": "blk",
+        "kind": "branch",
+        "in": {
+         "Condition": "@lkc.ReturnValue"
+        }
+       },
+       {
+        "id": "glcr2",
+        "kind": "get",
+        "var": "LookCatSave"
+       },
+       {
+        "id": "rlc2",
+        "kind": "set",
+        "var": "LookCat",
+        "in": {
+         "LookCat": "@glcr2.LookCatSave"
+        }
+       },
+       {
         "id": "glc3",
         "kind": "get",
         "var": "LookCat"
@@ -213519,6 +215088,14 @@
        [
         "bp:else",
         "md",
+        "blk"
+       ],
+       [
+        "blk",
+        "rlc2"
+       ],
+       [
+        "blk:else",
         "bs",
         "ph",
         "cs",
@@ -214712,12 +216289,41 @@
         }
        },
        {
-        "id": "warn",
+        "id": "nsvn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "nsv",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_NameName",
+        "in": {
+         "A": "@gcb4.CurrentBody",
+         "B": "@nsvn.ReturnValue"
+        }
+       },
+       {
+        "id": "isc",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "BooleanAND",
         "in": {
          "A": "@isn.ReturnValue",
+         "B": "@nsv.ReturnValue"
+        }
+       },
+       {
+        "id": "warn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@isc.ReturnValue",
          "B": "@nsa.ReturnValue"
         }
        },
@@ -215496,6 +217102,63 @@
          "TargetArray": "@o0gcsm.ChipSkinMods",
          "NewItem": "@o0.Array Element"
         }
+       },
+       {
+        "id": "gsv",
+        "kind": "get",
+        "var": "BodyMods"
+       },
+       {
+        "id": "svn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "asv",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Add",
+        "in": {
+         "TargetArray": "@gsv.BodyMods",
+         "NewItem": "@svn.ReturnValue"
+        }
+       },
+       {
+        "id": "gsc",
+        "kind": "get",
+        "var": "BodyCaptions"
+       },
+       {
+        "id": "svk",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "svt",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Body_Survivor"
+        }
+       },
+       {
+        "id": "msv",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Add",
+        "in": {
+         "TargetMap": "@gsc.BodyCaptions",
+         "Key": "@svk.ReturnValue",
+         "Value": "@svt.text"
+        }
        }
       ],
       "links": [],
@@ -215530,6 +217193,11 @@
         "o0ma",
         "o0bhsk",
         "o0acsm"
+       ],
+       [
+        "o0:Completed",
+        "asv",
+        "msv"
        ]
       ]
      }
@@ -216782,6 +218450,617 @@
      }
     },
     {
+     "name": "Keep Slot Materials",
+     "inputs": [
+      {
+       "name": "mesh",
+       "type": "object:/Script/Engine.SkinnedMeshComponent"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gt",
+        "kind": "get",
+        "var": "SlotMatsTmp"
+       },
+       {
+        "id": "clr",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Clear",
+        "in": {
+         "TargetMap": "@gt.SlotMatsTmp"
+        }
+       },
+       {
+        "id": "sn0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Torso"
+        }
+       },
+       {
+        "id": "ix0",
+        "kind": "call",
+        "class": "/Script/Engine.MeshComponent",
+        "function": "GetMaterialIndex",
+        "in": {
+         "self": "@entry.mesh",
+         "MaterialSlotName": "@sn0.ReturnValue"
+        }
+       },
+       {
+        "id": "gm0",
+        "kind": "call",
+        "class": "/Script/Engine.PrimitiveComponent",
+        "function": "GetMaterial",
+        "in": {
+         "self": "@entry.mesh",
+         "ElementIndex": "@ix0.ReturnValue"
+        }
+       },
+       {
+        "id": "ok0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterEqual_IntInt",
+        "in": {
+         "A": "@ix0.ReturnValue",
+         "B": "0"
+        }
+       },
+       {
+        "id": "b0",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ok0.ReturnValue"
+        }
+       },
+       {
+        "id": "ga0",
+        "kind": "get",
+        "var": "SlotMatsTmp"
+       },
+       {
+        "id": "sk0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Torso"
+        }
+       },
+       {
+        "id": "ad0",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Add",
+        "in": {
+         "TargetMap": "@ga0.SlotMatsTmp",
+         "Key": "@sk0.ReturnValue",
+         "Value": "@gm0.ReturnValue"
+        }
+       },
+       {
+        "id": "sn1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Mouth"
+        }
+       },
+       {
+        "id": "ix1",
+        "kind": "call",
+        "class": "/Script/Engine.MeshComponent",
+        "function": "GetMaterialIndex",
+        "in": {
+         "self": "@entry.mesh",
+         "MaterialSlotName": "@sn1.ReturnValue"
+        }
+       },
+       {
+        "id": "gm1",
+        "kind": "call",
+        "class": "/Script/Engine.PrimitiveComponent",
+        "function": "GetMaterial",
+        "in": {
+         "self": "@entry.mesh",
+         "ElementIndex": "@ix1.ReturnValue"
+        }
+       },
+       {
+        "id": "ok1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterEqual_IntInt",
+        "in": {
+         "A": "@ix1.ReturnValue",
+         "B": "0"
+        }
+       },
+       {
+        "id": "b1",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ok1.ReturnValue"
+        }
+       },
+       {
+        "id": "ga1",
+        "kind": "get",
+        "var": "SlotMatsTmp"
+       },
+       {
+        "id": "sk1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Mouth"
+        }
+       },
+       {
+        "id": "ad1",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Add",
+        "in": {
+         "TargetMap": "@ga1.SlotMatsTmp",
+         "Key": "@sk1.ReturnValue",
+         "Value": "@gm1.ReturnValue"
+        }
+       },
+       {
+        "id": "sn2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Eyes"
+        }
+       },
+       {
+        "id": "ix2",
+        "kind": "call",
+        "class": "/Script/Engine.MeshComponent",
+        "function": "GetMaterialIndex",
+        "in": {
+         "self": "@entry.mesh",
+         "MaterialSlotName": "@sn2.ReturnValue"
+        }
+       },
+       {
+        "id": "gm2",
+        "kind": "call",
+        "class": "/Script/Engine.PrimitiveComponent",
+        "function": "GetMaterial",
+        "in": {
+         "self": "@entry.mesh",
+         "ElementIndex": "@ix2.ReturnValue"
+        }
+       },
+       {
+        "id": "ok2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterEqual_IntInt",
+        "in": {
+         "A": "@ix2.ReturnValue",
+         "B": "0"
+        }
+       },
+       {
+        "id": "b2",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ok2.ReturnValue"
+        }
+       },
+       {
+        "id": "ga2",
+        "kind": "get",
+        "var": "SlotMatsTmp"
+       },
+       {
+        "id": "sk2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Eyes"
+        }
+       },
+       {
+        "id": "ad2",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Add",
+        "in": {
+         "TargetMap": "@ga2.SlotMatsTmp",
+         "Key": "@sk2.ReturnValue",
+         "Value": "@gm2.ReturnValue"
+        }
+       },
+       {
+        "id": "sn3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Eyelashes"
+        }
+       },
+       {
+        "id": "ix3",
+        "kind": "call",
+        "class": "/Script/Engine.MeshComponent",
+        "function": "GetMaterialIndex",
+        "in": {
+         "self": "@entry.mesh",
+         "MaterialSlotName": "@sn3.ReturnValue"
+        }
+       },
+       {
+        "id": "gm3",
+        "kind": "call",
+        "class": "/Script/Engine.PrimitiveComponent",
+        "function": "GetMaterial",
+        "in": {
+         "self": "@entry.mesh",
+         "ElementIndex": "@ix3.ReturnValue"
+        }
+       },
+       {
+        "id": "ok3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterEqual_IntInt",
+        "in": {
+         "A": "@ix3.ReturnValue",
+         "B": "0"
+        }
+       },
+       {
+        "id": "b3",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ok3.ReturnValue"
+        }
+       },
+       {
+        "id": "ga3",
+        "kind": "get",
+        "var": "SlotMatsTmp"
+       },
+       {
+        "id": "sk3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Eyelashes"
+        }
+       },
+       {
+        "id": "ad3",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Add",
+        "in": {
+         "TargetMap": "@ga3.SlotMatsTmp",
+         "Key": "@sk3.ReturnValue",
+         "Value": "@gm3.ReturnValue"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "clr",
+        "b0"
+       ],
+       [
+        "b0",
+        "ad0"
+       ],
+       [
+        "ad0",
+        "b1"
+       ],
+       [
+        "b0:else",
+        "b1"
+       ],
+       [
+        "b1",
+        "ad1"
+       ],
+       [
+        "ad1",
+        "b2"
+       ],
+       [
+        "b1:else",
+        "b2"
+       ],
+       [
+        "b2",
+        "ad2"
+       ],
+       [
+        "ad2",
+        "b3"
+       ],
+       [
+        "b2:else",
+        "b3"
+       ],
+       [
+        "b3",
+        "ad3"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Restore Slot Materials",
+     "inputs": [
+      {
+       "name": "mesh",
+       "type": "object:/Script/Engine.SkinnedMeshComponent"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gt0",
+        "kind": "get",
+        "var": "SlotMatsTmp"
+       },
+       {
+        "id": "sk0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Torso"
+        }
+       },
+       {
+        "id": "f0",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@gt0.SlotMatsTmp",
+         "Key": "@sk0.ReturnValue"
+        }
+       },
+       {
+        "id": "b0",
+        "kind": "branch",
+        "in": {
+         "Condition": "@f0.ReturnValue"
+        }
+       },
+       {
+        "id": "sn0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Torso"
+        }
+       },
+       {
+        "id": "sm0",
+        "kind": "call",
+        "class": "/Script/Engine.PrimitiveComponent",
+        "function": "SetMaterialByName",
+        "in": {
+         "self": "@entry.mesh",
+         "MaterialSlotName": "@sn0.ReturnValue",
+         "Material": "@f0.Value"
+        }
+       },
+       {
+        "id": "gt1",
+        "kind": "get",
+        "var": "SlotMatsTmp"
+       },
+       {
+        "id": "sk1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Mouth"
+        }
+       },
+       {
+        "id": "f1",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@gt1.SlotMatsTmp",
+         "Key": "@sk1.ReturnValue"
+        }
+       },
+       {
+        "id": "b1",
+        "kind": "branch",
+        "in": {
+         "Condition": "@f1.ReturnValue"
+        }
+       },
+       {
+        "id": "sn1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Mouth"
+        }
+       },
+       {
+        "id": "sm1",
+        "kind": "call",
+        "class": "/Script/Engine.PrimitiveComponent",
+        "function": "SetMaterialByName",
+        "in": {
+         "self": "@entry.mesh",
+         "MaterialSlotName": "@sn1.ReturnValue",
+         "Material": "@f1.Value"
+        }
+       },
+       {
+        "id": "gt2",
+        "kind": "get",
+        "var": "SlotMatsTmp"
+       },
+       {
+        "id": "sk2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Eyes"
+        }
+       },
+       {
+        "id": "f2",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@gt2.SlotMatsTmp",
+         "Key": "@sk2.ReturnValue"
+        }
+       },
+       {
+        "id": "b2",
+        "kind": "branch",
+        "in": {
+         "Condition": "@f2.ReturnValue"
+        }
+       },
+       {
+        "id": "sn2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Eyes"
+        }
+       },
+       {
+        "id": "sm2",
+        "kind": "call",
+        "class": "/Script/Engine.PrimitiveComponent",
+        "function": "SetMaterialByName",
+        "in": {
+         "self": "@entry.mesh",
+         "MaterialSlotName": "@sn2.ReturnValue",
+         "Material": "@f2.Value"
+        }
+       },
+       {
+        "id": "gt3",
+        "kind": "get",
+        "var": "SlotMatsTmp"
+       },
+       {
+        "id": "sk3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Eyelashes"
+        }
+       },
+       {
+        "id": "f3",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@gt3.SlotMatsTmp",
+         "Key": "@sk3.ReturnValue"
+        }
+       },
+       {
+        "id": "b3",
+        "kind": "branch",
+        "in": {
+         "Condition": "@f3.ReturnValue"
+        }
+       },
+       {
+        "id": "sn3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_Eyelashes"
+        }
+       },
+       {
+        "id": "sm3",
+        "kind": "call",
+        "class": "/Script/Engine.PrimitiveComponent",
+        "function": "SetMaterialByName",
+        "in": {
+         "self": "@entry.mesh",
+         "MaterialSlotName": "@sn3.ReturnValue",
+         "Material": "@f3.Value"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "b0",
+        "sm0"
+       ],
+       [
+        "b0:else",
+        "b1"
+       ],
+       [
+        "sm0",
+        "b1",
+        "sm1"
+       ],
+       [
+        "b1:else",
+        "b2"
+       ],
+       [
+        "sm1",
+        "b2",
+        "sm2"
+       ],
+       [
+        "b2:else",
+        "b3"
+       ],
+       [
+        "sm2",
+        "b3",
+        "sm3"
+       ]
+      ]
+     }
+    },
+    {
      "name": "Apply Body",
      "inputs": [
       {
@@ -216905,12 +219184,42 @@
         }
        },
        {
+        "id": "svn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "isv",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@entry.name",
+         "B": "@svn.ReturnValue"
+        }
+       },
+       {
+        "id": "c2s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "/Game/Project/Character/Npc/Body/NPC_Fe.NPC_Fe",
+         "B": "@c2.ReturnValue",
+         "bPickA": "@isv.ReturnValue"
+        }
+       },
+       {
         "id": "sp",
         "kind": "call",
         "class": "/Script/Engine.KismetSystemLibrary",
         "function": "MakeSoftObjectPath",
         "in": {
-         "PathString": "@c2.ReturnValue"
+         "PathString": "@c2s.ReturnValue"
         }
        },
        {
@@ -217019,6 +219328,28 @@
         "var": "CurrentBody",
         "in": {
          "CurrentBody": "None"
+        }
+       },
+       {
+        "id": "gmk",
+        "kind": "get",
+        "var": "Mesh",
+        "class": "/Script/Engine.Character"
+       },
+       {
+        "id": "ksm",
+        "kind": "call_self",
+        "function": "Keep Slot Materials",
+        "in": {
+         "mesh": "@gmk.Mesh"
+        }
+       },
+       {
+        "id": "rsm",
+        "kind": "call_self",
+        "function": "Restore Slot Materials",
+        "in": {
+         "mesh": "@gmk.Mesh"
         }
        },
        {
@@ -217327,6 +219658,72 @@
         "id": "amcB",
         "kind": "call_self",
         "function": "Apply Makeup Colors"
+       },
+       {
+        "id": "gpgL",
+        "kind": "get",
+        "var": "Page"
+       },
+       {
+        "id": "ispL",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@gpgL.Page",
+         "B": "Look"
+        }
+       },
+       {
+        "id": "gpnL",
+        "kind": "get",
+        "var": "Panel"
+       },
+       {
+        "id": "pvL",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@gpnL.Panel"
+        }
+       },
+       {
+        "id": "lkL0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@ispL.ReturnValue",
+         "B": "@pvL.ReturnValue"
+        }
+       },
+       {
+        "id": "gpoL",
+        "kind": "get",
+        "var": "PanelOpen"
+       },
+       {
+        "id": "lkL",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@lkL0.ReturnValue",
+         "B": "@gpoL.PanelOpen"
+        }
+       },
+       {
+        "id": "blL",
+        "kind": "branch",
+        "in": {
+         "Condition": "@lkL.ReturnValue"
+        }
+       },
+       {
+        "id": "rlL",
+        "kind": "call_self",
+        "function": "Rebuild Look"
        }
       ],
       "links": [
@@ -217337,6 +219734,10 @@
        [
         "gmc.Mesh",
         "gsk.self"
+       ],
+       [
+        "gpl.Wearer",
+        "gmk.self"
        ]
       ],
       "exec": [
@@ -217346,7 +219747,9 @@
         "bn",
         "sm1",
         "sc1",
+        "ksm",
         "ssm",
+        "rsm",
         "wcb",
         "wab",
         "wcp",
@@ -217371,7 +219774,9 @@
         "ebp",
         "afc",
         "aecB",
-        "amcB"
+        "amcB",
+        "blL",
+        "rlL"
        ],
        [
         "bv:else",
@@ -217400,14 +219805,14 @@
         "ck",
         "sm2",
         "sc2",
-        "ssm"
+        "ksm"
        ],
        [
         "ck:CastFailed",
         "pop",
         "sm3",
         "sc3",
-        "ssm"
+        "ksm"
        ],
        [
         "ct:CastFailed",
@@ -218465,12 +220870,34 @@
         }
        },
        {
+        "id": "isv",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "StartsWith",
+        "in": {
+         "SourceString": "@entry.path",
+         "InPrefix": "/Game/Project/Character/Npc/Body/NPC_Fe.",
+         "SearchCase": "IgnoreCase"
+        }
+       },
+       {
+        "id": "sel2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "AltUISurvivor",
+         "B": "@sel.ReturnValue",
+         "bPickA": "@isv.ReturnValue"
+        }
+       },
+       {
         "id": "nm",
         "kind": "call",
         "class": "/Script/Engine.KismetStringLibrary",
         "function": "Conv_StringToName",
         "in": {
-         "InString": "@sel.ReturnValue"
+         "InString": "@sel2.ReturnValue"
         }
        }
       ],
@@ -218914,15 +221341,104 @@
          "A": "@c2.ReturnValue",
          "B": ")"
         }
+       },
+       {
+        "id": "svp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "StartsWith",
+        "in": {
+         "SourceString": "@rs.ReturnValue",
+         "InPrefix": "AltUISurvivor_",
+         "SearchCase": "CaseSensitive"
+        }
+       },
+       {
+        "id": "svn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "RightChop",
+        "in": {
+         "SourceString": "@rs.ReturnValue",
+         "Count": "14"
+        }
+       },
+       {
+        "id": "svc",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Body_Survivor"
+        }
+       },
+       {
+        "id": "svcs",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@svc.text"
+        }
+       },
+       {
+        "id": "sv1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@svn.ReturnValue",
+         "B": " ("
+        }
+       },
+       {
+        "id": "sv2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@sv1.ReturnValue",
+         "B": "@svcs.ReturnValue"
+        }
+       },
+       {
+        "id": "sv3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@sv2.ReturnValue",
+         "B": ")"
+        }
+       },
+       {
+        "id": "fo",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@f2.ReturnValue",
+         "B": "@svp.ReturnValue"
+        }
+       },
+       {
+        "id": "so",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@sv3.ReturnValue",
+         "B": "@c3.ReturnValue",
+         "bPickA": "@svp.ReturnValue"
+        }
        }
       ],
       "links": [
        [
-        "f2.ReturnValue",
+        "fo.ReturnValue",
         "return.found"
        ],
        [
-        "c3.ReturnValue",
+        "so.ReturnValue",
         "return.s"
        ]
       ],
@@ -222293,6 +224809,126 @@
          "self": "@fe.Array Element",
          "enabled": "@fss.ok"
         }
+       },
+       {
+        "id": "gcbs",
+        "kind": "get",
+        "var": "CurrentBody"
+       },
+       {
+        "id": "scb",
+        "kind": "set",
+        "var": "BodySupportShownBody",
+        "in": {
+         "BodySupportShownBody": "@gcbs.CurrentBody"
+        }
+       },
+       {
+        "id": "shkt",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Skin_SurvivorOnly"
+        }
+       },
+       {
+        "id": "shk",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Set Support Tip",
+        "in": {
+         "self": "@fe.Array Element",
+         "tip": "@shkt.text"
+        }
+       },
+       {
+        "id": "shos_cb",
+        "kind": "get",
+        "var": "CurrentBody"
+       },
+       {
+        "id": "shos_ck",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "AltUISurvivor"
+        }
+       },
+       {
+        "id": "shos",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@shos_cb.CurrentBody",
+         "B": "@shos_ck.ReturnValue"
+        }
+       },
+       {
+        "id": "shu",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_FaceRow",
+        "function": "Set Supported",
+        "in": {
+         "self": "@fe.Array Element",
+         "enabled": "@shos.ReturnValue"
+        }
+       },
+       {
+        "id": "shl0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head1"
+        }
+       },
+       {
+        "id": "shq0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@gfk.Key",
+         "B": "@shl0.ReturnValue"
+        }
+       },
+       {
+        "id": "shl1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head2"
+        }
+       },
+       {
+        "id": "shq1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@gfk.Key",
+         "B": "@shl1.ReturnValue"
+        }
+       },
+       {
+        "id": "sho1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@shq0.ReturnValue",
+         "B": "@shq1.ReturnValue"
+        }
+       },
+       {
+        "id": "bsv",
+        "kind": "branch",
+        "in": {
+         "Condition": "@sho1.ReturnValue"
+        }
        }
       ],
       "links": [
@@ -222309,6 +224945,7 @@
        [
         "entry",
         "sl",
+        "scb",
         "sfo",
         "sfv",
         "bv",
@@ -222324,6 +224961,12 @@
        ],
        [
         "bfs:else",
+        "bsv",
+        "shk",
+        "shu"
+       ],
+       [
+        "bsv:else",
         "ss"
        ]
       ]
@@ -222404,13 +225047,43 @@
         }
        },
        {
-        "id": "nea",
+        "id": "gcb",
+        "kind": "get",
+        "var": "CurrentBody"
+       },
+       {
+        "id": "gsb",
+        "kind": "get",
+        "var": "BodySupportShownBody"
+       },
+       {
+        "id": "neb",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_NameName",
+        "in": {
+         "A": "@gcb.CurrentBody",
+         "B": "@gsb.BodySupportShownBody"
+        }
+       },
+       {
+        "id": "nea0",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "BooleanOR",
         "in": {
          "A": "@neo.ReturnValue",
          "B": "@nev.ReturnValue"
+        }
+       },
+       {
+        "id": "nea",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@nea0.ReturnValue",
+         "B": "@neb.ReturnValue"
         }
        },
        {
@@ -314585,20 +317258,343 @@
          "self": "@cf.AsW_ModField",
          "on": "true"
         }
+       },
+       {
+        "id": "gmn",
+        "kind": "get",
+        "var": "Min",
+        "class": "/Game/Mod/AltUI/W_ModField"
+       },
+       {
+        "id": "ge1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "GreaterEqual_FloatFloat",
+        "in": {
+         "A": "@gmn.Min",
+         "B": "1.0"
+        }
+       },
+       {
+        "id": "swm",
+        "kind": "set",
+        "var": "KeyWaitMouse",
+        "in": {
+         "KeyWaitMouse": "@ge1.ReturnValue"
+        }
+       },
+       {
+        "id": "swa",
+        "kind": "set",
+        "var": "KeyWaitArmed",
+        "in": {
+         "KeyWaitArmed": "false"
+        }
        }
       ],
-      "links": [],
+      "links": [
+       [
+        "cf.AsW_ModField",
+        "gmn.self"
+       ]
+      ],
       "exec": [
        [
         "entry",
         "co",
         "so",
         "sk",
-        "sc"
+        "sc",
+        "swm",
+        "swa"
        ],
        [
         "co:CastFailed",
         "sk"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Arm Key Wait",
+     "graph": {
+      "nodes": [
+       {
+        "id": "s",
+        "kind": "set",
+        "var": "KeyWaitArmed",
+        "in": {
+         "KeyWaitArmed": "true"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "s"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Key Wait Mouse",
+     "inputs": [
+      {
+       "name": "button",
+       "type": "struct:/Script/InputCore.Key"
+      }
+     ],
+     "outputs": [
+      {
+       "name": "taken",
+       "type": "bool"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gwm",
+        "kind": "get",
+        "var": "KeyWaitMouse"
+       },
+       {
+        "id": "gkc",
+        "kind": "get",
+        "var": "KeyCapture"
+       },
+       {
+        "id": "iv",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@gkc.KeyCapture"
+        }
+       },
+       {
+        "id": "gqc",
+        "kind": "get",
+        "var": "QuickCapture"
+       },
+       {
+        "id": "nq",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@gqc.QuickCapture"
+        }
+       },
+       {
+        "id": "gbc",
+        "kind": "get",
+        "var": "BindCapture"
+       },
+       {
+        "id": "bce",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "IsEmpty",
+        "in": {
+         "InString": "@gbc.BindCapture"
+        }
+       },
+       {
+        "id": "a1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@gwm.KeyWaitMouse",
+         "B": "@iv.ReturnValue"
+        }
+       },
+       {
+        "id": "a2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@a1.ReturnValue",
+         "B": "@nq.ReturnValue"
+        }
+       },
+       {
+        "id": "a3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@a2.ReturnValue",
+         "B": "@bce.ReturnValue"
+        }
+       },
+       {
+        "id": "bm",
+        "kind": "branch",
+        "in": {
+         "Condition": "@a3.ReturnValue"
+        }
+       },
+       {
+        "id": "k0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetInputLibrary",
+        "function": "EqualEqual_KeyKey",
+        "in": {
+         "A": "@entry.button",
+         "B": "LeftMouseButton"
+        }
+       },
+       {
+        "id": "k1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetInputLibrary",
+        "function": "EqualEqual_KeyKey",
+        "in": {
+         "A": "@entry.button",
+         "B": "RightMouseButton"
+        }
+       },
+       {
+        "id": "o1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@k0.ReturnValue",
+         "B": "@k1.ReturnValue"
+        }
+       },
+       {
+        "id": "k2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetInputLibrary",
+        "function": "EqualEqual_KeyKey",
+        "in": {
+         "A": "@entry.button",
+         "B": "MiddleMouseButton"
+        }
+       },
+       {
+        "id": "o2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@o1.ReturnValue",
+         "B": "@k2.ReturnValue"
+        }
+       },
+       {
+        "id": "k3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetInputLibrary",
+        "function": "EqualEqual_KeyKey",
+        "in": {
+         "A": "@entry.button",
+         "B": "ThumbMouseButton"
+        }
+       },
+       {
+        "id": "o3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@o2.ReturnValue",
+         "B": "@k3.ReturnValue"
+        }
+       },
+       {
+        "id": "k4",
+        "kind": "call",
+        "class": "/Script/Engine.KismetInputLibrary",
+        "function": "EqualEqual_KeyKey",
+        "in": {
+         "A": "@entry.button",
+         "B": "ThumbMouseButton2"
+        }
+       },
+       {
+        "id": "o4",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@o3.ReturnValue",
+         "B": "@k4.ReturnValue"
+        }
+       },
+       {
+        "id": "gar",
+        "kind": "get",
+        "var": "KeyWaitArmed"
+       },
+       {
+        "id": "ab",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@gar.KeyWaitArmed",
+         "B": "@o4.ReturnValue"
+        }
+       },
+       {
+        "id": "bt",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ab.ReturnValue"
+        }
+       },
+       {
+        "id": "kc",
+        "kind": "call_self",
+        "function": "Key Captured",
+        "in": {
+         "pressed": "@entry.button"
+        }
+       },
+       {
+        "id": "r1",
+        "kind": "return_new",
+        "in": {
+         "taken": "true"
+        }
+       },
+       {
+        "id": "r2",
+        "kind": "return_new",
+        "in": {
+         "taken": "true"
+        }
+       },
+       {
+        "id": "r0",
+        "kind": "return_new",
+        "in": {
+         "taken": "false"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "bm",
+        "bt",
+        "kc",
+        "r1"
+       ],
+       [
+        "bt:else",
+        "r2"
+       ],
+       [
+        "bm:else",
+        "r0"
        ]
       ]
      }
@@ -314719,6 +317715,14 @@
          "key": "@gk.Key",
          "pressed": "@entry.pressed"
         }
+       },
+       {
+        "id": "swm",
+        "kind": "set",
+        "var": "KeyWaitMouse",
+        "in": {
+         "KeyWaitMouse": "false"
+        }
        }
       ],
       "links": [
@@ -314742,6 +317746,7 @@
         "bqc:else",
         "co",
         "s0",
+        "swm",
         "sc",
         "sk",
         "mk"
@@ -314848,6 +317853,14 @@
         "id": "rqo2",
         "kind": "call_self",
         "function": "Rebuild Quick Options"
+       },
+       {
+        "id": "swm",
+        "kind": "set",
+        "var": "KeyWaitMouse",
+        "in": {
+         "KeyWaitMouse": "false"
+        }
        }
       ],
       "links": [],
@@ -314868,6 +317881,7 @@
         "bqc:else",
         "co",
         "s0",
+        "swm",
         "sc"
        ],
        [
@@ -486311,7 +489325,7 @@
         "class": "/Script/Engine.KismetSystemLibrary",
         "function": "MakeLiteralInt",
         "in": {
-         "Value": "2"
+         "Value": "3"
         }
        }
       ],
@@ -644836,6 +647850,114 @@
         }
        },
        {
+        "id": "voj",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "NotEqual_IntInt",
+        "in": {
+         "A": "@rb.Kind",
+         "B": "1"
+        }
+       },
+       {
+        "id": "vof",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@rb.Fallen"
+        }
+       },
+       {
+        "id": "voc",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@voj.ReturnValue",
+         "B": "@vof.ReturnValue"
+        }
+       },
+       {
+        "id": "bvoc",
+        "kind": "branch",
+        "in": {
+         "Condition": "@voc.ReturnValue"
+        }
+       },
+       {
+        "id": "t8",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Fol_Voice"
+        }
+       },
+       {
+        "id": "mr8_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "mr8_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_MenuRow",
+         "OwningPlayer": "@mr8_pc.PC"
+        }
+       },
+       {
+        "id": "mr8",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "pure": true,
+        "in": {
+         "Object": "@mr8_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "ms8_me",
+        "kind": "self"
+       },
+       {
+        "id": "ms8",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "in": {
+         "self": "@mr8.AsW_MenuRow",
+         "Manager": "@ms8_me.self"
+        }
+       },
+       {
+        "id": "mi8",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "function": "Init",
+        "in": {
+         "self": "@mr8.AsW_MenuRow",
+         "action": "FolVoice:Sub",
+         "caption": "@t8.text"
+        }
+       },
+       {
+        "id": "mg8",
+        "kind": "get",
+        "var": "Menu"
+       },
+       {
+        "id": "ma8",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContextMenu",
+        "function": "Add Row",
+        "in": {
+         "self": "@mg8.Menu",
+         "widget": "@mr8.AsW_MenuRow"
+        }
+       },
+       {
         "id": "t3",
         "kind": "call_self",
         "function": "T",
@@ -645084,10 +648206,22 @@
         "ms7",
         "mi7",
         "ma7",
-        "mr3_cr"
+        "bvoc"
        ],
        [
         "bveh:else",
+        "bvoc"
+       ],
+       [
+        "bvoc",
+        "mr8_cr",
+        "ms8",
+        "mi8",
+        "ma8",
+        "mr3_cr"
+       ],
+       [
+        "bvoc:else",
         "mr3_cr"
        ],
        [
@@ -645284,6 +648418,52 @@
         "in": {
          "index": "@gi.FolMenuIdx",
          "choice": "@vxc.ReturnValue"
+        }
+       },
+       {
+        "id": "iso",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "StartsWith",
+        "in": {
+         "SourceString": "@s.ReturnValue",
+         "InPrefix": "FolVoice:",
+         "SearchCase": "CaseSensitive"
+        }
+       },
+       {
+        "id": "bvoi",
+        "kind": "branch",
+        "in": {
+         "Condition": "@iso.ReturnValue"
+        }
+       },
+       {
+        "id": "vox",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "RightChop",
+        "in": {
+         "SourceString": "@s.ReturnValue",
+         "Count": "9"
+        }
+       },
+       {
+        "id": "voxn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Conv_StringToName",
+        "in": {
+         "InString": "@vox.ReturnValue"
+        }
+       },
+       {
+        "id": "vos",
+        "kind": "call_self",
+        "function": "Voice Set Choice",
+        "in": {
+         "index": "@gi.FolMenuIdx",
+         "voice": "@voxn.ReturnValue"
         }
        },
        {
@@ -645776,6 +648956,11 @@
        ],
        [
         "bveh:else",
+        "bvoi",
+        "vos"
+       ],
+       [
+        "bvoi:else",
         "bRename"
        ],
        [
@@ -656207,134 +659392,134 @@
         }
        },
        {
-        "id": "gs1",
+        "id": "plgs1",
         "kind": "get",
         "var": "SubMenu"
        },
        {
-        "id": "atv",
+        "id": "platv",
         "kind": "call",
         "class": "/Script/UMG.UserWidget",
         "function": "AddToViewport",
         "in": {
-         "self": "@gs1.SubMenu",
+         "self": "@plgs1.SubMenu",
          "ZOrder": "111"
         }
        },
        {
-        "id": "gm",
+        "id": "plgm",
         "kind": "get",
         "var": "Menu"
        },
        {
-        "id": "geo",
+        "id": "plgeo",
         "kind": "call",
         "class": "/Script/UMG.Widget",
         "function": "GetCachedGeometry",
         "in": {
-         "self": "@gm.Menu"
+         "self": "@plgm.Menu"
         }
        },
        {
-        "id": "lsz",
+        "id": "pllsz",
         "kind": "call",
         "class": "/Script/UMG.SlateBlueprintLibrary",
         "function": "GetLocalSize",
         "in": {
-         "Geometry": "@geo.ReturnValue"
+         "Geometry": "@plgeo.ReturnValue"
         }
        },
        {
-        "id": "bls",
+        "id": "plbls",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "BreakVector2D",
         "in": {
-         "InVec": "@lsz.ReturnValue"
+         "InVec": "@pllsz.ReturnValue"
         }
        },
        {
-        "id": "tr",
+        "id": "pltr",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "MakeVector2D",
         "in": {
-         "X": "@bls.X",
+         "X": "@plbls.X",
          "Y": "0.0"
         }
        },
        {
-        "id": "me",
+        "id": "plme",
         "kind": "self"
        },
        {
-        "id": "l2v",
+        "id": "pll2v",
         "kind": "call",
         "class": "/Script/UMG.SlateBlueprintLibrary",
         "function": "LocalToViewport",
         "in": {
-         "WorldContextObject": "@me.self",
-         "Geometry": "@geo.ReturnValue",
-         "LocalCoordinate": "@tr.ReturnValue"
+         "WorldContextObject": "@plme.self",
+         "Geometry": "@plgeo.ReturnValue",
+         "LocalCoordinate": "@pltr.ReturnValue"
         }
        },
        {
-        "id": "bvp",
+        "id": "plbvp",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "BreakVector2D",
         "in": {
-         "InVec": "@l2v.ViewportPosition"
+         "InVec": "@pll2v.ViewportPosition"
         }
        },
        {
-        "id": "mp",
+        "id": "plmp",
         "kind": "call",
         "class": "/Script/UMG.WidgetLayoutLibrary",
         "function": "GetMousePositionOnViewport"
        },
        {
-        "id": "bmp",
+        "id": "plbmp",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "BreakVector2D",
         "in": {
-         "InVec": "@mp.ReturnValue"
+         "InVec": "@plmp.ReturnValue"
         }
        },
        {
-        "id": "y",
+        "id": "ply",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "Subtract_FloatFloat",
         "in": {
-         "A": "@bmp.Y",
+         "A": "@plbmp.Y",
          "B": "27.0"
         }
        },
        {
-        "id": "pos",
+        "id": "plpos",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "MakeVector2D",
         "in": {
-         "X": "@bvp.X",
-         "Y": "@y.ReturnValue"
+         "X": "@plbvp.X",
+         "Y": "@ply.ReturnValue"
         }
        },
        {
-        "id": "gs2",
+        "id": "plgs2",
         "kind": "get",
         "var": "SubMenu"
        },
        {
-        "id": "pa",
+        "id": "plpa",
         "kind": "call",
         "class": "/Game/Mod/AltUI/W_ContextMenu",
         "function": "Place At",
         "in": {
-         "self": "@gs2.SubMenu",
-         "pos": "@pos.ReturnValue"
+         "self": "@plgs2.SubMenu",
+         "pos": "@plpos.ReturnValue"
         }
        }
       ],
@@ -656346,7 +659531,6 @@
       ],
       "exec": [
        [
-        "entry",
         "bvo",
         "ro",
         "sm_cr"
@@ -656359,6 +659543,13 @@
         "sm_cr",
         "ssm",
         "smm",
+        "clr"
+       ],
+       [
+        "entry",
+        "bvo"
+       ],
+       [
         "clr",
         "sc",
         "r0_cr",
@@ -656385,13 +659576,13 @@
         "rmm",
         "rmi",
         "rma",
-        "atv",
-        "mp",
-        "pa"
+        "platv",
+        "plmp",
+        "plpa"
        ],
        [
         "bms:else",
-        "atv"
+        "platv"
        ]
       ]
      }
@@ -656671,6 +659862,1121 @@
         "dm",
         "bo",
         "fm"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Voice Submenu",
+     "graph": {
+      "nodes": [
+       {
+        "id": "go",
+        "kind": "get",
+        "var": "SubMenu"
+       },
+       {
+        "id": "vo",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@go.SubMenu"
+        }
+       },
+       {
+        "id": "bvo",
+        "kind": "branch",
+        "in": {
+         "Condition": "@vo.ReturnValue"
+        }
+       },
+       {
+        "id": "ro",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "RemoveFromParent",
+        "in": {
+         "self": "@go.SubMenu"
+        }
+       },
+       {
+        "id": "sm_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "sm_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_ContextMenu",
+         "OwningPlayer": "@sm_pc.PC"
+        }
+       },
+       {
+        "id": "sm",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_ContextMenu",
+        "pure": true,
+        "in": {
+         "Object": "@sm_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "ssm",
+        "kind": "set",
+        "var": "SubMenu",
+        "in": {
+         "SubMenu": "@sm.AsW_ContextMenu"
+        }
+       },
+       {
+        "id": "smm_me",
+        "kind": "self"
+       },
+       {
+        "id": "smm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_ContextMenu",
+        "in": {
+         "self": "@sm.AsW_ContextMenu",
+         "Manager": "@smm_me.self"
+        }
+       },
+       {
+        "id": "gs0",
+        "kind": "get",
+        "var": "SubMenu"
+       },
+       {
+        "id": "clr",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContextMenu",
+        "function": "Clear Rows",
+        "in": {
+         "self": "@gs0.SubMenu"
+        }
+       },
+       {
+        "id": "gi",
+        "kind": "get",
+        "var": "FolMenuIdx"
+       },
+       {
+        "id": "rls",
+        "kind": "get",
+        "var": "FolSave"
+       },
+       {
+        "id": "rl",
+        "kind": "get",
+        "var": "Followers",
+        "class": "/Game/Mod/AltUI/SG_Followers"
+       },
+       {
+        "id": "rg",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Get",
+        "in": {
+         "TargetArray": "@rl.Followers",
+         "Index": "@gi.FolMenuIdx"
+        }
+       },
+       {
+        "id": "rb",
+        "kind": "break",
+        "struct": "/Game/Mod/AltUI/S_Follower",
+        "in": {
+         "S_Follower": "@rg.Item"
+        }
+       },
+       {
+        "id": "vn0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_1"
+        }
+       },
+       {
+        "id": "cur0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@rb.Voice",
+         "B": "@vn0.ReturnValue"
+        }
+       },
+       {
+        "id": "tv0",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Fol_Voice1"
+        }
+       },
+       {
+        "id": "tv0_2s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@tv0.text"
+        }
+       },
+       {
+        "id": "cv0c",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "> ",
+         "B": "@tv0_2s.ReturnValue"
+        }
+       },
+       {
+        "id": "cv0s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@cv0c.ReturnValue",
+         "B": "@tv0_2s.ReturnValue",
+         "bPickA": "@cur0.ReturnValue"
+        }
+       },
+       {
+        "id": "cv0t",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@cv0s.ReturnValue"
+        }
+       },
+       {
+        "id": "rv0_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "rv0_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_MenuRow",
+         "OwningPlayer": "@rv0_pc.PC"
+        }
+       },
+       {
+        "id": "rv0",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "pure": true,
+        "in": {
+         "Object": "@rv0_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "rv0m_me",
+        "kind": "self"
+       },
+       {
+        "id": "rv0m",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "in": {
+         "self": "@rv0.AsW_MenuRow",
+         "Manager": "@rv0m_me.self"
+        }
+       },
+       {
+        "id": "rv0i",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "function": "Init",
+        "in": {
+         "self": "@rv0.AsW_MenuRow",
+         "action": "FolVoice:Female_1",
+         "caption": "@cv0t.ReturnValue"
+        }
+       },
+       {
+        "id": "rv0g",
+        "kind": "get",
+        "var": "SubMenu"
+       },
+       {
+        "id": "rv0a",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContextMenu",
+        "function": "Add Row",
+        "in": {
+         "self": "@rv0g.SubMenu",
+         "widget": "@rv0.AsW_MenuRow"
+        }
+       },
+       {
+        "id": "vn1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_2"
+        }
+       },
+       {
+        "id": "cur1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@rb.Voice",
+         "B": "@vn1.ReturnValue"
+        }
+       },
+       {
+        "id": "tv1",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Fol_Voice2"
+        }
+       },
+       {
+        "id": "tv1_2s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@tv1.text"
+        }
+       },
+       {
+        "id": "cv1c",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "> ",
+         "B": "@tv1_2s.ReturnValue"
+        }
+       },
+       {
+        "id": "cv1s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@cv1c.ReturnValue",
+         "B": "@tv1_2s.ReturnValue",
+         "bPickA": "@cur1.ReturnValue"
+        }
+       },
+       {
+        "id": "cv1t",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@cv1s.ReturnValue"
+        }
+       },
+       {
+        "id": "rv1_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "rv1_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_MenuRow",
+         "OwningPlayer": "@rv1_pc.PC"
+        }
+       },
+       {
+        "id": "rv1",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "pure": true,
+        "in": {
+         "Object": "@rv1_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "rv1m_me",
+        "kind": "self"
+       },
+       {
+        "id": "rv1m",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "in": {
+         "self": "@rv1.AsW_MenuRow",
+         "Manager": "@rv1m_me.self"
+        }
+       },
+       {
+        "id": "rv1i",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "function": "Init",
+        "in": {
+         "self": "@rv1.AsW_MenuRow",
+         "action": "FolVoice:Female_2",
+         "caption": "@cv1t.ReturnValue"
+        }
+       },
+       {
+        "id": "rv1g",
+        "kind": "get",
+        "var": "SubMenu"
+       },
+       {
+        "id": "rv1a",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContextMenu",
+        "function": "Add Row",
+        "in": {
+         "self": "@rv1g.SubMenu",
+         "widget": "@rv1.AsW_MenuRow"
+        }
+       },
+       {
+        "id": "vn2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_3"
+        }
+       },
+       {
+        "id": "cur2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@rb.Voice",
+         "B": "@vn2.ReturnValue"
+        }
+       },
+       {
+        "id": "tv2",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Fol_Voice3"
+        }
+       },
+       {
+        "id": "tv2_2s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@tv2.text"
+        }
+       },
+       {
+        "id": "cv2c",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "> ",
+         "B": "@tv2_2s.ReturnValue"
+        }
+       },
+       {
+        "id": "cv2s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@cv2c.ReturnValue",
+         "B": "@tv2_2s.ReturnValue",
+         "bPickA": "@cur2.ReturnValue"
+        }
+       },
+       {
+        "id": "cv2t",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@cv2s.ReturnValue"
+        }
+       },
+       {
+        "id": "rv2_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "rv2_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_MenuRow",
+         "OwningPlayer": "@rv2_pc.PC"
+        }
+       },
+       {
+        "id": "rv2",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "pure": true,
+        "in": {
+         "Object": "@rv2_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "rv2m_me",
+        "kind": "self"
+       },
+       {
+        "id": "rv2m",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "in": {
+         "self": "@rv2.AsW_MenuRow",
+         "Manager": "@rv2m_me.self"
+        }
+       },
+       {
+        "id": "rv2i",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "function": "Init",
+        "in": {
+         "self": "@rv2.AsW_MenuRow",
+         "action": "FolVoice:Female_3",
+         "caption": "@cv2t.ReturnValue"
+        }
+       },
+       {
+        "id": "rv2g",
+        "kind": "get",
+        "var": "SubMenu"
+       },
+       {
+        "id": "rv2a",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContextMenu",
+        "function": "Add Row",
+        "in": {
+         "self": "@rv2g.SubMenu",
+         "widget": "@rv2.AsW_MenuRow"
+        }
+       },
+       {
+        "id": "vn3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Female_4"
+        }
+       },
+       {
+        "id": "cur3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@rb.Voice",
+         "B": "@vn3.ReturnValue"
+        }
+       },
+       {
+        "id": "tv3",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Fol_Voice4"
+        }
+       },
+       {
+        "id": "tv3_2s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@tv3.text"
+        }
+       },
+       {
+        "id": "cv3c",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "> ",
+         "B": "@tv3_2s.ReturnValue"
+        }
+       },
+       {
+        "id": "cv3s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectString",
+        "in": {
+         "A": "@cv3c.ReturnValue",
+         "B": "@tv3_2s.ReturnValue",
+         "bPickA": "@cur3.ReturnValue"
+        }
+       },
+       {
+        "id": "cv3t",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@cv3s.ReturnValue"
+        }
+       },
+       {
+        "id": "rv3_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "rv3_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_MenuRow",
+         "OwningPlayer": "@rv3_pc.PC"
+        }
+       },
+       {
+        "id": "rv3",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "pure": true,
+        "in": {
+         "Object": "@rv3_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "rv3m_me",
+        "kind": "self"
+       },
+       {
+        "id": "rv3m",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "in": {
+         "self": "@rv3.AsW_MenuRow",
+         "Manager": "@rv3m_me.self"
+        }
+       },
+       {
+        "id": "rv3i",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_MenuRow",
+        "function": "Init",
+        "in": {
+         "self": "@rv3.AsW_MenuRow",
+         "action": "FolVoice:Female_4",
+         "caption": "@cv3t.ReturnValue"
+        }
+       },
+       {
+        "id": "rv3g",
+        "kind": "get",
+        "var": "SubMenu"
+       },
+       {
+        "id": "rv3a",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContextMenu",
+        "function": "Add Row",
+        "in": {
+         "self": "@rv3g.SubMenu",
+         "widget": "@rv3.AsW_MenuRow"
+        }
+       },
+       {
+        "id": "plgs1",
+        "kind": "get",
+        "var": "SubMenu"
+       },
+       {
+        "id": "platv",
+        "kind": "call",
+        "class": "/Script/UMG.UserWidget",
+        "function": "AddToViewport",
+        "in": {
+         "self": "@plgs1.SubMenu",
+         "ZOrder": "111"
+        }
+       },
+       {
+        "id": "plgm",
+        "kind": "get",
+        "var": "Menu"
+       },
+       {
+        "id": "plgeo",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "GetCachedGeometry",
+        "in": {
+         "self": "@plgm.Menu"
+        }
+       },
+       {
+        "id": "pllsz",
+        "kind": "call",
+        "class": "/Script/UMG.SlateBlueprintLibrary",
+        "function": "GetLocalSize",
+        "in": {
+         "Geometry": "@plgeo.ReturnValue"
+        }
+       },
+       {
+        "id": "plbls",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BreakVector2D",
+        "in": {
+         "InVec": "@pllsz.ReturnValue"
+        }
+       },
+       {
+        "id": "pltr",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "MakeVector2D",
+        "in": {
+         "X": "@plbls.X",
+         "Y": "0.0"
+        }
+       },
+       {
+        "id": "plme",
+        "kind": "self"
+       },
+       {
+        "id": "pll2v",
+        "kind": "call",
+        "class": "/Script/UMG.SlateBlueprintLibrary",
+        "function": "LocalToViewport",
+        "in": {
+         "WorldContextObject": "@plme.self",
+         "Geometry": "@plgeo.ReturnValue",
+         "LocalCoordinate": "@pltr.ReturnValue"
+        }
+       },
+       {
+        "id": "plbvp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BreakVector2D",
+        "in": {
+         "InVec": "@pll2v.ViewportPosition"
+        }
+       },
+       {
+        "id": "plmp",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetLayoutLibrary",
+        "function": "GetMousePositionOnViewport"
+       },
+       {
+        "id": "plbmp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BreakVector2D",
+        "in": {
+         "InVec": "@plmp.ReturnValue"
+        }
+       },
+       {
+        "id": "ply",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Subtract_FloatFloat",
+        "in": {
+         "A": "@plbmp.Y",
+         "B": "27.0"
+        }
+       },
+       {
+        "id": "plpos",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "MakeVector2D",
+        "in": {
+         "X": "@plbvp.X",
+         "Y": "@ply.ReturnValue"
+        }
+       },
+       {
+        "id": "plgs2",
+        "kind": "get",
+        "var": "SubMenu"
+       },
+       {
+        "id": "plpa",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContextMenu",
+        "function": "Place At",
+        "in": {
+         "self": "@plgs2.SubMenu",
+         "pos": "@plpos.ReturnValue"
+        }
+       }
+      ],
+      "links": [
+       [
+        "rls.FolSave",
+        "rl.self"
+       ]
+      ],
+      "exec": [
+       [
+        "bvo",
+        "ro",
+        "sm_cr"
+       ],
+       [
+        "bvo:else",
+        "sm_cr"
+       ],
+       [
+        "sm_cr",
+        "ssm",
+        "smm",
+        "clr"
+       ],
+       [
+        "entry",
+        "bvo"
+       ],
+       [
+        "clr",
+        "rv0_cr",
+        "rv0m",
+        "rv0i",
+        "rv0a",
+        "rv1_cr",
+        "rv1m",
+        "rv1i",
+        "rv1a",
+        "rv2_cr",
+        "rv2m",
+        "rv2i",
+        "rv2a",
+        "rv3_cr",
+        "rv3m",
+        "rv3i",
+        "rv3a",
+        "platv",
+        "plmp",
+        "plpa"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Voice Record Set",
+     "inputs": [
+      {
+       "name": "index",
+       "type": "int"
+      },
+      {
+       "name": "voice",
+       "type": "name"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "rls",
+        "kind": "get",
+        "var": "FolSave"
+       },
+       {
+        "id": "rl",
+        "kind": "get",
+        "var": "Followers",
+        "class": "/Game/Mod/AltUI/SG_Followers"
+       },
+       {
+        "id": "rg",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Get",
+        "in": {
+         "TargetArray": "@rl.Followers",
+         "Index": "@entry.index"
+        }
+       },
+       {
+        "id": "rb",
+        "kind": "break",
+        "struct": "/Game/Mod/AltUI/S_Follower",
+        "in": {
+         "S_Follower": "@rg.Item"
+        }
+       },
+       {
+        "id": "pm",
+        "kind": "make",
+        "struct": "/Game/Mod/AltUI/S_Follower",
+        "in": {
+         "Id": "@rb.Id",
+         "Name": "@rb.Name",
+         "Mode": "@rb.Mode",
+         "Order": "@rb.Order",
+         "Active": "@rb.Active",
+         "Invulnerable": "@rb.Invulnerable",
+         "Fallen": "@rb.Fallen",
+         "Parts": "@rb.Parts",
+         "MorphNames": "@rb.MorphNames",
+         "MorphValues": "@rb.MorphValues",
+         "Items": "@rb.Items",
+         "Guns": "@rb.Guns",
+         "Level": "@rb.Level",
+         "Where": "@rb.Where",
+         "Heel": "@rb.Heel",
+         "Scales": "@rb.Scales",
+         "BodyDef": "@rb.BodyDef",
+         "Clothes": "@rb.Clothes",
+         "Worn": "@rb.Worn",
+         "Colors": "@rb.Colors",
+         "Damage": "@rb.Damage",
+         "SlotColors": "@rb.SlotColors",
+         "Hair": "@rb.Hair",
+         "HairColor": "@rb.HairColor",
+         "MakeupRows": "@rb.MakeupRows",
+         "MakeupColors": "@rb.MakeupColors",
+         "MakeupKept": "@rb.MakeupKept",
+         "Voice": "@entry.voice",
+         "InfAmmo": "@rb.InfAmmo",
+         "Kind": "@rb.Kind",
+         "NoAttack": "@rb.NoAttack",
+         "Mutation": "@rb.Mutation",
+         "Lost": "@rb.Lost",
+         "Outfit": "@rb.Outfit",
+         "Boobs": "@rb.Boobs",
+         "Waist": "@rb.Waist",
+         "SlotMats": "@rb.SlotMats",
+         "VehicleChoice": "@rb.VehicleChoice",
+         "SlotSheer": "@rb.SlotSheer"
+        }
+       },
+       {
+        "id": "pls",
+        "kind": "get",
+        "var": "FolSave"
+       },
+       {
+        "id": "pl",
+        "kind": "get",
+        "var": "Followers",
+        "class": "/Game/Mod/AltUI/SG_Followers"
+       },
+       {
+        "id": "pset",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Set",
+        "in": {
+         "TargetArray": "@pl.Followers",
+         "Index": "@entry.index",
+         "Item": "@pm.S_Follower",
+         "bSizeToFit": "false"
+        }
+       }
+      ],
+      "links": [
+       [
+        "rls.FolSave",
+        "rl.self"
+       ],
+       [
+        "pls.FolSave",
+        "pl.self"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "pset"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Voice Set Choice",
+     "inputs": [
+      {
+       "name": "index",
+       "type": "int"
+      },
+      {
+       "name": "voice",
+       "type": "name"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "p",
+        "kind": "call_self",
+        "function": "Voice Record Set",
+        "in": {
+         "index": "@entry.index",
+         "voice": "@entry.voice"
+        }
+       },
+       {
+        "id": "sv",
+        "kind": "call_self",
+        "function": "Save Fol Save"
+       },
+       {
+        "id": "rf",
+        "kind": "call_self",
+        "function": "Fol Refresh"
+       },
+       {
+        "id": "qls",
+        "kind": "get",
+        "var": "FolSave"
+       },
+       {
+        "id": "ql",
+        "kind": "get",
+        "var": "Followers",
+        "class": "/Game/Mod/AltUI/SG_Followers"
+       },
+       {
+        "id": "qg",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Get",
+        "in": {
+         "TargetArray": "@ql.Followers",
+         "Index": "@entry.index"
+        }
+       },
+       {
+        "id": "qb",
+        "kind": "break",
+        "struct": "/Game/Mod/AltUI/S_Follower",
+        "in": {
+         "S_Follower": "@qg.Item"
+        }
+       },
+       {
+        "id": "fam",
+        "kind": "get",
+        "var": "FolActors"
+       },
+       {
+        "id": "fa",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@fam.FolActors",
+         "Key": "@qb.Id"
+        }
+       },
+       {
+        "id": "fav",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@fa.Value"
+        }
+       },
+       {
+        "id": "bok",
+        "kind": "branch",
+        "in": {
+         "Condition": "@fav.ReturnValue"
+        }
+       },
+       {
+        "id": "cn",
+        "kind": "cast",
+        "class": "/Game/Project/Character/Npc/NPC_Female",
+        "pure": false,
+        "in": {
+         "Object": "@fa.Value"
+        },
+        "miss": "ignore"
+       },
+       {
+        "id": "snn",
+        "kind": "set",
+        "var": "Npc Name",
+        "class": "/Game/Project/Character/Npc/NPC_Female",
+        "in": {
+         "self": "@cn.AsNPC Female",
+         "Npc Name": "@entry.voice"
+        }
+       },
+       {
+        "id": "okn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Okay"
+        }
+       },
+       {
+        "id": "pv",
+        "kind": "call",
+        "class": "/Game/Project/Classes/Character_Base",
+        "function": "Play Voice With Name",
+        "in": {
+         "self": "@cn.AsNPC Female",
+         "voice name": "@okn.ReturnValue"
+        }
+       }
+      ],
+      "links": [
+       [
+        "qls.FolSave",
+        "ql.self"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "p",
+        "sv",
+        "rf",
+        "bok",
+        "cn",
+        "snn",
+        "pv"
        ]
       ]
      }
@@ -712595,6 +716901,388 @@
         }
        },
        {
+        "id": "fe3_0kp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_1"
+        }
+       },
+       {
+        "id": "fe3_0fp",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@bv.Face",
+         "Key": "@fe3_0kp.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_0pt_m",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@fe3_0fp.Value",
+         "B": "100.0"
+        }
+       },
+       {
+        "id": "fe3_0pt_r",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Round",
+        "in": {
+         "A": "@fe3_0pt_m.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_0pt_s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Conv_IntToString",
+        "in": {
+         "InInt": "@fe3_0pt_r.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_0pt_c",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@fe3_0pt_s.ReturnValue",
+         "B": " %"
+        }
+       },
+       {
+        "id": "fe3_0pt",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@fe3_0pt_c.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_0b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@fe3_0fp.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_0t",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Face_Head1"
+        }
+       },
+       {
+        "id": "fe3_0r_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "fe3_0r_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_ValueRow",
+         "OwningPlayer": "@fe3_0r_pc.PC"
+        }
+       },
+       {
+        "id": "fe3_0r",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_ValueRow",
+        "pure": true,
+        "in": {
+         "Object": "@fe3_0r_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_0r_sm_me",
+        "kind": "self"
+       },
+       {
+        "id": "fe3_0r_sm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_ValueRow",
+        "in": {
+         "self": "@fe3_0r.AsW_ValueRow",
+         "Manager": "@fe3_0r_sm_me.self"
+        }
+       },
+       {
+        "id": "fe3_0r_i",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ValueRow",
+        "function": "Init",
+        "in": {
+         "self": "@fe3_0r.AsW_ValueRow",
+         "label": "@fe3_0t.text",
+         "value": "@fe3_0pt.ReturnValue",
+         "header": "false"
+        }
+       },
+       {
+        "id": "fe3_0r_gs",
+        "kind": "get",
+        "var": "TmpSection"
+       },
+       {
+        "id": "fe3_0r_a",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContentSection",
+        "function": "Add Row",
+        "in": {
+         "self": "@fe3_0r_gs.TmpSection",
+         "row": "@fe3_0r.AsW_ValueRow"
+        }
+       },
+       {
+        "id": "fe3_1kp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "MakeLiteralName",
+        "in": {
+         "Value": "Head_2"
+        }
+       },
+       {
+        "id": "fe3_1fp",
+        "kind": "call",
+        "class": "/Script/Engine.BlueprintMapLibrary",
+        "function": "Map_Find",
+        "in": {
+         "TargetMap": "@bv.Face",
+         "Key": "@fe3_1kp.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_1pt_m",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@fe3_1fp.Value",
+         "B": "100.0"
+        }
+       },
+       {
+        "id": "fe3_1pt_r",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Round",
+        "in": {
+         "A": "@fe3_1pt_m.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_1pt_s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Conv_IntToString",
+        "in": {
+         "InInt": "@fe3_1pt_r.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_1pt_c",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "@fe3_1pt_s.ReturnValue",
+         "B": " %"
+        }
+       },
+       {
+        "id": "fe3_1pt",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@fe3_1pt_c.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_1b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@fe3_1fp.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_1t",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Face_Head2"
+        }
+       },
+       {
+        "id": "fe3_1r_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "fe3_1r_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_ValueRow",
+         "OwningPlayer": "@fe3_1r_pc.PC"
+        }
+       },
+       {
+        "id": "fe3_1r",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_ValueRow",
+        "pure": true,
+        "in": {
+         "Object": "@fe3_1r_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "fe3_1r_sm_me",
+        "kind": "self"
+       },
+       {
+        "id": "fe3_1r_sm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_ValueRow",
+        "in": {
+         "self": "@fe3_1r.AsW_ValueRow",
+         "Manager": "@fe3_1r_sm_me.self"
+        }
+       },
+       {
+        "id": "fe3_1r_i",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ValueRow",
+        "function": "Init",
+        "in": {
+         "self": "@fe3_1r.AsW_ValueRow",
+         "label": "@fe3_1t.text",
+         "value": "@fe3_1pt.ReturnValue",
+         "header": "false"
+        }
+       },
+       {
+        "id": "fe3_1r_gs",
+        "kind": "get",
+        "var": "TmpSection"
+       },
+       {
+        "id": "fe3_1r_a",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContentSection",
+        "function": "Add Row",
+        "in": {
+         "self": "@fe3_1r_gs.TmpSection",
+         "row": "@fe3_1r.AsW_ValueRow"
+        }
+       },
+       {
+        "id": "fa3_0",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@fe3_0fp.ReturnValue",
+         "B": "@fe3_1fp.ReturnValue"
+        }
+       },
+       {
+        "id": "fg3",
+        "kind": "branch",
+        "in": {
+         "Condition": "@fa3_0.ReturnValue"
+        }
+       },
+       {
+        "id": "fh3t",
+        "kind": "call_self",
+        "function": "T",
+        "in": {
+         "key": "Cat_FaceSurvivor"
+        }
+       },
+       {
+        "id": "fh3_pc",
+        "kind": "get",
+        "var": "PC"
+       },
+       {
+        "id": "fh3_cr",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_ValueRow",
+         "OwningPlayer": "@fh3_pc.PC"
+        }
+       },
+       {
+        "id": "fh3",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_ValueRow",
+        "pure": true,
+        "in": {
+         "Object": "@fh3_cr.ReturnValue"
+        }
+       },
+       {
+        "id": "fh3_sm_me",
+        "kind": "self"
+       },
+       {
+        "id": "fh3_sm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_ValueRow",
+        "in": {
+         "self": "@fh3.AsW_ValueRow",
+         "Manager": "@fh3_sm_me.self"
+        }
+       },
+       {
+        "id": "fh3_i",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ValueRow",
+        "function": "Init",
+        "in": {
+         "self": "@fh3.AsW_ValueRow",
+         "label": "@fh3t.text",
+         "value": "",
+         "header": "true"
+        }
+       },
+       {
+        "id": "fh3_gs",
+        "kind": "get",
+        "var": "TmpSection"
+       },
+       {
+        "id": "fh3_a",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_ContentSection",
+        "function": "Add Row",
+        "in": {
+         "self": "@fh3_gs.TmpSection",
+         "row": "@fh3.AsW_ValueRow"
+        }
+       },
+       {
         "id": "gvm",
         "kind": "get",
         "var": "ViewMod"
@@ -713445,6 +718133,51 @@
         "fe2_7r_sm",
         "fe2_7r_i",
         "fe2_7r_a"
+       ],
+       [
+        "fe2_7r_a",
+        "fg3"
+       ],
+       [
+        "fe2_7b:else",
+        "fg3"
+       ],
+       [
+        "fg3",
+        "fh3_cr",
+        "fh3_sm",
+        "fh3_i",
+        "fh3_a"
+       ],
+       [
+        "fh3_a",
+        "fe3_0b"
+       ],
+       [
+        "fg3:else",
+        "fe3_0b"
+       ],
+       [
+        "fe3_0b",
+        "fe3_0r_cr",
+        "fe3_0r_sm",
+        "fe3_0r_i",
+        "fe3_0r_a"
+       ],
+       [
+        "fe3_0r_a",
+        "fe3_1b"
+       ],
+       [
+        "fe3_0b:else",
+        "fe3_1b"
+       ],
+       [
+        "fe3_1b",
+        "fe3_1r_cr",
+        "fe3_1r_sm",
+        "fe3_1r_i",
+        "fe3_1r_a"
        ]
       ]
      }
@@ -738806,6 +743539,33 @@
       }
      },
      {
+      "id": "tbom",
+      "kind": "custom_event",
+      "name": "Test Body Of Mesh Path",
+      "inputs": [
+       {
+        "name": "path",
+        "type": "string"
+       }
+      ]
+     },
+     {
+      "id": "tbom_c",
+      "kind": "call_self",
+      "function": "Body Of Mesh Path",
+      "in": {
+       "path": "@tbom.path"
+      }
+     },
+     {
+      "id": "tbom_s",
+      "kind": "set",
+      "var": "TmpName",
+      "in": {
+       "TmpName": "@tbom_c.body"
+      }
+     },
+     {
       "id": "tcop",
       "kind": "custom_event",
       "name": "Test Content Open",
@@ -740711,6 +745471,132 @@
       }
      },
      {
+      "id": "tvsc",
+      "kind": "custom_event",
+      "name": "Test Voice Set Choice",
+      "inputs": [
+       {
+        "name": "voice",
+        "type": "name"
+       }
+      ]
+     },
+     {
+      "id": "tvsc_cr",
+      "kind": "call",
+      "class": "/Script/Engine.GameplayStatics",
+      "function": "CreateSaveGameObject",
+      "in": {
+       "SaveGameClass": "/Game/Mod/AltUI/SG_Followers"
+      }
+     },
+     {
+      "id": "tvsc_cc",
+      "kind": "cast",
+      "class": "/Game/Mod/AltUI/SG_Followers",
+      "pure": true,
+      "in": {
+       "Object": "@tvsc_cr.ReturnValue"
+      }
+     },
+     {
+      "id": "tvsc_fs",
+      "kind": "set",
+      "var": "FolSave",
+      "in": {
+       "FolSave": "@tvsc_cc.AsSG_Followers"
+      }
+     },
+     {
+      "id": "tvsc_m",
+      "kind": "make",
+      "struct": "/Game/Mod/AltUI/S_Follower",
+      "in": {
+       "Id": "EdVoice",
+       "Name": "EdVoice",
+       "Mode": "1",
+       "Order": "NpcFollow",
+       "Active": "true",
+       "Level": "EdTest",
+       "Voice": "Female_1"
+      }
+     },
+     {
+      "id": "tvsc_fls",
+      "kind": "get",
+      "var": "FolSave"
+     },
+     {
+      "id": "tvsc_fl",
+      "kind": "get",
+      "var": "Followers",
+      "class": "/Game/Mod/AltUI/SG_Followers"
+     },
+     {
+      "id": "tvsc_a",
+      "kind": "call",
+      "class": "/Script/Engine.KismetArrayLibrary",
+      "function": "Array_Add",
+      "in": {
+       "TargetArray": "@tvsc_fl.Followers",
+       "NewItem": "@tvsc_m.S_Follower"
+      }
+     },
+     {
+      "id": "tvsc_c",
+      "kind": "call_self",
+      "function": "Voice Record Set",
+      "in": {
+       "index": "0",
+       "voice": "@tvsc.voice"
+      }
+     },
+     {
+      "id": "tvsc_fl2s",
+      "kind": "get",
+      "var": "FolSave"
+     },
+     {
+      "id": "tvsc_fl2",
+      "kind": "get",
+      "var": "Followers",
+      "class": "/Game/Mod/AltUI/SG_Followers"
+     },
+     {
+      "id": "tvsc_g",
+      "kind": "call",
+      "class": "/Script/Engine.KismetArrayLibrary",
+      "function": "Array_Get",
+      "in": {
+       "TargetArray": "@tvsc_fl2.Followers",
+       "Index": "0"
+      }
+     },
+     {
+      "id": "tvsc_b",
+      "kind": "break",
+      "struct": "/Game/Mod/AltUI/S_Follower",
+      "in": {
+       "S_Follower": "@tvsc_g.Item"
+      }
+     },
+     {
+      "id": "tvsc_s",
+      "kind": "set",
+      "var": "TmpName",
+      "in": {
+       "TmpName": "@tvsc_b.Voice"
+      }
+     },
+     {
+      "id": "tvsc_z",
+      "kind": "set",
+      "var": "FolSave",
+      "in": {
+       "FolSave": "None"
+      }
+     },
+     {
       "id": "tvmo",
       "kind": "custom_event",
       "name": "Test Veh Mode Out",
@@ -741479,6 +746365,14 @@
      [
       "tvck_fls.FolSave",
       "tvck_fl.self"
+     ],
+     [
+      "tvsc_fls.FolSave",
+      "tvsc_fl.self"
+     ],
+     [
+      "tvsc_fl2s.FolSave",
+      "tvsc_fl2.self"
      ],
      [
       "eppc.PC",
@@ -744009,6 +748903,10 @@
       "tcap_s"
      ],
      [
+      "tbom",
+      "tbom_s"
+     ],
+     [
       "tcop",
       "tcop_c",
       "tcop_s"
@@ -744301,6 +749199,15 @@
       "tvck_jz",
       "tvck_kz",
       "tvck_lz"
+     ],
+     [
+      "tvsc",
+      "tvsc_cr",
+      "tvsc_fs",
+      "tvsc_a",
+      "tvsc_c",
+      "tvsc_s",
+      "tvsc_z"
      ],
      [
       "tvmo",

@@ -4,6 +4,7 @@ the row of the current Skin Name on Jodi (Character_Player_Base.Change Skin Text
 import os, sys; sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "scripts"))
 from bpdsl import *
 import bodyscale_groups as bg
+import survivor as sv
 
 SUFFIX = "_Skins"                       # bodyskins.TABLE_SUFFIX
 TEX = "/Script/Engine.Texture"
@@ -79,13 +80,15 @@ def f_chip_skin_watch(makeup_data):
 
 
 def f_body_of_mesh_path():
-    """Pure: the chip of a body mesh path ("/Game/Mod/<chip>/Female.Female" -> <chip>), None for any other path (the standard body)."""
+    """Pure: the chip of a body mesh path ("/Game/Mod/<chip>/Female.Female" -> <chip>; the game's NPC_Fe -> survivor.CHIP), None for any other path (the standard body)."""
     g = G(); g.call("isg", K_STR, "StartsWith", inp={"SourceString": "@entry.path", "InPrefix": "/Game/Mod/", "SearchCase": "IgnoreCase"})
     g.call("rc", K_STR, "RightChop", inp={"SourceString": "@entry.path", "Count": "10"})
     g.call("sp", K_STR, "Split", inp={"SourceString": "@rc.ReturnValue", "InStr": "/", "SearchCase": "CaseSensitive", "SearchDir": "FromStart"})
     g.call("ok", K_MATH, "BooleanAND", inp={"A": "@isg.ReturnValue", "B": "@sp.ReturnValue"})
     g.call("sel", K_MATH, "SelectString", inp={"A": "@sp.LeftS", "B": "None", "bPickA": "@ok.ReturnValue"})
-    g.call("nm", K_STR, "Conv_StringToName", inp={"InString": "@sel.ReturnValue"}); g.link("nm.ReturnValue", "return.body")
+    g.call("isv", K_STR, "StartsWith", inp={"SourceString": "@entry.path", "InPrefix": sv.MESH.split(".")[0] + ".", "SearchCase": "IgnoreCase"})
+    g.call("sel2", K_MATH, "SelectString", inp={"A": sv.CHIP, "B": "@sel.ReturnValue", "bPickA": "@isv.ReturnValue"})
+    g.call("nm", K_STR, "Conv_StringToName", inp={"InString": "@sel2.ReturnValue"}); g.link("nm.ReturnValue", "return.body")
     return fn("Body Of Mesh Path", [param("path", "string")], [param("body", "name")], graph=g, pure=True)
 
 
@@ -126,7 +129,14 @@ def f_chip_skin_name():
     g.n("mc", "call_self", function="Mod Caption", inp={"mod": "@rm.mod"})
     g.call("c1", K_STR, "Concat_StrStr", inp={"A": "@nice.ReturnValue", "B": " ("}); g.call("c2", K_STR, "Concat_StrStr", inp={"A": "@c1.ReturnValue", "B": "@mc.s"})
     g.call("c3", K_STR, "Concat_StrStr", inp={"A": "@c2.ReturnValue", "B": ")"})
-    g.link("f2.ReturnValue", "return.found"); g.link("c3.ReturnValue", "return.s")
+    # the Survivor skins (survivor.py) live in AltUI's own Mod_SkinTable: "AltUISurvivor_Erika" -> "Erika (Survivor)", the bracket the chip's caption
+    g.call("svp", K_STR, "StartsWith", inp={"SourceString": "@rs.ReturnValue", "InPrefix": sv.CHIP + "_", "SearchCase": "CaseSensitive"})
+    g.call("svn", K_STR, "RightChop", inp={"SourceString": "@rs.ReturnValue", "Count": str(len(sv.CHIP) + 1)})
+    g.n("svc", "call_self", function="T", inp={"key": "Body_Survivor"}); g.call("svcs", K_TXT, "Conv_TextToString", inp={"InText": "@svc.text"})
+    g.call("sv1", K_STR, "Concat_StrStr", inp={"A": "@svn.ReturnValue", "B": " ("}); g.call("sv2", K_STR, "Concat_StrStr", inp={"A": "@sv1.ReturnValue", "B": "@svcs.ReturnValue"})
+    g.call("sv3", K_STR, "Concat_StrStr", inp={"A": "@sv2.ReturnValue", "B": ")"})
+    g.call("fo", K_MATH, "BooleanOR", inp={"A": "@f2.ReturnValue", "B": "@svp.ReturnValue"}); g.call("so", K_MATH, "SelectString", inp={"A": "@sv3.ReturnValue", "B": "@c3.ReturnValue", "bPickA": "@svp.ReturnValue"})
+    g.link("fo.ReturnValue", "return.found"); g.link("so.ReturnValue", "return.s")
     return fn("Chip Skin Name", [param("row", "name")], [param("found", "bool"), param("s", "string")], graph=g, pure=True)
 
 

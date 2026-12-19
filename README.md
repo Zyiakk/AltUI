@@ -245,6 +245,9 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * Presets per body chip: "+" saves every slider of the page (the body's and the game's breast and waist) with a
   photo; a click loads it, right click renames, updates, moves, deletes or puts it into the quick menu.
 * Share presets as text (see Looks); an imported one goes to its body, also one not installed here.
+* **Survivor** chip: a built-in chip next to the converted bodies puts the game's survivor body on Jodi and on any look.
+  With it come the survivors' three skins (Erika, Camdyn, Juniper) and their two head shapes (Face tab, group Survivor).
+  Skins and head shapes only work on this chip; elsewhere they are greyed out.
 
 ### Face
 
@@ -431,6 +434,7 @@ it then runs on that key with the panel closed, also in the free camera and the 
   vehicle, her followers call theirs, follow her in a wedge and land when she gets out. Quick menu: "Call vehicle" and
   "Get out" for the follower in view and for all. When enemies come near, a vehicle that allows it sets its follower down to
   fight; "All followers: come to me" lets a riding follower get out first.
+  **Voice ›** (same menu) picks one of the game's four survivor voices.
 
 ### Codex
 

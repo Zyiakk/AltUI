@@ -293,6 +293,7 @@ assets = [
     # breast / hip jiggle bodies: the game switches them on here; AltUI calls it again after re-instantiating the physics state (height slider)
     blueprint(P_CB, mode="augment", remove_functions=["Is Alive ?"],   # a stub of 2026-10-09 that collided with the kit's Jodi.Is Alive ?
               functions=[fn("Enable Boobs Physics", [param("hip", "bool")]),
+                         fn("Play Voice With Name", [param("voice name", "name")]),   # Voice Set Choice: a sample line in the new voice (VoiceTable row = Get Character Name)
                          fn("Get Ai Mode", outputs=[param("mode", "enum:" + P_ZOMBIE_AIMODE)], pure=True),   # ALTUI_ENEMYLOG
                          fn("is Npc ?", outputs=[param("yes", "bool")], pure=True),
                          fn("Is Ragdoll or Dying", outputs=[param("yes", "bool")], pure=True),   # AI_Controller.is my target Character asks it first: an unattackable figure says yes   # NPCs ignore each other's damage (Character_NPC.on Damage Event); an enemy figure overrides it

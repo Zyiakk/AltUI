@@ -43,4 +43,25 @@ class BodyScaleTable(unittest.TestCase):
         # struct import must point at AltUI's struct
         self.assertTrue(any(im.class_name == "UserDefinedStruct" and im.object_name == "S_BodyScale" for im in pkg.imports))
         self.assertTrue(any(im.class_name == "Package" and im.object_name == bg.STRUCT_PATH for im in pkg.imports))
+class FNameNumber(unittest.TestCase):
+    def test_texture_import_splits_the_number_like_the_engine(self):
+        """The game's SkinTable imports /Game/Project/Character/Makeup/Icon/Skin_0 as FName ("…/Icon/Skin", number 1) for package and
+        object; written as plain "Skin_0" (number 0) the engine does not find it and the skin tile stays without a picture (play test
+        2026-12-18). Names without a number suffix (skin_2_n, ACErika_d) and leading-zero suffixes stay as they are."""
+        from uasset_datatable import split_fname, make_skin_table
+        from uasset_pkg import Package
+        self.assertEqual(split_fname("/Game/Project/Character/Makeup/Icon/Skin_0"), ("/Game/Project/Character/Makeup/Icon/Skin", 1))
+        self.assertEqual(split_fname("Skin_4"), ("Skin", 5))
+        self.assertEqual(split_fname("skin_2_n"), ("skin_2_n", 0))
+        self.assertEqual(split_fname("Tex_01"), ("Tex_01", 0))
+        self.assertEqual(split_fname("Skin_"), ("Skin_", 0))
+        self.assertEqual(split_fname("Skin"), ("Skin", 0))
+        ua, ux = make_skin_table("/Game/Mod/T", [("R", "/Game/Project/Character/Makeup/Icon/Skin_0", "Skin_0",
+                                                    "/Game/Project/Character/Npc/Skin/ACErika_d", "/Game/Project/Character/Jodi/Body/Skin/skin_2_n")]).write()
+        imps = {(im.class_name, im.object_name, im.object_number) for im in Package.from_bytes(ua, ux).imports}
+        self.assertTrue(("Package", "/Game/Project/Character/Makeup/Icon/Skin", 1) in imps)
+        self.assertTrue(("Texture2D", "Skin", 1) in imps)
+        self.assertTrue(("Texture2D", "ACErika_d", 0) in imps and ("Texture2D", "skin_2_n", 0) in imps)
+
+
 if __name__ == "__main__": unittest.main()

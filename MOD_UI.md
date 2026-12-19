@@ -89,7 +89,7 @@ One row per field. The row name is not shown anywhere, but it must be [your own]
 | `Key` | Name | what your actor receives to tell the fields apart |
 | `Type` | Name | `Header`, `Info`, `Toggle`, `Slider`, `Number`, `Choice`, `Color`, `Text`, `Picture`, `Key`, `Button`, `Tab`, `Pin` or `Search` |
 | `Label` | Text | the text beside the field (a header's text, a button's caption, a tab's name, a search box's hint) |
-| `Min`, `Max` | Float | slider and number: the range; header: `Min` 1 starts its section folded |
+| `Min`, `Max` | Float | slider and number: the range; header: `Min` 1 starts its section folded; key: `Min` 1 lets the player bind mouse buttons too |
 | `Step` | Float | slider: the value snaps to multiples of it from `Min`, 0 means continuous; number: what - and + change, 0 means 1 (a typed value is not snapped) |
 | `Options` | Array of Text | choice only: the options, shown one at a time with arrows |
 | `Order` | Integer | position within the entry; lower first |
@@ -109,7 +109,7 @@ What each type shows and which value it carries:
 | `Color` | a colour swatch; a click opens AltUI's colour palette | a colour |
 | `Text` | a text field | text, reported when the player leaves the field or presses Enter |
 | `Picture` | a row of pictures with previews: your built-in one first, then the player's own from a folder | text: the chosen file's name (`Deck_3.jpg`), empty for your built-in picture |
-| `Key` | the bound key's name on a button; a click waits for the next key, a right click clears it | a key of the keyboard, reported when the player presses one; Esc or a click cancels. An empty key means none |
+| `Key` | the bound key's name on a button; a click waits for the next key, a right click clears it | a key of the keyboard, reported when the player presses one; Esc or a click cancels. With `Min` 1 also a mouse button (then only Esc cancels). An empty key means none |
 | `Button` | a button carrying the label | always 1, when it is clicked |
 | `Tab` | a tab in the tab row above the fields (drawn like the panel's own tabs); the fields after it, up to the next tab, are on that tab | none |
 | `Pin` | nothing itself: the fields before it [stay fixed](#a-fixed-head-and-a-search-box) above the scrolling part of the page | none |
@@ -292,6 +292,10 @@ others can stay empty.
   `On AltUI Changed` with the value 1; the key tells which button. A colour arrives while the player is still picking
   it in the palette, so your mod can show it live.
 * A `Key` field takes any key of the keyboard, Shift, Ctrl and Alt on their own included; a mouse click cancels the wait.
+  Give its row `Min` 1 and it takes mouse buttons as well: the left, right and middle button and the two thumb buttons
+  (`LeftMouseButton`, `RightMouseButton`, `MiddleMouseButton`, `ThumbMouseButton`, `ThumbMouseButton2`), never the wheel.
+  The click that starts the wait does not count - the next press after it does - and only Esc cancels. A right click on
+  the field clears it only while it is not waiting. Tables without `Min` work as before.
   Test for an empty key with `Is Valid Key`.
 
 The `Key` pair came later than the other three, and `Get AltUI Greyed` later still. A mod built with an older copy of
@@ -623,7 +627,7 @@ without it.
 | `Save Pose` | `Pose` (`S_JodiPose`), `Replace` (bool) | `Name` (string), `Result` (integer) | puts the pose on the Poses page under *Custom* |
 | `Play Pose` | `Name` (string) | `Ok` (bool) | plays a saved custom pose on Jodi, like a click on its tile |
 | `Stop Pose` | - | - | ends the running pose, like the *Stop pose* button |
-| `Pose Version` | - | `Version` (integer) | the state of this interface: 2 |
+| `Pose Version` | - | `Version` (integer) | the state of this interface: 3 |
 | `Record Pose` | `Name` (string), `Seconds` (float), `Loop` (bool), `Partner` (Actor), `SaveWhenDone` (bool) | `Ok` (bool) | starts recording what Jodi does (version 2) |
 | `Stop Recording` | `Save` (bool) | `Name` (string), `Result` (integer) | ends the recording now, saves or drops it (version 2) |
 | `Recording State` | - | `Recording` (bool), `Seconds` (float), `Name` (string), `Result` (integer) | is one running, and how did the last one end (version 2) |
@@ -648,7 +652,8 @@ last frame until then.
 **`Stop Pose`** has no outputs; call it on the manager as an interface message.
 
 **`Pose Version`**: when AltUI gets new fields or functions, a mod asks the version first and uses them only when it is high enough.
-1 has `Save Pose`, `Play Pose` and `Stop Pose`; 2 adds the recorder (`Record Pose`, `Stop Recording`, `Recording State`, `Take Recording`). An AltUI
+1 has `Save Pose`, `Play Pose` and `Stop Pose`; 2 adds the recorder (`Record Pose`, `Stop Recording`, `Recording State`, `Take Recording`); 3 says that `ABP_BodyScale` has the
+hold block for other mods (see [Holding Jodi's legs and upper body](#holding-jodis-legs-and-upper-body-from-your-mod)). An AltUI
 older than that answers nothing (the call returns 0).
 
 ### Recording a pose (`Record Pose`)
@@ -859,6 +864,31 @@ up, and bring the weight back to 0 when you are done.
 
 The names are an interface and stay as they are.
 
+### Holding Jodi's legs and upper body from your mod
+
+The `Ext_*` block adds to the animation. When a game animation must not move part of her at all - Jodi seated on a vehicle
+while the game's aim, shoot and reload animations would stand her up, say - `ABP_BodyScale` has a second block that
+**replaces** the bones with your rotations (by BenenG47, for Jodi's Scoot). AltUI itself never writes it:
+
+| Weight (Float, 0 = off, the default) | Replaces | Your values |
+|---|---|---|
+| `AHoldLegs` | pelvis (position and rotation) and both legs | `HoldLegsPelvis` (Vector, component space), `HoldLegs_<bone>` (Rotator) |
+| `AHoldUpper` | `spine_01` to `spine_03`, `neck_01`, `head`, the left arm | `HoldUpper_<bone>` (Rotator) |
+| `AHoldArmR` | the right arm | `HoldUpper_<bone>` (Rotator) of the right arm |
+
+The bones: legs `thigh`, `thigh_twist_01`, `calf`, `calf_twist_01`, `foot`, `ball` (`_l`, `_r`) and `HoldLegs_pelvis` (component
+space); arms `clavicle`, `upperarm`, `upperarm_twist_01`, `lowerarm`, `lowerarm_twist_01`, `hand` (`_l` on `AHoldUpper`, `_r` on
+`AHoldArmR`). All rotators except the pelvis are in parent space, like the custom pose's.
+
+* Same access as above: `Get Post Process Instance`, cast to `ABP_BodyScale_C`.
+* Ask `Pose Version` (above) first: **3 or more** means the block is there. With less, leave the variables alone.
+* The block sits right after the custom pose and in front of the `Ext_*` rotations, the gaze, the body sliders and "Feet follow
+  the ground", which all still act on top. While it is up it replaces what a custom pose does to those bones.
+* Set all three weights back to 0 when you are done, also when your scene is cut short. One mod at a time: the last writer
+  wins.
+
+The names are an interface and stay as they are.
+
 ## Pausing "Feet follow the ground" from your mod
 
 A mod that places Jodi itself for a while - a scene with a partner, a seat of its own - can ask AltUI's Foot IK to step
@@ -986,7 +1016,8 @@ once.
 
 **Can the player pick a key for my mod - "press the key you want"?** Yes: a `Key` field. The player clicks it, presses
 the key, and `On AltUI Key Changed` brings it; store it and save it like any other value. To react to the key in the
-game, your actor needs input of its own:
+game, your actor needs input of its own (with `Min` 1 on the row the player can pick a mouse button too, which the same
+`Any Key` event receives):
 
 * In `BeginPlay`, call `Enable Input` with the player controller (`Get Player Controller`, index 0).
 * Add an `Any Key` event; compare its key with the stored one (`Equal (Key)`, and `Is Valid Key` so an empty key does

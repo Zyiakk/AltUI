@@ -5,6 +5,7 @@ import bodyscale_groups as bg
 import footik
 import pose_bones as pb
 import ext_bones as eb
+import hold_legs as hl
 import lookat
 import face_shape as fsh
 
@@ -18,7 +19,11 @@ class GenBodyScale(unittest.TestCase):
         # tests below look at the rest as before
         self.all_nodes = list(self.a["nodes"]); self.all_vars = list(self.a["variables"])   # complete, for the look-at order tests
         n = len(pb.abp_nodes()); self.pose_nodes = self.a["nodes"][:n]; self.a["nodes"] = self.a["nodes"][n:]
-        k = len(pb.ABP_VARS); e = len(eb.ABP_VARS)
+        k = len(pb.ABP_VARS); e = len(eb.ABP_VARS); hv = len(hl.ABP_VARS)
+        # the held legs for other mods (hold_legs.py): nodes right behind the custom pose, variables between the pose's and Ext's - taken off too
+        hn = len(hl.abp_nodes()); self.hold_nodes = self.a["nodes"][:hn]; self.a["nodes"] = self.a["nodes"][hn:]
+        # the held upper body for other mods (hold_legs.upper_nodes): right behind the held legs, before Ext - taken off too
+        u = len(hl.upper_nodes()); self.hold_upper = self.a["nodes"][:u]; self.a["nodes"] = self.a["nodes"][u:]
         # the rotations for other mods (ext_bones.py): nodes right behind the custom pose, variables at the very end - taken off too
         m = len(eb.abp_nodes()); self.ext_nodes = self.a["nodes"][:m]; self.a["nodes"] = self.a["nodes"][m:]
         # BenenG47's look-at (lookat.py): 7 nodes right behind the Ext block, 8 variables behind everything - taken off too
@@ -26,12 +31,29 @@ class GenBodyScale(unittest.TestCase):
         h = len(eb.hand_nodes()); self.ext_hands = self.a["nodes"][-h:]; self.a["nodes"] = self.a["nodes"][:-h]   # their hand targets: last
         lv = len(lookat.ABP_VARS); self.look_vars = self.a["variables"][-lv:]; self.a["variables"] = self.a["variables"][:-lv]
         self.ext_vars = self.a["variables"][-e:]; self.a["variables"] = self.a["variables"][:-e]
+        self.hold_vars = self.a["variables"][-hv:]; self.a["variables"] = self.a["variables"][:-hv]
         self.pose_vars = self.a["variables"][-k:]; self.a["variables"] = self.a["variables"][:-k]
 
     def test_custom_pose_first(self):
         self.assertEqual(self.pose_nodes, pb.abp_nodes())
         self.assertEqual([(v["name"], v["type"], v["default"]) for v in self.pose_vars], pb.ABP_VARS)
         self.assertFalse([n for n in self.a["nodes"] if n.get("kind", "").startswith("pose_")])
+
+    def test_held_legs_right_behind_the_pose(self):
+        """Hold legs (2026-12-15, BenenG47, hold_legs.py): pelvis + legs replaced on AHoldLegs, between the custom pose and Ext."""
+        self.assertEqual(self.hold_nodes, hl.abp_nodes())
+        self.assertEqual([(v["name"], v["type"], v["default"]) for v in self.hold_vars], hl.ABP_VARS)
+        self.assertFalse([n for n in self.a["nodes"] if n.get("alpha_var") == hl.ALPHA])
+
+    def test_held_upper_right_behind_the_held_legs(self):
+        """Hold upper (BenenG47, hold_legs.py): torso, neck, head + left arm on AHoldUpper, right arm on AHoldArmR - after the held legs,
+        BEFORE Ext and the look-at (the look-at still turns spine_03 / neck_01 / head last, README 3.1)."""
+        self.assertEqual(self.hold_upper, hl.upper_nodes())
+        self.assertFalse([n for n in self.a["nodes"] if n.get("alpha_var") in (hl.UPPER_ALPHA, hl.ARM_R_ALPHA)])
+        order = [n.get("alpha_var") for n in self.all_nodes]
+        last_hold = max(i for i, a in enumerate(order) if a in (hl.UPPER_ALPHA, hl.ARM_R_ALPHA))
+        self.assertLess(last_hold, order.index(eb.ALPHA))
+        self.assertLess(last_hold, min(i for i, n in enumerate(self.all_nodes) if n in lookat.abp_nodes()))
 
     def test_other_mods_rotations_behind_the_pose(self):
         self.assertEqual(self.ext_nodes, eb.abp_nodes())
@@ -42,13 +64,13 @@ class GenBodyScale(unittest.TestCase):
 
     def test_look_at_after_ext(self):
         """Look-at (2026-12-12): BenenG47's 7 nodes directly after the Ext block (Scoot / Flight lean and she looks)."""
-        n0 = len(pb.abp_nodes()) + len(eb.abp_nodes())
+        n0 = len(pb.abp_nodes()) + len(hl.abp_nodes()) + len(hl.upper_nodes()) + len(eb.abp_nodes())
         self.assertEqual(self.all_nodes[n0:n0 + 7], lookat.abp_nodes())
         self.assertEqual(self.look_nodes, lookat.abp_nodes())
 
     def test_nothing_turns_head_chain_after_look_at(self):
         """README section 3.1: the driver takes its own last turn off the shown head - a later turn of these bones breaks that."""
-        n0 = len(pb.abp_nodes()) + len(eb.abp_nodes()) + 7
+        n0 = len(pb.abp_nodes()) + len(hl.abp_nodes()) + len(hl.upper_nodes()) + len(eb.abp_nodes()) + 7
         late = [x for x in self.all_nodes[n0:] if x["bone"] in lookat.TURNED and x.get("kind", "scale") != "scale"]
         self.assertEqual(late, [])
 

@@ -20,6 +20,11 @@ STRINGS = {
     "Tab_Poses": ("Poses", "Posen", "姿势", "Позы", "Poses", "Pozy"),
     "Tab_Weapons": ("Weapons", "Waffen", "武器", "Оружие", "Armas", "Broń"),
     "Tab_Mods": ("Mods", "Mods", "模组", "Моды", "Mods", "Mody"),
+    "Body_Survivor": ("Survivor", "Survivor", "幸存者", "Survivor", "Survivor", "Survivor"),   # 2026-12-18 built-in body chip (survivor.py): a name like a mod chip, as the tooltips (Skin_SurvivorOnly) and the face group call it
+    "Skin_SurvivorOnly": ("Only on the Survivor body", "Nur auf dem Körper Survivor", "仅限幸存者身体", "Только для тела Survivor", "Solo con el cuerpo Survivor", "Tylko na ciele Survivor"),   # greyed survivor skins on other bodies
+    "Cat_FaceSurvivor": ("Survivor", "Survivor", "幸存者", "Survivor", "Survivor", "Survivor"),   # face tab group: head shapes of the Survivor body
+    "Face_Head1": ("Head 1", "Kopf 1", "头型 1", "Голова 1", "Cabeza 1", "Głowa 1"),
+    "Face_Head2": ("Head 2", "Kopf 2", "头型 2", "Голова 2", "Cabeza 2", "Głowa 2"),
     "Tab_Reactions": ("Reactions", "Reaktionen", "反应", "Реакции", "Reacciones", "Reakcje"),   # 2026-12-12 Jodi looks at the camera (reactions.py)
     "Lbl_ModInactive": ("This mod is not running here. If the Blueprint Loader starts it: TKA_BlueprintLoader.pak belongs in Content\\Paks\\~mods, and an AltUI_Hook_P.pak there must be from AltUI 1.5.0 or newer. Some mods only run in certain levels.",
                         "Dieser Mod läuft hier nicht. Startet ihn der Blueprint Loader: TKA_BlueprintLoader.pak gehört nach Content\\Paks\\~mods, und eine AltUI_Hook_P.pak dort muss von AltUI 1.5.0 oder neuer sein. Manche Mods laufen nur in bestimmten Levels.",
@@ -118,10 +123,10 @@ STRINGS = {
     "Lbl_ScPelvis": ("Hip width", "Hüftbreite", "髋宽", "Ширина бёдер", "Ancho de cadera", "Szerokość bioder"),
     "Lbl_ScLegSpacing": ("Leg spacing (cm)", "Beinabstand (cm)", "腿距（厘米）", "Расстояние между ногами (см)", "Separación de piernas (cm)", "Rozstaw nóg (cm)"),
     "Btn_ScReset": ("Reset shape", "Form zurücksetzen", "重置体型", "Сбросить форму", "Restablecer forma", "Zresetuj kształt"),
-    "Msg_NoScale": ("This body has no shape sliders – convert it again with bodypak 1.4", "Dieser Body hat keine Form-Regler – mit bodypak 1.4 neu konvertieren",
-                    "此身体没有体型滑块 – 请用 bodypak 1.4 重新转换", "У этого тела нет ползунков формы – сконвертируйте его заново с bodypak 1.4",
-                    "Este cuerpo no tiene deslizadores de forma – conviértelo de nuevo con bodypak 1.4",
-                    "To ciało nie ma suwaków kształtu – przekonwertuj je ponownie za pomocą bodypak 1.4"),
+    "Msg_NoScale": ("This body has no shape sliders – convert it again with the current bodypak", "Dieser Body hat keine Form-Regler – mit dem aktuellen bodypak neu konvertieren",
+                    "此身体没有体型滑块 – 请用最新的 bodypak 重新转换", "У этого тела нет ползунков формы – сконвертируйте его заново текущей версией bodypak",
+                    "Este cuerpo no tiene deslizadores de forma – conviértelo de nuevo con el bodypak actual",
+                    "To ciało nie ma suwaków kształtu – przekonwertuj je ponownie aktualnym bodypak"),
     "Lbl_GroupLen": ("Group names: max. characters", "Gruppennamen: max. Zeichen", "分组名称：最多字符数", "Названия групп: макс. символов", "Nombres de grupo: máx. caracteres", "Nazwy grup: maks. znaków"),
     "Lbl_ChipH": ("Group chip area: max. height", "Gruppen-Chips: max. Höhe", "分组标签区域：最大高度", "Область групп: макс. высота", "Área de grupos: altura máx.", "Obszar grup: maks. wysokość"),
     "Opt_Unlimited": ("unlimited", "unbegrenzt", "不限", "без ограничения", "sin límite", "bez ograniczeń"),
@@ -437,6 +442,11 @@ STRINGS = {
     "Fol_Vehicle": ("Vehicle ›", "Fahrzeug ›", "载具 ›", "Транспорт ›", "Vehículo ›", "Pojazd ›"),   # gear menu of a follower: the vehicle submenu (a chip until 2026-12-08)
     "Fol_VehLikeJodi": ("Like Jodi", "Wie Jodi", "与Jodi相同", "Как у Джоди", "Como Jodi", "Jak Jodi"),
     "Fol_VehNone": ("None", "Keins", "无", "Нет", "Ninguno", "Brak"),
+    "Fol_Voice": ("Voice ›", "Stimme ›", "声音 ›", "Голос ›", "Voz ›", "Głos ›"),   # gear menu of a figure: the voice submenu (VoiceTable rows Female_1..4)
+    "Fol_Voice1": ("Voice 1", "Stimme 1", "声音 1", "Голос 1", "Voz 1", "Głos 1"),
+    "Fol_Voice2": ("Voice 2", "Stimme 2", "声音 2", "Голос 2", "Voz 2", "Głos 2"),
+    "Fol_Voice3": ("Voice 3", "Stimme 3", "声音 3", "Голос 3", "Voz 3", "Głos 3"),
+    "Fol_Voice4": ("Voice 4", "Stimme 4", "声音 4", "Голос 4", "Voz 4", "Głos 4"),
     "Quick_VehCall": ("Call vehicle", "Fahrzeug rufen", "呼叫载具", "Вызвать транспорт", "Llamar vehículo", "Wezwij pojazd"),
     "Quick_VehOut": ("Get out", "Aussteigen", "下车", "Выйти", "Bajar", "Wysiądź"),
     "Quick_VehAllCall": ("All: call vehicle", "Alle: Fahrzeug rufen", "全部：呼叫载具", "Все: вызвать транспорт", "Todos: llamar vehículo", "Wszyscy: wezwij pojazd"),
