@@ -13,6 +13,7 @@ lamp in front of Jodi, and the Mods tab shows one entry, **"Example lamp"**, wit
 | Colour | choice: Warm, Cold, Red, Custom | its colour |
 | Custom colour | colour, AltUI's palette | the colour for "Custom" - picking one switches the choice to it |
 | Note | text | any text; the info line shows it |
+| UMP45 skin | weapon skin | the skins of the UMP45 as a row of pictures ("Original" and each skin row's icon); AltUI keeps the choice itself, the same one as in the Weapons tab, so the lamp does nothing with it |
 | Back to the defaults | button | everything back as it was |
 
 The page also has a **search box** at its top (a `Search` row) and a **fixed head** (a `Pin` row right before the first

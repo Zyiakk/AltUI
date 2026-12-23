@@ -11,6 +11,9 @@ import multislot as ms
 from gen_ragdoll import f_load_path, f_apply_mats, S_RAGPART, ident_tf, E_SKM, E_SKIN, E_STM, E_MESHC, E_SCENEC, E_ACTC, E_SKMESH, E_STMESH, E_CHAR, E_MIDC, E_PRIMC
 
 FOLLOWER = M + "/BP_AltUIFollower"
+FOLLOWER_AI = M + "/BP_AltUIFollowerAI"   # its AI controller (AIControllerClass): the game's Npc_Female_Controller + running without a path
+P_NPCFCTRL = "/Game/Project/Character/Npc/Female/Npc_Female_Controller"
+TAG_FOLDIRECT_OFF = "AltUIFolDirectOff"   # on the player pawn while Options > Move "Followers run straight to you without a path" is off (manager: Apply Fol Run)
 
 
 def f_need_to_save():
@@ -225,6 +228,40 @@ def f_set_look():
                            param("damage", "name", "map", value_type="float"), param("hair", "name"), param("haircolor", S_LINCOLOR)], graph=g)
 
 
+def f_decide_next_state():
+    """Followers run without a NavMesh path too (spec 2026-12-19-follower-rennen). The game sets Jog (run, 380) only in Change Jog State,
+    which Walk to Location calls only for a complete NavMesh path; without one (no NavMesh, Jodi outside it) the follower walks the straight
+    line to Jodi at 150 / 208. Hooked in right behind the game's decision, once per decision (think time 3 s while following), never per
+    frame: after the game's Decide Next State (Npc_Female_Controller's, which calls Npc_Controller's), walking state 2 (follow) with more
+    than 600 cm to Jodi and Jog still off -> Jog on. update walking never resets Jog on that straight line, so it holds until the next
+    decision; the game's own stops (curve "No Running", path end) stay. Before the game's decision our own Jog is taken back: Start
+    Walking Around / Start Wait keep Jog, she would stroll at a run. Off while the player pawn carries TAG_FOLDIRECT_OFF (own option, on by default; owner 2026-12-21)."""
+    g = G(); g.self_("me")
+    g.get("gcn", "Character NPC", cls=P_NPCCTRL); g.link("me.self", "gcn.self")
+    g.get("gown", "JogOwn"); g.branch("bown", "@gown.JogOwn")
+    g.set("jf", "Jog", cls=P_CNPC, inp={"self": "@gcn.Character NPC", "Jog": "false"}); g.set("of", "JogOwn", inp={"JogOwn": "false"})
+    g.n("par", "call_parent", function="Decide Next State", cls=P_NPCFCTRL)
+    g.call("pp", K_GS, "GetPlayerPawn", inp={"PlayerIndex": "0"}); g.call("tag", E_ACTOR, "ActorHasTag", inp={"self": "@pp.ReturnValue", "Tag": TAG_FOLDIRECT_OFF})
+    g.get("gws", "walking state", cls=P_NPCCTRL); g.link("me.self", "gws.self")
+    g.call("w2", K_MATH, "EqualEqual_IntInt", inp={"A": "@gws.walking state", "B": "2"})
+    g.get("gcn2", "Character NPC", cls=P_NPCCTRL); g.link("me.self", "gcn2.self")
+    g.get("gdm", "Distance to Master", cls=P_CNPC); g.link("gcn2.Character NPC", "gdm.self")
+    g.call("far", K_MATH, "Greater_FloatFloat", inp={"A": "@gdm.Distance to Master", "B": "600.0"})
+    g.get("gjg", "Jog", cls=P_CNPC); g.link("gcn2.Character NPC", "gjg.self"); g.call("njg", K_MATH, "Not_PreBool", inp={"A": "@gjg.Jog"})
+    g.call("ntg", K_MATH, "Not_PreBool", inp={"A": "@tag.ReturnValue"})
+    g.call("a1", K_MATH, "BooleanAND", inp={"A": "@w2.ReturnValue", "B": "@far.ReturnValue"}); g.call("a2", K_MATH, "BooleanAND", inp={"A": "@a1.ReturnValue", "B": "@njg.ReturnValue"})
+    g.call("a3", K_MATH, "BooleanAND", inp={"A": "@a2.ReturnValue", "B": "@ntg.ReturnValue"})
+    g.call("iv", K_SYS, "IsValid", inp={"Object": "@gcn2.Character NPC"}); g.call("a4", K_MATH, "BooleanAND", inp={"A": "@a3.ReturnValue", "B": "@iv.ReturnValue"})
+    g.branch("bgo", "@a4.ReturnValue")
+    g.set("jt", "Jog", cls=P_CNPC, inp={"self": "@gcn2.Character NPC", "Jog": "true"}); g.set("ot", "JogOwn", inp={"JogOwn": "true"})
+    g.chain("entry", "bown", "jf", "of", "par", "bgo", "jt", "ot"); g.chain("bown:else", "par")
+    return fn("Decide Next State", graph=g, override=True)
+
+
+def follower_ai():
+    return blueprint(FOLLOWER_AI, P_NPCFCTRL, variables=[var("JogOwn", "bool")], functions=[f_decide_next_state()])
+
+
 VARS = [var("FollowerId", "name"), var("LookParts", "struct:" + S_RAGPART, "array"), var("LookMorphN", "name", "array"), var("LookMorphV", "float", "array"),
         var("LookComps", "object:" + E_SCENEC, "array"), var("TmpMid", "object:" + E_MIDC), var("LookHair", "name"), var("LookHairColor", S_LINCOLOR), var("LookWorn", "name", "array"), var("LookSlots", "name", "map", value_type="name"), var("LookSlotKeys", "name", "array"),
         var("LookMakeupTex", "object:/Script/Engine.TextureRenderTarget2D"), var("InfAmmo", "bool"), var("IsEnemy", "bool"), var("NotTarget", "bool"), var("LostPieces", "name", "array"), var("WornBefore", "name", "array"),   # LostPieces: torn off for good (Try to Destruct Clothing)   # IsEnemy: a look figure hunting Jodi (Fol Npc Guard sets it; is Npc ? / on Damage Event)
@@ -234,7 +271,7 @@ VARS = [var("FollowerId", "name"), var("LookParts", "struct:" + S_RAGPART, "arra
 
 
 def build():
-    return [blueprint(FOLLOWER, P_NPCF, variables=VARS,
+    return [follower_ai(), blueprint(FOLLOWER, P_NPCF, variables=VARS, defaults={"AIControllerClass": FOLLOWER_AI + ".BP_AltUIFollowerAI_C"},
                       functions=[f_need_to_save(), fn("Mutate", graph=G(), override=True), fn("delay to mutant", graph=G(), override=True),
                                  f_load_path(), f_apply_mats(), f_apply_makeup_tex(), f_apply_skin_tex(), f_apply_look(), fn("Apply Look Face"), f_init_npc_appearance(), f_check_appearence(), f_apply_npc_appearance(), f_set_look(), f_count_weapon_ammo(), f_is_npc(), f_on_damage_event(), f_try_to_destruct_clothing(), f_is_ragdoll_or_dying()] + ms.functions())]
 

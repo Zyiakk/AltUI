@@ -466,12 +466,17 @@ def rename_tick(split=False, pre=None):
     """Tick of the renameable tiles: Editing and the text field lost the keyboard focus -> End Rename. split: then the split_tick part.
     pre: a function of the tile called first."""
     tk = G(); start = "entry"
-    if pre: tk.n("pre", "call_self", function=pre); tk.chain("entry", "pre"); start = "pre"
-    tk.get("ged", "Editing"); tk.get("ge", "NameEdit"); tk.call("hf", E_WIDGET, "HasKeyboardFocus", inp={"self": "@ge.NameEdit"})
-    tk.call("nf", K_MATH, "Not_PreBool", inp={"A": "@hf.ReturnValue"}); tk.call("and", K_MATH, "BooleanAND", inp={"A": "@ged.Editing", "B": "@nf.ReturnValue"}); tk.branch("b", "@and.ReturnValue")
-    tk.n("er", "call_self", function="End Rename")
-    if split: split_tick(tk, start, "b"); tk.chain("b", "er")
-    else: tk.chain(start, "b", "er")
+    # Blueprint boolean operators evaluate both inputs. Gate widget calls on the exec path.
+    if pre:
+        tk.get("pending", "VarsPending"); tk.branch("fit", "@pending.VarsPending")
+        tk.n("pre", "call_self", function=pre); tk.chain("entry", "fit", "pre"); start = "pre"
+    tk.get("ged", "Editing"); tk.branch("editing", "@ged.Editing")
+    tk.get("ge", "NameEdit"); tk.call("hf", E_WIDGET, "HasKeyboardFocus", inp={"self": "@ge.NameEdit"})
+    tk.branch("focused", "@hf.ReturnValue"); tk.n("er", "call_self", function="End Rename")
+    if split: split_tick(tk, start, "editing")
+    else: tk.chain(start, "editing")
+    if pre: tk.chain("fit:else", "bst" if split else "editing")
+    tk.chain("editing", "focused"); tk.chain("focused:else", "er")
     return tk
 
 
@@ -2527,15 +2532,16 @@ def w_name_row():
     ku.chain("entry", "be", "ben", "cm", "return"); ku.chain("ben:else", "bes", "ca", "return"); ku.chain("bes:else", "btb", "return"); ku.chain("btb:else", "return"); ku.chain("be:else", "r2")
     # Tick: focus gained -> Editing; focus lost while editing -> Commit; hover colours of the two links
     tk = G(); tk.get("ged", "Editing"); tk.get("ge", "Edit"); tk.call("hf", E_WIDGET, "HasKeyboardFocus", inp={"self": "@ge.Edit"})
-    tk.call("nf", K_MATH, "Not_PreBool", inp={"A": "@hf.ReturnValue"}); tk.call("ne", K_MATH, "Not_PreBool", inp={"A": "@ged.Editing"})
-    tk.call("lost", K_MATH, "BooleanAND", inp={"A": "@ged.Editing", "B": "@nf.ReturnValue"}); tk.call("got", K_MATH, "BooleanAND", inp={"A": "@ne.ReturnValue", "B": "@hf.ReturnValue"})
-    tk.branch("bl", "@lost.ReturnValue"); tk.branch("bg", "@got.ReturnValue"); tk.n("cm", "call_self", function="Commit"); tk.set("se", "Editing", inp={"Editing": "true"})
+    tk.branch("editing", "@ged.Editing"); tk.branch("focus", "@hf.ReturnValue")
+    tk.n("cm", "call_self", function="Commit"); tk.set("se", "Editing", inp={"Editing": "true"})
+    tk.branch("already", "@ged.Editing")
     ttail = []
     for wn in ("Content", "Revert", "LinkSearch", "LinkLike", "PakLink"):
         tk.get("gh" + wn, wn); tk.call("ih" + wn, E_WIDGET, "IsHovered", inp={"self": "@gh%s.%s" % (wn, wn)})
         tk.call("lc" + wn, K_MATH, "SelectColor", inp={"A": mcol(tk, "clh" + wn, "ColText"), "B": mcol(tk, "cl" + wn, "ColLink"), "bPickA": "@ih%s.ReturnValue" % wn})   # ColLinkHover is a fill colour (alpha 0.1)
         text_color(tk, "sc" + wn, wn, "@lc%s.ReturnValue" % wn, ttail)
-    tk.chain("entry", "bl", "cm", ttail[0]); tk.chain("bl:else", "bg", "se", ttail[0]); tk.chain("bg:else", ttail[0]); tk.chain(*ttail)
+    tk.chain("entry", "focus", "already", ttail[0]); tk.chain("already:else", "se", ttail[0])
+    tk.chain("focus:else", "editing", "cm", ttail[0]); tk.chain("editing:else", ttail[0]); tk.chain(*ttail)
     # click: revert -> Manager.Set Custom Name(kind, row, "") + Show Custom("") + Refresh Manage Rows; content -> Manager.Open Mod Content(row);
     # search -> Manager.Manage Search For(field text); like pak / like g -> field = identifier (Row) + Commit; pak link -> Open Mod Content(Mod);
     # icon -> Manage Go To(kind, row) (the piece on its own page); elsewhere: focus the text field
@@ -2759,7 +2765,7 @@ def w_mod_field():
     for i, part in enumerate(("CheckWrap", "SwatchBox", "EditBox", "InfoBox", "KeyBox")):   # size boxes carry no Visibility in the tree
         g.get("gh%d" % i, part); g.call("hh%d" % i, E_WIDGET, "SetVisibility", inp={"self": "@gh%d.%s" % (i, part), "InVisibility": "Collapsed"}); tail.append("hh%d" % i)
     shows = [("Toggle", "CheckWrap"), ("Slider", "SldHB"), ("Choice", "ChoiceHB"), ("Button", "Act"), ("Number", "NumHB"), ("Color", "SwatchBox"), ("Text", "EditBox"), ("Info", "InfoBox"), ("Key", "KeyBox"),
-             ("Picture", "PicVB")]
+             ("Picture", "PicVB"), ("WeaponSkin", "PicVB")]   # a WeaponSkin field: the same picture row (chips of the skin rows)
     for i, (t, part) in enumerate(shows):
         g.call("is%d" % i, K_MATH, "EqualEqual_NameName", inp={"A": "@bf.Type", "B": t}); g.branch("b%d" % i, "@is%d.ReturnValue" % i)
         g.get("gp%d" % i, part); g.call("sv%d" % i, E_WIDGET, "SetVisibility", inp={"self": "@gp%d.%s" % (i, part), "InVisibility": "Visible"})
@@ -2817,8 +2823,10 @@ def w_mod_field():
     sc = G(); sc.set("s", "ColorValue", inp={"ColorValue": "@entry.color"}); sc.get("gs", "Swatch"); sc.call("b", E_BORDER, "SetBrushColor", inp={"self": "@gs.Swatch", "InBrushColor": "@entry.color"})
     sc.chain("entry", "s", "b")
     st = G(); st.get("gt", "Type"); st.call("ii", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": "Info"}); st.branch("bi", "@ii.ReturnValue")
-    # Picture: the chip of the file (or the default's, "") is the chosen one - redrawn only on a change (PicMarked: the first value always)
-    st.call("ip", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": mu.PICTURE}); st.branch("bpi", "@ip.ReturnValue")
+    # Picture / WeaponSkin: the chip of the file / skin row (or the default's / original's, "") is the chosen one - redrawn only on a
+    # change (PicMarked: the first value always)
+    st.call("ip0", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": mu.PICTURE}); st.call("ipw", K_MATH, "EqualEqual_NameName", inp={"A": "@gt.Type", "B": mu.WEAPON_SKIN})
+    st.call("ip", K_MATH, "BooleanOR", inp={"A": "@ip0.ReturnValue", "B": "@ipw.ReturnValue"}); st.branch("bpi", "@ip.ReturnValue")
     st.get("gpm", "PicMarked"); st.get("gtvp", "TextValue"); st.call("psm", K_STR, "EqualEqual_StrStr", inp={"A": "@gtvp.TextValue", "B": "@entry.text"})
     st.call("pok", K_MATH, "BooleanAND", inp={"A": "@gpm.PicMarked", "B": "@psm.ReturnValue"}); st.branch("bps", "@pok.ReturnValue")
     st.set("ptv", "TextValue", inp={"TextValue": "@entry.text"}); st.set("ppm", "PicMarked", inp={"PicMarked": "true"}); st.n("pmk", "call_self", function="Mark Pic", inp={"file": "@entry.text"})
@@ -3107,7 +3115,7 @@ def w_face_row():
     # Tick: slider moved -> fixed with that value; else the box flipped -> fixed/free with the value as it is
     tk = G(); tk.get("gsl", "Sld"); tk.call("gsv", E_SLIDER, "GetValue", inp={"self": "@gsl.Sld"}); tk.n("sval", "call_self", function="Slider Value", inp={"pos": "@gsv.ReturnValue"})
     tk.get("gv", "Value"); tk.call("same", K_MATH, "NearlyEqual_FloatFloat", inp={"A": "@sval.value", "B": "@gv.Value", "ErrorTolerance": "0.006"})
-    tk.get("gsw", "Switch"); tk.call("nomv", K_MATH, "BooleanOR", inp={"A": "@same.ReturnValue", "B": "@gsw.Switch"}); tk.branch("bm", "@nomv.ReturnValue")   # a switch row: only the box
+    tk.get("gsw", "Switch"); tk.branch("switch", "@gsw.Switch"); tk.branch("bm", "@same.ReturnValue")
     tk.n("s1", "call_self", function="Set State", inp={"fixed": "true", "value": "@sval.value"})
     tk.get("gsh", "Shape"); tk.branch("bsh", "@gsh.Shape"); tk.call("sab", K_MATH, "Abs", inp={"A": "@sval.value"})
     tk.call("snz", K_MATH, "GreaterEqual_FloatFloat", inp={"A": "@sab.ReturnValue", "B": "0.005"})
@@ -3117,7 +3125,7 @@ def w_face_row():
     tk.get("gv2", "Value"); tk.n("s2", "call_self", function="Set State", inp={"fixed": "@ic.ReturnValue", "value": "@gv2.Value"})
     tk.get("gm", "Manager"); tk.get("gk", "Key"); tk.get("gf2", "Fixed"); tk.get("gv3", "Value")
     tk.call("rep", MGR, "Face Row Changed", inp={"self": "@gm.Manager", "key": "@gk.Key", "fixed": "@gf2.Fixed", "value": "@gv3.Value"})
-    tk.chain("entry", "bm", "bc", "s2", "rep"); tk.chain("bm:else", "bsh", "s1s", "rep"); tk.chain("bsh:else", "s1", "rep")
+    tk.chain("entry", "switch", "bc", "s2", "rep"); tk.chain("switch:else", "bm", "bc"); tk.chain("bm:else", "bsh", "s1s", "rep"); tk.chain("bsh:else", "s1", "rep")
     # Set Switch: a plain on/off row (mutation veins / eyes) - slider and value hidden (Hidden keeps the rows aligned), the box alone reports
     sw = G(); sw.set("ss", "Switch", inp={"Switch": "true"})
     sw.get("gsb", "SldBox"); sw.call("h1", E_WIDGET, "SetVisibility", inp={"self": "@gsb.SldBox", "InVisibility": "Hidden"})
@@ -3190,7 +3198,8 @@ PANEL_TEXTS += [("hdr" + k.lower(), "Hdr" + k) for k in ("ThemeColors", "BgPic",
 PANEL_TEXTS += [("slowmoon", "LblSlowMoOn")]
 PANEL_TEXTS += [("officejump", "LblOfficeJump")]
 PANEL_TEXTS += [("footik", "LblFootIK"), ("footcontact", "LblFootContact"), ("footikhint", "HintFootIK")]   # 2026-11-09 Foot IK (BP_AltUIFootIK)
-PANEL_TEXTS += [("clothfit", "LblClothFit"), ("clothfithint", "HintClothFit")]   # 2026-11-15 clothes follow the body shape
+PANEL_TEXTS += [("clothfit", "LblClothFit"), ("clothfithint", "HintClothFit")]
+PANEL_TEXTS += [("folrun", "LblFolRun"), ("folrunhint", "HintFolRun"), ("foldirect", "LblFolDirect"), ("foldirecthint", "HintFolDirect")]   # 2026-12-19 followers run outside the play area   # 2026-11-15 clothes follow the body shape
 PANEL_TEXTS += [("invautostory", "LblInvAutoStory")]
 PANEL_TEXTS += [("freenocollide", "LblFreeNoCollide"), ("freenolimit", "LblFreeNoLimit")]   # 2026-10-16 free camera options
 PANEL_TEXTS += [("playwheelzoom", "LblPlayWheelZoom"), ("tiltpaneloff", "LblTiltPanelOff")]   # 2026-10-25 camera in play
@@ -3224,12 +3233,12 @@ PANEL_TEXT_COLORS = {"ColHead": ["MatPickTitle", "HdrThemeColors", "HdrBgPic", "
                      "ColTextDim": ["ActHint", "FolHint", "FolBagNote", "InvBagNote", "InvWeightText", "RagHint", "RagPresetsHint", "ModHint", "FaceHint", "LblTabsHint", "ThemePresetsHint", "LblQuickKeyHint", "KeyBindHint", "AllHeader", "LookAllHeader", "HairAllHeader", "PoseAllHeader", "WeaponAllHeader", "WeaponModelHeader", "ListHint", "BagEmpty", "PlaceholderText", "HdrName", "HdrDisplay", "HdrOrigin", "LblConflictsHint", "LblMultiSlotsHint", "LblScaleHint"] + ["Val" + k for k, _ in OPTION_ROWS] + ["Val" + k for k, _ in BODY_ROWS] + ["Val" + k for k, _ in SCALE_ROWS],
                      "ColText": ["KodexBody", "LblRagKinds", "LblRagSave", "LblRagPresets", "LblQuickKey", "LblOwned", "LblFav", "LblVanilla", "LblOnlyWorn", "LblLookFav", "LblLookWorn", "LblObjLoad", "LblOnlyMods", "LblCaseSens", "LblUnlimited", "LblPan", "LblCamRight", "LblNude", "LblMerge", "LblMergeMods", "LblChipSearch", "LblTipNoPrefix", "LblTipNoIds", "LblKodexAll", "LblMoveOn", "LblWalkStyle", "LblRunStyle", "LblIdleStyle", "LblUnowned", "LblTabStyle", "LblTabIconPos", "LblThemeSave", "LblThemePresets", "LblLayout", "LblLanguage", "LblKey"] + ["Lbl" + k for k, _ in OPTION_ROWS] + ["Lbl" + k for k, _ in BODY_ROWS] + ["Lbl" + k for k, _ in SCALE_ROWS] + ["LblScGrp" + h[len("Lbl_ScGrp"):] for h in bg.GROUP_HEADS.values()]}
 # 2026-10-19: labels that kept their colour from the widget tree (found by checking every text without a runtime colour)
-PANEL_TEXT_COLORS["ColText"] += ["LblFavTop", "ShareTitle", "ShareStatus", "LblEnemyCount", "LblEnemyDist", "LblTvAlways", "TvStatus", "ObjStatus", "LblInvCatalog", "LblInvAutoEquip", "LblNoNotices", "LblFreeNoCollide", "LblFreeNoLimit", "LblDrawers", "LblLookDamage", "LblDamagePersist", "LblChips", "LblPlayWheelZoom", "LblTiltPanelOff", "LblHandOn", "LblHandNoHand", "LblSlowMoOn", "LblOfficeJump", "LblFootIK", "LblFootContact", "LblClothFit", "LblInvAutoStory",
+PANEL_TEXT_COLORS["ColText"] += ["LblFolRun", "LblFolDirect", "LblFavTop", "ShareTitle", "ShareStatus", "LblEnemyCount", "LblEnemyDist", "LblTvAlways", "TvStatus", "ObjStatus", "LblInvCatalog", "LblInvAutoEquip", "LblNoNotices", "LblFreeNoCollide", "LblFreeNoLimit", "LblDrawers", "LblLookDamage", "LblDamagePersist", "LblChips", "LblPlayWheelZoom", "LblTiltPanelOff", "LblHandOn", "LblHandNoHand", "LblSlowMoOn", "LblOfficeJump", "LblFootIK", "LblFootContact", "LblClothFit", "LblInvAutoStory",
                                  "LblImgThumbs", "LblBgImage", "LblBgFit", "LblBgHAlign", "LblBgVAlign", "LblBgInv", "LblBtnImage", "LblBtnInv", "LblTabRow", "LblTabOrder",
                                  "LblFlyLook", "LblFlyDoubleTap", "LblFlyMouseSteer", "LblFlyHairFloat", "LblFlyClothFloat", "LblMapOn", "LblMapLegend", "LblMiniOn", "LblMiniHideFree", "LblMiniHidePhoto", "LblMiniHideRag", "LblMiniCorner", "LblMiniShape"] + ["Lbl" + k for k, _ in MAP_SLIDERS + FLY_SLIDERS]
 PANEL_TEXT_COLORS["ColTextDim"] += ["HintFlyDoubleTap"] + ["Val" + k for k, _ in FLY_SLIDERS]
 PANEL_TEXT_COLORS["ColTextDim"] += ["HintMapOn", "HintMapOneStyle", "HintMapEnable"] + ["Val" + k for k, _ in MAP_SLIDERS]
-PANEL_TEXT_COLORS["ColTextDim"] += ["HintFootIK", "HintClothFit", "ShareHint", "ModPresetLabel", "BodyPresetLabel", "TvHint", "NavHint", "ValFlySpeed", "EnemyHint", "EnemyLive", "ValEnemyCount", "ValEnemyDist", "LblImgHint", "WeaponAttachHeader", "WeaponSoundHeader"]
+PANEL_TEXT_COLORS["ColTextDim"] += ["HintFolRun", "HintFolDirect", "HintFootIK", "HintClothFit", "ShareHint", "ModPresetLabel", "BodyPresetLabel", "TvHint", "NavHint", "ValFlySpeed", "EnemyHint", "EnemyLive", "ValEnemyCount", "ValEnemyDist", "LblImgHint", "WeaponAttachHeader", "WeaponSoundHeader"]
 
 
 # Options page: which category block (OptCat_<key>) every row of the former single options list belongs to
@@ -3238,7 +3247,7 @@ OPT_CAT_ROWS = {"General": ["RowLanguage", "RowLayout", "RowNude", "RowClothFit"
                 "Groups": ["RowMerge", "RowMergeMods", "RowGroupLen", "RowChipH", "RowChipSearch", "RowDrawers", "RowChips"],
                 "Camera": ["RowFov", "RowDist", "RowHeight", "RowPan", "RowFreeNoCollide", "RowFreeNoLimit", "RowPlayWheelZoom", "RowTiltPanelOff"],
                 "Controls": ["RowKey", "RowScroll", "RowCamRight", "RowRagWheel"],
-                "Move": ["RowMoveOn", "RowWalkSpeed", "RowRunSpeed", "RowWalkStyle", "RowRunStyle", "HintRunMod", "RowIdleStyle", "HintIdleMod", "RowSlowMoOn", "RowSlowMo", "RowOfficeJump", "RowFootIK", "RowFootContact", "HintFootIK", "MoveLinks"],   # reset below everything it resets
+                "Move": ["RowMoveOn", "RowWalkSpeed", "RowRunSpeed", "RowWalkStyle", "RowRunStyle", "HintRunMod", "RowIdleStyle", "HintIdleMod", "RowSlowMoOn", "RowSlowMo", "RowOfficeJump", "RowFootIK", "RowFootContact", "HintFootIK", "RowFolRun", "HintFolRun", "RowFolDirect", "HintFolDirect", "MoveLinks"],   # reset below everything it resets
                 "Fly": ["RowFlyLook", "RowFlyDoubleTap", "HintFlyDoubleTap", "RowFlyMouseSteer", "RowFlyLooseness", "RowFlyLean", "RowFlyHairFloat", "RowFlyClothFloat"],   # Jodi's Flight (flight_ui.py)
                 "Hand": ["RowHandOn", "RowHandRange", "RowHandBatch", "RowHandNoHand", "HandLinks"],
                 "Map": ["RowMapOn", "HintMapOn", "RowMapLegend", "RowMapOneStyle", "HintMapOneStyle", "RowMiniOn", "RowMiniHideFree", "RowMiniHidePhoto", "RowMiniHideRag", "RowMiniCorner", "RowMiniShape"] + ["Row" + k for k, _ in MAP_SLIDERS],   # 2026-10-25 invisible hand (BP_AltUIHand)
@@ -4069,6 +4078,16 @@ def w_panel():
                     text("LblFootContact", "Knees and hands follow the ground", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
                 text("HintFootIK", "Only on bodies converted for AltUI.", 12, GREY, wrap=True,
                      slot={"Padding": "(Left=%d,Top=0,Right=0,Bottom=%d)" % (CHECK_SIZE + sz(8), sz(6))}),   # Foot IK: always shown (the ABP nodes exist only on converted bodies)
+                w(U_HBOX, "RowFolRun", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(14), sz(6))}, children=[   # 2026-12-19 followers run outside the play area (Apply Fol Run)
+                    w(E_CHECK, "OptFolRun", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                    text("LblFolRun", "Widen the map's navigation for followers", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
+                text("HintFolRun", "Once per level. Zombies can follow you there as well.", 12, GREY, wrap=True,
+                     slot={"Padding": "(Left=%d,Top=0,Right=0,Bottom=%d)" % (CHECK_SIZE + sz(8), sz(6))}),
+                w(U_HBOX, "RowFolDirect", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(6), sz(6))}, children=[   # 2026-12-21 own option: running without a path (BP_AltUIFollowerAI)
+                    w(E_CHECK, "OptFolDirect", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                    text("LblFolDirect", "Followers run straight to you without a path", 13, slot={"VerticalAlignment": "VAlign_Center"})]),
+                text("HintFolDirect", "Where the map's navigation ends, followers far behind run instead of walking.", 12, GREY, wrap=True,
+                     slot={"Padding": "(Left=%d,Top=0,Right=0,Bottom=%d)" % (CHECK_SIZE + sz(8), sz(6))}),
                 w(U_HBOX, "MoveLinks", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(10)}),
                 w(U_HBOX, "RowHandOn", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(10), sz(6))}, children=[
                     w(E_CHECK, "OptHandOn", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
@@ -4898,7 +4917,7 @@ def w_panel():
     gov.get("gia", "OptInvAutoEquip"); gov.call("via", E_CHECK, "IsChecked", inp={"self": "@gia.OptInvAutoEquip"}); gov.link("via.ReturnValue", "return.invautoequip")
     gov.get("gmo", "OptMoveOn"); gov.call("vmo", E_CHECK, "IsChecked", inp={"self": "@gmo.OptMoveOn"}); gov.link("vmo.ReturnValue", "return.moveon")
     gov.get("gsmo", "OptSlowMoOn"); gov.call("vsmo", E_CHECK, "IsChecked", inp={"self": "@gsmo.OptSlowMoOn"}); gov.link("vsmo.ReturnValue", "return.slowmoon")
-    for k in ("FreeNoCollide", "FreeNoLimit", "NoNotices", "TvAlways", "PlayWheelZoom", "TiltPanelOff", "HandOn", "HandNoHand", "OfficeJump", "InvAutoStory", "FootIK", "FootContact", "ClothFit", "Drawers", "Chips", "LookDamage", "DamagePersist"):
+    for k in ("FreeNoCollide", "FreeNoLimit", "NoNotices", "TvAlways", "PlayWheelZoom", "TiltPanelOff", "HandOn", "HandNoHand", "OfficeJump", "InvAutoStory", "FootIK", "FootContact", "ClothFit", "Drawers", "Chips", "LookDamage", "DamagePersist", "FolRun", "FolDirect"):
         gov.get("g" + k, "Opt" + k); gov.call("v" + k, E_CHECK, "IsChecked", inp={"self": "@g%s.Opt%s" % (k, k)}); gov.link("v%s.ReturnValue" % k, "return." + k.lower())
     gov.chain("entry", "return")
     # static texts (language): search field hint + labels
@@ -4924,9 +4943,9 @@ def w_panel():
     su.get("g12", "OptInvCatalog"); su.call("s12", E_CHECK, "SetIsChecked", inp={"self": "@g12.OptInvCatalog", "InIsChecked": "@entry.invcatalog"})
     su.get("g13", "OptInvAutoEquip"); su.call("s13", E_CHECK, "SetIsChecked", inp={"self": "@g13.OptInvAutoEquip", "InIsChecked": "@entry.invautoequip"})
     su.get("g14", "OptSlowMoOn"); su.call("s14", E_CHECK, "SetIsChecked", inp={"self": "@g14.OptSlowMoOn", "InIsChecked": "@entry.slowmoon"})
-    for k in ("FreeNoCollide", "FreeNoLimit", "NoNotices", "TvAlways", "PlayWheelZoom", "TiltPanelOff", "HandOn", "HandNoHand", "OfficeJump", "InvAutoStory", "FootIK", "FootContact", "ClothFit", "Drawers", "Chips", "LookDamage", "DamagePersist"):
+    for k in ("FreeNoCollide", "FreeNoLimit", "NoNotices", "TvAlways", "PlayWheelZoom", "TiltPanelOff", "HandOn", "HandNoHand", "OfficeJump", "InvAutoStory", "FootIK", "FootContact", "ClothFit", "Drawers", "Chips", "LookDamage", "DamagePersist", "FolRun", "FolDirect"):
         su.get("g" + k, "Opt" + k); su.call("s" + k, E_CHECK, "SetIsChecked", inp={"self": "@g%s.Opt%s" % (k, k), "InIsChecked": "@entry." + k.lower()})
-    su.chain("entry", "s", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "sFreeNoCollide", "sFreeNoLimit", "sNoNotices", "sTvAlways", "sPlayWheelZoom", "sTiltPanelOff", "sHandOn", "sHandNoHand", "sOfficeJump", "sInvAutoStory", "sFootIK", "sFootContact", "sClothFit", "sDrawers", "sChips", "sLookDamage", "sDamagePersist")
+    su.chain("entry", "s", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "sFreeNoCollide", "sFreeNoLimit", "sNoNotices", "sTvAlways", "sPlayWheelZoom", "sTiltPanelOff", "sHandOn", "sHandNoHand", "sOfficeJump", "sInvAutoStory", "sFootIK", "sFootContact", "sClothFit", "sDrawers", "sChips", "sLookDamage", "sDamagePersist", "sFolRun", "sFolDirect")
     # keep the left side of the panel free: anchor of the background border (Minimum.X = fraction)
     la = G(); la.get("g", "Bg"); la.call("sl", "/Script/UMG.WidgetLayoutLibrary", "SlotAsCanvasSlot", inp={"Widget": "@g.Bg"})
     la.call("mk", K_MATH, "MakeVector2D", inp={"X": "@entry.fraction", "Y": "0.0"})
@@ -5462,8 +5481,8 @@ def w_panel():
              fn("Get Pose Search", outputs=[param("text", "text")], graph=gps, pure=True), fn("Clear Pose Search", graph=cps), fn("Clear Hair Search", graph=chs),
              fn("Get Look Only Fav", outputs=[param("yes", "bool")], graph=glf, pure=True), *obj_load_fns(), fn("Set Look Only Fav", [param("yes", "bool")], graph=slf),
              fn("Get Look Only Worn", outputs=[param("yes", "bool")], graph=glw, pure=True), fn("Set Look Only Worn", [param("yes", "bool")], graph=slw),
-             fn("Get Option Values", outputs=[param(k.lower(), "float") for k, _ in OPTION_ROWS] + [param("unlimited", "bool"), param("pan", "bool"), param("nude", "bool"), param("merge", "bool"), param("mergemods", "bool"), param("chipsearch", "bool"), param("tipnoprefix", "bool"), param("tipnoids", "bool"), param("camright", "bool"), param("kodexall", "bool"), param("moveon", "bool"), param("invcatalog", "bool"), param("invautoequip", "bool"), param("slowmoon", "bool"), param("freenocollide", "bool"), param("freenolimit", "bool"), param("nonotices", "bool"), param("tvalways", "bool"), param("playwheelzoom", "bool"), param("tiltpaneloff", "bool"), param("handon", "bool"), param("handnohand", "bool"), param("officejump", "bool"), param("invautostory", "bool"), param("footik", "bool"), param("footcontact", "bool"), param("clothfit", "bool"), param("drawers", "bool"), param("chips", "bool"), param("lookdamage", "bool"), param("damagepersist", "bool")], graph=gov),
-             fn("Set Option Checks", [param("unlimited", "bool"), param("pan", "bool"), param("nude", "bool"), param("merge", "bool"), param("mergemods", "bool"), param("chipsearch", "bool"), param("tipnoprefix", "bool"), param("tipnoids", "bool"), param("camright", "bool"), param("kodexall", "bool"), param("moveon", "bool"), param("invcatalog", "bool"), param("invautoequip", "bool"), param("slowmoon", "bool"), param("freenocollide", "bool"), param("freenolimit", "bool"), param("nonotices", "bool"), param("tvalways", "bool"), param("playwheelzoom", "bool"), param("tiltpaneloff", "bool"), param("handon", "bool"), param("handnohand", "bool"), param("officejump", "bool"), param("invautostory", "bool"), param("footik", "bool"), param("footcontact", "bool"), param("clothfit", "bool"), param("drawers", "bool"), param("chips", "bool"), param("lookdamage", "bool"), param("damagepersist", "bool")], graph=su), fn("Set Left Free", [param("fraction", "float")], graph=la), fn("Set Cam Mode", [param("on", "bool")], graph=scm), fn("Set Palette Lock", [param("on", "bool")], graph=spl),
+             fn("Get Option Values", outputs=[param(k.lower(), "float") for k, _ in OPTION_ROWS] + [param("unlimited", "bool"), param("pan", "bool"), param("nude", "bool"), param("merge", "bool"), param("mergemods", "bool"), param("chipsearch", "bool"), param("tipnoprefix", "bool"), param("tipnoids", "bool"), param("camright", "bool"), param("kodexall", "bool"), param("moveon", "bool"), param("invcatalog", "bool"), param("invautoequip", "bool"), param("slowmoon", "bool"), param("freenocollide", "bool"), param("freenolimit", "bool"), param("nonotices", "bool"), param("tvalways", "bool"), param("playwheelzoom", "bool"), param("tiltpaneloff", "bool"), param("handon", "bool"), param("handnohand", "bool"), param("officejump", "bool"), param("folrun", "bool"), param("foldirect", "bool"), param("invautostory", "bool"), param("footik", "bool"), param("footcontact", "bool"), param("clothfit", "bool"), param("drawers", "bool"), param("chips", "bool"), param("lookdamage", "bool"), param("damagepersist", "bool")], graph=gov),
+             fn("Set Option Checks", [param("unlimited", "bool"), param("pan", "bool"), param("nude", "bool"), param("merge", "bool"), param("mergemods", "bool"), param("chipsearch", "bool"), param("tipnoprefix", "bool"), param("tipnoids", "bool"), param("camright", "bool"), param("kodexall", "bool"), param("moveon", "bool"), param("invcatalog", "bool"), param("invautoequip", "bool"), param("slowmoon", "bool"), param("freenocollide", "bool"), param("freenolimit", "bool"), param("nonotices", "bool"), param("tvalways", "bool"), param("playwheelzoom", "bool"), param("tiltpaneloff", "bool"), param("handon", "bool"), param("handnohand", "bool"), param("officejump", "bool"), param("folrun", "bool"), param("foldirect", "bool"), param("invautostory", "bool"), param("footik", "bool"), param("footcontact", "bool"), param("clothfit", "bool"), param("drawers", "bool"), param("chips", "bool"), param("lookdamage", "bool"), param("damagepersist", "bool")], graph=su), fn("Set Left Free", [param("fraction", "float")], graph=la), fn("Set Cam Mode", [param("on", "bool")], graph=scm), fn("Set Palette Lock", [param("on", "bool")], graph=spl),
              clear("Clear Layout Chips", "LayoutChips"), add("Add Layout Chip", "LayoutChips", U_WRAP, "AddChildToWrapBox"),
              clear("Clear Unowned Chips", "UnownedChips"), add("Add Unowned Chip", "UnownedChips", U_WRAP, "AddChildToWrapBox"),
              clear("Clear Conflict Rows", "ConflictRows"), add("Add Conflict Row", "ConflictRows", U_VBOX, "AddChildToVerticalBox"),

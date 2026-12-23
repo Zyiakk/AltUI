@@ -44,7 +44,7 @@ def wfn(name):
 class Contract(unittest.TestCase):
     def test_name(self):
         self.assertEqual(mu.GET_GREYED, "Get AltUI Greyed")
-        self.assertEqual(mu.GREYED_SKIP, ["Header", "Info", "Tab"])   # every other type has a value and is asked
+        self.assertEqual(mu.GREYED_SKIP, ["Header", "Info", "Tab", "WeaponSkin"])   # every other type has a value and is asked
 
     def test_interface_function(self):
         bpi = [a for a in load("30_manager.json") if a.get("path") == BPI][0]

@@ -94,6 +94,8 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
   clothing shader; see-through parts show no damage. Kept per save, in looks, outfits, shared files and for followers.
 * Into the backpack and out of it.
 * Right click: only this group, view the mod's content and a damage slider (0–100 %).
+* **Mark as owned:** right click on a piece Jodi does not own yet › "Mark as owned" puts it into the game's wardrobe for good
+  (also at the mirror); the game cannot take it out again. The same on a hairstyle in Coiffure.
 * **Random outfit** (bottom right): one random piece per slot out of what the slot shows (drawer, hidden pieces and "not
   owned items" respected), AltUI's colours kept; Undo brings back what she wore. Right click opens a table with "Undress"
   and "Dress" per slot – keep the shoes, never add a coat; the choice is saved.
@@ -171,6 +173,7 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * All hairstyles and the hair colour.
 * 14 natural hair colours as presets; factory reset.
 * Favourite hairstyles at the top (right click, "Add to favourites").
+* A hairstyle not owned yet: right click › "Mark as owned" unlocks it in the game for good.
 * Search for hairstyles (name, identifier, mod, pak file).
 
 ### Poses
@@ -211,7 +214,9 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 * The choice is remembered and applied again when the weapon is picked up or taken out of the storage box.
 * *Weapon accessories*: one row per slot the weapon takes (sights, barrel, grip, magazine), with parts from the backpack
   or the storage box.
-* "Show item pictures" shows the item's or the mod's own picture on the tiles instead of the rendered one.
+* "Show item pictures" shows the item's or the mod's own picture on the tiles instead of the rendered one. A skin that
+  brings its own picture always shows it, and so does a weapon added by a mod on its "Original" tiles – no photo for them.
+* A changed skin also reaches the weapons your followers carry at once.
 * Weapon mods are converted with `weaponpak.pyz` – see [Weapon mods](#weapon-mods).
 
 ### Appearance
@@ -291,6 +296,8 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
   while the rest of the page scrolls.
 * Picture fields: the mod's own picture and your own files from a folder the mod names, as chips with previews. A page can be
   set per figure – "Settings for" picks Jodi or a follower.
+* A weapon mod's page can show the weapon's skins as pictures; the choice is the same as in the Weapons tab, also while that
+  tab is hidden.
 * Only shown when such a mod is installed – see [Settings of other mods](#settings-of-other-mods).
 
 ### Options
@@ -321,6 +328,10 @@ In categories, chosen in a list on the left:
   `idlepak.pyz` – see [Idle mods](#idle-mods).
   "Feet follow the ground" (by BenenG47, off by default, converted bodies): each foot on its own surface while Jodi stands
   still; "Knees and hands follow the ground" settles them on the floor in floor poses.
+  "Followers run straight to you without a path" (on by default): where a map's navigation ends or is missing, followers far
+  behind run straight towards Jodi instead of walking. "Widen the map's navigation for followers" (off by default, it changes
+  the game: zombies can follow there too): once per level the map's navigation grows 150 m beyond the play area, so followers
+  find their way around obstacles there as well.
 * **Theme:** in sections –
   * colours and their opacity;
   * a background picture behind the panel: fill, fit, stretch or tile, aligned left / centre / right and top / middle /
@@ -343,7 +354,7 @@ it then runs on that key with the panel closed, also in the free camera and the 
 
 ### Manage
 
-* **Overview** (the first category): how many mods there are, their clothing pieces, hairstyles, skins / make-up / eyes,
+* **Overview** (the first category, where Manage opens): how many mods there are, their clothing pieces, hairstyles, skins / make-up / eyes,
   poses and weapon skins, models and sounds, when the mods were last read, and "Read mods again" (needed after a mod was
   updated under the same name; added or removed mods are noticed by themselves).
 * Your own display names for mods (weapon mods included), groups (mod and vanilla), clothes, hairstyles, skins, make-up,
@@ -405,7 +416,8 @@ it then runs on that key with the panel closed, also in the free camera and the 
 
 * Figures made from a look: right click a look, "Spawn as follower" or "Spawn as NPC". They wear the look's clothes, body
   sliders and weapon looks.
-* A follower walks with Jodi, fights and takes orders; an NPC stays where it is and defends itself.
+* A follower walks with Jodi, fights and takes orders; an NPC stays where it is and defends itself. Followers run after Jodi
+  outside a map's play area too (Options › Movement).
 * The tab lists every figure with its status, and chips: follow me, wait here, bring here (also from another level),
   → NPC / → follower, active, invulnerable, and a gear for attackable, restore outfit, vehicle, rename, change look, revive and remove; "..." folds a
   figure's tiles away.
@@ -575,7 +587,7 @@ python3 weaponpak.pyz SomeHammer.pak --weapon IronHammer --name SomeHammer --tit
 
 On Windows the command is `python` instead of `python3`. The guns' names, for the rare case they are needed: `Glock`, `Revolver`, `DesertEagle`, `Shotgun`, `UMP45`, `HK416`, `SA58`, `Bow`, `Speargun`, `GrenadeLauncher`.
 
-**For weapon-mod authors.** A weapon mod can also be built for AltUI directly in the Unreal Editor, without the converter. [`uassets/`](uassets/) holds the two row structures it takes - `S_WeaponSkin` and `S_WeaponModel` - and [uassets/README.md](uassets/README.md) describes the tables, the columns and how a model's meshes have to be named. A finished example to install and to rebuild is in [`examples/WeaponAltUI_Example/`](examples/WeaponAltUI_Example/). Such a pak needs AltUI and does nothing without it.
+**For weapon-mod authors.** A weapon mod can also be built for AltUI directly in the Unreal Editor, without the converter. [`uassets/`](uassets/) holds the two row structures it takes - `S_WeaponSkin` and `S_WeaponModel` - and [uassets/README.md](uassets/README.md) describes the tables, the columns and how a model's meshes have to be named. A finished example to install and to rebuild is in [`examples/WeaponAltUI_Example/`](examples/WeaponAltUI_Example/). Such a pak needs AltUI and does nothing without it. A mod that adds a weapon of its own (an extra weapon, not a replacer) can bring skins, models and sounds for it in the same pak: [docs/modding/altui-integration.md](docs/modding/altui-integration.md#weapons).
 
 ## Idle mods
 
@@ -629,7 +641,7 @@ foldable sections with rows of the same table.
 [MOD_UI.md](MOD_UI.md) describes both, the assets are in [`uassets/`](uassets/), and a finished example to install and to
 rebuild is in [`examples/AltUIMod_Example/`](examples/AltUIMod_Example/).
 A mod can also add its own enemies to the Enemies tab and offer a vehicle to the followers (tables `AltUI_Enemies` and
-`AltUI_Vehicles`), and give its page a search box, a fixed head, picture fields and settings per figure. Pose mods save, play
+`AltUI_Vehicles`), and give its page a search box, a fixed head, picture fields, a weapon's skins and settings per figure. Pose mods save, play
 and record animated poses – with a zombie partner – through `BPI_AltUIPoses`; a map selection mod opens AltUI's map through
 `BPI_AltUIMapView`.
 The same file describes two hooks for mods that pose Jodi themselves: [bone rotations and hand

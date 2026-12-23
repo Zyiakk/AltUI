@@ -1,5 +1,34 @@
 # Changelog
 
+## 3.5.0 – 2026-12-23
+
+* **Followers run outside the play area too.** The game lets a follower run only on its navigation mesh, which ends at a map's
+  play area, so outside it they only walked. Where the navigation ends or a map has none at all, followers far behind now run
+  straight towards you: Options › Movement "Followers run straight to you without a path" (on by default). "Widen the map's
+  navigation for followers" (off by default, as it changes the game: zombies can follow you there as well) grows the map's
+  navigation once per level 150 m beyond the play area, so followers find their way around obstacles there too.
+* **Clothes and Coiffure: "Mark as owned".** Right click on a piece or a hairstyle that Jodi does not own yet › "Mark as owned"
+  puts it into the game's own wardrobe or hairstyles, saved at once – it can then be worn at the mirror too and counts as owned
+  everywhere in AltUI. The game has no way to take it out again. The row only shows on pieces and hairstyles not owned yet, also
+  when "Not owned items" is set to "like owned".
+* **Weapons: a skin's own picture.** A skin that brings its own picture shows it as its tile instead of a rendered photo, and
+  a weapon added by a mod shows its own picture on its "Original" tiles; no photo is taken for them. A changed skin now also
+  reaches the followers' weapons at once.
+* **Manage opens on Overview.**
+* **Mods tab: a weapon's skins on a mod page.** New field type `WeaponSkin`: a weapon's skins as a row of pictures
+  ("Original" and each skin's picture). The choice is the Weapons tab's own, so either place shows it, and it works with the
+  Weapons tab hidden. A page with only fields AltUI keeps itself needs no actor. The example mod has one; see MOD_UI.md.
+* **For weapon mods: skins for extra weapons.** AltUI now reads the weapon tables (skins, models, shot sounds) also from a mod
+  that adds a weapon of its own (`Mod_ExtraWeaponTable`) – one pak is one mod, so the skins sit next to the weapon. The `Icon`
+  of an extra weapon's `WeaponStruct` row is kept, so the score screen shows the weapon's picture instead of a white square.
+  See docs/modding/altui-integration.md.
+* **Mods tab: picture previews in the picture's shape.** The chips of a `Picture` field now show each picture in the aspect
+  of the mod's built-in picture (a skateboard deck stays long and narrow) and a little larger than before, instead of a
+  square from its middle. Without a built-in picture they stay square. The previews are drawn once more; see MOD_UI.md.
+* **Mods tab: a replaced picture reaches the mod.** A right click on the chosen chip of a `Picture` field draws its preview
+  again and now also hands its name to the mod once more, so the mod can load the replaced file. `PicCount` may now be up
+  to 100 (was 99).
+
 ## 3.4.0 – 2026-12-19
 
 * **Body chip "Survivor".** A built-in chip next to the converted bodies puts the game's survivor body on Jodi and on any

@@ -43,19 +43,27 @@ VEHICLES_TABLE = "AltUI_Vehicles"
 VEHICLE_MEMBERS = [("Vehicle", "softclass:/Script/Engine.Actor", ""), ("Caption", "text", ""), ("Icon", "softobject:/Script/Engine.Texture2D", ""),
                    ("Order", "int", ""), ("Spacing", "float", "")]
 QUICK_TYPES = ["Button", "Toggle"]      # field types the quick menu offers (unless the field has NoQuickMenu)
-TYPES = ["Header", "Button", "Toggle", "Slider", "Choice", "Number", "Color", "Text", "Info", "Key", "Tab", "Pin", "Search", "Picture"]   # Tab: the fields after it are on that tab (needs a label)
+TYPES = ["Header", "Button", "Toggle", "Slider", "Choice", "Number", "Color", "Text", "Info", "Key", "Tab", "Pin", "Search", "Picture", "WeaponSkin"]   # Tab: the fields after it are on that tab (needs a label)
 # 2026-11-26 (internal design notes): rows that structure the page - no W_ModField, no value. Pin = the end of
 # the fixed head (the fields before it stay above the scroll area), Search = the page gets a search box that filters by label
 NO_WIDGET = ["Tab", "Pin", "Search"]
 RANGED = ["Slider", "Number"]            # need Min < Max
 TEXTUAL = ["Text", "Info", "Picture"]   # read with Get AltUI Text
 # 2026-12-14 Picture: chips of the files <PicPrefix><n><ext> (n = 1..PicCount, ext in PIC_EXT) that exist in Saved/SaveGames/<PicFolder>/,
-# after a chip for PicDefault; the value is the chosen file name ("Deck_3.jpg"), "" = the default. Previews: square, written once to
-# Saved/SaveGames/<PIC_THUMB_DIR>/<folder and file, "/" and "." as "_">.png; a right click on a chip draws its preview again
+# after a chip for PicDefault; the value is the chosen file name ("Deck_3.jpg"), "" = the default. Previews (2026-12-19): in the aspect of
+# PicDefault (pic_thumb_units; square without one), each picture's middle cut to it, written once to
+# Saved/SaveGames/<PIC_THUMB_DIR>/<folder and file, "/" and "." as "_">_<w>x<h>.png; a right click on a chip draws its preview again
 PICTURE = "Picture"
+# 2026-12-23 WeaponSkin (internal design notes): Key = an item row (weapon); AltUI shows that
+# weapon's skins as picture chips (row Icon, PicDefault for "Original", nothing rendered) and keeps the choice itself (WeaponSkins)
+WEAPON_SKIN = "WeaponSkin"
+ACTORLESS = ["WeaponSkin", "Header", "Tab", "Pin", "Search"]   # types that need no mod actor: a page of only these is not "inactive"
 PIC_EXT = [".png", ".jpg", ".jpeg"]
-PIC_MAX = 99                              # PicCount is clamped to it (every number costs three file checks)
+PIC_MAX = 100                             # PicCount is clamped to it (every number costs three file checks)
 PIC_THUMB_DIR = "SaveGames/AltUI/ModThumbs/"   # under ProjectSavedDir
+PIC_THUMB_SHORT = 56.0                    # layout units of a preview's short side (the theme's square previews: 45)
+PIC_THUMB_RATIO = 4.0                     # the long side at most this many short sides (a 512 x 2048 deck: exactly 4)
+PIC_THUMB_PX = 3                          # preview pixels per layout unit (theme_images.THUMB_PX)
 PIC_CHIP = "MPic:"                        # chip group: MPic:<field key>|<file> ("" = the default picture)
 FIG_CHIP = "MFig:"                        # chip group: MFig:<figure id> ("" = Jodi)
 # 2026-12-14 the figure of a PerFigure page: a separate, optional interface on the mod's actor (BPI_AltUIMod stays as it was) - On AltUI Figure
@@ -77,9 +85,23 @@ def pic_files(existing, prefix, count):
     return out
 
 
-def pic_thumb_name(folder, file):
-    """The preview's file name in PIC_THUMB_DIR: "DeadSk8/Decks", "Deck_3.jpg" -> "DeadSk8_Decks_Deck_3_jpg.png"."""
-    return (folder.strip("/") + "/" + file).replace("/", "_").replace(".", "_") + ".png"
+def pic_thumb_units(w, h):
+    """(width, height) in layout units of a Picture field's previews, for its default picture of w x h pixels: the short side
+    PIC_THUMB_SHORT, the long one in the picture's aspect, at most PIC_THUMB_RATIO times the short one; no default (0 x 0): square."""
+    w, h = max(float(w), 1.0), max(float(h), 1.0)
+    if h >= w: return PIC_THUMB_SHORT, PIC_THUMB_SHORT * min(h / w, PIC_THUMB_RATIO)
+    return PIC_THUMB_SHORT * min(w / h, PIC_THUMB_RATIO), PIC_THUMB_SHORT
+
+
+def pic_thumb_px(units):
+    """Pixel size of a preview of `units` (layout units)."""
+    return tuple(int(round(PIC_THUMB_PX * u)) for u in units)
+
+
+def pic_thumb_name(folder, file, px):
+    """The preview's file name in PIC_THUMB_DIR, its pixel size in it (another aspect draws a new one):
+    "DeadSk8/Decks", "Deck_3.jpg", (168, 672) -> "DeadSk8_Decks_Deck_3_jpg_168x672.png"."""
+    return (folder.strip("/") + "/" + file).replace("/", "_").replace(".", "_") + "_%dx%d.png" % px
 
 
 def figure_rows(records, follower_mode=1):
@@ -97,7 +119,7 @@ KEY_TYPE = "struct:/Script/InputCore.Key"
 # 2026-11-17 (internal design notes): the mod greys out a field - asked with the values, for every
 # field type but GREYED_SKIP; added last to BPI_AltUIMod: an older copy has no such function, the answer is false = not greyed
 GET_GREYED = "Get AltUI Greyed"                                      # parameter Key, output Greyed (bool)
-GREYED_SKIP = ["Header", "Info", "Tab"]                               # no value, nothing to grey
+GREYED_SKIP = ["Header", "Info", "Tab", "WeaponSkin"]                               # no value, nothing to grey
 
 # editor test test_mod_enemies: Order first, then the name (Caption, else the row name); a class that is no Zombie_Base and one that
 # does not exist are kept but not ok. Expected order: First (0), Alpha, NoName ("T_NoName" = row name), Zed (1), Lamp (2), Gone (3)
@@ -199,6 +221,7 @@ TEST_FIELDS = {
     "Q_Pic": {"Entry": "Figures", "Key": "Deck", "Type": "Picture", "Label": "Deck", "Order": 1, "PicFolder": "AltUITest/Pics", "PicPrefix": "Pic_", "PicCount": 3,
               "PicDefault": "/Engine/EngineResources/DefaultTexture.DefaultTexture"},
     "Q_Grip": {"Entry": "Figures", "Key": "Grip", "Type": "Color", "Label": "Grip", "Order": 2},
+    "Q_WSkin": {"Entry": "Figures", "Key": "UMP45", "Type": "WeaponSkin", "Label": "Skin", "Order": 3},
     # left out: unknown type, choice without options, slider without range, unknown entry
     "X_Type": {"Entry": "First", "Key": "Bad1", "Type": "Colour", "Label": "x", "Order": 9},
     "X_NoOpts": {"Entry": "First", "Key": "Bad2", "Type": "Choice", "Label": "x", "Order": 9},

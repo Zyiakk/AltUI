@@ -428,6 +428,11 @@
      "name": "AmmoBoxSize",
      "type": "int",
      "internal_name": "AmmoBoxSize_14_D99879EE4AE93429FDAD62B2B6747A7C"
+    },
+    {
+     "name": "Icon",
+     "type": "object:/Script/Paper2D.PaperSprite",
+     "internal_name": "Icon_11_77B8643D4131A98E3F98979B8F86283A"
     }
    ]
   },
@@ -1689,6 +1694,9 @@
        "type": "name"
       }
      ]
+    },
+    {
+     "name": "Save Hairstyles File"
     }
    ]
   },
@@ -3337,6 +3345,10 @@
     {
      "name": "char type",
      "type": "int"
+    },
+    {
+     "name": "Jog",
+     "type": "bool"
     }
    ],
    "functions": [
@@ -3486,6 +3498,10 @@
     {
      "name": "Order Flags",
      "type": "int"
+    },
+    {
+     "name": "Character NPC",
+     "type": "object:/Game/Project/Character/Npc/Character_NPC"
     }
    ],
    "functions": [
@@ -3530,6 +3546,18 @@
    "path": "/Game/Project/Character/Jason/Jason_Controller",
    "mode": "create",
    "parent": "/Game/Project/Classes/Controller/Npc_Controller"
+  },
+  {
+   "type": "blueprint",
+   "path": "/Game/Project/Character/Npc/Female/Npc_Female_Controller",
+   "mode": "create",
+   "parent": "/Game/Project/Classes/Controller/Npc_Controller",
+   "functions": [
+    {
+     "name": "Decide Next State",
+     "override": true
+    }
+   ]
   },
   {
    "type": "blueprint",

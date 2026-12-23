@@ -110,7 +110,8 @@ Gli slot sono a sinistra, gli oggetti dello slot scelto a destra.
 - I tooltip mostrano da quale mod viene un oggetto.
 
 ### Menu contestuale
-- Clic destro su un oggetto: preferito, tieni addosso, nascondi, colore tramite la tavolozza del gioco, ripristina colore, metti nello zaino, rinomina, solo questo gruppo, mostra contenuto della mod, mostra nella scheda.
+- Clic destro su un oggetto: preferito, tieni addosso, nascondi, colore tramite la tavolozza del gioco, ripristina colore, metti nello zaino, segna come posseduto, rinomina, solo questo gruppo, mostra contenuto della mod, mostra nella scheda.
+- «Segna come posseduto» (solo su capi e acconciature che Jodi non ha ancora) li mette per sempre nel guardaroba o tra le acconciature del gioco, anche allo specchio; il gioco non può annullarlo.
 - Danni: da 0 a 100 %, dal vivo su un capo indossato; su qualsiasi altro capo vengono conservati finché non lo si indossa. I capi indossati senza texture di danno non hanno il cursore.
 
 ### Tieni addosso
@@ -259,7 +260,7 @@ Tutte le acconciature del gioco e delle mod.
 - "Colori naturali" mostra 14 colori già pronti.
 
 ### Menu contestuale
-- Clic destro: aggiungi ai / togli dai preferiti, ripristina colore capelli, rinomina, mostra contenuto della mod.
+- Clic destro: aggiungi ai / togli dai preferiti, ripristina colore capelli, segna come posseduto, rinomina, mostra contenuto della mod.
 - Su un'acconciatura da una mod anche: "Rinomina mod…".
 
 ## Pose {#poses}

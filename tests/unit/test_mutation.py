@@ -201,7 +201,11 @@ class Page(unittest.TestCase):
         w = asset("/Game/Mod/AltUI/W_FaceRow"); names = [f["name"] for f in w["functions"]]
         self.assertIn("Set Switch", names)
         tick = next(f for f in w["functions"] if f["name"] == "Tick")["graph"]
-        self.assertEqual(by_id(tick)["nomv"]["in"]["B"], "@gsw.Switch")   # a switch never takes the hidden slider's value
+        # a switch never takes the hidden slider's value: since the widget tick change (2026-12-20) the exec path branches on
+        # Switch first and goes straight to the box check (path tests: test_widget_tick_paths)
+        self.assertEqual(by_id(tick)["switch"]["in"]["Condition"], "@gsw.Switch")
+        edges = {a: b for ch in tick["exec"] for a, b in zip(ch, ch[1:])}
+        self.assertEqual(edges["switch"], "bc"); self.assertEqual(edges["switch:else"], "bm")
 
     def test_strings(self):
         import strings

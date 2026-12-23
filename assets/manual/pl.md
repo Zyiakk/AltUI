@@ -110,7 +110,8 @@ Po lewej sloty, po prawej elementy wybranego slotu.
 - Podpowiedź pokazuje, z którego moda pochodzi element.
 
 ### Menu kontekstowe
-- Prawy przycisk na elemencie: ulubione, zostaw założone, ukryj, kolor z palety gry, przywróć kolor, do plecaka, zmień nazwę, tylko ta grupa, pokaż zawartość moda, pokaż w zakładce.
+- Prawy przycisk na elemencie: ulubione, zostaw założone, ukryj, kolor z palety gry, przywróć kolor, do plecaka, oznacz jako posiadane, zmień nazwę, tylko ta grupa, pokaż zawartość moda, pokaż w zakładce.
+- „Oznacz jako posiadane” (tylko na elementach i fryzurach, których Jodi jeszcze nie ma) dodaje je na stałe do garderoby lub fryzur gry – także przy lustrze; gra nie może tego cofnąć.
 - Uszkodzenie: od 0 do 100 %, od razu na noszonym elemencie; przy każdym innym zostaje zapamiętane, aż element zostanie założony. Noszone elementy bez tekstur uszkodzeń nie mają suwaka.
 
 ### Zostaw założone
@@ -259,7 +260,7 @@ Wszystkie fryzury z gry i z modów.
 - „Naturalne kolory włosów” daje 14 gotowych kolorów.
 
 ### Menu kontekstowe
-- Prawy przycisk: dodaj do / usuń z ulubionych, przywróć kolor włosów, zmień nazwę, pokaż zawartość moda.
+- Prawy przycisk: dodaj do / usuń z ulubionych, przywróć kolor włosów, oznacz jako posiadane, zmień nazwę, pokaż zawartość moda.
 - Na fryzurze z moda także: „Zmień nazwę moda…”.
 
 ## Pozy {#poses}

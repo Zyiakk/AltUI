@@ -110,7 +110,8 @@ Links die Slots, rechts die Teile des gewählten Slots.
 - Der Tooltip zeigt, aus welchem Mod ein Teil stammt.
 
 ### Kontextmenü
-- Rechtsklick auf ein Teil: Favorit, Behalten, Ausblenden, Farbe über die Palette des Spiels, Farbe zurücksetzen, in den Rucksack, umbenennen, nur diese Gruppe, Mod-Inhalt anzeigen, im Reiter anzeigen.
+- Rechtsklick auf ein Teil: Favorit, Behalten, Ausblenden, Farbe über die Palette des Spiels, Farbe zurücksetzen, in den Rucksack, als besessen markieren, umbenennen, nur diese Gruppe, Mod-Inhalt anzeigen, im Reiter anzeigen.
+- „Als besessen markieren“ (nur an Teilen und Frisuren, die Jodi noch nicht hat) legt sie für immer in den Kleiderschrank bzw. die Frisuren des Spiels – auch am Spiegel; das Spiel kann das nicht rückgängig machen.
 - Schaden: 0 bis 100 %, an einem getragenen Teil sofort; bei jedem anderen Teil wird er gemerkt, bis es getragen wird. Getragene Teile ohne Schadens-Texturen haben keinen Regler.
 
 ### Behalten
@@ -259,7 +260,7 @@ Alle Frisuren aus dem Spiel und aus Mods.
 - „Natürliche Haarfarben“ zeigt 14 fertige Farben.
 
 ### Kontextmenü
-- Rechtsklick: Favorit hinzufügen / entfernen, Haarfarbe zurücksetzen, umbenennen, Mod-Inhalt anzeigen.
+- Rechtsklick: Favorit hinzufügen / entfernen, Haarfarbe zurücksetzen, als besessen markieren, umbenennen, Mod-Inhalt anzeigen.
 - Bei einer Frisur aus einer Mod außerdem: „Mod umbenennen…“.
 
 ## Posen {#poses}

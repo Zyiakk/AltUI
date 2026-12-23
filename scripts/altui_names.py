@@ -19,7 +19,7 @@ APPID = "2254890"
 
 def candidates():
     """Possible SaveGames folders on this machine."""
-    out = []
+    out = [os.environ["TKA_SAVEGAMES"]] if os.environ.get("TKA_SAVEGAMES") else []   # config.sh: the test instance
     la = os.environ.get("LOCALAPPDATA")
     if la:
         out.append(os.path.join(la, "TheKillingAntidote", "Saved", "SaveGames"))

@@ -75,7 +75,7 @@ One row per entry in the list. The row name is yours to choose; the fields refer
 | Column | Type | Meaning |
 |---|---|---|
 | `Caption` | Text | the entry's name in the list |
-| `Actor` | Soft class reference (Actor) | the class of the actor that holds the values |
+| `Actor` | Soft class reference (Actor) | the class of the actor that holds the values. May stay empty when the page has only fields AltUI keeps itself (`WeaponSkin`, `Header`, `Tab`, `Pin`, `Search`) |
 | `Order` | Integer | position in the list; lower first. Entries with the same order stay in the order they were found |
 | `PerFigure` | Boolean | the page has [settings per figure](#settings-per-figure-perfigure-bpi_altuimodfigure): Jodi and each follower their own. New after AltUI 3.2; tables built with an older struct copy leave it unticked |
 
@@ -86,15 +86,15 @@ One row per field. The row name is not shown anywhere, but it must be [your own]
 | Column | Type | Meaning |
 |---|---|---|
 | `Entry` | Name | row name in your `AltUI_Entries` this field belongs to |
-| `Key` | Name | what your actor receives to tell the fields apart |
-| `Type` | Name | `Header`, `Info`, `Toggle`, `Slider`, `Number`, `Choice`, `Color`, `Text`, `Picture`, `Key`, `Button`, `Tab`, `Pin` or `Search` |
+| `Key` | Name | what your actor receives to tell the fields apart. `WeaponSkin`: the weapon's item row (`UMP45`, `PD_PaleDragon`) |
+| `Type` | Name | `Header`, `Info`, `Toggle`, `Slider`, `Number`, `Choice`, `Color`, `Text`, `Picture`, `WeaponSkin`, `Key`, `Button`, `Tab`, `Pin` or `Search` |
 | `Label` | Text | the text beside the field (a header's text, a button's caption, a tab's name, a search box's hint) |
 | `Min`, `Max` | Float | slider and number: the range; header: `Min` 1 starts its section folded; key: `Min` 1 lets the player bind mouse buttons too |
 | `Step` | Float | slider: the value snaps to multiples of it from `Min`, 0 means continuous; number: what - and + change, 0 means 1 (a typed value is not snapped) |
 | `Options` | Array of Text | choice only: the options, shown one at a time with arrows |
 | `Order` | Integer | position within the entry; lower first |
 | `NoQuickMenu` | Boolean | `Button` and `Toggle` only: true keeps the field out of the [quick menu](#the-quick-menu); it stays in the panel. Unticked (the default) offers it there as before. New after AltUI 2.12; tables built with an older struct copy leave it unticked |
-| `PicFolder`, `PicPrefix`, `PicCount`, `PicDefault` | String, String, Integer, Soft object reference (Texture2D) | `Picture` only: where the player's pictures are and the built-in one - see [Pictures from a folder](#pictures-from-a-folder-picture). New after AltUI 3.2; tables built with an older struct copy leave them empty |
+| `PicFolder`, `PicPrefix`, `PicCount`, `PicDefault` | String, String, Integer, Soft object reference (Texture2D) | `Picture` and `WeaponSkin`: where the player's pictures are and the built-in one (for `WeaponSkin` only `PicDefault`, the "Original" chip) - see [Pictures from a folder](#pictures-from-a-folder-picture). New after AltUI 3.2; tables built with an older struct copy leave them empty |
 
 What each type shows and which value it carries:
 
@@ -109,6 +109,7 @@ What each type shows and which value it carries:
 | `Color` | a colour swatch; a click opens AltUI's colour palette | a colour |
 | `Text` | a text field | text, reported when the player leaves the field or presses Enter |
 | `Picture` | a row of pictures with previews: your built-in one first, then the player's own from a folder | text: the chosen file's name (`Deck_3.jpg`), empty for your built-in picture |
+| `WeaponSkin` | the weapon's skins as a picture row: "Original" (`PicDefault`), then each skin row's `Icon` - nothing is rendered | text: the chosen skin row, empty for the original; AltUI keeps it (the Weapons tab's choice) |
 | `Key` | the bound key's name on a button; a click waits for the next key, a right click clears it | a key of the keyboard, reported when the player presses one; Esc or a click cancels. With `Min` 1 also a mouse button (then only Esc cancels). An empty key means none |
 | `Button` | a button carrying the label | always 1, when it is clicked |
 | `Tab` | a tab in the tab row above the fields (drawn like the panel's own tabs); the fields after it, up to the next tab, are on that tab | none |
@@ -211,7 +212,7 @@ pictures in AltUI's Options › Theme. Four columns of `AltUI_Fields` describe i
 |---|---|---|
 | `PicFolder` | `MyMod/Prints` | the folder under `Saved/SaveGames/` (in the game's own `Saved` folder), parts separated by `/`, no `/` at the start or end |
 | `PicPrefix` | `Print_` | how the file names start |
-| `PicCount` | `30` | the highest number; AltUI looks for `Print_1` up to `Print_30` (at most 99) |
+| `PicCount` | `30` | the highest number; AltUI looks for `Print_1` up to `Print_30` (at most 100) |
 | `PicDefault` | `/Game/Mod/MyMod/T_Print` | your built-in picture (a Texture2D in your pak); the first chip. Empty: that chip has no picture |
 
 * **What is shown:** first the chip "Default" with `PicDefault` as its preview, then one chip for every file that exists:
@@ -225,9 +226,14 @@ pictures in AltUI's Options › Theme. Four columns of `AltUI_Fields` describe i
 * **Loading the picture is your mod's job.** Build the path from the same parts - `Project Saved Directory` + `SaveGames/`
   + `PicFolder` + `/` + the name - and load it with `Import File as Texture 2D`. That node reads the format from the file's
   content, so `.png` and `.jpg` both work. An empty value or a file that does not load: use your built-in picture.
-* **Previews** are square (the middle of the picture) and drawn once: AltUI keeps them in `Saved/SaveGames/AltUI/ModThumbs/`
-  and loads them from there afterwards. A file the player adds shows up the next time the page is drawn (opening it, another
-  entry, a tab). A file the player *replaces* keeps its old preview until they right-click its chip, which draws it again.
+* **Previews** have the aspect of your `PicDefault` (its short side a little wider than the theme's square previews, the
+  long side at most four times the short one; square without a `PicDefault`). Each of the player's pictures shows its
+  middle cut to that aspect, so ship a built-in picture in the shape your mod uses (a deck: portrait, 512 × 2048). They
+  are drawn once: AltUI keeps them in `Saved/SaveGames/AltUI/ModThumbs/` and loads them from there afterwards. A file
+  the player adds shows up the next time the page is drawn (opening it, another entry, a tab). A file the player
+  *replaces* keeps its old preview until they right-click its chip, which draws it again; if that chip is the chosen
+  one, AltUI then sends its name once more through `On AltUI Text Changed`. Do not keep a loaded picture only by its
+  name: load the file anew whenever a name arrives there, or the player keeps seeing the replaced picture.
 * `Get AltUI Greyed` works for it as for every field with a value. It is not part of a preset.
 
 The test mod of AltUI's editor tests has one:
@@ -235,6 +241,30 @@ The test mod of AltUI's editor tests has one:
 | Row | Key | Type | Label | PicFolder | PicPrefix | PicCount | PicDefault |
 |---|---|---|---|---|---|---|---|
 | `Q_Pic` | `Deck` | Picture | Deck | `AltUITest/Pics` | `Pic_` | 3 | `/Engine/EngineResources/DefaultTexture` |
+
+## A weapon's skins on your page (`WeaponSkin`)
+
+A `WeaponSkin` field puts a weapon's skins on your mod's page as a row of pictures: the chip "Original" first (your
+`PicDefault`, or a plain chip without one), then one chip per skin row of that weapon, showing the row's `Icon`
+(a plain chip with its caption when the row has none). Nothing is rendered or photographed. Set `Key` to the weapon's
+item row.
+
+* **The choice is the Weapons tab's own.** AltUI keeps it, the same one the Weapons tab shows: pick a skin on your page
+  and the tab marks it, and the other way round. It works with the Weapons tab hidden, and followers carrying that
+  weapon change at once. A weapon lying on the ground keeps the original.
+* **No actor is needed.** `Actor` in your `AltUI_Entries` row may stay empty when the page has only fields AltUI keeps
+  itself (`WeaponSkin`, `Header`, `Tab`, `Pin`, `Search`); such a page is not shown as inactive. The value is text, the
+  chosen skin row (empty for the original), and is not part of a preset.
+* **Your `PicDefault` is also the weapon's "Original" tile** in the Weapons tab (skin and model section), so that tile
+  is never a rendered photo either.
+* **Where the skins come from:** `Mod_WeaponSkin` tables, see [the weapon docs](docs/modding/altui-integration.md#weapons).
+  Prefix the row names of your own skins (they are keys across all mods).
+
+Example, for the skins of a weapon your mod adds:
+
+| Row | Entry | Key | Type | Label | Order |
+|---|---|---|---|---|---|
+| `PD_Skin` | `PD_Page` | `PD_PaleDragon` | WeaponSkin | Skin | 1 |
 
 ## Settings per figure (`PerFigure`, `BPI_AltUIModFigure`)
 

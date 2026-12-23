@@ -37,7 +37,8 @@ class MergeExtraTables(unittest.TestCase):
         _, fn = manager(); g = fn["graph"]; n = {x["id"]: x for x in g["nodes"]}
         for p in ("m0", "m1"):
             with self.subTest(table=p):
-                self.assertIn([p + "_fr", p + "_ex", p + "_b", p + "_ap"], g["exec"])
+                mid = [p + "_xa"] if p == "m0" else []   # item rows are remembered (ExtraItemRows) before the exists check
+                self.assertIn([p + "_fr"] + mid + [p + "_ex", p + "_b", p + "_ap"], g["exec"])
                 self.assertEqual(n[p + "_ex"]["in"]["RowName"], "@%s_fr.Array Element" % p)
                 self.assertEqual(n[p + "_no"]["function"], "Not_PreBool"); self.assertEqual(n[p + "_no"]["in"]["A"], "@%s_ex.ReturnValue" % p)
                 self.assertEqual(n[p + "_b"]["in"]["Condition"], "@%s_no.ReturnValue" % p)

@@ -110,7 +110,8 @@ Les boutons ronds au-dessus de + et − :
 - L'info-bulle indique de quel mod vient un objet.
 
 ### Menu contextuel
-- Clic droit sur un objet : favori, garder, masquer, couleur via la palette du jeu, réinitialiser la couleur, mettre dans le sac à dos, renommer, seulement ce groupe, voir le contenu du mod, afficher dans l'onglet.
+- Clic droit sur un objet : favori, garder, masquer, couleur via la palette du jeu, réinitialiser la couleur, mettre dans le sac à dos, marquer comme possédé, renommer, seulement ce groupe, voir le contenu du mod, afficher dans l'onglet.
+- « Marquer comme possédé » (seulement sur les pièces et coiffures que Jodi n'a pas encore) les met pour toujours dans la garde-robe ou les coiffures du jeu, au miroir aussi ; le jeu ne peut pas l'annuler.
 - Dégâts : de 0 à 100 %, en direct sur un vêtement porté ; sur tout autre vêtement, ils sont gardés jusqu'à ce qu'il soit porté. Les vêtements portés sans textures de dégâts n'ont pas de curseur.
 
 ### Garder
@@ -259,7 +260,7 @@ Toutes les coiffures du jeu et des mods.
 - « Couleurs naturelles » propose 14 couleurs prêtes.
 
 ### Menu contextuel
-- Clic droit : ajouter aux / retirer des favoris, réinitialiser la couleur des cheveux, renommer, voir le contenu du mod.
+- Clic droit : ajouter aux / retirer des favoris, réinitialiser la couleur des cheveux, marquer comme possédé, renommer, voir le contenu du mod.
 - Sur une coiffure issue d'un mod, aussi : « Renommer le mod… ».
 
 ## Poses {#poses}

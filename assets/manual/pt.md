@@ -110,7 +110,8 @@ Os slots ficam à esquerda, os itens do slot escolhido à direita.
 - As dicas mostram de qual mod vem um item.
 
 ### Menu de contexto
-- Clique direito em um item: favorito, manter vestido, ocultar, cor pela paleta do jogo, resetar cor, colocar na mochila, renomear, só este grupo, ver conteúdo do mod, mostrar na aba.
+- Clique direito em um item: favorito, manter vestido, ocultar, cor pela paleta do jogo, resetar cor, colocar na mochila, marcar como possuído, renomear, só este grupo, ver conteúdo do mod, mostrar na aba.
+- "Marcar como possuído" (só em peças e penteados que a Jodi ainda não tem) os coloca para sempre no guarda-roupa ou nos penteados do jogo, também no espelho; o jogo não pode desfazer isso.
 - Dano: de 0 a 100 %, ao vivo numa peça em uso; em qualquer outra peça ele fica guardado até a peça ser vestida. Peças em uso sem texturas de dano não têm controle.
 
 ### Manter vestido
@@ -259,7 +260,7 @@ Todos os penteados do jogo e dos mods.
 - "Cores naturais de cabelo" mostra 14 cores prontas.
 
 ### Menu de contexto
-- Clique direito: adicionar aos / remover dos favoritos, resetar cor do cabelo, renomear, ver conteúdo do mod.
+- Clique direito: adicionar aos / remover dos favoritos, resetar cor do cabelo, marcar como possuído, renomear, ver conteúdo do mod.
 - Em um penteado de mod também: "Renomear mod…".
 
 ## Poses {#poses}
