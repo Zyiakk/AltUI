@@ -24563,6 +24563,13 @@
         "var": "Editing"
        },
        {
+        "id": "editing",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ged.Editing"
+        }
+       },
+       {
         "id": "ge",
         "kind": "get",
         "var": "NameEdit"
@@ -24577,29 +24584,10 @@
         }
        },
        {
-        "id": "nf",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "and",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ged.Editing",
-         "B": "@nf.ReturnValue"
-        }
-       },
-       {
-        "id": "b",
+        "id": "focused",
         "kind": "branch",
         "in": {
-         "Condition": "@and.ReturnValue"
+         "Condition": "@hf.ReturnValue"
         }
        },
        {
@@ -24829,14 +24817,18 @@
         "sf",
         "sv",
         "sfl",
-        "b"
+        "editing"
        ],
        [
         "bst:else",
-        "b"
+        "editing"
        ],
        [
-        "b",
+        "editing",
+        "focused"
+       ],
+       [
+        "focused:else",
         "er"
        ]
       ]
@@ -28308,6 +28300,13 @@
         "var": "Editing"
        },
        {
+        "id": "editing",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ged.Editing"
+        }
+       },
+       {
         "id": "ge",
         "kind": "get",
         "var": "NameEdit"
@@ -28322,29 +28321,10 @@
         }
        },
        {
-        "id": "nf",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "and",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ged.Editing",
-         "B": "@nf.ReturnValue"
-        }
-       },
-       {
-        "id": "b",
+        "id": "focused",
         "kind": "branch",
         "in": {
-         "Condition": "@and.ReturnValue"
+         "Condition": "@hf.ReturnValue"
         }
        },
        {
@@ -28574,14 +28554,18 @@
         "sf",
         "sv",
         "sfl",
-        "b"
+        "editing"
        ],
        [
         "bst:else",
-        "b"
+        "editing"
        ],
        [
-        "b",
+        "editing",
+        "focused"
+       ],
+       [
+        "focused:else",
         "er"
        ]
       ]
@@ -30916,6 +30900,13 @@
         "var": "Editing"
        },
        {
+        "id": "editing",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ged.Editing"
+        }
+       },
+       {
         "id": "ge",
         "kind": "get",
         "var": "NameEdit"
@@ -30930,29 +30921,10 @@
         }
        },
        {
-        "id": "nf",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "and",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ged.Editing",
-         "B": "@nf.ReturnValue"
-        }
-       },
-       {
-        "id": "b",
+        "id": "focused",
         "kind": "branch",
         "in": {
-         "Condition": "@and.ReturnValue"
+         "Condition": "@hf.ReturnValue"
         }
        },
        {
@@ -31182,14 +31154,18 @@
         "sf",
         "sv",
         "sfl",
-        "b"
+        "editing"
        ],
        [
         "bst:else",
-        "b"
+        "editing"
        ],
        [
-        "b",
+        "editing",
+        "focused"
+       ],
+       [
+        "focused:else",
         "er"
        ]
       ]
@@ -33524,6 +33500,13 @@
         "var": "Editing"
        },
        {
+        "id": "editing",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ged.Editing"
+        }
+       },
+       {
         "id": "ge",
         "kind": "get",
         "var": "NameEdit"
@@ -33538,29 +33521,10 @@
         }
        },
        {
-        "id": "nf",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "and",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ged.Editing",
-         "B": "@nf.ReturnValue"
-        }
-       },
-       {
-        "id": "b",
+        "id": "focused",
         "kind": "branch",
         "in": {
-         "Condition": "@and.ReturnValue"
+         "Condition": "@hf.ReturnValue"
         }
        },
        {
@@ -33790,14 +33754,18 @@
         "sf",
         "sv",
         "sfl",
-        "b"
+        "editing"
        ],
        [
         "bst:else",
-        "b"
+        "editing"
        ],
        [
-        "b",
+        "editing",
+        "focused"
+       ],
+       [
+        "focused:else",
         "er"
        ]
       ]
@@ -36132,6 +36100,13 @@
         "var": "Editing"
        },
        {
+        "id": "editing",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ged.Editing"
+        }
+       },
+       {
         "id": "ge",
         "kind": "get",
         "var": "NameEdit"
@@ -36146,29 +36121,10 @@
         }
        },
        {
-        "id": "nf",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "and",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ged.Editing",
-         "B": "@nf.ReturnValue"
-        }
-       },
-       {
-        "id": "b",
+        "id": "focused",
         "kind": "branch",
         "in": {
-         "Condition": "@and.ReturnValue"
+         "Condition": "@hf.ReturnValue"
         }
        },
        {
@@ -36398,14 +36354,18 @@
         "sf",
         "sv",
         "sfl",
-        "b"
+        "editing"
        ],
        [
         "bst:else",
-        "b"
+        "editing"
        ],
        [
-        "b",
+        "editing",
+        "focused"
+       ],
+       [
+        "focused:else",
         "er"
        ]
       ]
@@ -38740,6 +38700,13 @@
         "var": "Editing"
        },
        {
+        "id": "editing",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ged.Editing"
+        }
+       },
+       {
         "id": "ge",
         "kind": "get",
         "var": "NameEdit"
@@ -38754,29 +38721,10 @@
         }
        },
        {
-        "id": "nf",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "and",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ged.Editing",
-         "B": "@nf.ReturnValue"
-        }
-       },
-       {
-        "id": "b",
+        "id": "focused",
         "kind": "branch",
         "in": {
-         "Condition": "@and.ReturnValue"
+         "Condition": "@hf.ReturnValue"
         }
        },
        {
@@ -39006,14 +38954,18 @@
         "sf",
         "sv",
         "sfl",
-        "b"
+        "editing"
        ],
        [
         "bst:else",
-        "b"
+        "editing"
        ],
        [
-        "b",
+        "editing",
+        "focused"
+       ],
+       [
+        "focused:else",
         "er"
        ]
       ]
@@ -41354,6 +41306,18 @@
      "graph": {
       "nodes": [
        {
+        "id": "pending",
+        "kind": "get",
+        "var": "VarsPending"
+       },
+       {
+        "id": "fit",
+        "kind": "branch",
+        "in": {
+         "Condition": "@pending.VarsPending"
+        }
+       },
+       {
         "id": "pre",
         "kind": "call_self",
         "function": "Fit Vars"
@@ -41362,6 +41326,13 @@
         "id": "ged",
         "kind": "get",
         "var": "Editing"
+       },
+       {
+        "id": "editing",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ged.Editing"
+        }
        },
        {
         "id": "ge",
@@ -41378,29 +41349,10 @@
         }
        },
        {
-        "id": "nf",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "and",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ged.Editing",
-         "B": "@nf.ReturnValue"
-        }
-       },
-       {
-        "id": "b",
+        "id": "focused",
         "kind": "branch",
         "in": {
-         "Condition": "@and.ReturnValue"
+         "Condition": "@hf.ReturnValue"
         }
        },
        {
@@ -41625,6 +41577,7 @@
       "exec": [
        [
         "entry",
+        "fit",
         "pre"
        ],
        [
@@ -41634,14 +41587,22 @@
         "sf",
         "sv",
         "sfl",
-        "b"
+        "editing"
        ],
        [
         "bst:else",
-        "b"
+        "editing"
        ],
        [
-        "b",
+        "fit:else",
+        "bst"
+       ],
+       [
+        "editing",
+        "focused"
+       ],
+       [
+        "focused:else",
         "er"
        ]
       ]
@@ -44460,6 +44421,18 @@
      "graph": {
       "nodes": [
        {
+        "id": "pending",
+        "kind": "get",
+        "var": "VarsPending"
+       },
+       {
+        "id": "fit",
+        "kind": "branch",
+        "in": {
+         "Condition": "@pending.VarsPending"
+        }
+       },
+       {
         "id": "pre",
         "kind": "call_self",
         "function": "Fit Vars"
@@ -44468,6 +44441,13 @@
         "id": "ged",
         "kind": "get",
         "var": "Editing"
+       },
+       {
+        "id": "editing",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ged.Editing"
+        }
        },
        {
         "id": "ge",
@@ -44484,29 +44464,10 @@
         }
        },
        {
-        "id": "nf",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "and",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ged.Editing",
-         "B": "@nf.ReturnValue"
-        }
-       },
-       {
-        "id": "b",
+        "id": "focused",
         "kind": "branch",
         "in": {
-         "Condition": "@and.ReturnValue"
+         "Condition": "@hf.ReturnValue"
         }
        },
        {
@@ -44731,6 +44692,7 @@
       "exec": [
        [
         "entry",
+        "fit",
         "pre"
        ],
        [
@@ -44740,14 +44702,22 @@
         "sf",
         "sv",
         "sfl",
-        "b"
+        "editing"
        ],
        [
         "bst:else",
-        "b"
+        "editing"
        ],
        [
-        "b",
+        "fit:else",
+        "bst"
+       ],
+       [
+        "editing",
+        "focused"
+       ],
+       [
+        "focused:else",
         "er"
        ]
       ]
@@ -52237,55 +52207,17 @@
         }
        },
        {
-        "id": "nf",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "ne",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Not_PreBool",
-        "in": {
-         "A": "@ged.Editing"
-        }
-       },
-       {
-        "id": "lost",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ged.Editing",
-         "B": "@nf.ReturnValue"
-        }
-       },
-       {
-        "id": "got",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanAND",
-        "in": {
-         "A": "@ne.ReturnValue",
-         "B": "@hf.ReturnValue"
-        }
-       },
-       {
-        "id": "bl",
+        "id": "editing",
         "kind": "branch",
         "in": {
-         "Condition": "@lost.ReturnValue"
+         "Condition": "@ged.Editing"
         }
        },
        {
-        "id": "bg",
+        "id": "focus",
         "kind": "branch",
         "in": {
-         "Condition": "@got.ReturnValue"
+         "Condition": "@hf.ReturnValue"
         }
        },
        {
@@ -52299,6 +52231,13 @@
         "var": "Editing",
         "in": {
          "Editing": "true"
+        }
+       },
+       {
+        "id": "already",
+        "kind": "branch",
+        "in": {
+         "Condition": "@ged.Editing"
         }
        },
        {
@@ -52697,18 +52636,23 @@
       "exec": [
        [
         "entry",
-        "bl",
-        "cm",
+        "focus",
+        "already",
         "scContent"
        ],
        [
-        "bl:else",
-        "bg",
+        "already:else",
         "se",
         "scContent"
        ],
        [
-        "bg:else",
+        "focus:else",
+        "editing",
+        "cm",
+        "scContent"
+       ],
+       [
+        "editing:else",
         "scContent"
        ],
        [
@@ -57452,6 +57396,38 @@
         }
        },
        {
+        "id": "is10",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@bf.Type",
+         "B": "WeaponSkin"
+        }
+       },
+       {
+        "id": "b10",
+        "kind": "branch",
+        "in": {
+         "Condition": "@is10.ReturnValue"
+        }
+       },
+       {
+        "id": "gp10",
+        "kind": "get",
+        "var": "PicVB"
+       },
+       {
+        "id": "sv10",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gp10.PicVB",
+         "InVisibility": "Visible"
+        }
+       },
+       {
         "id": "ish",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
@@ -57658,10 +57634,19 @@
        [
         "b9",
         "sv9",
-        "bhd"
+        "b10"
        ],
        [
         "b9:else",
+        "b10"
+       ],
+       [
+        "b10",
+        "sv10",
+        "bhd"
+       ],
+       [
+        "b10:else",
         "bhd"
        ],
        [
@@ -58950,13 +58935,33 @@
         }
        },
        {
-        "id": "ip",
+        "id": "ip0",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_NameName",
         "in": {
          "A": "@gt.Type",
          "B": "Picture"
+        }
+       },
+       {
+        "id": "ipw",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_NameName",
+        "in": {
+         "A": "@gt.Type",
+         "B": "WeaponSkin"
+        }
+       },
+       {
+        "id": "ip",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@ip0.ReturnValue",
+         "B": "@ipw.ReturnValue"
         }
        },
        {
@@ -66234,20 +66239,17 @@
         "var": "Switch"
        },
        {
-        "id": "nomv",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanOR",
+        "id": "switch",
+        "kind": "branch",
         "in": {
-         "A": "@same.ReturnValue",
-         "B": "@gsw.Switch"
+         "Condition": "@gsw.Switch"
         }
        },
        {
         "id": "bm",
         "kind": "branch",
         "in": {
-         "Condition": "@nomv.ReturnValue"
+         "Condition": "@same.ReturnValue"
         }
        },
        {
@@ -66386,10 +66388,15 @@
       "exec": [
        [
         "entry",
-        "bm",
+        "switch",
         "bc",
         "s2",
         "rep"
+       ],
+       [
+        "switch:else",
+        "bm",
+        "bc"
        ],
        [
         "bm:else",
@@ -85067,6 +85074,52 @@
         }
        },
        {
+        "id": "t_HintFolRun_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_HintFolRun_w",
+        "kind": "get",
+        "var": "HintFolRun"
+       },
+       {
+        "id": "t_HintFolRun",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_HintFolRun_w.HintFolRun",
+         "InColorAndOpacity": "@t_HintFolRun_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_HintFolDirect_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_HintFolDirect_w",
+        "kind": "get",
+        "var": "HintFolDirect"
+       },
+       {
+        "id": "t_HintFolDirect",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_HintFolDirect_w.HintFolDirect",
+         "InColorAndOpacity": "@t_HintFolDirect_sc.SlateColor"
+        }
+       },
+       {
         "id": "t_HintFootIK_sc",
         "kind": "make",
         "struct": "/Script/SlateCore.SlateColor",
@@ -87329,6 +87382,52 @@
         "in": {
          "self": "@t_LblScGrpGlutes_w.LblScGrpGlutes",
          "InColorAndOpacity": "@t_LblScGrpGlutes_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblFolRun_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblFolRun_w",
+        "kind": "get",
+        "var": "LblFolRun"
+       },
+       {
+        "id": "t_LblFolRun",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblFolRun_w.LblFolRun",
+         "InColorAndOpacity": "@t_LblFolRun_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblFolDirect_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblFolDirect_w",
+        "kind": "get",
+        "var": "LblFolDirect"
+       },
+       {
+        "id": "t_LblFolDirect",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblFolDirect_w.LblFolDirect",
+         "InColorAndOpacity": "@t_LblFolDirect_sc.SlateColor"
         }
        },
        {
@@ -91905,6 +92004,150 @@
         "in": {
          "self": "@pckOptFootContactm.Manager",
          "box": "@pckOptFootContactw.OptFootContact"
+        }
+       },
+       {
+        "id": "pckOptFolRunUnderw",
+        "kind": "get",
+        "var": "OptFolRunUnder"
+       },
+       {
+        "id": "pckOptFolRunUnderc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFolRunUnderc",
+        "kind": "get",
+        "var": "ColChipFrame",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFolRunUnder",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFolRunUnderw.OptFolRunUnder",
+         "InColorAndOpacity": "@pckOptFolRunUnderc.ColChipFrame"
+        }
+       },
+       {
+        "id": "pckOptFolRunFillw",
+        "kind": "get",
+        "var": "OptFolRunFill"
+       },
+       {
+        "id": "pckOptFolRunFillc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFolRunFillc",
+        "kind": "get",
+        "var": "ColChip",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFolRunFill",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFolRunFillw.OptFolRunFill",
+         "InColorAndOpacity": "@pckOptFolRunFillc.ColChip"
+        }
+       },
+       {
+        "id": "pckOptFolRunw",
+        "kind": "get",
+        "var": "OptFolRun"
+       },
+       {
+        "id": "pckOptFolRunm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFolRun",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Check Box",
+        "in": {
+         "self": "@pckOptFolRunm.Manager",
+         "box": "@pckOptFolRunw.OptFolRun"
+        }
+       },
+       {
+        "id": "pckOptFolDirectUnderw",
+        "kind": "get",
+        "var": "OptFolDirectUnder"
+       },
+       {
+        "id": "pckOptFolDirectUnderc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFolDirectUnderc",
+        "kind": "get",
+        "var": "ColChipFrame",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFolDirectUnder",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFolDirectUnderw.OptFolDirectUnder",
+         "InColorAndOpacity": "@pckOptFolDirectUnderc.ColChipFrame"
+        }
+       },
+       {
+        "id": "pckOptFolDirectFillw",
+        "kind": "get",
+        "var": "OptFolDirectFill"
+       },
+       {
+        "id": "pckOptFolDirectFillc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFolDirectFillc",
+        "kind": "get",
+        "var": "ColChip",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptFolDirectFill",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptFolDirectFillw.OptFolDirectFill",
+         "InColorAndOpacity": "@pckOptFolDirectFillc.ColChip"
+        }
+       },
+       {
+        "id": "pckOptFolDirectw",
+        "kind": "get",
+        "var": "OptFolDirect"
+       },
+       {
+        "id": "pckOptFolDirectm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptFolDirect",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Check Box",
+        "in": {
+         "self": "@pckOptFolDirectm.Manager",
+         "box": "@pckOptFolDirectw.OptFolDirect"
         }
        },
        {
@@ -98020,6 +98263,22 @@
         "pckOptFootContactFillc.self"
        ],
        [
+        "pckOptFolRunUnderc_m.Manager",
+        "pckOptFolRunUnderc.self"
+       ],
+       [
+        "pckOptFolRunFillc_m.Manager",
+        "pckOptFolRunFillc.self"
+       ],
+       [
+        "pckOptFolDirectUnderc_m.Manager",
+        "pckOptFolDirectUnderc.self"
+       ],
+       [
+        "pckOptFolDirectFillc_m.Manager",
+        "pckOptFolDirectFillc.self"
+       ],
+       [
         "pckOptFlyLookUnderc_m.Manager",
         "pckOptFlyLookUnderc.self"
        ],
@@ -98409,6 +98668,8 @@
         "t_ValMiniSize",
         "t_ValMiniMargin",
         "t_ValMiniZoom",
+        "t_HintFolRun",
+        "t_HintFolDirect",
         "t_HintFootIK",
         "t_HintClothFit",
         "t_ShareHint",
@@ -98507,6 +98768,8 @@
         "t_LblScGlutesJiggle",
         "t_LblScGrpBreast",
         "t_LblScGrpGlutes",
+        "t_LblFolRun",
+        "t_LblFolDirect",
         "t_LblFavTop",
         "t_ShareTitle",
         "t_ShareStatus",
@@ -98719,6 +98982,12 @@
         "pckOptFootContactUnder",
         "pckOptFootContactFill",
         "pckOptFootContact",
+        "pckOptFolRunUnder",
+        "pckOptFolRunFill",
+        "pckOptFolRun",
+        "pckOptFolDirectUnder",
+        "pckOptFolDirectFill",
+        "pckOptFolDirect",
         "pckOptFlyLookUnder",
         "pckOptFlyLookFill",
         "pckOptFlyLook",
@@ -121709,6 +121978,14 @@
        "type": "bool"
       },
       {
+       "name": "folrun",
+       "type": "bool"
+      },
+      {
+       "name": "foldirect",
+       "type": "bool"
+      },
+      {
        "name": "invautostory",
        "type": "bool"
       },
@@ -122554,6 +122831,34 @@
         "in": {
          "self": "@gDamagePersist.OptDamagePersist"
         }
+       },
+       {
+        "id": "gFolRun",
+        "kind": "get",
+        "var": "OptFolRun"
+       },
+       {
+        "id": "vFolRun",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "IsChecked",
+        "in": {
+         "self": "@gFolRun.OptFolRun"
+        }
+       },
+       {
+        "id": "gFolDirect",
+        "kind": "get",
+        "var": "OptFolDirect"
+       },
+       {
+        "id": "vFolDirect",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "IsChecked",
+        "in": {
+         "self": "@gFolDirect.OptFolDirect"
+        }
        }
       ],
       "links": [
@@ -122788,6 +123093,14 @@
        [
         "vDamagePersist.ReturnValue",
         "return.damagepersist"
+       ],
+       [
+        "vFolRun.ReturnValue",
+        "return.folrun"
+       ],
+       [
+        "vFolDirect.ReturnValue",
+        "return.foldirect"
        ]
       ],
       "exec": [
@@ -122891,6 +123204,14 @@
       },
       {
        "name": "officejump",
+       "type": "bool"
+      },
+      {
+       "name": "folrun",
+       "type": "bool"
+      },
+      {
+       "name": "foldirect",
        "type": "bool"
       },
       {
@@ -123392,6 +123713,36 @@
          "self": "@gDamagePersist.OptDamagePersist",
          "InIsChecked": "@entry.damagepersist"
         }
+       },
+       {
+        "id": "gFolRun",
+        "kind": "get",
+        "var": "OptFolRun"
+       },
+       {
+        "id": "sFolRun",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "SetIsChecked",
+        "in": {
+         "self": "@gFolRun.OptFolRun",
+         "InIsChecked": "@entry.folrun"
+        }
+       },
+       {
+        "id": "gFolDirect",
+        "kind": "get",
+        "var": "OptFolDirect"
+       },
+       {
+        "id": "sFolDirect",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "SetIsChecked",
+        "in": {
+         "self": "@gFolDirect.OptFolDirect",
+         "InIsChecked": "@entry.foldirect"
+        }
        }
       ],
       "links": [],
@@ -123428,7 +123779,9 @@
         "sDrawers",
         "sChips",
         "sLookDamage",
-        "sDamagePersist"
+        "sDamagePersist",
+        "sFolRun",
+        "sFolDirect"
        ]
       ]
      }
@@ -125833,6 +126186,22 @@
        "type": "text"
       },
       {
+       "name": "folrun",
+       "type": "text"
+      },
+      {
+       "name": "folrunhint",
+       "type": "text"
+      },
+      {
+       "name": "foldirect",
+       "type": "text"
+      },
+      {
+       "name": "foldirecthint",
+       "type": "text"
+      },
+      {
        "name": "invautostory",
        "type": "text"
       },
@@ -128214,6 +128583,66 @@
         }
        },
        {
+        "id": "gfolrun",
+        "kind": "get",
+        "var": "LblFolRun"
+       },
+       {
+        "id": "sfolrun",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gfolrun.LblFolRun",
+         "InText": "@entry.folrun"
+        }
+       },
+       {
+        "id": "gfolrunhint",
+        "kind": "get",
+        "var": "HintFolRun"
+       },
+       {
+        "id": "sfolrunhint",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gfolrunhint.HintFolRun",
+         "InText": "@entry.folrunhint"
+        }
+       },
+       {
+        "id": "gfoldirect",
+        "kind": "get",
+        "var": "LblFolDirect"
+       },
+       {
+        "id": "sfoldirect",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gfoldirect.LblFolDirect",
+         "InText": "@entry.foldirect"
+        }
+       },
+       {
+        "id": "gfoldirecthint",
+        "kind": "get",
+        "var": "HintFolDirect"
+       },
+       {
+        "id": "sfoldirecthint",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gfoldirecthint.HintFolDirect",
+         "InText": "@entry.foldirecthint"
+        }
+       },
+       {
         "id": "ginvautostory",
         "kind": "get",
         "var": "LblInvAutoStory"
@@ -129069,6 +129498,10 @@
         "sfootikhint",
         "sclothfit",
         "sclothfithint",
+        "sfolrun",
+        "sfolrunhint",
+        "sfoldirect",
+        "sfoldirecthint",
         "sinvautostory",
         "sfreenocollide",
         "sfreenolimit",
@@ -155897,6 +156330,168 @@
                   "name": "HintFootIK",
                   "props": {
                    "Text": "Only on bodies converted for AltUI.",
+                   "Font": "(Size=23)",
+                   "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))",
+                   "AutoWrapText": true
+                  },
+                  "slot": {
+                   "Padding": "(Left=81,Top=0,Right=0,Bottom=11)"
+                  }
+                 },
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowFolRun",
+                  "slot": {
+                   "Padding": "(Left=0,Top=27,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.Overlay",
+                    "name": "OptFolRunOv",
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFolRunUnder",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=1,G=1,B=1,A=0.25)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFolRunFill",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckInner.T_CheckInner',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=0,G=0,B=0,A=0.55)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.CheckBox",
+                      "name": "OptFolRun",
+                      "props": {
+                       "WidgetStyle": "(UncheckedImage=(ImageSize=(X=66,Y=66),DrawAs=NoDrawType),UncheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),UncheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),CheckedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOn.T_CheckOn',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),Padding=(Left=0,Top=0,Right=0,Bottom=0),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.TextBlock",
+                    "name": "LblFolRun",
+                    "props": {
+                     "Text": "Widen the map's navigation for followers",
+                     "Font": "(Size=25)",
+                     "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "class": "/Script/UMG.TextBlock",
+                  "name": "HintFolRun",
+                  "props": {
+                   "Text": "Once per level. Zombies can follow you there as well.",
+                   "Font": "(Size=23)",
+                   "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))",
+                   "AutoWrapText": true
+                  },
+                  "slot": {
+                   "Padding": "(Left=81,Top=0,Right=0,Bottom=11)"
+                  }
+                 },
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowFolDirect",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.Overlay",
+                    "name": "OptFolDirectOv",
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFolDirectUnder",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=1,G=1,B=1,A=0.25)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.Image",
+                      "name": "OptFolDirectFill",
+                      "props": {
+                       "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckInner.T_CheckInner',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                       "ColorAndOpacity": "(R=0,G=0,B=0,A=0.55)",
+                       "Visibility": "HitTestInvisible"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     },
+                     {
+                      "class": "/Script/UMG.CheckBox",
+                      "name": "OptFolDirect",
+                      "props": {
+                       "WidgetStyle": "(UncheckedImage=(ImageSize=(X=66,Y=66),DrawAs=NoDrawType),UncheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),UncheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),CheckedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOn.T_CheckOn',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),Padding=(Left=0,Top=0,Right=0,Bottom=0),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))"
+                      },
+                      "slot": {
+                       "HorizontalAlignment": "HAlign_Fill",
+                       "VerticalAlignment": "VAlign_Fill"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.TextBlock",
+                    "name": "LblFolDirect",
+                    "props": {
+                     "Text": "Followers run straight to you without a path",
+                     "Font": "(Size=25)",
+                     "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    }
+                   }
+                  ]
+                 },
+                 {
+                  "class": "/Script/UMG.TextBlock",
+                  "name": "HintFolDirect",
+                  "props": {
+                   "Text": "Where the map's navigation ends, followers far behind run instead of walking.",
                    "Font": "(Size=23)",
                    "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))",
                    "AutoWrapText": true

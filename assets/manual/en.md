@@ -110,7 +110,8 @@ The slots are on the left, the items of the chosen slot on the right.
 - Tooltips show which mod an item comes from.
 
 ### Context menu
-- Right click on an item: favourite, keep on, hide, colour via the game's palette, reset colour, put in backpack, rename, only this group, view mod content, show in tab.
+- Right click on an item: favourite, keep on, hide, colour via the game's palette, reset colour, put in backpack, mark as owned, rename, only this group, view mod content, show in tab.
+- "Mark as owned" (only on pieces and hairstyles Jodi does not have yet) puts them into the game's wardrobe or hairstyles for good – at the mirror too; the game cannot undo it.
 - Damage: 0 to 100 %, live on a worn piece; on any other piece it is kept until the piece is worn. Worn pieces without damage textures have no slider.
 
 ### Keep on
@@ -259,7 +260,7 @@ All hairstyles from the game and from mods.
 - "Natural hair colours" shows 14 ready-made colours.
 
 ### Context menu
-- Right click: add to / remove from favourites, reset hair colour, rename, view mod content.
+- Right click: add to / remove from favourites, reset hair colour, mark as owned, rename, view mod content.
 - On a hairstyle from a mod also: "Rename mod…".
 
 ## Poses {#poses}

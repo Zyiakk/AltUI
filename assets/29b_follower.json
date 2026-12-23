@@ -2,6 +2,267 @@
  "assets": [
   {
    "type": "blueprint",
+   "path": "/Game/Mod/AltUI/BP_AltUIFollowerAI",
+   "mode": "create",
+   "parent": "/Game/Project/Character/Npc/Female/Npc_Female_Controller",
+   "variables": [
+    {
+     "name": "JogOwn",
+     "type": "bool"
+    }
+   ],
+   "functions": [
+    {
+     "name": "Decide Next State",
+     "override": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "me",
+        "kind": "self"
+       },
+       {
+        "id": "gcn",
+        "kind": "get",
+        "var": "Character NPC",
+        "class": "/Game/Project/Classes/Controller/Npc_Controller"
+       },
+       {
+        "id": "gown",
+        "kind": "get",
+        "var": "JogOwn"
+       },
+       {
+        "id": "bown",
+        "kind": "branch",
+        "in": {
+         "Condition": "@gown.JogOwn"
+        }
+       },
+       {
+        "id": "jf",
+        "kind": "set",
+        "var": "Jog",
+        "class": "/Game/Project/Character/Npc/Character_NPC",
+        "in": {
+         "self": "@gcn.Character NPC",
+         "Jog": "false"
+        }
+       },
+       {
+        "id": "of",
+        "kind": "set",
+        "var": "JogOwn",
+        "in": {
+         "JogOwn": "false"
+        }
+       },
+       {
+        "id": "par",
+        "kind": "call_parent",
+        "function": "Decide Next State",
+        "class": "/Game/Project/Character/Npc/Female/Npc_Female_Controller"
+       },
+       {
+        "id": "pp",
+        "kind": "call",
+        "class": "/Script/Engine.GameplayStatics",
+        "function": "GetPlayerPawn",
+        "in": {
+         "PlayerIndex": "0"
+        }
+       },
+       {
+        "id": "tag",
+        "kind": "call",
+        "class": "/Script/Engine.Actor",
+        "function": "ActorHasTag",
+        "in": {
+         "self": "@pp.ReturnValue",
+         "Tag": "AltUIFolDirectOff"
+        }
+       },
+       {
+        "id": "gws",
+        "kind": "get",
+        "var": "walking state",
+        "class": "/Game/Project/Classes/Controller/Npc_Controller"
+       },
+       {
+        "id": "w2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "EqualEqual_IntInt",
+        "in": {
+         "A": "@gws.walking state",
+         "B": "2"
+        }
+       },
+       {
+        "id": "gcn2",
+        "kind": "get",
+        "var": "Character NPC",
+        "class": "/Game/Project/Classes/Controller/Npc_Controller"
+       },
+       {
+        "id": "gdm",
+        "kind": "get",
+        "var": "Distance to Master",
+        "class": "/Game/Project/Character/Npc/Character_NPC"
+       },
+       {
+        "id": "far",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Greater_FloatFloat",
+        "in": {
+         "A": "@gdm.Distance to Master",
+         "B": "600.0"
+        }
+       },
+       {
+        "id": "gjg",
+        "kind": "get",
+        "var": "Jog",
+        "class": "/Game/Project/Character/Npc/Character_NPC"
+       },
+       {
+        "id": "njg",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@gjg.Jog"
+        }
+       },
+       {
+        "id": "ntg",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@tag.ReturnValue"
+        }
+       },
+       {
+        "id": "a1",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@w2.ReturnValue",
+         "B": "@far.ReturnValue"
+        }
+       },
+       {
+        "id": "a2",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@a1.ReturnValue",
+         "B": "@njg.ReturnValue"
+        }
+       },
+       {
+        "id": "a3",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@a2.ReturnValue",
+         "B": "@ntg.ReturnValue"
+        }
+       },
+       {
+        "id": "iv",
+        "kind": "call",
+        "class": "/Script/Engine.KismetSystemLibrary",
+        "function": "IsValid",
+        "in": {
+         "Object": "@gcn2.Character NPC"
+        }
+       },
+       {
+        "id": "a4",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@a3.ReturnValue",
+         "B": "@iv.ReturnValue"
+        }
+       },
+       {
+        "id": "bgo",
+        "kind": "branch",
+        "in": {
+         "Condition": "@a4.ReturnValue"
+        }
+       },
+       {
+        "id": "jt",
+        "kind": "set",
+        "var": "Jog",
+        "class": "/Game/Project/Character/Npc/Character_NPC",
+        "in": {
+         "self": "@gcn2.Character NPC",
+         "Jog": "true"
+        }
+       },
+       {
+        "id": "ot",
+        "kind": "set",
+        "var": "JogOwn",
+        "in": {
+         "JogOwn": "true"
+        }
+       }
+      ],
+      "links": [
+       [
+        "me.self",
+        "gcn.self"
+       ],
+       [
+        "me.self",
+        "gws.self"
+       ],
+       [
+        "me.self",
+        "gcn2.self"
+       ],
+       [
+        "gcn2.Character NPC",
+        "gdm.self"
+       ],
+       [
+        "gcn2.Character NPC",
+        "gjg.self"
+       ]
+      ],
+      "exec": [
+       [
+        "entry",
+        "bown",
+        "jf",
+        "of",
+        "par",
+        "bgo",
+        "jt",
+        "ot"
+       ],
+       [
+        "bown:else",
+        "par"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "type": "blueprint",
    "path": "/Game/Mod/AltUI/BP_AltUIFollower",
    "mode": "create",
    "parent": "/Game/Project/Character/Npc/NPC_Female",
@@ -3314,7 +3575,10 @@
       ]
      }
     }
-   ]
+   ],
+   "defaults": {
+    "AIControllerClass": "/Game/Mod/AltUI/BP_AltUIFollowerAI.BP_AltUIFollowerAI_C"
+   }
   }
  ]
 }

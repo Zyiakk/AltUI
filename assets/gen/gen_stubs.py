@@ -85,11 +85,13 @@ assets = [
                       param("Price", "int", internal_name="Price_31_1AFBD9D34AB2BC6EFE028E994F2C32BF"),
                       param("Level", "int", internal_name="Level_68_E3CDD135402EBD719BC2A397CED3A358"),
                       param("Description", "text", internal_name="Description_5_5AF706DF436AEF38A6EC7287D4D94485")]),
-    # WeaponTable: ammo type and magazine; "Icon" stays out (the kit has no Paper2D)
+    # WeaponTable: ammo type, magazine and the weapon's sprite (the score screen, StatisticRow_Weapon, shows Icon; an extra weapon's
+    # row without it shows a white square there)
     struct(P_WEAPONTBL_S, [param("Ammo", "name", internal_name="Ammo_2_8BD83FAA48774BD5DA6E7C8B7D2E8C77"),
                            param("DefaultMagSize", "int", internal_name="DefaultMagSize_5_C77E448548C1D9FFD757B49BBB86B133"),
                            param("Flag", "int", internal_name="Flag_8_D8354BB043E0E17A3142828D1357FC71"),
-                           param("AmmoBoxSize", "int", internal_name="AmmoBoxSize_14_D99879EE4AE93429FDAD62B2B6747A7C")]),
+                           param("AmmoBoxSize", "int", internal_name="AmmoBoxSize_14_D99879EE4AE93429FDAD62B2B6747A7C"),
+                           param("Icon", "object:/Script/Paper2D.PaperSprite", internal_name="Icon_11_77B8643D4131A98E3F98979B8F86283A")]),
     datatable(P_WEAPONTBL_T, P_WEAPONTBL_S),
     blueprint(P_MACHETE, P_WEAPON),
     blueprint(P_PICKABLE_ACTOR, mode="augment", functions=[fn("on Begin Play", override=True)]),   # the game defines it on this very class too: an override's SuperStruct must name it here
@@ -234,7 +236,7 @@ assets = [
     blueprint(P_PLOTS, P_GS2, variables=[var("Story Mode Save Game Data", "object:" + P_TKASAVE), var("Prev Level End Save", "object:" + P_PSAVE_LE)]),
     blueprint(P_JODI_SM, P_JODI, variables=[var("is wet hair", "bool")], functions=[fn("Change Hair Wet State", [param("wet", "bool")])]),   # story Jodi only: wet hair (action "Dry Jodi")
     blueprint(P_GI, "/Script/Engine.GameInstance", variables=[var("Hairstyles Save", "object:" + P_HAIR_SAVE), var("Level Name", "name")],   # Level Name: what Loading opens (menuscene.py)
-              functions=[fn("Save Hair Color Data", [param("player", "object:" + P_JODI)]), fn("Add Hairstyles", [param("hairstyle name", "name")])]),
+              functions=[fn("Save Hair Color Data", [param("player", "object:" + P_JODI)]), fn("Add Hairstyles", [param("hairstyle name", "name")]), fn("Save Hairstyles File")]),
     blueprint(P_PALR, E_USERWIDGET, variables=[var("Image_Color", "object:" + E_IMAGE)],
               functions=[fn("Init Paletter", [param("initial color", S_LINCOLOR)])]),   # sets Image_Color and the hue / lightness pointers (W_HexBar paste)
     blueprint(P_PAL, E_USERWIDGET, variables=[var("Paletter", "object:" + P_PALR)],
@@ -366,7 +368,7 @@ assets = [
                          # figure in a pose: the out montage / loop of an action animation (Fol Pose End, Fol Pose Watch)
                          fn("Change Action Animation", [param("Anim", "object:/Script/Engine.AnimSequence"), param("Montage", "object:/Script/Engine.AnimMontage")])]),   # the underwear rule (Bra01 / Briefs01 unless Is Nude Allowed); the follower's Check Appearence calls it
     # on Spawn in Runtime: the game's start of a figure spawned while playing (-> On Begun Play: anim class, order, health)
-    blueprint(P_CNPC, P_CPB, variables=[var("Distance to Master", "float"), var("char type", "int")],   # char type 1: followers' zombie search finds an enemy figure (as the mercenary)
+    blueprint(P_CNPC, P_CPB, variables=[var("Distance to Master", "float"), var("char type", "int"), var("Jog", "bool")],   # Jog: run (380), BP_AltUIFollowerAI sets it without a path   # char type 1: followers' zombie search finds an enemy figure (as the mercenary)
               functions=[fn("Need to Save", outputs=[param("yes", "bool")], pure=True), fn("Mutate"), fn("on Spawn in Runtime"),
                          fn("on Damage Event", [param("damage", "float"), param("damage type", "object:/Script/Engine.DamageType"), param("murderer", "object:" + P_CB),
                                                 param("weapon actor", "object:/Script/Engine.Actor"), param("hit info", "struct:/Script/Engine.HitResult", ref=True),
@@ -380,11 +382,13 @@ assets = [
               functions=[fn("delay to mutant"), fn("Apply Npc Appearance"), fn("Init Npc Appearance")]),   # the follower applies its look in Apply, rolls nothing in Init
     blueprint(P_NPCCTRL, "/Script/AIModule.AIController", variables=[var("master", "object:" + P_JODI), var("Order Location", "struct:/Script/CoreUObject.Vector"),   # Fol Spawn: order + place straight to the controller
                                                                                    var("Current Order", "name"), var("walking state", "int"), var("is busy", "bool"),   # Current Order: Fol Sync (the game's NPC menu); the last two: ALTUI_FOLLOG
-                                                                                   var("Order Flags", "int")],   # enemy figures (Fol Npc Guard): 1 = no zombie search (2), no orders / "Attack" sounds (4)
+                                                                                   var("Order Flags", "int"), var("Character NPC", "object:" + P_CNPC)],   # Character NPC: the possessed figure (BP_AltUIFollowerAI)   # enemy figures (Fol Npc Guard): 1 = no zombie search (2), no orders / "Attack" sounds (4)
               functions=[fn("Change Order", [param("order", "name")]), fn("Receive Order", [param("order", "name")]),   # Receive Order: as the game's NPC menu (voice, stay = here)
                          fn("Decide Next State"),
                          fn("Change Target Zombie", [param("Zombie in front of me", "object:" + P_CB), param("search time", "float")])]),   # any Character_Base: an enemy figure's target is Jodi   # the orders (follow: walk to master); Jason_Controller's own never calls it, the prototype's controller does
-    blueprint(P_JASONCTRL, P_NPCCTRL),   # Jason's AI: the prototype's controller derives from it
+    blueprint(P_JASONCTRL, P_NPCCTRL),
+    # followers' AI (NPC_Female.AIControllerClass): overrides Decide Next State itself (super + bCanWalkOffLedges) - BP_AltUIFollowerAI calls this one
+    blueprint("/Game/Project/Character/Npc/Female/Npc_Female_Controller", P_NPCCTRL, functions=[fn("Decide Next State", override=True)]),   # Jason's AI: the prototype's controller derives from it
     blueprint(P_ATTUI, E_USERWIDGET),   # pop(): moved above AltUI's panel (the game adds it to the player screen, under every viewport widget)
     blueprint(P_GS, mode="augment", functions=[fn("Get Wardrobe Data", outputs=[param("wardrobe data", "object:" + P_WD)]),
                                                fn("Get Attention UI", outputs=[param("AttentionUI", "object:" + P_ATTUI)]),

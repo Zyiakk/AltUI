@@ -2200,6 +2200,13 @@
      "Label": "Back to the defaults",
      "Order": 25
     },
+    "Lamp_Skin": {
+     "Entry": "Lamp",
+     "Key": "UMP45",
+     "Type": "WeaponSkin",
+     "Label": "UMP45 skin",
+     "Order": 26
+    },
     "Prints_Print": {
      "Entry": "Prints",
      "Key": "Print",

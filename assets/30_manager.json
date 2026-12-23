@@ -1405,6 +1405,13 @@
      "Label": "Grip",
      "Order": 2
     },
+    "Q_WSkin": {
+     "Entry": "Figures",
+     "Key": "UMP45",
+     "Type": "WeaponSkin",
+     "Label": "Skin",
+     "Order": 3
+    },
     "X_Type": {
      "Entry": "First",
      "Key": "Bad1",
@@ -6852,6 +6859,19 @@
      "ko": "가방에 넣기",
      "pt": "Colocar na mochila",
      "it": "Metti nello zaino"
+    },
+    "Menu_MarkOwned": {
+     "en": "Mark as owned",
+     "de": "Als besessen markieren",
+     "zh": "标记为已拥有",
+     "ru": "Отметить как в наличии",
+     "es": "Marcar como poseído",
+     "pl": "Oznacz jako posiadane",
+     "fr": "Marquer comme possédé",
+     "ja": "所持済みにする",
+     "ko": "보유로 표시",
+     "pt": "Marcar como possuído",
+     "it": "Segna come posseduto"
     },
     "Menu_Wear": {
      "en": "Wear",
@@ -13768,6 +13788,58 @@
      "ko": "AltUI용으로 변환된 바디에서만.",
      "pt": "Só em corpos convertidos para o AltUI.",
      "it": "Solo su corpi convertiti per AltUI."
+    },
+    "Lbl_FolRun": {
+     "en": "Widen the map's navigation for followers",
+     "de": "Navigation der Map für Follower erweitern",
+     "zh": "为跟随者扩展地图导航",
+     "ru": "Расширить навигацию карты для спутников",
+     "es": "Ampliar la navegación del mapa para los seguidores",
+     "pl": "Rozszerz nawigację mapy dla towarzyszy",
+     "fr": "Étendre la navigation de la carte pour les followers",
+     "ja": "フォロワー用にマップのナビゲーションを広げる",
+     "ko": "팔로워를 위해 맵의 내비게이션 넓히기",
+     "pt": "Ampliar a navegação do mapa para os seguidores",
+     "it": "Ampliare la navigazione della mappa per i follower"
+    },
+    "Hint_FolRun": {
+     "en": "Once per level, so followers find their way and run beyond the play area too. Changes the game: zombies can follow you there as well.",
+     "de": "Einmal pro Level, damit Follower auch außerhalb der Spielzone ihren Weg finden und rennen. Verändert das Spiel: Auch Zombies können dir dorthin folgen.",
+     "zh": "每个关卡一次，让跟随者在游戏区域外也能找到路并奔跑。会改变游戏：僵尸也可能跟随你到那里。",
+     "ru": "Один раз за уровень, чтобы спутники находили путь и бегали и за пределами игровой зоны. Меняет игру: зомби тоже смогут последовать за тобой туда.",
+     "es": "Una vez por nivel, para que los seguidores encuentren el camino y corran también fuera de la zona de juego. Cambia el juego: los zombis también podrán seguirte allí.",
+     "pl": "Raz na poziom, aby towarzysze znajdowali drogę i biegali także poza strefą gry. Zmienia rozgrywkę: zombie również mogą tam za tobą podążać.",
+     "fr": "Une fois par niveau, pour que les followers trouvent leur chemin et courent aussi hors de la zone de jeu. Change le jeu : les zombies peuvent aussi t'y suivre.",
+     "ja": "レベルごとに一度。フォロワーがプレイエリア外でも道を見つけて走れるようにします。ゲームが変わります：ゾンビもそこまで追ってくることがあります。",
+     "ko": "레벨마다 한 번, 팔로워가 플레이 구역 밖에서도 길을 찾고 달리게 합니다. 게임이 달라집니다: 좀비도 그곳까지 따라올 수 있습니다.",
+     "pt": "Uma vez por nível, para que os seguidores achem o caminho e corram também fora da área de jogo. Muda o jogo: zumbis também podem te seguir até lá.",
+     "it": "Una volta per livello, così i follower trovano la strada e corrono anche fuori dall'area di gioco. Cambia il gioco: anche gli zombie possono seguirti lì."
+    },
+    "Lbl_FolDirect": {
+     "en": "Followers run straight to you without a path",
+     "de": "Follower rennen ohne Weg geradewegs zu dir",
+     "zh": "没有路径时跟随者直线跑向你",
+     "ru": "Без пути спутники бегут к тебе по прямой",
+     "es": "Sin camino, los seguidores corren en línea recta hacia ti",
+     "pl": "Bez drogi towarzysze biegną do ciebie po prostej",
+     "fr": "Sans chemin, les followers courent droit vers toi",
+     "ja": "道がなくてもフォロワーがまっすぐ走ってくる",
+     "ko": "길이 없어도 팔로워가 곧장 달려옴",
+     "pt": "Sem caminho, os seguidores correm em linha reta até você",
+     "it": "Senza percorso i follower corrono dritti verso di te"
+    },
+    "Hint_FolDirect": {
+     "en": "Where the map's navigation ends or is missing, followers far behind run to you on the straight line instead of walking.",
+     "de": "Wo die Navigation der Map endet oder fehlt, rennen weit entfernte Follower auf gerader Linie zu dir, statt zu gehen.",
+     "zh": "在地图导航结束或缺失的地方，远处的跟随者会直线跑向你，而不是走过来。",
+     "ru": "Там, где навигация карты заканчивается или отсутствует, отставшие спутники бегут к тебе по прямой, а не идут шагом.",
+     "es": "Donde la navegación del mapa termina o falta, los seguidores lejanos corren hacia ti en línea recta en vez de caminar.",
+     "pl": "Tam, gdzie nawigacja mapy się kończy lub jej brak, odlegli towarzysze biegną do ciebie po prostej zamiast iść.",
+     "fr": "Là où la navigation de la carte s'arrête ou manque, les followers éloignés courent droit vers toi au lieu de marcher.",
+     "ja": "マップのナビゲーションが途切れる、またはない場所では、離れたフォロワーが歩かずにまっすぐあなたのほうへ走ります。",
+     "ko": "맵의 내비게이션이 끝나거나 없는 곳에서는 멀리 있는 팔로워가 걷지 않고 당신에게 곧장 달려옵니다.",
+     "pt": "Onde a navegação do mapa acaba ou falta, os seguidores distantes correm em linha reta até você em vez de andar.",
+     "it": "Dove la navigazione della mappa finisce o manca, i follower lontani corrono dritti verso di te invece di camminare."
     },
     "Lbl_ClothFit": {
      "en": "Clothes follow the body shape",
@@ -21141,17 +21213,17 @@
      "it": "Vestiti"
     },
     "Man_clothes_B": {
-     "en": "The slots are on the left, the items of the chosen slot on the right.\n\n§§Wearing and finding§§\n• Click an item to wear it, click a worn item to take it off.\n• The chips above the list filter by mod or group; \"...\" folds the chip rows.\n• A search field narrows down the chips; the search above the list finds items by name, mod or group.\n• The search also finds a mod by the name of its pak, here and in every other tab.\n• Filters: only owned, only favourites, only vanilla, only worn.\n• Tooltips show which mod an item comes from.\n\n§§Context menu§§\n• Right click on an item: favourite, keep on, hide, colour via the game's palette, reset colour, put in backpack, rename, only this group, view mod content, show in tab.\n• Damage: 0 to 100 %, live on a worn piece; on any other piece it is kept until the piece is worn. Worn pieces without damage textures have no slider.\n\n§§Keep on§§\n• A marked piece that you put on yourself stays on when you put on a look or an outfit.\n• The look then leaves out pieces of the same slot (or of a slot that does not go with it) and names them in the notice.\n• A piece that a look or outfit put on does not stay through the next change, even when it is marked – trying outfits never piles pieces up.\n• The tile shows \"kept on\". Undo restores the state before exactly.\n\n§§Colour codes§§\n• Under the game's colour palette a field shows the colour as #RRGGBB; type a code and press Enter to set it.\n• \"Remember\" keeps the colour in AltUI, \"Use\" puts it on another piece or slot.\n\n§§Drawers§§\nYour own collections of clothes, in a bar above the list.\n• \"Default\" shows everything; \"+\" makes a new drawer (\"Drawer 1\", \"Drawer 2\" …).\n• A drawer shows the same page – slots, chips, search, filters, favourites – with only its pieces, and the slots count only those.\n• Right click on an item › \"Drawer ›\" opens the list of drawers next to the menu: a tick means the piece is in it, a click puts it in or takes it out, \"+ New drawer\" makes one with the piece in it.\n• A piece can be in any number of drawers; inside a drawer the menu also has \"Remove from this drawer\".\n• Right click on a drawer: rename (Enter keeps the name, Esc cancels), move left / right, delete (asks first – the pieces stay).\n• The shown drawer is kept after a restart.\n\n§§Another slot for a piece§§\n• Right click on a piece › \"Slot ›\" moves it to another slot – for example when a mod sorted a jacket in as a shirt. The piece then stands in the list of that slot.\n• \"Also wear it in this slot\" (per piece, off at first): the piece is then worn there too and takes the place of what sits in that slot, not of what sits in its original one. Without the tick it only stands in the list and is worn as before.\n• \"Original slot\" brings it back; the tooltip names the original slot.\n• Applies to Jodi, looks and followers. The game's mirror wardrobe goes on sorting by the original slot.",
-     "de": "Links die Slots, rechts die Teile des gewählten Slots.\n\n§§Anziehen und Finden§§\n• Klick auf ein Teil zieht es an, Klick auf ein getragenes zieht es aus.\n• Die Chips über der Liste filtern nach Mod oder Gruppe; „...“ klappt die Chip-Zeilen ein.\n• Ein Suchfeld engt die Chips ein; die Suche über der Liste findet Teile nach Name, Mod oder Gruppe.\n• Die Suche findet eine Mod auch über den Namen ihres Paks, hier und in jedem anderen Reiter.\n• Filter: nur Besitz, nur Favoriten, nur Vanilla, nur getragen.\n• Der Tooltip zeigt, aus welchem Mod ein Teil stammt.\n\n§§Kontextmenü§§\n• Rechtsklick auf ein Teil: Favorit, Behalten, Ausblenden, Farbe über die Palette des Spiels, Farbe zurücksetzen, in den Rucksack, umbenennen, nur diese Gruppe, Mod-Inhalt anzeigen, im Reiter anzeigen.\n• Schaden: 0 bis 100 %, an einem getragenen Teil sofort; bei jedem anderen Teil wird er gemerkt, bis es getragen wird. Getragene Teile ohne Schadens-Texturen haben keinen Regler.\n\n§§Behalten§§\n• Ein markiertes Teil, das du selbst angezogen hast, bleibt an, wenn du einen Look oder ein Outfit anziehst.\n• Teile im selben Slot (oder in einem Slot, der nicht dazu passt) lässt der Look dann weg und nennt sie im Hinweis.\n• Ein Teil, das ein Look oder Outfit angezogen hat, bleibt beim nächsten Wechsel nicht an – auch wenn es markiert ist; so sammeln sich beim Durchprobieren keine Teile an.\n• Die Kachel zeigt „behalten“. Rückgängig stellt den Stand davor genau her.\n\n§§Farbcodes§§\n• Unter der Farbpalette des Spiels zeigt ein Feld die Farbe als #RRGGBB; einen Code eintippen und mit Enter bestätigen setzt ihn.\n• „Merken“ behält die Farbe in AltUI, „Einsetzen“ legt sie auf ein anderes Teil oder einen anderen Slot.\n\n§§Schubladen§§\nEigene Sammlungen von Kleidung, in einer Leiste über der Liste.\n• „Standard“ zeigt alles; „+“ legt eine neue Schublade an („Schublade 1“, „Schublade 2“ …).\n• Eine Schublade zeigt dieselbe Seite – Slots, Chips, Suche, Filter, Favoriten – nur mit ihren Teilen, und die Slots zählen nur diese.\n• Rechtsklick auf ein Teil › „Schublade ›“ öffnet neben dem Menü die Liste der Schubladen: Ein Haken heißt, das Teil liegt darin; ein Klick legt es hinein oder nimmt es heraus, „+ Neue Schublade“ legt eine mit dem Teil darin an.\n• Ein Teil kann in beliebig vielen Schubladen liegen; in einer Schublade hat das Menü zusätzlich „Aus dieser Schublade entfernen“.\n• Rechtsklick auf eine Schublade: umbenennen (Enter übernimmt, Esc bricht ab), nach links / rechts, löschen (fragt nach – die Teile bleiben).\n• Die gezeigte Schublade bleibt nach einem Neustart.\n\n§§Slot ändern§§\n• Rechtsklick auf ein Teil › „Slot ›“ hängt es in einen anderen Slot – zum Beispiel, wenn eine Mod eine Jacke als Hemd einsortiert hat. Das Teil steht dann in der Liste dieses Slots.\n• „Auch in diesem Slot tragen“ (pro Teil, anfangs aus): Das Teil wird dann auch dort getragen und verdrängt, was in diesem Slot sitzt, statt das im ursprünglichen. Ohne den Haken steht es nur in der Liste und wird getragen wie bisher.\n• „Ursprünglicher Slot“ stellt es zurück; der Tooltip nennt den ursprünglichen Slot.\n• Gilt für Jodi, Looks und Follower. Der Spiegel-Kleiderschrank des Spiels ordnet weiter nach dem ursprünglichen Slot.",
-     "zh": "左边是部位，右边是所选部位的物品。\n\n§§穿戴与查找§§\n• 点击物品即可穿上，点击已穿着的物品即可脱下。\n• 列表上方的标签按模组或分组筛选；“...”可折叠标签行。\n• 搜索框可缩小标签范围，列表上方的搜索可按名称、模组或分组查找物品。\n• 搜索也能按 pak 文件名找到模组，在这里和其他所有标签页中都一样。\n• 筛选：仅已拥有、仅收藏、仅原版、仅已穿着。\n• 提示框会显示物品来自哪个模组。\n\n§§右键菜单§§\n• 右键物品：收藏、保留穿着、隐藏、用游戏调色板改颜色、重置颜色、放入背包、重命名、仅此分组、查看模组内容、在选项卡中显示。\n• 破损：0 % 到 100 %，对穿着的服装立即生效；对其他服装则会记住，直到穿上为止。没有破损贴图的穿着服装不显示滑块。\n\n§§保留穿着§§\n• 自己穿上的已标记物品，在换上造型或搭配时会继续穿着。\n• 造型会跳过同一部位（或不兼容部位）的物品，并在提示中列出。\n• 由造型或搭配穿上的物品在下一次更换时不会保留，即使已标记——因此试穿搭配不会越积越多。\n• 图块显示“保留”。撤销会准确恢复之前的状态。\n\n§§颜色代码§§\n• 游戏调色板下方有一个字段，以 #RRGGBB 显示颜色；输入代码并按 Enter 即可应用。\n• “记住”把颜色保存在 AltUI 中，“使用”把它用到另一件服装或部位上。\n\n§§抽屉§§\n自己的服装收藏，位于列表上方的一栏。\n• “默认”显示全部；“+”新建一个抽屉（“抽屉 1”、“抽屉 2”……）。\n• 抽屉显示同样的页面——部位、分组按钮、搜索、筛选、收藏——但只有其中的物品，部位计数也只计这些。\n• 右键单击物品 ›“抽屉 ›”会在菜单旁打开抽屉列表：打勾表示物品在其中；单击可放入或取出，“+ 新抽屉”会新建一个并放入该物品。\n• 一件物品可以放在任意多个抽屉中；在抽屉里，菜单还有“从此抽屉移除”。\n• 右键单击抽屉：重命名（Enter 确认，Esc 取消）、左移 / 右移、删除（会先询问——物品保留）。\n• 重启后仍显示上次的抽屉。\n\n§§更改部位§§\n• 右键点击服装 ›“部位 ›”可将它移到另一个部位——例如某个模组把夹克归为衬衫时。该服装随后出现在那个部位的列表中。\n• “也穿在此部位”（每件单独设置，默认关闭）：这件服装也会穿在那里，并替换该部位上已穿的服装，而不是原部位上的。不勾选时它只出现在列表中，穿戴方式不变。\n• “原始部位”将其恢复；提示中会显示原始部位。\n• 适用于朱蒂、造型和同伴。游戏的镜子衣柜仍按原始部位归类。",
-     "ru": "Слева слоты, справа вещи выбранного слота.\n\n§§Надеть и найти§§\n• Щелчок по вещи надевает ее, щелчок по надетой снимает.\n• Фишки над списком фильтруют по моду или группе; «...» сворачивает ряды фишек.\n• Поле поиска сужает фишки, поиск над списком находит вещи по названию, моду или группе.\n• Поиск находит мод и по имени его пака – здесь и во всех других вкладках.\n• Фильтры: только имеющееся, только избранное, только ванильное, только надетое.\n• Подсказка показывает, из какого мода вещь.\n\n§§Контекстное меню§§\n• Правый щелчок по вещи: в избранное, не снимать, скрыть, цвет через палитру игры, сбросить цвет, в рюкзак, переименовать, только эта группа, содержимое мода, показать во вкладке.\n• Повреждение: от 0 до 100 %, сразу на надетой вещи; для любой другой вещи оно запоминается, пока ее не наденут. У надетых вещей без текстур повреждений ползунка нет.\n\n§§Не снимать§§\n• Отмеченная вещь, которую вы надели сами, остаётся при смене образа или комплекта.\n• Образ тогда пропускает вещи того же слота (или несовместимого слота) и называет их в сообщении.\n• Вещь, надетая образом или комплектом, при следующей смене не остаётся, даже если отмечена, – примерка комплектов не накапливает вещи.\n• На плитке написано «не снимать». Отмена точно восстанавливает прежнее состояние.\n\n§§Коды цветов§§\n• Под палитрой цветов игры поле показывает цвет как #RRGGBB; введите код и нажмите Enter, чтобы применить его.\n• «Запомнить» сохраняет цвет в AltUI, «Применить» переносит его на другую вещь или слот.\n\n§§Ящики§§\nСобственные коллекции одежды на панели над списком.\n• «По умолчанию» показывает всё; «+» создаёт новый ящик («Ящик 1», «Ящик 2» …).\n• Ящик показывает ту же страницу – слоты, кнопки, поиск, фильтры, избранное – только с его предметами, и слоты считают только их.\n• Правый щелчок по предмету › «Ящик ›» открывает рядом с меню список ящиков: галочка значит, что предмет в нём; щелчок кладёт его туда или вынимает, «+ Новый ящик» создаёт ящик с этим предметом.\n• Предмет может лежать в любом числе ящиков; в ящике в меню есть ещё «Убрать из этого ящика».\n• Правый щелчок по ящику: переименовать (Enter – принять, Esc – отмена), сдвинуть влево / вправо, удалить (сначала спрашивает – предметы остаются).\n• Показанный ящик сохраняется после перезапуска.\n\n§§Другой слот для вещи§§\n• Правый клик по вещи › «Слот ›» перемещает её в другой слот – например, если мод записал куртку как рубашку. Вещь после этого стоит в списке этого слота.\n• «Носить тоже в этом слоте» (для каждой вещи, сначала выключено): вещь тогда и носится там и вытесняет то, что надето в этом слоте, а не в исходном. Без галочки она только стоит в списке и носится как раньше.\n• «Исходный слот» возвращает её; подсказка называет исходный слот.\n• Действует для Джоди, образов и спутников. Зеркальный гардероб игры по-прежнему раскладывает по исходному слоту.",
-     "es": "A la izquierda las ranuras, a la derecha las prendas de la ranura elegida.\n\n§§Vestir y buscar§§\n• Un clic en una prenda la viste; un clic en una puesta la quita.\n• Las fichas sobre la lista filtran por mod o grupo; «...» pliega las filas de fichas.\n• Un campo de búsqueda reduce las fichas; la búsqueda sobre la lista encuentra prendas por nombre, mod o grupo.\n• La búsqueda también encuentra un mod por el nombre de su pak, aquí y en todas las demás pestañas.\n• Filtros: solo poseídos, solo favoritos, solo vanilla, solo puestos.\n• La descripción emergente indica de qué mod viene una prenda.\n\n§§Menú contextual§§\n• Clic derecho en una prenda: favorito, mantener puesto, ocultar, color con la paleta del juego, restablecer color, meter en la mochila, renombrar, solo este grupo, ver contenido del mod, mostrar en la pestaña.\n• Daño: de 0 a 100 %, al instante en una prenda puesta; en cualquier otra se guarda hasta que se la ponga. Las prendas puestas sin texturas de daño no tienen control.\n\n§§Mantener puesto§§\n• Una prenda marcada que te pusiste tú misma se queda puesta al ponerte un look o un conjunto.\n• El look omite entonces las prendas de la misma ranura (o de una ranura incompatible) y las nombra en el aviso.\n• Una prenda que puso un look o un conjunto no se queda en el siguiente cambio, aunque esté marcada; así probar conjuntos nunca acumula prendas.\n• La casilla muestra «se mantiene». Deshacer restablece exactamente el estado anterior.\n\n§§Códigos de color§§\n• Bajo la paleta de colores del juego, un campo muestra el color como #RRGGBB; escribe un código y pulsa Intro para aplicarlo.\n• «Recordar» guarda el color en AltUI, «Usar» lo pone en otra prenda o ranura.\n\n§§Cajones§§\nColecciones propias de ropa, en una barra sobre la lista.\n• «Predeterminado» lo muestra todo; «+» crea un cajón nuevo («Cajón 1», «Cajón 2» …).\n• Un cajón muestra la misma página – ranuras, fichas, búsqueda, filtros, favoritos – solo con sus prendas, y las ranuras cuentan solo esas.\n• Clic derecho en una prenda › «Cajón ›» abre junto al menú la lista de cajones: una marca indica que la prenda está dentro; un clic la mete o la saca, «+ Nuevo cajón» crea uno con la prenda dentro.\n• Una prenda puede estar en cualquier número de cajones; dentro de un cajón el menú tiene además «Quitar de este cajón».\n• Clic derecho en un cajón: renombrar (Intro acepta, Esc cancela), mover a la izquierda / derecha, borrar (pregunta antes; las prendas se quedan).\n• El cajón mostrado se mantiene tras reiniciar.\n\n§§Otra ranura para una prenda§§\n• Clic derecho en una prenda › «Ranura ›» la mueve a otra ranura; por ejemplo, cuando un mod ha clasificado una chaqueta como camisa. La prenda aparece entonces en la lista de esa ranura.\n• «Llevarla también en esta ranura» (por prenda, desactivado al principio): la prenda se lleva entonces también ahí y sustituye a lo que hay en esa ranura, no a lo que hay en la original. Sin la marca solo aparece en la lista y se lleva como antes.\n• «Ranura original» la devuelve; la información emergente nombra la ranura original.\n• Vale para Jodi, los looks y los seguidores. El armario del espejo del juego sigue ordenando por la ranura original.",
-     "pl": "Po lewej sloty, po prawej elementy wybranego slotu.\n\n§§Zakładanie i wyszukiwanie§§\n• Kliknięcie elementu zakłada go, kliknięcie założonego zdejmuje.\n• Chipy nad listą filtrują według moda lub grupy; „...” zwija rzędy chipów.\n• Pole wyszukiwania zawęża chipy; wyszukiwanie nad listą znajduje elementy po nazwie, modzie lub grupie.\n• Wyszukiwanie znajduje mod także po nazwie jego paka, tutaj i w każdej innej karcie.\n• Filtry: tylko posiadane, tylko ulubione, tylko vanilla, tylko założone.\n• Podpowiedź pokazuje, z którego moda pochodzi element.\n\n§§Menu kontekstowe§§\n• Prawy przycisk na elemencie: ulubione, zostaw założone, ukryj, kolor z palety gry, przywróć kolor, do plecaka, zmień nazwę, tylko ta grupa, pokaż zawartość moda, pokaż w zakładce.\n• Uszkodzenie: od 0 do 100 %, od razu na noszonym elemencie; przy każdym innym zostaje zapamiętane, aż element zostanie założony. Noszone elementy bez tekstur uszkodzeń nie mają suwaka.\n\n§§Zostaw założone§§\n• Oznaczona część, którą założyłaś sama, zostaje przy zakładaniu looku lub stroju.\n• Look pomija wtedy części z tego samego slotu (lub ze slotu, który do niego nie pasuje) i wymienia je w komunikacie.\n• Część założona przez look lub strój nie zostaje przy następnej zmianie, nawet jeśli jest oznaczona – przymierzanie strojów nigdy nie gromadzi części.\n• Kafelek pokazuje „zostaje”. Cofnij przywraca dokładnie poprzedni stan.\n\n§§Kody kolorów§§\n• Pod paletą kolorów gry pole pokazuje kolor jako #RRGGBB; wpisz kod i naciśnij Enter, aby go ustawić.\n• „Zapamiętaj” zachowuje kolor w AltUI, „Użyj” nakłada go na inny element lub slot.\n\n§§Szuflady§§\nWłasne kolekcje ubrań, na pasku nad listą.\n• „Domyślny” pokazuje wszystko; „+” tworzy nową szufladę („Szuflada 1”, „Szuflada 2” …).\n• Szuflada pokazuje tę samą stronę – sloty, przyciski, wyszukiwanie, filtry, ulubione – tylko z jej rzeczami, a sloty liczą tylko je.\n• Prawy przycisk na rzeczy › „Szuflada ›” otwiera obok menu listę szuflad: znacznik oznacza, że rzecz w niej jest; kliknięcie wkłada ją lub wyjmuje, „+ Nowa szuflada” tworzy szufladę z tą rzeczą.\n• Rzecz może być w dowolnej liczbie szuflad; w szufladzie menu ma też „Usuń z tej szuflady”.\n• Prawy przycisk na szufladzie: zmień nazwę (Enter zatwierdza, Esc anuluje), w lewo / w prawo, usuń (najpierw pyta – rzeczy zostają).\n• Pokazana szuflada zostaje po ponownym uruchomieniu.\n\n§§Inny slot dla rzeczy§§\n• Prawy klik na rzeczy › „Slot ›” przenosi ją do innego slotu – na przykład gdy mod wpisał kurtkę jako koszulę. Rzecz stoi wtedy na liście tego slotu.\n• „Noś też w tym slocie” (dla każdej rzeczy osobno, na początku wyłączone): rzecz jest wtedy też tam noszona i zastępuje to, co jest w tym slocie, a nie w pierwotnym. Bez zaznaczenia tylko stoi na liście i jest noszona jak dotąd.\n• „Pierwotny slot” przywraca ją; podpowiedź podaje pierwotny slot.\n• Dotyczy Jodi, stylizacji i towarzyszy. Garderoba przy lustrze w grze dalej układa według pierwotnego slotu.",
-     "fr": "À gauche les emplacements, à droite les objets de l'emplacement choisi.\n\n§§Porter et trouver§§\n• Un clic sur un objet le fait porter, un clic sur un objet porté le retire.\n• Les puces au-dessus de la liste filtrent par mod ou par groupe ; « ... » replie les rangées de puces.\n• Un champ de recherche réduit les puces ; la recherche au-dessus de la liste trouve les objets par nom, mod ou groupe.\n• La recherche trouve aussi un mod par le nom de son pak, ici et dans tous les autres onglets.\n• Filtres : possédés seulement, favoris seulement, vanilla seulement, portés seulement.\n• L'info-bulle indique de quel mod vient un objet.\n\n§§Menu contextuel§§\n• Clic droit sur un objet : favori, garder, masquer, couleur via la palette du jeu, réinitialiser la couleur, mettre dans le sac à dos, renommer, seulement ce groupe, voir le contenu du mod, afficher dans l'onglet.\n• Dégâts : de 0 à 100 %, en direct sur un vêtement porté ; sur tout autre vêtement, ils sont gardés jusqu'à ce qu'il soit porté. Les vêtements portés sans textures de dégâts n'ont pas de curseur.\n\n§§Garder§§\n• Une pièce marquée que vous avez mise vous-même reste en place quand vous mettez un look ou une tenue.\n• Le look laisse alors de côté les pièces du même emplacement (ou d'un emplacement incompatible) et les nomme dans l'avis.\n• Une pièce mise par un look ou une tenue ne reste pas au changement suivant, même marquée – essayer des tenues n'accumule donc jamais de pièces.\n• La tuile affiche « gardé ». Annuler rétablit exactement l'état précédent.\n\n§§Codes couleur§§\n• Sous la palette de couleurs du jeu, un champ affiche la couleur en #RRGGBB ; tapez un code et appuyez sur Entrée pour l'appliquer.\n• « Mémoriser » garde la couleur dans AltUI, « Utiliser » la pose sur un autre vêtement ou emplacement.\n\n§§Tiroirs§§\nVos propres collections de vêtements, dans une barre au-dessus de la liste.\n• « Par défaut » montre tout ; « + » crée un nouveau tiroir (« Tiroir 1 », « Tiroir 2 » …).\n• Un tiroir montre la même page – emplacements, puces, recherche, filtres, favoris – avec seulement ses pièces, et les emplacements ne comptent que celles-ci.\n• Clic droit sur une pièce › « Tiroir › » ouvre à côté du menu la liste des tiroirs : une coche indique que la pièce y est, un clic l'y met ou l'en retire, « + Nouveau tiroir » en crée un avec la pièce dedans.\n• Une pièce peut être dans autant de tiroirs que vous voulez ; dans un tiroir, le menu a en plus « Retirer de ce tiroir ».\n• Clic droit sur un tiroir : renommer (Entrée valide, Échap annule), déplacer à gauche / à droite, supprimer (demande d'abord – les pièces restent).\n• Le tiroir affiché est conservé après un redémarrage.\n\n§§Un autre emplacement pour une pièce§§\n• Clic droit sur une pièce › « Emplacement › » la déplace dans un autre emplacement – par exemple quand un mod a classé une veste comme chemise. La pièce figure alors dans la liste de cet emplacement.\n• « La porter aussi dans cet emplacement » (par pièce, désactivé au départ) : la pièce est alors aussi portée là et remplace ce qui s'y trouve, et non ce qui se trouve dans l'emplacement d'origine. Sans la coche, elle figure seulement dans la liste et se porte comme avant.\n• « Emplacement d'origine » la remet en place ; l'infobulle nomme l'emplacement d'origine.\n• Vaut pour Jodi, les looks et les compagnons. La garde-robe du miroir du jeu continue de classer selon l'emplacement d'origine.",
-     "ja": "左側にスロット、右側に選んだスロットのアイテムが並びます。\n\n§§着用と検索§§\n• アイテムをクリックすると着用し、着用中のアイテムをクリックすると脱ぎます。\n• リストの上のチップでMODやグループごとに絞り込めます。「...」でチップの行を折りたたみます。\n• 検索欄でチップを絞り込めます。リストの上の検索欄では、名前、MOD、グループでアイテムを探せます。\n• 検索ではpakの名前からもMODを見つけられます。ここでも他のすべてのタブでも同じです。\n• フィルター：所持品のみ、お気に入りのみ、バニラのみ、着用中のみ。\n• ツールチップには、アイテムがどのMODのものかが表示されます。\n\n§§コンテキストメニュー§§\n• アイテムを右クリック：お気に入り、着たままにする、非表示、ゲームのパレットで色を変更、色をリセット、リュックサックに入れる、名前を変更、このグループのみ、MODの内容を見る、タブで表示。\n• ダメージ：0〜100 %。着用中の服にはその場で反映され、それ以外の服では着用するまで保持されます。ダメージテクスチャのない服を着用中の場合、スライダーは表示されません。\n\n§§着たままにする§§\n• 自分で着せた服にこの印を付けると、ルックや服装を着せてもその服は着たままになります。\n• その場合、ルックは同じスロット（または組み合わせられないスロット）の服を除外し、通知でその服を示します。\n• ルックや服装が着せた服は、印が付いていても次の変更では残りません。服装を試しても服が重なっていくことはありません。\n• タイルには「着たまま」と表示されます。元に戻すで直前の状態に正確に戻ります。\n\n§§カラーコード§§\n• ゲームのカラーパレットの下の欄に、色が#RRGGBBで表示されます。コードを入力してEnterを押すとその色になります。\n• 「記憶」で色をAltUIに覚えさせ、「使う」で別の服やスロットに適用します。\n\n§§引き出し§§\n自分で作る衣類のコレクションで、リストの上のバーに並びます。\n• 「既定」はすべてを表示します。「+」で新しい引き出し（「引き出し 1」「引き出し 2」…）を作ります。\n• 引き出しでは同じページ（スロット、チップ、検索、フィルター、お気に入り）が、その引き出しの服だけで表示され、スロットの件数もそれだけを数えます。\n• アイテムを右クリック › 「引き出し ›」で、メニューの横に引き出しの一覧が開きます。チェックはその服が入っていることを示し、クリックで出し入れします。「+ 新しい引き出し」でその服を入れた引き出しを作ります。\n• 1つの服をいくつの引き出しにでも入れられます。引き出しの中では、メニューに「この引き出しから外す」もあります。\n• 引き出しを右クリック：名前を変更（Enterで確定、Escでキャンセル）、左へ / 右へ移動、削除（確認あり。服は残ります）。\n• 表示中の引き出しは再起動後も保持されます。\n\n§§服を別のスロットへ§§\n• 服を右クリック › 「スロット ›」で別のスロットへ移せます。たとえば、MODがジャケットをシャツとして分類している場合などです。服はそのスロットのリストに表示されます。\n• 「このスロットでも着用」（服ごと、初期はオフ）：服はそのスロットでも着用され、元のスロットではなく、そのスロットにある服と入れ替わります。チェックがなければリストに表示されるだけで、着用は従来どおりです。\n• 「元のスロット」で元に戻します。ツールチップに元のスロットが表示されます。\n• ジュディ、ルック、パートナーに適用されます。ゲームの鏡のワードローブは引き続き元のスロットで分類します。",
-     "ko": "왼쪽에 슬롯이, 오른쪽에 선택한 슬롯의 아이템이 있습니다.\n\n§§입기와 찾기§§\n• 아이템을 클릭하면 입고, 입은 아이템을 클릭하면 벗습니다.\n• 목록 위의 칩은 모드나 그룹으로 거릅니다. \"...\"는 칩 줄을 접습니다.\n• 검색란으로 칩을 좁히고, 목록 위의 검색으로 이름, 모드, 그룹으로 아이템을 찾습니다.\n• 검색은 pak 이름으로도 모드를 찾습니다. 여기서도, 다른 모든 탭에서도 마찬가지입니다.\n• 필터: 보유만, 즐겨찾기만, 바닐라만, 착용만.\n• 툴팁에 아이템이 어느 모드에서 왔는지 표시됩니다.\n\n§§컨텍스트 메뉴§§\n• 아이템 우클릭: 즐겨찾기, 계속 착용, 숨기기, 게임 팔레트로 색상 변경, 색상 재설정, 가방에 넣기, 이름 변경, 이 그룹만, 모드 내용 보기, 탭에서 보기.\n• 손상: 0~100 %. 입은 옷에는 바로 적용되고, 그 밖의 옷은 입을 때까지 값이 유지됩니다. 손상 텍스처가 없는 입은 옷에는 슬라이더가 없습니다.\n\n§§계속 착용§§\n• 표시한 옷을 직접 입었다면, 룩이나 코디를 입어도 그대로 입고 있습니다.\n• 그러면 룩은 같은 슬롯(또는 함께 입을 수 없는 슬롯)의 옷을 빼고, 알림에 그 이름을 표시합니다.\n• 룩이나 코디가 입힌 옷은 표시되어 있어도 다음 변경 때 남지 않습니다. 코디를 이것저것 입어 봐도 옷이 쌓이지 않습니다.\n• 타일에 \"계속 착용\"이 표시됩니다. 실행 취소는 직전 상태를 정확히 되돌립니다.\n\n§§색상 코드§§\n• 게임의 색상 팔레트 아래 입력란에 색상이 #RRGGBB로 표시됩니다. 코드를 입력하고 Enter를 누르면 적용됩니다.\n• \"기억\"은 색상을 AltUI에 보관하고, \"사용\"은 그 색상을 다른 옷이나 슬롯에 적용합니다.\n\n§§서랍§§\n목록 위 막대에 있는 나만의 옷 모음입니다.\n• \"기본\"은 전부 보여 주고, \"+\"는 새 서랍(\"서랍 1\", \"서랍 2\" …)을 만듭니다.\n• 서랍은 같은 페이지(슬롯, 칩, 검색, 필터, 즐겨찾기)를 그 서랍의 옷만으로 보여 주며, 슬롯도 그 옷만 셉니다.\n• 아이템 우클릭 › \"서랍 ›\"은 메뉴 옆에 서랍 목록을 엽니다. 체크는 그 옷이 들어 있다는 뜻이며, 클릭하면 넣거나 뺍니다. \"+ 새 서랍\"은 그 옷이 든 서랍을 새로 만듭니다.\n• 옷 하나를 여러 서랍에 넣을 수 있습니다. 서랍 안에서는 메뉴에 \"이 서랍에서 빼기\"도 있습니다.\n• 서랍 우클릭: 이름 변경(Enter로 확정, Esc로 취소), 왼쪽 / 오른쪽으로 이동, 삭제(먼저 묻습니다. 옷은 남습니다).\n• 표시 중인 서랍은 재시작 후에도 유지됩니다.\n\n§§옷을 다른 슬롯으로§§\n• 옷 우클릭 › \"슬롯 ›\"으로 다른 슬롯으로 옮깁니다. 예를 들어 모드가 재킷을 셔츠로 분류했을 때입니다. 그러면 그 옷은 그 슬롯의 목록에 나타납니다.\n• \"이 슬롯에도 입기\"(옷마다, 처음에는 꺼짐): 그 옷을 그 슬롯에도 입으며, 원래 슬롯이 아니라 그 슬롯에 있던 것을 대신합니다. 체크하지 않으면 목록에만 나타나고 입는 방식은 그대로입니다.\n• \"원래 슬롯\"으로 되돌립니다. 툴팁에 원래 슬롯이 표시됩니다.\n• 조디, 룩, 동료에게 적용됩니다. 게임의 거울 옷장은 계속 원래 슬롯으로 분류합니다.",
-     "pt": "Os slots ficam à esquerda, os itens do slot escolhido à direita.\n\n§§Vestir e encontrar§§\n• Clique em um item para vesti-lo, clique em um item em uso para tirá-lo.\n• Os grupos acima da lista filtram por mod ou grupo; \"...\" recolhe as linhas de grupos.\n• Um campo de busca filtra os grupos; a busca acima da lista encontra itens por nome, mod ou grupo.\n• A busca também encontra um mod pelo nome do pak dele, aqui e em todas as outras abas.\n• Filtros: só obtidos, só favoritos, só vanilla, só em uso.\n• As dicas mostram de qual mod vem um item.\n\n§§Menu de contexto§§\n• Clique direito em um item: favorito, manter vestido, ocultar, cor pela paleta do jogo, resetar cor, colocar na mochila, renomear, só este grupo, ver conteúdo do mod, mostrar na aba.\n• Dano: de 0 a 100 %, ao vivo numa peça em uso; em qualquer outra peça ele fica guardado até a peça ser vestida. Peças em uso sem texturas de dano não têm controle.\n\n§§Manter vestido§§\n• Uma peça marcada que você mesmo vestiu continua no corpo quando você aplica um look ou um traje.\n• O look então deixa de fora as peças do mesmo slot (ou de um slot que não combina com ele) e as cita no aviso.\n• Uma peça que um look ou traje vestiu não fica na próxima troca, mesmo marcada – experimentar trajes nunca empilha peças.\n• O bloco mostra \"mantido\". Desfazer restaura exatamente o estado anterior.\n\n§§Códigos de cor§§\n• Abaixo da paleta de cores do jogo, um campo mostra a cor como #RRGGBB; digite um código e pressione Enter para aplicá-lo.\n• \"Lembrar\" guarda a cor no AltUI, \"Usar\" a aplica em outra peça ou slot.\n\n§§Gavetas§§\nSuas próprias coleções de roupas, numa barra acima da lista.\n• \"Padrão\" mostra tudo; \"+\" cria uma nova gaveta (\"Gaveta 1\", \"Gaveta 2\" …).\n• Uma gaveta mostra a mesma página – slots, grupos, busca, filtros, favoritos – só com as peças dela, e os slots contam só essas.\n• Clique direito em um item › \"Gaveta ›\" abre a lista de gavetas ao lado do menu: uma marca indica que a peça está nela, um clique a coloca ou tira, \"+ Nova gaveta\" cria uma já com a peça.\n• Uma peça pode estar em quantas gavetas quiser; dentro de uma gaveta o menu também tem \"Tirar desta gaveta\".\n• Clique direito em uma gaveta: renomear (Enter mantém o nome, Esc cancela), mover para a esquerda / direita, excluir (pergunta antes – as peças ficam).\n• A gaveta mostrada é mantida depois de reiniciar.\n\n§§Outro slot para uma peça§§\n• Clique direito em uma peça › \"Slot ›\" a move para outro slot – por exemplo quando um mod classificou uma jaqueta como camisa. A peça passa a aparecer na lista daquele slot.\n• \"Também vestir neste slot\" (por peça, desligado no início): a peça passa a ser vestida ali também e toma o lugar do que está naquele slot, não do que está no slot original. Sem a marca, ela só aparece na lista e é vestida como antes.\n• \"Slot original\" a traz de volta; a dica cita o slot original.\n• Vale para a Jodi, looks e seguidores. O guarda-roupa do espelho do jogo continua organizando pelo slot original.",
-     "it": "Gli slot sono a sinistra, gli oggetti dello slot scelto a destra.\n\n§§Indossare e trovare§§\n• Clicca un oggetto per indossarlo, clicca un oggetto indossato per toglierlo.\n• I gruppi sopra la lista filtrano per mod o gruppo; \"...\" chiude le righe dei gruppi.\n• Un campo di ricerca restringe i gruppi; la ricerca sopra la lista trova gli oggetti per nome, mod o gruppo.\n• La ricerca trova anche una mod dal nome del suo pak, qui e in ogni altra scheda.\n• Filtri: solo posseduti, solo preferiti, solo vanilla, solo indossati.\n• I tooltip mostrano da quale mod viene un oggetto.\n\n§§Menu contestuale§§\n• Clic destro su un oggetto: preferito, tieni addosso, nascondi, colore tramite la tavolozza del gioco, ripristina colore, metti nello zaino, rinomina, solo questo gruppo, mostra contenuto della mod, mostra nella scheda.\n• Danni: da 0 a 100 %, dal vivo su un capo indossato; su qualsiasi altro capo vengono conservati finché non lo si indossa. I capi indossati senza texture di danno non hanno il cursore.\n\n§§Tieni addosso§§\n• Un capo segnato che hai indossato tu resta addosso quando indossi un look o un outfit.\n• Il look allora esclude i capi dello stesso slot (o di uno slot che non ci va d'accordo) e li nomina nell'avviso.\n• Un capo indossato da un look o da un outfit non resta al cambio successivo, anche se è segnato: provare outfit non accumula mai capi.\n• Il riquadro mostra \"tenuto addosso\". Annulla ripristina esattamente lo stato precedente.\n\n§§Codici colore§§\n• Sotto la tavolozza dei colori del gioco un campo mostra il colore come #RRGGBB; scrivi un codice e premi Invio per impostarlo.\n• \"Memorizza\" conserva il colore in AltUI, \"Usa\" lo mette su un altro capo o slot.\n\n§§Cassetti§§\nLe tue raccolte di vestiti, in una barra sopra la lista.\n• \"Predefinito\" mostra tutto; \"+\" crea un nuovo cassetto (\"Cassetto 1\", \"Cassetto 2\" …).\n• Un cassetto mostra la stessa pagina (slot, gruppi, ricerca, filtri, preferiti) solo con i suoi capi, e gli slot contano solo quelli.\n• Clic destro su un oggetto › \"Cassetto ›\" apre la lista dei cassetti accanto al menu: un segno di spunta indica che il capo è dentro, un clic lo mette dentro o lo toglie, \"+ Nuovo cassetto\" ne crea uno con il capo dentro.\n• Un capo può stare in un numero qualsiasi di cassetti; dentro un cassetto il menu ha anche \"Togli da questo cassetto\".\n• Clic destro su un cassetto: rinomina (Invio conferma il nome, Esc annulla), sposta a sinistra / destra, elimina (chiede prima; i capi restano).\n• Il cassetto mostrato viene mantenuto dopo un riavvio.\n\n§§Un altro slot per un capo§§\n• Clic destro su un capo › \"Slot ›\" lo sposta in un altro slot, per esempio quando una mod ha classificato una giacca come camicia. Il capo compare allora nella lista di quello slot.\n• \"Indossalo anche in questo slot\" (per capo, inizialmente disattivato): il capo viene indossato anche lì e prende il posto di ciò che sta in quello slot, non di ciò che sta nel suo slot originale. Senza la spunta compare solo nella lista e si indossa come prima.\n• \"Slot originale\" lo riporta indietro; il tooltip indica lo slot originale.\n• Vale per Jodi, i look e i compagni. Il guardaroba dello specchio del gioco continua a ordinare secondo lo slot originale."
+     "en": "The slots are on the left, the items of the chosen slot on the right.\n\n§§Wearing and finding§§\n• Click an item to wear it, click a worn item to take it off.\n• The chips above the list filter by mod or group; \"...\" folds the chip rows.\n• A search field narrows down the chips; the search above the list finds items by name, mod or group.\n• The search also finds a mod by the name of its pak, here and in every other tab.\n• Filters: only owned, only favourites, only vanilla, only worn.\n• Tooltips show which mod an item comes from.\n\n§§Context menu§§\n• Right click on an item: favourite, keep on, hide, colour via the game's palette, reset colour, put in backpack, mark as owned, rename, only this group, view mod content, show in tab.\n• \"Mark as owned\" (only on pieces and hairstyles Jodi does not have yet) puts them into the game's wardrobe or hairstyles for good – at the mirror too; the game cannot undo it.\n• Damage: 0 to 100 %, live on a worn piece; on any other piece it is kept until the piece is worn. Worn pieces without damage textures have no slider.\n\n§§Keep on§§\n• A marked piece that you put on yourself stays on when you put on a look or an outfit.\n• The look then leaves out pieces of the same slot (or of a slot that does not go with it) and names them in the notice.\n• A piece that a look or outfit put on does not stay through the next change, even when it is marked – trying outfits never piles pieces up.\n• The tile shows \"kept on\". Undo restores the state before exactly.\n\n§§Colour codes§§\n• Under the game's colour palette a field shows the colour as #RRGGBB; type a code and press Enter to set it.\n• \"Remember\" keeps the colour in AltUI, \"Use\" puts it on another piece or slot.\n\n§§Drawers§§\nYour own collections of clothes, in a bar above the list.\n• \"Default\" shows everything; \"+\" makes a new drawer (\"Drawer 1\", \"Drawer 2\" …).\n• A drawer shows the same page – slots, chips, search, filters, favourites – with only its pieces, and the slots count only those.\n• Right click on an item › \"Drawer ›\" opens the list of drawers next to the menu: a tick means the piece is in it, a click puts it in or takes it out, \"+ New drawer\" makes one with the piece in it.\n• A piece can be in any number of drawers; inside a drawer the menu also has \"Remove from this drawer\".\n• Right click on a drawer: rename (Enter keeps the name, Esc cancels), move left / right, delete (asks first – the pieces stay).\n• The shown drawer is kept after a restart.\n\n§§Another slot for a piece§§\n• Right click on a piece › \"Slot ›\" moves it to another slot – for example when a mod sorted a jacket in as a shirt. The piece then stands in the list of that slot.\n• \"Also wear it in this slot\" (per piece, off at first): the piece is then worn there too and takes the place of what sits in that slot, not of what sits in its original one. Without the tick it only stands in the list and is worn as before.\n• \"Original slot\" brings it back; the tooltip names the original slot.\n• Applies to Jodi, looks and followers. The game's mirror wardrobe goes on sorting by the original slot.",
+     "de": "Links die Slots, rechts die Teile des gewählten Slots.\n\n§§Anziehen und Finden§§\n• Klick auf ein Teil zieht es an, Klick auf ein getragenes zieht es aus.\n• Die Chips über der Liste filtern nach Mod oder Gruppe; „...“ klappt die Chip-Zeilen ein.\n• Ein Suchfeld engt die Chips ein; die Suche über der Liste findet Teile nach Name, Mod oder Gruppe.\n• Die Suche findet eine Mod auch über den Namen ihres Paks, hier und in jedem anderen Reiter.\n• Filter: nur Besitz, nur Favoriten, nur Vanilla, nur getragen.\n• Der Tooltip zeigt, aus welchem Mod ein Teil stammt.\n\n§§Kontextmenü§§\n• Rechtsklick auf ein Teil: Favorit, Behalten, Ausblenden, Farbe über die Palette des Spiels, Farbe zurücksetzen, in den Rucksack, als besessen markieren, umbenennen, nur diese Gruppe, Mod-Inhalt anzeigen, im Reiter anzeigen.\n• „Als besessen markieren“ (nur an Teilen und Frisuren, die Jodi noch nicht hat) legt sie für immer in den Kleiderschrank bzw. die Frisuren des Spiels – auch am Spiegel; das Spiel kann das nicht rückgängig machen.\n• Schaden: 0 bis 100 %, an einem getragenen Teil sofort; bei jedem anderen Teil wird er gemerkt, bis es getragen wird. Getragene Teile ohne Schadens-Texturen haben keinen Regler.\n\n§§Behalten§§\n• Ein markiertes Teil, das du selbst angezogen hast, bleibt an, wenn du einen Look oder ein Outfit anziehst.\n• Teile im selben Slot (oder in einem Slot, der nicht dazu passt) lässt der Look dann weg und nennt sie im Hinweis.\n• Ein Teil, das ein Look oder Outfit angezogen hat, bleibt beim nächsten Wechsel nicht an – auch wenn es markiert ist; so sammeln sich beim Durchprobieren keine Teile an.\n• Die Kachel zeigt „behalten“. Rückgängig stellt den Stand davor genau her.\n\n§§Farbcodes§§\n• Unter der Farbpalette des Spiels zeigt ein Feld die Farbe als #RRGGBB; einen Code eintippen und mit Enter bestätigen setzt ihn.\n• „Merken“ behält die Farbe in AltUI, „Einsetzen“ legt sie auf ein anderes Teil oder einen anderen Slot.\n\n§§Schubladen§§\nEigene Sammlungen von Kleidung, in einer Leiste über der Liste.\n• „Standard“ zeigt alles; „+“ legt eine neue Schublade an („Schublade 1“, „Schublade 2“ …).\n• Eine Schublade zeigt dieselbe Seite – Slots, Chips, Suche, Filter, Favoriten – nur mit ihren Teilen, und die Slots zählen nur diese.\n• Rechtsklick auf ein Teil › „Schublade ›“ öffnet neben dem Menü die Liste der Schubladen: Ein Haken heißt, das Teil liegt darin; ein Klick legt es hinein oder nimmt es heraus, „+ Neue Schublade“ legt eine mit dem Teil darin an.\n• Ein Teil kann in beliebig vielen Schubladen liegen; in einer Schublade hat das Menü zusätzlich „Aus dieser Schublade entfernen“.\n• Rechtsklick auf eine Schublade: umbenennen (Enter übernimmt, Esc bricht ab), nach links / rechts, löschen (fragt nach – die Teile bleiben).\n• Die gezeigte Schublade bleibt nach einem Neustart.\n\n§§Slot ändern§§\n• Rechtsklick auf ein Teil › „Slot ›“ hängt es in einen anderen Slot – zum Beispiel, wenn eine Mod eine Jacke als Hemd einsortiert hat. Das Teil steht dann in der Liste dieses Slots.\n• „Auch in diesem Slot tragen“ (pro Teil, anfangs aus): Das Teil wird dann auch dort getragen und verdrängt, was in diesem Slot sitzt, statt das im ursprünglichen. Ohne den Haken steht es nur in der Liste und wird getragen wie bisher.\n• „Ursprünglicher Slot“ stellt es zurück; der Tooltip nennt den ursprünglichen Slot.\n• Gilt für Jodi, Looks und Follower. Der Spiegel-Kleiderschrank des Spiels ordnet weiter nach dem ursprünglichen Slot.",
+     "zh": "左边是部位，右边是所选部位的物品。\n\n§§穿戴与查找§§\n• 点击物品即可穿上，点击已穿着的物品即可脱下。\n• 列表上方的标签按模组或分组筛选；“...”可折叠标签行。\n• 搜索框可缩小标签范围，列表上方的搜索可按名称、模组或分组查找物品。\n• 搜索也能按 pak 文件名找到模组，在这里和其他所有标签页中都一样。\n• 筛选：仅已拥有、仅收藏、仅原版、仅已穿着。\n• 提示框会显示物品来自哪个模组。\n\n§§右键菜单§§\n• 右键物品：收藏、保留穿着、隐藏、用游戏调色板改颜色、重置颜色、放入背包、标记为已拥有、重命名、仅此分组、查看模组内容、在选项卡中显示。\n• “标记为已拥有”（仅限 Jodi 尚未拥有的衣物和发型）会把它们永久加入游戏的衣柜或发型中，在镜子那里也可用；游戏无法撤销。\n• 破损：0 % 到 100 %，对穿着的服装立即生效；对其他服装则会记住，直到穿上为止。没有破损贴图的穿着服装不显示滑块。\n\n§§保留穿着§§\n• 自己穿上的已标记物品，在换上造型或搭配时会继续穿着。\n• 造型会跳过同一部位（或不兼容部位）的物品，并在提示中列出。\n• 由造型或搭配穿上的物品在下一次更换时不会保留，即使已标记——因此试穿搭配不会越积越多。\n• 图块显示“保留”。撤销会准确恢复之前的状态。\n\n§§颜色代码§§\n• 游戏调色板下方有一个字段，以 #RRGGBB 显示颜色；输入代码并按 Enter 即可应用。\n• “记住”把颜色保存在 AltUI 中，“使用”把它用到另一件服装或部位上。\n\n§§抽屉§§\n自己的服装收藏，位于列表上方的一栏。\n• “默认”显示全部；“+”新建一个抽屉（“抽屉 1”、“抽屉 2”……）。\n• 抽屉显示同样的页面——部位、分组按钮、搜索、筛选、收藏——但只有其中的物品，部位计数也只计这些。\n• 右键单击物品 ›“抽屉 ›”会在菜单旁打开抽屉列表：打勾表示物品在其中；单击可放入或取出，“+ 新抽屉”会新建一个并放入该物品。\n• 一件物品可以放在任意多个抽屉中；在抽屉里，菜单还有“从此抽屉移除”。\n• 右键单击抽屉：重命名（Enter 确认，Esc 取消）、左移 / 右移、删除（会先询问——物品保留）。\n• 重启后仍显示上次的抽屉。\n\n§§更改部位§§\n• 右键点击服装 ›“部位 ›”可将它移到另一个部位——例如某个模组把夹克归为衬衫时。该服装随后出现在那个部位的列表中。\n• “也穿在此部位”（每件单独设置，默认关闭）：这件服装也会穿在那里，并替换该部位上已穿的服装，而不是原部位上的。不勾选时它只出现在列表中，穿戴方式不变。\n• “原始部位”将其恢复；提示中会显示原始部位。\n• 适用于朱蒂、造型和同伴。游戏的镜子衣柜仍按原始部位归类。",
+     "ru": "Слева слоты, справа вещи выбранного слота.\n\n§§Надеть и найти§§\n• Щелчок по вещи надевает ее, щелчок по надетой снимает.\n• Фишки над списком фильтруют по моду или группе; «...» сворачивает ряды фишек.\n• Поле поиска сужает фишки, поиск над списком находит вещи по названию, моду или группе.\n• Поиск находит мод и по имени его пака – здесь и во всех других вкладках.\n• Фильтры: только имеющееся, только избранное, только ванильное, только надетое.\n• Подсказка показывает, из какого мода вещь.\n\n§§Контекстное меню§§\n• Правый щелчок по вещи: в избранное, не снимать, скрыть, цвет через палитру игры, сбросить цвет, в рюкзак, отметить как в наличии, переименовать, только эта группа, содержимое мода, показать во вкладке.\n• «Отметить как в наличии» (только для вещей и причёсок, которых у Джоди ещё нет) навсегда добавляет их в гардероб или причёски игры — и у зеркала тоже; игра не может это отменить.\n• Повреждение: от 0 до 100 %, сразу на надетой вещи; для любой другой вещи оно запоминается, пока ее не наденут. У надетых вещей без текстур повреждений ползунка нет.\n\n§§Не снимать§§\n• Отмеченная вещь, которую вы надели сами, остаётся при смене образа или комплекта.\n• Образ тогда пропускает вещи того же слота (или несовместимого слота) и называет их в сообщении.\n• Вещь, надетая образом или комплектом, при следующей смене не остаётся, даже если отмечена, – примерка комплектов не накапливает вещи.\n• На плитке написано «не снимать». Отмена точно восстанавливает прежнее состояние.\n\n§§Коды цветов§§\n• Под палитрой цветов игры поле показывает цвет как #RRGGBB; введите код и нажмите Enter, чтобы применить его.\n• «Запомнить» сохраняет цвет в AltUI, «Применить» переносит его на другую вещь или слот.\n\n§§Ящики§§\nСобственные коллекции одежды на панели над списком.\n• «По умолчанию» показывает всё; «+» создаёт новый ящик («Ящик 1», «Ящик 2» …).\n• Ящик показывает ту же страницу – слоты, кнопки, поиск, фильтры, избранное – только с его предметами, и слоты считают только их.\n• Правый щелчок по предмету › «Ящик ›» открывает рядом с меню список ящиков: галочка значит, что предмет в нём; щелчок кладёт его туда или вынимает, «+ Новый ящик» создаёт ящик с этим предметом.\n• Предмет может лежать в любом числе ящиков; в ящике в меню есть ещё «Убрать из этого ящика».\n• Правый щелчок по ящику: переименовать (Enter – принять, Esc – отмена), сдвинуть влево / вправо, удалить (сначала спрашивает – предметы остаются).\n• Показанный ящик сохраняется после перезапуска.\n\n§§Другой слот для вещи§§\n• Правый клик по вещи › «Слот ›» перемещает её в другой слот – например, если мод записал куртку как рубашку. Вещь после этого стоит в списке этого слота.\n• «Носить тоже в этом слоте» (для каждой вещи, сначала выключено): вещь тогда и носится там и вытесняет то, что надето в этом слоте, а не в исходном. Без галочки она только стоит в списке и носится как раньше.\n• «Исходный слот» возвращает её; подсказка называет исходный слот.\n• Действует для Джоди, образов и спутников. Зеркальный гардероб игры по-прежнему раскладывает по исходному слоту.",
+     "es": "A la izquierda las ranuras, a la derecha las prendas de la ranura elegida.\n\n§§Vestir y buscar§§\n• Un clic en una prenda la viste; un clic en una puesta la quita.\n• Las fichas sobre la lista filtran por mod o grupo; «...» pliega las filas de fichas.\n• Un campo de búsqueda reduce las fichas; la búsqueda sobre la lista encuentra prendas por nombre, mod o grupo.\n• La búsqueda también encuentra un mod por el nombre de su pak, aquí y en todas las demás pestañas.\n• Filtros: solo poseídos, solo favoritos, solo vanilla, solo puestos.\n• La descripción emergente indica de qué mod viene una prenda.\n\n§§Menú contextual§§\n• Clic derecho en una prenda: favorito, mantener puesto, ocultar, color con la paleta del juego, restablecer color, meter en la mochila, marcar como poseído, renombrar, solo este grupo, ver contenido del mod, mostrar en la pestaña.\n• «Marcar como poseído» (solo en prendas y peinados que Jodi aún no tiene) los pone para siempre en el armario o los peinados del juego, también en el espejo; el juego no puede deshacerlo.\n• Daño: de 0 a 100 %, al instante en una prenda puesta; en cualquier otra se guarda hasta que se la ponga. Las prendas puestas sin texturas de daño no tienen control.\n\n§§Mantener puesto§§\n• Una prenda marcada que te pusiste tú misma se queda puesta al ponerte un look o un conjunto.\n• El look omite entonces las prendas de la misma ranura (o de una ranura incompatible) y las nombra en el aviso.\n• Una prenda que puso un look o un conjunto no se queda en el siguiente cambio, aunque esté marcada; así probar conjuntos nunca acumula prendas.\n• La casilla muestra «se mantiene». Deshacer restablece exactamente el estado anterior.\n\n§§Códigos de color§§\n• Bajo la paleta de colores del juego, un campo muestra el color como #RRGGBB; escribe un código y pulsa Intro para aplicarlo.\n• «Recordar» guarda el color en AltUI, «Usar» lo pone en otra prenda o ranura.\n\n§§Cajones§§\nColecciones propias de ropa, en una barra sobre la lista.\n• «Predeterminado» lo muestra todo; «+» crea un cajón nuevo («Cajón 1», «Cajón 2» …).\n• Un cajón muestra la misma página – ranuras, fichas, búsqueda, filtros, favoritos – solo con sus prendas, y las ranuras cuentan solo esas.\n• Clic derecho en una prenda › «Cajón ›» abre junto al menú la lista de cajones: una marca indica que la prenda está dentro; un clic la mete o la saca, «+ Nuevo cajón» crea uno con la prenda dentro.\n• Una prenda puede estar en cualquier número de cajones; dentro de un cajón el menú tiene además «Quitar de este cajón».\n• Clic derecho en un cajón: renombrar (Intro acepta, Esc cancela), mover a la izquierda / derecha, borrar (pregunta antes; las prendas se quedan).\n• El cajón mostrado se mantiene tras reiniciar.\n\n§§Otra ranura para una prenda§§\n• Clic derecho en una prenda › «Ranura ›» la mueve a otra ranura; por ejemplo, cuando un mod ha clasificado una chaqueta como camisa. La prenda aparece entonces en la lista de esa ranura.\n• «Llevarla también en esta ranura» (por prenda, desactivado al principio): la prenda se lleva entonces también ahí y sustituye a lo que hay en esa ranura, no a lo que hay en la original. Sin la marca solo aparece en la lista y se lleva como antes.\n• «Ranura original» la devuelve; la información emergente nombra la ranura original.\n• Vale para Jodi, los looks y los seguidores. El armario del espejo del juego sigue ordenando por la ranura original.",
+     "pl": "Po lewej sloty, po prawej elementy wybranego slotu.\n\n§§Zakładanie i wyszukiwanie§§\n• Kliknięcie elementu zakłada go, kliknięcie założonego zdejmuje.\n• Chipy nad listą filtrują według moda lub grupy; „...” zwija rzędy chipów.\n• Pole wyszukiwania zawęża chipy; wyszukiwanie nad listą znajduje elementy po nazwie, modzie lub grupie.\n• Wyszukiwanie znajduje mod także po nazwie jego paka, tutaj i w każdej innej karcie.\n• Filtry: tylko posiadane, tylko ulubione, tylko vanilla, tylko założone.\n• Podpowiedź pokazuje, z którego moda pochodzi element.\n\n§§Menu kontekstowe§§\n• Prawy przycisk na elemencie: ulubione, zostaw założone, ukryj, kolor z palety gry, przywróć kolor, do plecaka, oznacz jako posiadane, zmień nazwę, tylko ta grupa, pokaż zawartość moda, pokaż w zakładce.\n• „Oznacz jako posiadane” (tylko na elementach i fryzurach, których Jodi jeszcze nie ma) dodaje je na stałe do garderoby lub fryzur gry – także przy lustrze; gra nie może tego cofnąć.\n• Uszkodzenie: od 0 do 100 %, od razu na noszonym elemencie; przy każdym innym zostaje zapamiętane, aż element zostanie założony. Noszone elementy bez tekstur uszkodzeń nie mają suwaka.\n\n§§Zostaw założone§§\n• Oznaczona część, którą założyłaś sama, zostaje przy zakładaniu looku lub stroju.\n• Look pomija wtedy części z tego samego slotu (lub ze slotu, który do niego nie pasuje) i wymienia je w komunikacie.\n• Część założona przez look lub strój nie zostaje przy następnej zmianie, nawet jeśli jest oznaczona – przymierzanie strojów nigdy nie gromadzi części.\n• Kafelek pokazuje „zostaje”. Cofnij przywraca dokładnie poprzedni stan.\n\n§§Kody kolorów§§\n• Pod paletą kolorów gry pole pokazuje kolor jako #RRGGBB; wpisz kod i naciśnij Enter, aby go ustawić.\n• „Zapamiętaj” zachowuje kolor w AltUI, „Użyj” nakłada go na inny element lub slot.\n\n§§Szuflady§§\nWłasne kolekcje ubrań, na pasku nad listą.\n• „Domyślny” pokazuje wszystko; „+” tworzy nową szufladę („Szuflada 1”, „Szuflada 2” …).\n• Szuflada pokazuje tę samą stronę – sloty, przyciski, wyszukiwanie, filtry, ulubione – tylko z jej rzeczami, a sloty liczą tylko je.\n• Prawy przycisk na rzeczy › „Szuflada ›” otwiera obok menu listę szuflad: znacznik oznacza, że rzecz w niej jest; kliknięcie wkłada ją lub wyjmuje, „+ Nowa szuflada” tworzy szufladę z tą rzeczą.\n• Rzecz może być w dowolnej liczbie szuflad; w szufladzie menu ma też „Usuń z tej szuflady”.\n• Prawy przycisk na szufladzie: zmień nazwę (Enter zatwierdza, Esc anuluje), w lewo / w prawo, usuń (najpierw pyta – rzeczy zostają).\n• Pokazana szuflada zostaje po ponownym uruchomieniu.\n\n§§Inny slot dla rzeczy§§\n• Prawy klik na rzeczy › „Slot ›” przenosi ją do innego slotu – na przykład gdy mod wpisał kurtkę jako koszulę. Rzecz stoi wtedy na liście tego slotu.\n• „Noś też w tym slocie” (dla każdej rzeczy osobno, na początku wyłączone): rzecz jest wtedy też tam noszona i zastępuje to, co jest w tym slocie, a nie w pierwotnym. Bez zaznaczenia tylko stoi na liście i jest noszona jak dotąd.\n• „Pierwotny slot” przywraca ją; podpowiedź podaje pierwotny slot.\n• Dotyczy Jodi, stylizacji i towarzyszy. Garderoba przy lustrze w grze dalej układa według pierwotnego slotu.",
+     "fr": "À gauche les emplacements, à droite les objets de l'emplacement choisi.\n\n§§Porter et trouver§§\n• Un clic sur un objet le fait porter, un clic sur un objet porté le retire.\n• Les puces au-dessus de la liste filtrent par mod ou par groupe ; « ... » replie les rangées de puces.\n• Un champ de recherche réduit les puces ; la recherche au-dessus de la liste trouve les objets par nom, mod ou groupe.\n• La recherche trouve aussi un mod par le nom de son pak, ici et dans tous les autres onglets.\n• Filtres : possédés seulement, favoris seulement, vanilla seulement, portés seulement.\n• L'info-bulle indique de quel mod vient un objet.\n\n§§Menu contextuel§§\n• Clic droit sur un objet : favori, garder, masquer, couleur via la palette du jeu, réinitialiser la couleur, mettre dans le sac à dos, marquer comme possédé, renommer, seulement ce groupe, voir le contenu du mod, afficher dans l'onglet.\n• « Marquer comme possédé » (seulement sur les pièces et coiffures que Jodi n'a pas encore) les met pour toujours dans la garde-robe ou les coiffures du jeu, au miroir aussi ; le jeu ne peut pas l'annuler.\n• Dégâts : de 0 à 100 %, en direct sur un vêtement porté ; sur tout autre vêtement, ils sont gardés jusqu'à ce qu'il soit porté. Les vêtements portés sans textures de dégâts n'ont pas de curseur.\n\n§§Garder§§\n• Une pièce marquée que vous avez mise vous-même reste en place quand vous mettez un look ou une tenue.\n• Le look laisse alors de côté les pièces du même emplacement (ou d'un emplacement incompatible) et les nomme dans l'avis.\n• Une pièce mise par un look ou une tenue ne reste pas au changement suivant, même marquée – essayer des tenues n'accumule donc jamais de pièces.\n• La tuile affiche « gardé ». Annuler rétablit exactement l'état précédent.\n\n§§Codes couleur§§\n• Sous la palette de couleurs du jeu, un champ affiche la couleur en #RRGGBB ; tapez un code et appuyez sur Entrée pour l'appliquer.\n• « Mémoriser » garde la couleur dans AltUI, « Utiliser » la pose sur un autre vêtement ou emplacement.\n\n§§Tiroirs§§\nVos propres collections de vêtements, dans une barre au-dessus de la liste.\n• « Par défaut » montre tout ; « + » crée un nouveau tiroir (« Tiroir 1 », « Tiroir 2 » …).\n• Un tiroir montre la même page – emplacements, puces, recherche, filtres, favoris – avec seulement ses pièces, et les emplacements ne comptent que celles-ci.\n• Clic droit sur une pièce › « Tiroir › » ouvre à côté du menu la liste des tiroirs : une coche indique que la pièce y est, un clic l'y met ou l'en retire, « + Nouveau tiroir » en crée un avec la pièce dedans.\n• Une pièce peut être dans autant de tiroirs que vous voulez ; dans un tiroir, le menu a en plus « Retirer de ce tiroir ».\n• Clic droit sur un tiroir : renommer (Entrée valide, Échap annule), déplacer à gauche / à droite, supprimer (demande d'abord – les pièces restent).\n• Le tiroir affiché est conservé après un redémarrage.\n\n§§Un autre emplacement pour une pièce§§\n• Clic droit sur une pièce › « Emplacement › » la déplace dans un autre emplacement – par exemple quand un mod a classé une veste comme chemise. La pièce figure alors dans la liste de cet emplacement.\n• « La porter aussi dans cet emplacement » (par pièce, désactivé au départ) : la pièce est alors aussi portée là et remplace ce qui s'y trouve, et non ce qui se trouve dans l'emplacement d'origine. Sans la coche, elle figure seulement dans la liste et se porte comme avant.\n• « Emplacement d'origine » la remet en place ; l'infobulle nomme l'emplacement d'origine.\n• Vaut pour Jodi, les looks et les compagnons. La garde-robe du miroir du jeu continue de classer selon l'emplacement d'origine.",
+     "ja": "左側にスロット、右側に選んだスロットのアイテムが並びます。\n\n§§着用と検索§§\n• アイテムをクリックすると着用し、着用中のアイテムをクリックすると脱ぎます。\n• リストの上のチップでMODやグループごとに絞り込めます。「...」でチップの行を折りたたみます。\n• 検索欄でチップを絞り込めます。リストの上の検索欄では、名前、MOD、グループでアイテムを探せます。\n• 検索ではpakの名前からもMODを見つけられます。ここでも他のすべてのタブでも同じです。\n• フィルター：所持品のみ、お気に入りのみ、バニラのみ、着用中のみ。\n• ツールチップには、アイテムがどのMODのものかが表示されます。\n\n§§コンテキストメニュー§§\n• アイテムを右クリック：お気に入り、着たままにする、非表示、ゲームのパレットで色を変更、色をリセット、リュックサックに入れる、所持済みにする、名前を変更、このグループのみ、MODの内容を見る、タブで表示。\n• 「所持済みにする」（ジョディがまだ持っていない服と髪型だけ）は、それをゲームのワードローブや髪型にずっと加えます。鏡でも使えます。ゲームでは元に戻せません。\n• ダメージ：0〜100 %。着用中の服にはその場で反映され、それ以外の服では着用するまで保持されます。ダメージテクスチャのない服を着用中の場合、スライダーは表示されません。\n\n§§着たままにする§§\n• 自分で着せた服にこの印を付けると、ルックや服装を着せてもその服は着たままになります。\n• その場合、ルックは同じスロット（または組み合わせられないスロット）の服を除外し、通知でその服を示します。\n• ルックや服装が着せた服は、印が付いていても次の変更では残りません。服装を試しても服が重なっていくことはありません。\n• タイルには「着たまま」と表示されます。元に戻すで直前の状態に正確に戻ります。\n\n§§カラーコード§§\n• ゲームのカラーパレットの下の欄に、色が#RRGGBBで表示されます。コードを入力してEnterを押すとその色になります。\n• 「記憶」で色をAltUIに覚えさせ、「使う」で別の服やスロットに適用します。\n\n§§引き出し§§\n自分で作る衣類のコレクションで、リストの上のバーに並びます。\n• 「既定」はすべてを表示します。「+」で新しい引き出し（「引き出し 1」「引き出し 2」…）を作ります。\n• 引き出しでは同じページ（スロット、チップ、検索、フィルター、お気に入り）が、その引き出しの服だけで表示され、スロットの件数もそれだけを数えます。\n• アイテムを右クリック › 「引き出し ›」で、メニューの横に引き出しの一覧が開きます。チェックはその服が入っていることを示し、クリックで出し入れします。「+ 新しい引き出し」でその服を入れた引き出しを作ります。\n• 1つの服をいくつの引き出しにでも入れられます。引き出しの中では、メニューに「この引き出しから外す」もあります。\n• 引き出しを右クリック：名前を変更（Enterで確定、Escでキャンセル）、左へ / 右へ移動、削除（確認あり。服は残ります）。\n• 表示中の引き出しは再起動後も保持されます。\n\n§§服を別のスロットへ§§\n• 服を右クリック › 「スロット ›」で別のスロットへ移せます。たとえば、MODがジャケットをシャツとして分類している場合などです。服はそのスロットのリストに表示されます。\n• 「このスロットでも着用」（服ごと、初期はオフ）：服はそのスロットでも着用され、元のスロットではなく、そのスロットにある服と入れ替わります。チェックがなければリストに表示されるだけで、着用は従来どおりです。\n• 「元のスロット」で元に戻します。ツールチップに元のスロットが表示されます。\n• ジュディ、ルック、パートナーに適用されます。ゲームの鏡のワードローブは引き続き元のスロットで分類します。",
+     "ko": "왼쪽에 슬롯이, 오른쪽에 선택한 슬롯의 아이템이 있습니다.\n\n§§입기와 찾기§§\n• 아이템을 클릭하면 입고, 입은 아이템을 클릭하면 벗습니다.\n• 목록 위의 칩은 모드나 그룹으로 거릅니다. \"...\"는 칩 줄을 접습니다.\n• 검색란으로 칩을 좁히고, 목록 위의 검색으로 이름, 모드, 그룹으로 아이템을 찾습니다.\n• 검색은 pak 이름으로도 모드를 찾습니다. 여기서도, 다른 모든 탭에서도 마찬가지입니다.\n• 필터: 보유만, 즐겨찾기만, 바닐라만, 착용만.\n• 툴팁에 아이템이 어느 모드에서 왔는지 표시됩니다.\n\n§§컨텍스트 메뉴§§\n• 아이템 우클릭: 즐겨찾기, 계속 착용, 숨기기, 게임 팔레트로 색상 변경, 색상 재설정, 가방에 넣기, 보유로 표시, 이름 변경, 이 그룹만, 모드 내용 보기, 탭에서 보기.\n• \"보유로 표시\"(조디가 아직 갖고 있지 않은 옷과 헤어스타일에만)는 그것을 게임의 옷장이나 헤어스타일에 영구히 넣습니다. 거울에서도 쓸 수 있으며, 게임에서 되돌릴 수 없습니다.\n• 손상: 0~100 %. 입은 옷에는 바로 적용되고, 그 밖의 옷은 입을 때까지 값이 유지됩니다. 손상 텍스처가 없는 입은 옷에는 슬라이더가 없습니다.\n\n§§계속 착용§§\n• 표시한 옷을 직접 입었다면, 룩이나 코디를 입어도 그대로 입고 있습니다.\n• 그러면 룩은 같은 슬롯(또는 함께 입을 수 없는 슬롯)의 옷을 빼고, 알림에 그 이름을 표시합니다.\n• 룩이나 코디가 입힌 옷은 표시되어 있어도 다음 변경 때 남지 않습니다. 코디를 이것저것 입어 봐도 옷이 쌓이지 않습니다.\n• 타일에 \"계속 착용\"이 표시됩니다. 실행 취소는 직전 상태를 정확히 되돌립니다.\n\n§§색상 코드§§\n• 게임의 색상 팔레트 아래 입력란에 색상이 #RRGGBB로 표시됩니다. 코드를 입력하고 Enter를 누르면 적용됩니다.\n• \"기억\"은 색상을 AltUI에 보관하고, \"사용\"은 그 색상을 다른 옷이나 슬롯에 적용합니다.\n\n§§서랍§§\n목록 위 막대에 있는 나만의 옷 모음입니다.\n• \"기본\"은 전부 보여 주고, \"+\"는 새 서랍(\"서랍 1\", \"서랍 2\" …)을 만듭니다.\n• 서랍은 같은 페이지(슬롯, 칩, 검색, 필터, 즐겨찾기)를 그 서랍의 옷만으로 보여 주며, 슬롯도 그 옷만 셉니다.\n• 아이템 우클릭 › \"서랍 ›\"은 메뉴 옆에 서랍 목록을 엽니다. 체크는 그 옷이 들어 있다는 뜻이며, 클릭하면 넣거나 뺍니다. \"+ 새 서랍\"은 그 옷이 든 서랍을 새로 만듭니다.\n• 옷 하나를 여러 서랍에 넣을 수 있습니다. 서랍 안에서는 메뉴에 \"이 서랍에서 빼기\"도 있습니다.\n• 서랍 우클릭: 이름 변경(Enter로 확정, Esc로 취소), 왼쪽 / 오른쪽으로 이동, 삭제(먼저 묻습니다. 옷은 남습니다).\n• 표시 중인 서랍은 재시작 후에도 유지됩니다.\n\n§§옷을 다른 슬롯으로§§\n• 옷 우클릭 › \"슬롯 ›\"으로 다른 슬롯으로 옮깁니다. 예를 들어 모드가 재킷을 셔츠로 분류했을 때입니다. 그러면 그 옷은 그 슬롯의 목록에 나타납니다.\n• \"이 슬롯에도 입기\"(옷마다, 처음에는 꺼짐): 그 옷을 그 슬롯에도 입으며, 원래 슬롯이 아니라 그 슬롯에 있던 것을 대신합니다. 체크하지 않으면 목록에만 나타나고 입는 방식은 그대로입니다.\n• \"원래 슬롯\"으로 되돌립니다. 툴팁에 원래 슬롯이 표시됩니다.\n• 조디, 룩, 동료에게 적용됩니다. 게임의 거울 옷장은 계속 원래 슬롯으로 분류합니다.",
+     "pt": "Os slots ficam à esquerda, os itens do slot escolhido à direita.\n\n§§Vestir e encontrar§§\n• Clique em um item para vesti-lo, clique em um item em uso para tirá-lo.\n• Os grupos acima da lista filtram por mod ou grupo; \"...\" recolhe as linhas de grupos.\n• Um campo de busca filtra os grupos; a busca acima da lista encontra itens por nome, mod ou grupo.\n• A busca também encontra um mod pelo nome do pak dele, aqui e em todas as outras abas.\n• Filtros: só obtidos, só favoritos, só vanilla, só em uso.\n• As dicas mostram de qual mod vem um item.\n\n§§Menu de contexto§§\n• Clique direito em um item: favorito, manter vestido, ocultar, cor pela paleta do jogo, resetar cor, colocar na mochila, marcar como possuído, renomear, só este grupo, ver conteúdo do mod, mostrar na aba.\n• \"Marcar como possuído\" (só em peças e penteados que a Jodi ainda não tem) os coloca para sempre no guarda-roupa ou nos penteados do jogo, também no espelho; o jogo não pode desfazer isso.\n• Dano: de 0 a 100 %, ao vivo numa peça em uso; em qualquer outra peça ele fica guardado até a peça ser vestida. Peças em uso sem texturas de dano não têm controle.\n\n§§Manter vestido§§\n• Uma peça marcada que você mesmo vestiu continua no corpo quando você aplica um look ou um traje.\n• O look então deixa de fora as peças do mesmo slot (ou de um slot que não combina com ele) e as cita no aviso.\n• Uma peça que um look ou traje vestiu não fica na próxima troca, mesmo marcada – experimentar trajes nunca empilha peças.\n• O bloco mostra \"mantido\". Desfazer restaura exatamente o estado anterior.\n\n§§Códigos de cor§§\n• Abaixo da paleta de cores do jogo, um campo mostra a cor como #RRGGBB; digite um código e pressione Enter para aplicá-lo.\n• \"Lembrar\" guarda a cor no AltUI, \"Usar\" a aplica em outra peça ou slot.\n\n§§Gavetas§§\nSuas próprias coleções de roupas, numa barra acima da lista.\n• \"Padrão\" mostra tudo; \"+\" cria uma nova gaveta (\"Gaveta 1\", \"Gaveta 2\" …).\n• Uma gaveta mostra a mesma página – slots, grupos, busca, filtros, favoritos – só com as peças dela, e os slots contam só essas.\n• Clique direito em um item › \"Gaveta ›\" abre a lista de gavetas ao lado do menu: uma marca indica que a peça está nela, um clique a coloca ou tira, \"+ Nova gaveta\" cria uma já com a peça.\n• Uma peça pode estar em quantas gavetas quiser; dentro de uma gaveta o menu também tem \"Tirar desta gaveta\".\n• Clique direito em uma gaveta: renomear (Enter mantém o nome, Esc cancela), mover para a esquerda / direita, excluir (pergunta antes – as peças ficam).\n• A gaveta mostrada é mantida depois de reiniciar.\n\n§§Outro slot para uma peça§§\n• Clique direito em uma peça › \"Slot ›\" a move para outro slot – por exemplo quando um mod classificou uma jaqueta como camisa. A peça passa a aparecer na lista daquele slot.\n• \"Também vestir neste slot\" (por peça, desligado no início): a peça passa a ser vestida ali também e toma o lugar do que está naquele slot, não do que está no slot original. Sem a marca, ela só aparece na lista e é vestida como antes.\n• \"Slot original\" a traz de volta; a dica cita o slot original.\n• Vale para a Jodi, looks e seguidores. O guarda-roupa do espelho do jogo continua organizando pelo slot original.",
+     "it": "Gli slot sono a sinistra, gli oggetti dello slot scelto a destra.\n\n§§Indossare e trovare§§\n• Clicca un oggetto per indossarlo, clicca un oggetto indossato per toglierlo.\n• I gruppi sopra la lista filtrano per mod o gruppo; \"...\" chiude le righe dei gruppi.\n• Un campo di ricerca restringe i gruppi; la ricerca sopra la lista trova gli oggetti per nome, mod o gruppo.\n• La ricerca trova anche una mod dal nome del suo pak, qui e in ogni altra scheda.\n• Filtri: solo posseduti, solo preferiti, solo vanilla, solo indossati.\n• I tooltip mostrano da quale mod viene un oggetto.\n\n§§Menu contestuale§§\n• Clic destro su un oggetto: preferito, tieni addosso, nascondi, colore tramite la tavolozza del gioco, ripristina colore, metti nello zaino, segna come posseduto, rinomina, solo questo gruppo, mostra contenuto della mod, mostra nella scheda.\n• «Segna come posseduto» (solo su capi e acconciature che Jodi non ha ancora) li mette per sempre nel guardaroba o tra le acconciature del gioco, anche allo specchio; il gioco non può annullarlo.\n• Danni: da 0 a 100 %, dal vivo su un capo indossato; su qualsiasi altro capo vengono conservati finché non lo si indossa. I capi indossati senza texture di danno non hanno il cursore.\n\n§§Tieni addosso§§\n• Un capo segnato che hai indossato tu resta addosso quando indossi un look o un outfit.\n• Il look allora esclude i capi dello stesso slot (o di uno slot che non ci va d'accordo) e li nomina nell'avviso.\n• Un capo indossato da un look o da un outfit non resta al cambio successivo, anche se è segnato: provare outfit non accumula mai capi.\n• Il riquadro mostra \"tenuto addosso\". Annulla ripristina esattamente lo stato precedente.\n\n§§Codici colore§§\n• Sotto la tavolozza dei colori del gioco un campo mostra il colore come #RRGGBB; scrivi un codice e premi Invio per impostarlo.\n• \"Memorizza\" conserva il colore in AltUI, \"Usa\" lo mette su un altro capo o slot.\n\n§§Cassetti§§\nLe tue raccolte di vestiti, in una barra sopra la lista.\n• \"Predefinito\" mostra tutto; \"+\" crea un nuovo cassetto (\"Cassetto 1\", \"Cassetto 2\" …).\n• Un cassetto mostra la stessa pagina (slot, gruppi, ricerca, filtri, preferiti) solo con i suoi capi, e gli slot contano solo quelli.\n• Clic destro su un oggetto › \"Cassetto ›\" apre la lista dei cassetti accanto al menu: un segno di spunta indica che il capo è dentro, un clic lo mette dentro o lo toglie, \"+ Nuovo cassetto\" ne crea uno con il capo dentro.\n• Un capo può stare in un numero qualsiasi di cassetti; dentro un cassetto il menu ha anche \"Togli da questo cassetto\".\n• Clic destro su un cassetto: rinomina (Invio conferma il nome, Esc annulla), sposta a sinistra / destra, elimina (chiede prima; i capi restano).\n• Il cassetto mostrato viene mantenuto dopo un riavvio.\n\n§§Un altro slot per un capo§§\n• Clic destro su un capo › \"Slot ›\" lo sposta in un altro slot, per esempio quando una mod ha classificato una giacca come camicia. Il capo compare allora nella lista di quello slot.\n• \"Indossalo anche in questo slot\" (per capo, inizialmente disattivato): il capo viene indossato anche lì e prende il posto di ciò che sta in quello slot, non di ciò che sta nel suo slot originale. Senza la spunta compare solo nella lista e si indossa come prima.\n• \"Slot originale\" lo riporta indietro; il tooltip indica lo slot originale.\n• Vale per Jodi, i look e i compagni. Il guardaroba dello specchio del gioco continua a ordinare secondo lo slot originale."
     },
     "Man_outfits_T": {
      "en": "Outfits",
@@ -21271,17 +21343,17 @@
      "it": "Acconciatura"
     },
     "Man_hair_B": {
-     "en": "All hairstyles from the game and from mods.\n\n§§Choosing§§\n• Click a hairstyle to wear it.\n• Favourites stand at the top, above all hairstyles.\n• The search box above the tiles finds hairstyles by shown name, identifier, mod name and pak file; × clears it.\n\n§§Hair colour§§\n• \"Hair colour...\" opens the game's palette.\n• \"Natural hair colours\" shows 14 ready-made colours.\n\n§§Context menu§§\n• Right click: add to / remove from favourites, reset hair colour, rename, view mod content.\n• On a hairstyle from a mod also: \"Rename mod…\".",
-     "de": "Alle Frisuren aus dem Spiel und aus Mods.\n\n§§Auswählen§§\n• Klick auf eine Frisur setzt sie auf.\n• Favoriten stehen oben, über allen Frisuren.\n• Das Suchfeld über den Kacheln findet Frisuren nach angezeigtem Namen, Kennung, Mod-Namen und Pak-Datei; × leert es.\n\n§§Haarfarbe§§\n• „Haarfarbe...“ öffnet die Palette des Spiels.\n• „Natürliche Haarfarben“ zeigt 14 fertige Farben.\n\n§§Kontextmenü§§\n• Rechtsklick: Favorit hinzufügen / entfernen, Haarfarbe zurücksetzen, umbenennen, Mod-Inhalt anzeigen.\n• Bei einer Frisur aus einer Mod außerdem: „Mod umbenennen…“.",
-     "zh": "游戏和模组中的所有发型。\n\n§§选择§§\n• 点击发型即可换上。\n• 收藏的发型排在最上方，位于所有发型之上。\n• 图块上方的搜索框可按显示名称、标识符、模组名称和 pak 文件查找发型；× 清空搜索。\n\n§§发色§§\n• “发色...”打开游戏调色板。\n• “自然发色”提供 14 种现成颜色。\n\n§§右键菜单§§\n• 右键：加入收藏 / 取消收藏、重置发色、重命名、查看模组内容。\n• 来自模组的发型还有：“重命名模组…”。",
-     "ru": "Все прически из игры и из модов.\n\n§§Выбор§§\n• Щелчок по прическе применяет ее.\n• Избранные стоят наверху, над всеми прическами.\n• Поле поиска над плитками находит прически по отображаемому имени, идентификатору, имени мода и файлу pak; × очищает его.\n\n§§Цвет волос§§\n• «Цвет волос...» открывает палитру игры.\n• «Естественные цвета волос» дает 14 готовых цветов.\n\n§§Контекстное меню§§\n• Правый щелчок: в избранное / убрать из избранного, сбросить цвет волос, переименовать, содержимое мода.\n• По прическе из мода также: «Переименовать мод…».",
-     "es": "Todos los peinados del juego y de los mods.\n\n§§Elegir§§\n• Un clic en un peinado lo pone.\n• Los favoritos están arriba, encima de todos los peinados.\n• El cuadro de búsqueda sobre las fichas encuentra peinados por nombre mostrado, identificador, nombre del mod y archivo pak; × lo vacía.\n\n§§Color de pelo§§\n• «Color de pelo...» abre la paleta del juego.\n• «Colores de pelo naturales» ofrece 14 colores listos.\n\n§§Menú contextual§§\n• Clic derecho: añadir a / quitar de favoritos, restablecer color de pelo, renombrar, ver contenido del mod.\n• En un peinado de un mod, además: «Renombrar mod…».",
-     "pl": "Wszystkie fryzury z gry i z modów.\n\n§§Wybór fryzury§§\n• Kliknięcie fryzury ją zakłada.\n• Ulubione są na górze, nad wszystkimi fryzurami.\n• Pole wyszukiwania nad kafelkami znajduje fryzury po wyświetlanej nazwie, identyfikatorze, nazwie moda i pliku pak; × je czyści.\n\n§§Kolor włosów§§\n• „Kolor włosów...” otwiera paletę gry.\n• „Naturalne kolory włosów” daje 14 gotowych kolorów.\n\n§§Menu kontekstowe§§\n• Prawy przycisk: dodaj do / usuń z ulubionych, przywróć kolor włosów, zmień nazwę, pokaż zawartość moda.\n• Na fryzurze z moda także: „Zmień nazwę moda…”.",
-     "fr": "Toutes les coiffures du jeu et des mods.\n\n§§Choisir§§\n• Un clic sur une coiffure la met.\n• Les favoris sont en haut, au-dessus de toutes les coiffures.\n• Le champ de recherche au-dessus des vignettes trouve les coiffures par nom affiché, identifiant, nom du mod et fichier pak ; × le vide.\n\n§§Couleur des cheveux§§\n• « Couleur des cheveux... » ouvre la palette du jeu.\n• « Couleurs naturelles » propose 14 couleurs prêtes.\n\n§§Menu contextuel§§\n• Clic droit : ajouter aux / retirer des favoris, réinitialiser la couleur des cheveux, renommer, voir le contenu du mod.\n• Sur une coiffure issue d'un mod, aussi : « Renommer le mod… ».",
-     "ja": "ゲームとMODのすべての髪型です。\n\n§§選ぶ§§\n• 髪型をクリックすると着用します。\n• お気に入りはすべての髪型の上、先頭に並びます。\n• タイルの上の検索欄で、表示名、識別子、MOD名、pakファイルから髪型を探せます。×で消去します。\n\n§§髪の色§§\n• 「髪の色...」でゲームのパレットを開きます。\n• 「自然な髪色」で14色の既成の色を表示します。\n\n§§コンテキストメニュー§§\n• 右クリック：お気に入りに追加 / 削除、髪の色をリセット、名前を変更、MODの内容を見る。\n• MODの髪型では、さらに「MOD名を変更…」。",
-     "ko": "게임과 모드의 모든 헤어스타일입니다.\n\n§§고르기§§\n• 헤어스타일을 클릭하면 바뀝니다.\n• 즐겨찾기는 모든 헤어스타일 위, 맨 위에 있습니다.\n• 타일 위 검색란은 표시 이름, 식별자, 모드 이름, pak 파일로 헤어스타일을 찾습니다. ×로 지웁니다.\n\n§§머리 색상§§\n• \"머리 색상...\"은 게임의 팔레트를 엽니다.\n• \"자연스러운 머리 색상\"은 미리 만든 색상 14가지를 보여 줍니다.\n\n§§컨텍스트 메뉴§§\n• 우클릭: 즐겨찾기에 추가 / 제거, 머리 색상 재설정, 이름 변경, 모드 내용 보기.\n• 모드의 헤어스타일에는 \"모드 이름 변경…\"도 있습니다.",
-     "pt": "Todos os penteados do jogo e dos mods.\n\n§§Escolher§§\n• Clique em um penteado para usá-lo.\n• Os favoritos ficam no topo, acima de todos os penteados.\n• A caixa de busca acima dos blocos encontra penteados pelo nome mostrado, identificador, nome do mod e arquivo pak; × a limpa.\n\n§§Cor do cabelo§§\n• \"Cor do cabelo...\" abre a paleta do jogo.\n• \"Cores naturais de cabelo\" mostra 14 cores prontas.\n\n§§Menu de contexto§§\n• Clique direito: adicionar aos / remover dos favoritos, resetar cor do cabelo, renomear, ver conteúdo do mod.\n• Em um penteado de mod também: \"Renomear mod…\".",
-     "it": "Tutte le acconciature del gioco e delle mod.\n\n§§Scegliere§§\n• Clicca un'acconciatura per indossarla.\n• I preferiti stanno in cima, sopra tutte le acconciature.\n• Il campo di ricerca sopra i riquadri trova le acconciature per nome mostrato, identificatore, nome della mod e file pak; × lo svuota.\n\n§§Colore dei capelli§§\n• \"Colore capelli...\" apre la tavolozza del gioco.\n• \"Colori naturali\" mostra 14 colori già pronti.\n\n§§Menu contestuale§§\n• Clic destro: aggiungi ai / togli dai preferiti, ripristina colore capelli, rinomina, mostra contenuto della mod.\n• Su un'acconciatura da una mod anche: \"Rinomina mod…\"."
+     "en": "All hairstyles from the game and from mods.\n\n§§Choosing§§\n• Click a hairstyle to wear it.\n• Favourites stand at the top, above all hairstyles.\n• The search box above the tiles finds hairstyles by shown name, identifier, mod name and pak file; × clears it.\n\n§§Hair colour§§\n• \"Hair colour...\" opens the game's palette.\n• \"Natural hair colours\" shows 14 ready-made colours.\n\n§§Context menu§§\n• Right click: add to / remove from favourites, reset hair colour, mark as owned, rename, view mod content.\n• On a hairstyle from a mod also: \"Rename mod…\".",
+     "de": "Alle Frisuren aus dem Spiel und aus Mods.\n\n§§Auswählen§§\n• Klick auf eine Frisur setzt sie auf.\n• Favoriten stehen oben, über allen Frisuren.\n• Das Suchfeld über den Kacheln findet Frisuren nach angezeigtem Namen, Kennung, Mod-Namen und Pak-Datei; × leert es.\n\n§§Haarfarbe§§\n• „Haarfarbe...“ öffnet die Palette des Spiels.\n• „Natürliche Haarfarben“ zeigt 14 fertige Farben.\n\n§§Kontextmenü§§\n• Rechtsklick: Favorit hinzufügen / entfernen, Haarfarbe zurücksetzen, als besessen markieren, umbenennen, Mod-Inhalt anzeigen.\n• Bei einer Frisur aus einer Mod außerdem: „Mod umbenennen…“.",
+     "zh": "游戏和模组中的所有发型。\n\n§§选择§§\n• 点击发型即可换上。\n• 收藏的发型排在最上方，位于所有发型之上。\n• 图块上方的搜索框可按显示名称、标识符、模组名称和 pak 文件查找发型；× 清空搜索。\n\n§§发色§§\n• “发色...”打开游戏调色板。\n• “自然发色”提供 14 种现成颜色。\n\n§§右键菜单§§\n• 右键：加入收藏 / 取消收藏、重置发色、标记为已拥有、重命名、查看模组内容。\n• 来自模组的发型还有：“重命名模组…”。",
+     "ru": "Все прически из игры и из модов.\n\n§§Выбор§§\n• Щелчок по прическе применяет ее.\n• Избранные стоят наверху, над всеми прическами.\n• Поле поиска над плитками находит прически по отображаемому имени, идентификатору, имени мода и файлу pak; × очищает его.\n\n§§Цвет волос§§\n• «Цвет волос...» открывает палитру игры.\n• «Естественные цвета волос» дает 14 готовых цветов.\n\n§§Контекстное меню§§\n• Правый щелчок: в избранное / убрать из избранного, сбросить цвет волос, отметить как в наличии, переименовать, содержимое мода.\n• По прическе из мода также: «Переименовать мод…».",
+     "es": "Todos los peinados del juego y de los mods.\n\n§§Elegir§§\n• Un clic en un peinado lo pone.\n• Los favoritos están arriba, encima de todos los peinados.\n• El cuadro de búsqueda sobre las fichas encuentra peinados por nombre mostrado, identificador, nombre del mod y archivo pak; × lo vacía.\n\n§§Color de pelo§§\n• «Color de pelo...» abre la paleta del juego.\n• «Colores de pelo naturales» ofrece 14 colores listos.\n\n§§Menú contextual§§\n• Clic derecho: añadir a / quitar de favoritos, restablecer color de pelo, marcar como poseído, renombrar, ver contenido del mod.\n• En un peinado de un mod, además: «Renombrar mod…».",
+     "pl": "Wszystkie fryzury z gry i z modów.\n\n§§Wybór fryzury§§\n• Kliknięcie fryzury ją zakłada.\n• Ulubione są na górze, nad wszystkimi fryzurami.\n• Pole wyszukiwania nad kafelkami znajduje fryzury po wyświetlanej nazwie, identyfikatorze, nazwie moda i pliku pak; × je czyści.\n\n§§Kolor włosów§§\n• „Kolor włosów...” otwiera paletę gry.\n• „Naturalne kolory włosów” daje 14 gotowych kolorów.\n\n§§Menu kontekstowe§§\n• Prawy przycisk: dodaj do / usuń z ulubionych, przywróć kolor włosów, oznacz jako posiadane, zmień nazwę, pokaż zawartość moda.\n• Na fryzurze z moda także: „Zmień nazwę moda…”.",
+     "fr": "Toutes les coiffures du jeu et des mods.\n\n§§Choisir§§\n• Un clic sur une coiffure la met.\n• Les favoris sont en haut, au-dessus de toutes les coiffures.\n• Le champ de recherche au-dessus des vignettes trouve les coiffures par nom affiché, identifiant, nom du mod et fichier pak ; × le vide.\n\n§§Couleur des cheveux§§\n• « Couleur des cheveux... » ouvre la palette du jeu.\n• « Couleurs naturelles » propose 14 couleurs prêtes.\n\n§§Menu contextuel§§\n• Clic droit : ajouter aux / retirer des favoris, réinitialiser la couleur des cheveux, marquer comme possédé, renommer, voir le contenu du mod.\n• Sur une coiffure issue d'un mod, aussi : « Renommer le mod… ».",
+     "ja": "ゲームとMODのすべての髪型です。\n\n§§選ぶ§§\n• 髪型をクリックすると着用します。\n• お気に入りはすべての髪型の上、先頭に並びます。\n• タイルの上の検索欄で、表示名、識別子、MOD名、pakファイルから髪型を探せます。×で消去します。\n\n§§髪の色§§\n• 「髪の色...」でゲームのパレットを開きます。\n• 「自然な髪色」で14色の既成の色を表示します。\n\n§§コンテキストメニュー§§\n• 右クリック：お気に入りに追加 / 削除、髪の色をリセット、所持済みにする、名前を変更、MODの内容を見る。\n• MODの髪型では、さらに「MOD名を変更…」。",
+     "ko": "게임과 모드의 모든 헤어스타일입니다.\n\n§§고르기§§\n• 헤어스타일을 클릭하면 바뀝니다.\n• 즐겨찾기는 모든 헤어스타일 위, 맨 위에 있습니다.\n• 타일 위 검색란은 표시 이름, 식별자, 모드 이름, pak 파일로 헤어스타일을 찾습니다. ×로 지웁니다.\n\n§§머리 색상§§\n• \"머리 색상...\"은 게임의 팔레트를 엽니다.\n• \"자연스러운 머리 색상\"은 미리 만든 색상 14가지를 보여 줍니다.\n\n§§컨텍스트 메뉴§§\n• 우클릭: 즐겨찾기에 추가 / 제거, 머리 색상 재설정, 보유로 표시, 이름 변경, 모드 내용 보기.\n• 모드의 헤어스타일에는 \"모드 이름 변경…\"도 있습니다.",
+     "pt": "Todos os penteados do jogo e dos mods.\n\n§§Escolher§§\n• Clique em um penteado para usá-lo.\n• Os favoritos ficam no topo, acima de todos os penteados.\n• A caixa de busca acima dos blocos encontra penteados pelo nome mostrado, identificador, nome do mod e arquivo pak; × a limpa.\n\n§§Cor do cabelo§§\n• \"Cor do cabelo...\" abre a paleta do jogo.\n• \"Cores naturais de cabelo\" mostra 14 cores prontas.\n\n§§Menu de contexto§§\n• Clique direito: adicionar aos / remover dos favoritos, resetar cor do cabelo, marcar como possuído, renomear, ver conteúdo do mod.\n• Em um penteado de mod também: \"Renomear mod…\".",
+     "it": "Tutte le acconciature del gioco e delle mod.\n\n§§Scegliere§§\n• Clicca un'acconciatura per indossarla.\n• I preferiti stanno in cima, sopra tutte le acconciature.\n• Il campo di ricerca sopra i riquadri trova le acconciature per nome mostrato, identificatore, nome della mod e file pak; × lo svuota.\n\n§§Colore dei capelli§§\n• \"Colore capelli...\" apre la tavolozza del gioco.\n• \"Colori naturali\" mostra 14 colori già pronti.\n\n§§Menu contestuale§§\n• Clic destro: aggiungi ai / togli dai preferiti, ripristina colore capelli, segna come posseduto, rinomina, mostra contenuto della mod.\n• Su un'acconciatura da una mod anche: \"Rinomina mod…\"."
     },
     "Man_poses_T": {
      "en": "Poses",
@@ -23470,6 +23542,14 @@
      "type": "bool"
     },
     {
+     "name": "FolRunOn",
+     "type": "bool"
+    },
+    {
+     "name": "FolDirectOff",
+     "type": "bool"
+    },
+    {
      "name": "PoseMuted",
      "type": "name",
      "container": "array"
@@ -23943,7 +24023,7 @@
     {
      "name": "ManageCat",
      "type": "name",
-     "default": "Mods"
+     "default": "Overview"
     },
     {
      "name": "ManageSub",
@@ -24530,6 +24610,10 @@
     },
     {
      "name": "TmpTex",
+     "type": "object:/Script/Engine.Texture2D"
+    },
+    {
+     "name": "TmpTex2",
      "type": "object:/Script/Engine.Texture2D"
     },
     {
@@ -25934,6 +26018,42 @@
     {
      "name": "NoFavBlock",
      "type": "bool"
+    },
+    {
+     "name": "FolRunOn",
+     "type": "bool"
+    },
+    {
+     "name": "FolDirectOff",
+     "type": "bool"
+    },
+    {
+     "name": "FolNavGrown",
+     "type": "bool"
+    },
+    {
+     "name": "FolNavBest",
+     "type": "float"
+    },
+    {
+     "name": "FolNavMin",
+     "type": "struct:/Script/CoreUObject.Vector"
+    },
+    {
+     "name": "FolNavMax",
+     "type": "struct:/Script/CoreUObject.Vector"
+    },
+    {
+     "name": "FolNavVol",
+     "type": "object:/Script/NavigationSystem.NavMeshBoundsVolume"
+    },
+    {
+     "name": "FolNavScale",
+     "type": "struct:/Script/CoreUObject.Vector"
+    },
+    {
+     "name": "FolNavLoc",
+     "type": "struct:/Script/CoreUObject.Vector"
     },
     {
      "name": "PoseMuted",
@@ -28182,10 +28302,40 @@
      "container": "array"
     },
     {
+     "name": "ModWSkinKeys",
+     "type": "name",
+     "container": "array"
+    },
+    {
+     "name": "ModNeedsActor",
+     "type": "bool"
+    },
+    {
+     "name": "WeaponOrigIcon",
+     "type": "name",
+     "container": "map",
+     "value_type": "object:/Script/Engine.Texture2D"
+    },
+    {
+     "name": "ExtraItemRows",
+     "type": "name",
+     "container": "array"
+    },
+    {
+     "name": "OrigIconTmp",
+     "type": "object:/Script/Engine.Texture2D"
+    },
+    {
      "name": "ModPicDirs",
      "type": "name",
      "container": "map",
      "value_type": "string"
+    },
+    {
+     "name": "ModPicSizes",
+     "type": "name",
+     "container": "map",
+     "value_type": "struct:/Script/CoreUObject.Vector2D"
     },
     {
      "name": "ModPicTmp",
@@ -37116,7 +37266,7 @@
         "class": "/Script/Engine.KismetSystemLibrary",
         "function": "MakeLiteralString",
         "in": {
-         "Value": "files=Mod_ExtraItemTable,Mod_ExtraWeaponTable,AltUI_Entries,AltUI_Actions,AltUI_Enemies,AltUI_Vehicles,Mod_WeaponSkin,Mod_WeaponModel,Mod_WeaponSound"
+         "Value": "files=Mod_ExtraItemTable,Mod_ExtraWeaponTable,AltUI_Entries,AltUI_Actions,AltUI_Enemies,AltUI_Vehicles,Mod_WeaponSkin,Mod_WeaponModel,Mod_WeaponSound;weapons=extra"
         }
        },
        {
@@ -38440,10 +38590,20 @@
         }
        },
        {
+        "id": "wxor",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@wp0.ReturnValue",
+         "B": "@f1_x.ReturnValue"
+        }
+       },
+       {
         "id": "wpb",
         "kind": "branch",
         "in": {
-         "Condition": "@wp0.ReturnValue"
+         "Condition": "@wxor.ReturnValue"
         }
        },
        {
@@ -54270,15 +54430,15 @@
        {
         "id": "lg208",
         "kind": "get",
-        "var": "CPosePartnerOff",
+        "var": "FolRunOn",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
         "id": "ls208",
         "kind": "set",
-        "var": "CPosePartnerOff",
+        "var": "FolRunOn",
         "in": {
-         "CPosePartnerOff": "@lg208.CPosePartnerOff"
+         "FolRunOn": "@lg208.FolRunOn"
         }
        },
        {
@@ -54289,15 +54449,53 @@
        {
         "id": "lg209",
         "kind": "get",
-        "var": "CPRecSecs",
+        "var": "FolDirectOff",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
         "id": "ls209",
         "kind": "set",
+        "var": "FolDirectOff",
+        "in": {
+         "FolDirectOff": "@lg209.FolDirectOff"
+        }
+       },
+       {
+        "id": "lg210_s",
+        "kind": "get",
+        "var": "Settings"
+       },
+       {
+        "id": "lg210",
+        "kind": "get",
+        "var": "CPosePartnerOff",
+        "class": "/Game/Mod/AltUI/SG_AltUI"
+       },
+       {
+        "id": "ls210",
+        "kind": "set",
+        "var": "CPosePartnerOff",
+        "in": {
+         "CPosePartnerOff": "@lg210.CPosePartnerOff"
+        }
+       },
+       {
+        "id": "lg211_s",
+        "kind": "get",
+        "var": "Settings"
+       },
+       {
+        "id": "lg211",
+        "kind": "get",
+        "var": "CPRecSecs",
+        "class": "/Game/Mod/AltUI/SG_AltUI"
+       },
+       {
+        "id": "ls211",
+        "kind": "set",
         "var": "CPRecSecs",
         "in": {
-         "CPRecSecs": "@lg209.CPRecSecs"
+         "CPRecSecs": "@lg211.CPRecSecs"
         }
        },
        {
@@ -54349,86 +54547,6 @@
         }
        },
        {
-        "id": "lg210_s",
-        "kind": "get",
-        "var": "Settings"
-       },
-       {
-        "id": "lg210",
-        "kind": "get",
-        "var": "ThemeBg",
-        "class": "/Game/Mod/AltUI/SG_AltUI"
-       },
-       {
-        "id": "lz210",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "EqualEqual_LinearColorLinearColor",
-        "in": {
-         "A": "@lg210.ThemeBg",
-         "B": "(R=0,G=0,B=0,A=0)"
-        }
-       },
-       {
-        "id": "ld210",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "SelectColor",
-        "in": {
-         "A": "(R=0.02,G=0.02,B=0.03,A=1)",
-         "B": "@lg210.ThemeBg",
-         "bPickA": "@lz210.ReturnValue"
-        }
-       },
-       {
-        "id": "ls210",
-        "kind": "set",
-        "var": "ThemeBg",
-        "in": {
-         "ThemeBg": "@ld210.ReturnValue"
-        }
-       },
-       {
-        "id": "lg211_s",
-        "kind": "get",
-        "var": "Settings"
-       },
-       {
-        "id": "lg211",
-        "kind": "get",
-        "var": "ThemeAccent",
-        "class": "/Game/Mod/AltUI/SG_AltUI"
-       },
-       {
-        "id": "lz211",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "EqualEqual_LinearColorLinearColor",
-        "in": {
-         "A": "@lg211.ThemeAccent",
-         "B": "(R=0,G=0,B=0,A=0)"
-        }
-       },
-       {
-        "id": "ld211",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "SelectColor",
-        "in": {
-         "A": "(R=0.75,G=0.1,B=0.1,A=1)",
-         "B": "@lg211.ThemeAccent",
-         "bPickA": "@lz211.ReturnValue"
-        }
-       },
-       {
-        "id": "ls211",
-        "kind": "set",
-        "var": "ThemeAccent",
-        "in": {
-         "ThemeAccent": "@ld211.ReturnValue"
-        }
-       },
-       {
         "id": "lg212_s",
         "kind": "get",
         "var": "Settings"
@@ -54436,7 +54554,7 @@
        {
         "id": "lg212",
         "kind": "get",
-        "var": "ThemeFill",
+        "var": "ThemeBg",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54445,7 +54563,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg212.ThemeFill",
+         "A": "@lg212.ThemeBg",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54456,16 +54574,16 @@
         "function": "SelectColor",
         "in": {
          "A": "(R=0.02,G=0.02,B=0.03,A=1)",
-         "B": "@lg212.ThemeFill",
+         "B": "@lg212.ThemeBg",
          "bPickA": "@lz212.ReturnValue"
         }
        },
        {
         "id": "ls212",
         "kind": "set",
-        "var": "ThemeFill",
+        "var": "ThemeBg",
         "in": {
-         "ThemeFill": "@ld212.ReturnValue"
+         "ThemeBg": "@ld212.ReturnValue"
         }
        },
        {
@@ -54476,7 +54594,7 @@
        {
         "id": "lg213",
         "kind": "get",
-        "var": "ThemeFrame",
+        "var": "ThemeAccent",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54485,7 +54603,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg213.ThemeFrame",
+         "A": "@lg213.ThemeAccent",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54495,17 +54613,17 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectColor",
         "in": {
-         "A": "(R=1,G=1,B=1,A=1)",
-         "B": "@lg213.ThemeFrame",
+         "A": "(R=0.75,G=0.1,B=0.1,A=1)",
+         "B": "@lg213.ThemeAccent",
          "bPickA": "@lz213.ReturnValue"
         }
        },
        {
         "id": "ls213",
         "kind": "set",
-        "var": "ThemeFrame",
+        "var": "ThemeAccent",
         "in": {
-         "ThemeFrame": "@ld213.ReturnValue"
+         "ThemeAccent": "@ld213.ReturnValue"
         }
        },
        {
@@ -54516,7 +54634,7 @@
        {
         "id": "lg214",
         "kind": "get",
-        "var": "ThemeWorn",
+        "var": "ThemeFill",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54525,7 +54643,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg214.ThemeWorn",
+         "A": "@lg214.ThemeFill",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54535,17 +54653,17 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectColor",
         "in": {
-         "A": "(R=0.2,G=0.8,B=0.3,A=1)",
-         "B": "@lg214.ThemeWorn",
+         "A": "(R=0.02,G=0.02,B=0.03,A=1)",
+         "B": "@lg214.ThemeFill",
          "bPickA": "@lz214.ReturnValue"
         }
        },
        {
         "id": "ls214",
         "kind": "set",
-        "var": "ThemeWorn",
+        "var": "ThemeFill",
         "in": {
-         "ThemeWorn": "@ld214.ReturnValue"
+         "ThemeFill": "@ld214.ReturnValue"
         }
        },
        {
@@ -54556,7 +54674,7 @@
        {
         "id": "lg215",
         "kind": "get",
-        "var": "ThemeRow",
+        "var": "ThemeFrame",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54565,7 +54683,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg215.ThemeRow",
+         "A": "@lg215.ThemeFrame",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54575,17 +54693,17 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectColor",
         "in": {
-         "A": "(R=0,G=0,B=0,A=1)",
-         "B": "@lg215.ThemeRow",
+         "A": "(R=1,G=1,B=1,A=1)",
+         "B": "@lg215.ThemeFrame",
          "bPickA": "@lz215.ReturnValue"
         }
        },
        {
         "id": "ls215",
         "kind": "set",
-        "var": "ThemeRow",
+        "var": "ThemeFrame",
         "in": {
-         "ThemeRow": "@ld215.ReturnValue"
+         "ThemeFrame": "@ld215.ReturnValue"
         }
        },
        {
@@ -54596,7 +54714,7 @@
        {
         "id": "lg216",
         "kind": "get",
-        "var": "ThemeText",
+        "var": "ThemeWorn",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54605,7 +54723,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg216.ThemeText",
+         "A": "@lg216.ThemeWorn",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54615,17 +54733,17 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectColor",
         "in": {
-         "A": "(R=1,G=1,B=1,A=1)",
-         "B": "@lg216.ThemeText",
+         "A": "(R=0.2,G=0.8,B=0.3,A=1)",
+         "B": "@lg216.ThemeWorn",
          "bPickA": "@lz216.ReturnValue"
         }
        },
        {
         "id": "ls216",
         "kind": "set",
-        "var": "ThemeText",
+        "var": "ThemeWorn",
         "in": {
-         "ThemeText": "@ld216.ReturnValue"
+         "ThemeWorn": "@ld216.ReturnValue"
         }
        },
        {
@@ -54636,7 +54754,7 @@
        {
         "id": "lg217",
         "kind": "get",
-        "var": "ThemeHead",
+        "var": "ThemeRow",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54645,7 +54763,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg217.ThemeHead",
+         "A": "@lg217.ThemeRow",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54655,17 +54773,17 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectColor",
         "in": {
-         "A": "(R=0.85,G=0.75,B=0.4,A=1)",
-         "B": "@lg217.ThemeHead",
+         "A": "(R=0,G=0,B=0,A=1)",
+         "B": "@lg217.ThemeRow",
          "bPickA": "@lz217.ReturnValue"
         }
        },
        {
         "id": "ls217",
         "kind": "set",
-        "var": "ThemeHead",
+        "var": "ThemeRow",
         "in": {
-         "ThemeHead": "@ld217.ReturnValue"
+         "ThemeRow": "@ld217.ReturnValue"
         }
        },
        {
@@ -54676,7 +54794,7 @@
        {
         "id": "lg218",
         "kind": "get",
-        "var": "ThemeLink",
+        "var": "ThemeText",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54685,7 +54803,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg218.ThemeLink",
+         "A": "@lg218.ThemeText",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54695,17 +54813,17 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectColor",
         "in": {
-         "A": "(R=0.62,G=0.76,B=1,A=1)",
-         "B": "@lg218.ThemeLink",
+         "A": "(R=1,G=1,B=1,A=1)",
+         "B": "@lg218.ThemeText",
          "bPickA": "@lz218.ReturnValue"
         }
        },
        {
         "id": "ls218",
         "kind": "set",
-        "var": "ThemeLink",
+        "var": "ThemeText",
         "in": {
-         "ThemeLink": "@ld218.ReturnValue"
+         "ThemeText": "@ld218.ReturnValue"
         }
        },
        {
@@ -54716,7 +54834,7 @@
        {
         "id": "lg219",
         "kind": "get",
-        "var": "ThemeLine",
+        "var": "ThemeHead",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54725,7 +54843,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg219.ThemeLine",
+         "A": "@lg219.ThemeHead",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54735,17 +54853,17 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectColor",
         "in": {
-         "A": "(R=1,G=1,B=1,A=1)",
-         "B": "@lg219.ThemeLine",
+         "A": "(R=0.85,G=0.75,B=0.4,A=1)",
+         "B": "@lg219.ThemeHead",
          "bPickA": "@lz219.ReturnValue"
         }
        },
        {
         "id": "ls219",
         "kind": "set",
-        "var": "ThemeLine",
+        "var": "ThemeHead",
         "in": {
-         "ThemeLine": "@ld219.ReturnValue"
+         "ThemeHead": "@ld219.ReturnValue"
         }
        },
        {
@@ -54756,7 +54874,7 @@
        {
         "id": "lg220",
         "kind": "get",
-        "var": "ThemeInput",
+        "var": "ThemeLink",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54765,7 +54883,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg220.ThemeInput",
+         "A": "@lg220.ThemeLink",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54775,17 +54893,17 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectColor",
         "in": {
-         "A": "(R=0.1,G=0.1,B=0.12,A=1)",
-         "B": "@lg220.ThemeInput",
+         "A": "(R=0.62,G=0.76,B=1,A=1)",
+         "B": "@lg220.ThemeLink",
          "bPickA": "@lz220.ReturnValue"
         }
        },
        {
         "id": "ls220",
         "kind": "set",
-        "var": "ThemeInput",
+        "var": "ThemeLink",
         "in": {
-         "ThemeInput": "@ld220.ReturnValue"
+         "ThemeLink": "@ld220.ReturnValue"
         }
        },
        {
@@ -54796,7 +54914,7 @@
        {
         "id": "lg221",
         "kind": "get",
-        "var": "ThemeArea",
+        "var": "ThemeLine",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54805,7 +54923,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg221.ThemeArea",
+         "A": "@lg221.ThemeLine",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54816,16 +54934,16 @@
         "function": "SelectColor",
         "in": {
          "A": "(R=1,G=1,B=1,A=1)",
-         "B": "@lg221.ThemeArea",
+         "B": "@lg221.ThemeLine",
          "bPickA": "@lz221.ReturnValue"
         }
        },
        {
         "id": "ls221",
         "kind": "set",
-        "var": "ThemeArea",
+        "var": "ThemeLine",
         "in": {
-         "ThemeArea": "@ld221.ReturnValue"
+         "ThemeLine": "@ld221.ReturnValue"
         }
        },
        {
@@ -54836,7 +54954,7 @@
        {
         "id": "lg222",
         "kind": "get",
-        "var": "ThemeWarn",
+        "var": "ThemeInput",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54845,7 +54963,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg222.ThemeWarn",
+         "A": "@lg222.ThemeInput",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54855,17 +54973,17 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectColor",
         "in": {
-         "A": "(R=1,G=0.6,B=0.3,A=1)",
-         "B": "@lg222.ThemeWarn",
+         "A": "(R=0.1,G=0.1,B=0.12,A=1)",
+         "B": "@lg222.ThemeInput",
          "bPickA": "@lz222.ReturnValue"
         }
        },
        {
         "id": "ls222",
         "kind": "set",
-        "var": "ThemeWarn",
+        "var": "ThemeInput",
         "in": {
-         "ThemeWarn": "@ld222.ReturnValue"
+         "ThemeInput": "@ld222.ReturnValue"
         }
        },
        {
@@ -54876,7 +54994,7 @@
        {
         "id": "lg223",
         "kind": "get",
-        "var": "ThemeScroll",
+        "var": "ThemeArea",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -54885,7 +55003,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg223.ThemeScroll",
+         "A": "@lg223.ThemeArea",
          "B": "(R=0,G=0,B=0,A=0)"
         }
        },
@@ -54896,16 +55014,16 @@
         "function": "SelectColor",
         "in": {
          "A": "(R=1,G=1,B=1,A=1)",
-         "B": "@lg223.ThemeScroll",
+         "B": "@lg223.ThemeArea",
          "bPickA": "@lz223.ReturnValue"
         }
        },
        {
         "id": "ls223",
         "kind": "set",
-        "var": "ThemeScroll",
+        "var": "ThemeArea",
         "in": {
-         "ThemeScroll": "@ld223.ReturnValue"
+         "ThemeArea": "@ld223.ReturnValue"
         }
        },
        {
@@ -54916,46 +55034,36 @@
        {
         "id": "lg224",
         "kind": "get",
-        "var": "BgAlpha",
+        "var": "ThemeWarn",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
         "id": "lz224",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Greater_FloatFloat",
+        "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg224.BgAlpha",
-         "B": "0.0"
-        }
-       },
-       {
-        "id": "lv224",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanOR",
-        "in": {
-         "A": "@ver.ReturnValue",
-         "B": "@lz224.ReturnValue"
+         "A": "@lg224.ThemeWarn",
+         "B": "(R=0,G=0,B=0,A=0)"
         }
        },
        {
         "id": "ld224",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
-        "function": "SelectFloat",
+        "function": "SelectColor",
         "in": {
-         "A": "@lg224.BgAlpha",
-         "B": "0.88",
-         "bPickA": "@lv224.ReturnValue"
+         "A": "(R=1,G=0.6,B=0.3,A=1)",
+         "B": "@lg224.ThemeWarn",
+         "bPickA": "@lz224.ReturnValue"
         }
        },
        {
         "id": "ls224",
         "kind": "set",
-        "var": "BgAlpha",
+        "var": "ThemeWarn",
         "in": {
-         "BgAlpha": "@ld224.ReturnValue"
+         "ThemeWarn": "@ld224.ReturnValue"
         }
        },
        {
@@ -54966,46 +55074,36 @@
        {
         "id": "lg225",
         "kind": "get",
-        "var": "TileAlpha",
+        "var": "ThemeScroll",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
         "id": "lz225",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
-        "function": "Greater_FloatFloat",
+        "function": "EqualEqual_LinearColorLinearColor",
         "in": {
-         "A": "@lg225.TileAlpha",
-         "B": "0.0"
-        }
-       },
-       {
-        "id": "lv225",
-        "kind": "call",
-        "class": "/Script/Engine.KismetMathLibrary",
-        "function": "BooleanOR",
-        "in": {
-         "A": "@ver.ReturnValue",
-         "B": "@lz225.ReturnValue"
+         "A": "@lg225.ThemeScroll",
+         "B": "(R=0,G=0,B=0,A=0)"
         }
        },
        {
         "id": "ld225",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
-        "function": "SelectFloat",
+        "function": "SelectColor",
         "in": {
-         "A": "@lg225.TileAlpha",
-         "B": "1.0",
-         "bPickA": "@lv225.ReturnValue"
+         "A": "(R=1,G=1,B=1,A=1)",
+         "B": "@lg225.ThemeScroll",
+         "bPickA": "@lz225.ReturnValue"
         }
        },
        {
         "id": "ls225",
         "kind": "set",
-        "var": "TileAlpha",
+        "var": "ThemeScroll",
         "in": {
-         "TileAlpha": "@ld225.ReturnValue"
+         "ThemeScroll": "@ld225.ReturnValue"
         }
        },
        {
@@ -55016,7 +55114,7 @@
        {
         "id": "lg226",
         "kind": "get",
-        "var": "BgImgAlpha",
+        "var": "BgAlpha",
         "class": "/Game/Mod/AltUI/SG_AltUI"
        },
        {
@@ -55025,7 +55123,7 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "Greater_FloatFloat",
         "in": {
-         "A": "@lg226.BgImgAlpha",
+         "A": "@lg226.BgAlpha",
          "B": "0.0"
         }
        },
@@ -55045,17 +55143,117 @@
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "SelectFloat",
         "in": {
-         "A": "@lg226.BgImgAlpha",
-         "B": "1.0",
+         "A": "@lg226.BgAlpha",
+         "B": "0.88",
          "bPickA": "@lv226.ReturnValue"
         }
        },
        {
         "id": "ls226",
         "kind": "set",
+        "var": "BgAlpha",
+        "in": {
+         "BgAlpha": "@ld226.ReturnValue"
+        }
+       },
+       {
+        "id": "lg227_s",
+        "kind": "get",
+        "var": "Settings"
+       },
+       {
+        "id": "lg227",
+        "kind": "get",
+        "var": "TileAlpha",
+        "class": "/Game/Mod/AltUI/SG_AltUI"
+       },
+       {
+        "id": "lz227",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Greater_FloatFloat",
+        "in": {
+         "A": "@lg227.TileAlpha",
+         "B": "0.0"
+        }
+       },
+       {
+        "id": "lv227",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@ver.ReturnValue",
+         "B": "@lz227.ReturnValue"
+        }
+       },
+       {
+        "id": "ld227",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectFloat",
+        "in": {
+         "A": "@lg227.TileAlpha",
+         "B": "1.0",
+         "bPickA": "@lv227.ReturnValue"
+        }
+       },
+       {
+        "id": "ls227",
+        "kind": "set",
+        "var": "TileAlpha",
+        "in": {
+         "TileAlpha": "@ld227.ReturnValue"
+        }
+       },
+       {
+        "id": "lg228_s",
+        "kind": "get",
+        "var": "Settings"
+       },
+       {
+        "id": "lg228",
+        "kind": "get",
+        "var": "BgImgAlpha",
+        "class": "/Game/Mod/AltUI/SG_AltUI"
+       },
+       {
+        "id": "lz228",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Greater_FloatFloat",
+        "in": {
+         "A": "@lg228.BgImgAlpha",
+         "B": "0.0"
+        }
+       },
+       {
+        "id": "lv228",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@ver.ReturnValue",
+         "B": "@lz228.ReturnValue"
+        }
+       },
+       {
+        "id": "ld228",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectFloat",
+        "in": {
+         "A": "@lg228.BgImgAlpha",
+         "B": "1.0",
+         "bPickA": "@lv228.ReturnValue"
+        }
+       },
+       {
+        "id": "ls228",
+        "kind": "set",
         "var": "BgImgAlpha",
         "in": {
-         "BgImgAlpha": "@ld226.ReturnValue"
+         "BgImgAlpha": "@ld228.ReturnValue"
         }
        },
        {
@@ -55955,16 +56153,16 @@
         "lg209.self"
        ],
        [
-        "gth_s.Settings",
-        "gth.self"
-       ],
-       [
         "lg210_s.Settings",
         "lg210.self"
        ],
        [
         "lg211_s.Settings",
         "lg211.self"
+       ],
+       [
+        "gth_s.Settings",
+        "gth.self"
        ],
        [
         "lg212_s.Settings",
@@ -56025,6 +56223,14 @@
        [
         "lg226_s.Settings",
         "lg226.self"
+       ],
+       [
+        "lg227_s.Settings",
+        "lg227.self"
+       ],
+       [
+        "lg228_s.Settings",
+        "lg228.self"
        ],
        [
         "gls.Settings",
@@ -57588,6 +57794,20 @@
         "ls209"
        ],
        [
+        "ls209",
+        "ls210"
+       ],
+       [
+        "ls210"
+       ],
+       [
+        "ls210",
+        "ls211"
+       ],
+       [
+        "ls211"
+       ],
+       [
         "entry",
         "ex",
         "b",
@@ -57606,7 +57826,7 @@
         "cr"
        ],
        [
-        "ls209",
+        "ls211",
         "boq"
        ],
        [
@@ -57620,8 +57840,6 @@
        ],
        [
         "bth",
-        "ls210",
-        "ls211",
         "ls212",
         "ls213",
         "ls214",
@@ -57637,6 +57855,8 @@
         "ls224",
         "ls225",
         "ls226",
+        "ls227",
+        "ls228",
         "ath"
        ],
        [
@@ -61874,16 +62094,16 @@
        {
         "id": "g208",
         "kind": "get",
-        "var": "CPosePartnerOff"
+        "var": "FolRunOn"
        },
        {
         "id": "w208",
         "kind": "set",
-        "var": "CPosePartnerOff",
+        "var": "FolRunOn",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs208.Settings",
-         "CPosePartnerOff": "@g208.CPosePartnerOff"
+         "FolRunOn": "@g208.FolRunOn"
         }
        },
        {
@@ -61894,16 +62114,16 @@
        {
         "id": "g209",
         "kind": "get",
-        "var": "CPRecSecs"
+        "var": "FolDirectOff"
        },
        {
         "id": "w209",
         "kind": "set",
-        "var": "CPRecSecs",
+        "var": "FolDirectOff",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs209.Settings",
-         "CPRecSecs": "@g209.CPRecSecs"
+         "FolDirectOff": "@g209.FolDirectOff"
         }
        },
        {
@@ -61914,16 +62134,16 @@
        {
         "id": "g210",
         "kind": "get",
-        "var": "ThemeBg"
+        "var": "CPosePartnerOff"
        },
        {
         "id": "w210",
         "kind": "set",
-        "var": "ThemeBg",
+        "var": "CPosePartnerOff",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs210.Settings",
-         "ThemeBg": "@g210.ThemeBg"
+         "CPosePartnerOff": "@g210.CPosePartnerOff"
         }
        },
        {
@@ -61934,16 +62154,16 @@
        {
         "id": "g211",
         "kind": "get",
-        "var": "ThemeAccent"
+        "var": "CPRecSecs"
        },
        {
         "id": "w211",
         "kind": "set",
-        "var": "ThemeAccent",
+        "var": "CPRecSecs",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs211.Settings",
-         "ThemeAccent": "@g211.ThemeAccent"
+         "CPRecSecs": "@g211.CPRecSecs"
         }
        },
        {
@@ -61954,16 +62174,16 @@
        {
         "id": "g212",
         "kind": "get",
-        "var": "ThemeFill"
+        "var": "ThemeBg"
        },
        {
         "id": "w212",
         "kind": "set",
-        "var": "ThemeFill",
+        "var": "ThemeBg",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs212.Settings",
-         "ThemeFill": "@g212.ThemeFill"
+         "ThemeBg": "@g212.ThemeBg"
         }
        },
        {
@@ -61974,16 +62194,16 @@
        {
         "id": "g213",
         "kind": "get",
-        "var": "ThemeFrame"
+        "var": "ThemeAccent"
        },
        {
         "id": "w213",
         "kind": "set",
-        "var": "ThemeFrame",
+        "var": "ThemeAccent",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs213.Settings",
-         "ThemeFrame": "@g213.ThemeFrame"
+         "ThemeAccent": "@g213.ThemeAccent"
         }
        },
        {
@@ -61994,16 +62214,16 @@
        {
         "id": "g214",
         "kind": "get",
-        "var": "ThemeWorn"
+        "var": "ThemeFill"
        },
        {
         "id": "w214",
         "kind": "set",
-        "var": "ThemeWorn",
+        "var": "ThemeFill",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs214.Settings",
-         "ThemeWorn": "@g214.ThemeWorn"
+         "ThemeFill": "@g214.ThemeFill"
         }
        },
        {
@@ -62014,16 +62234,16 @@
        {
         "id": "g215",
         "kind": "get",
-        "var": "ThemeRow"
+        "var": "ThemeFrame"
        },
        {
         "id": "w215",
         "kind": "set",
-        "var": "ThemeRow",
+        "var": "ThemeFrame",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs215.Settings",
-         "ThemeRow": "@g215.ThemeRow"
+         "ThemeFrame": "@g215.ThemeFrame"
         }
        },
        {
@@ -62034,16 +62254,16 @@
        {
         "id": "g216",
         "kind": "get",
-        "var": "ThemeText"
+        "var": "ThemeWorn"
        },
        {
         "id": "w216",
         "kind": "set",
-        "var": "ThemeText",
+        "var": "ThemeWorn",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs216.Settings",
-         "ThemeText": "@g216.ThemeText"
+         "ThemeWorn": "@g216.ThemeWorn"
         }
        },
        {
@@ -62054,16 +62274,16 @@
        {
         "id": "g217",
         "kind": "get",
-        "var": "ThemeHead"
+        "var": "ThemeRow"
        },
        {
         "id": "w217",
         "kind": "set",
-        "var": "ThemeHead",
+        "var": "ThemeRow",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs217.Settings",
-         "ThemeHead": "@g217.ThemeHead"
+         "ThemeRow": "@g217.ThemeRow"
         }
        },
        {
@@ -62074,16 +62294,16 @@
        {
         "id": "g218",
         "kind": "get",
-        "var": "ThemeLink"
+        "var": "ThemeText"
        },
        {
         "id": "w218",
         "kind": "set",
-        "var": "ThemeLink",
+        "var": "ThemeText",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs218.Settings",
-         "ThemeLink": "@g218.ThemeLink"
+         "ThemeText": "@g218.ThemeText"
         }
        },
        {
@@ -62094,16 +62314,16 @@
        {
         "id": "g219",
         "kind": "get",
-        "var": "ThemeLine"
+        "var": "ThemeHead"
        },
        {
         "id": "w219",
         "kind": "set",
-        "var": "ThemeLine",
+        "var": "ThemeHead",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs219.Settings",
-         "ThemeLine": "@g219.ThemeLine"
+         "ThemeHead": "@g219.ThemeHead"
         }
        },
        {
@@ -62114,16 +62334,16 @@
        {
         "id": "g220",
         "kind": "get",
-        "var": "ThemeInput"
+        "var": "ThemeLink"
        },
        {
         "id": "w220",
         "kind": "set",
-        "var": "ThemeInput",
+        "var": "ThemeLink",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs220.Settings",
-         "ThemeInput": "@g220.ThemeInput"
+         "ThemeLink": "@g220.ThemeLink"
         }
        },
        {
@@ -62134,16 +62354,16 @@
        {
         "id": "g221",
         "kind": "get",
-        "var": "ThemeArea"
+        "var": "ThemeLine"
        },
        {
         "id": "w221",
         "kind": "set",
-        "var": "ThemeArea",
+        "var": "ThemeLine",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs221.Settings",
-         "ThemeArea": "@g221.ThemeArea"
+         "ThemeLine": "@g221.ThemeLine"
         }
        },
        {
@@ -62154,16 +62374,16 @@
        {
         "id": "g222",
         "kind": "get",
-        "var": "ThemeWarn"
+        "var": "ThemeInput"
        },
        {
         "id": "w222",
         "kind": "set",
-        "var": "ThemeWarn",
+        "var": "ThemeInput",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs222.Settings",
-         "ThemeWarn": "@g222.ThemeWarn"
+         "ThemeInput": "@g222.ThemeInput"
         }
        },
        {
@@ -62174,16 +62394,16 @@
        {
         "id": "g223",
         "kind": "get",
-        "var": "ThemeScroll"
+        "var": "ThemeArea"
        },
        {
         "id": "w223",
         "kind": "set",
-        "var": "ThemeScroll",
+        "var": "ThemeArea",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs223.Settings",
-         "ThemeScroll": "@g223.ThemeScroll"
+         "ThemeArea": "@g223.ThemeArea"
         }
        },
        {
@@ -62194,16 +62414,16 @@
        {
         "id": "g224",
         "kind": "get",
-        "var": "BgAlpha"
+        "var": "ThemeWarn"
        },
        {
         "id": "w224",
         "kind": "set",
-        "var": "BgAlpha",
+        "var": "ThemeWarn",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs224.Settings",
-         "BgAlpha": "@g224.BgAlpha"
+         "ThemeWarn": "@g224.ThemeWarn"
         }
        },
        {
@@ -62214,16 +62434,16 @@
        {
         "id": "g225",
         "kind": "get",
-        "var": "TileAlpha"
+        "var": "ThemeScroll"
        },
        {
         "id": "w225",
         "kind": "set",
-        "var": "TileAlpha",
+        "var": "ThemeScroll",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs225.Settings",
-         "TileAlpha": "@g225.TileAlpha"
+         "ThemeScroll": "@g225.ThemeScroll"
         }
        },
        {
@@ -62234,16 +62454,56 @@
        {
         "id": "g226",
         "kind": "get",
-        "var": "BgImgAlpha"
+        "var": "BgAlpha"
        },
        {
         "id": "w226",
         "kind": "set",
-        "var": "BgImgAlpha",
+        "var": "BgAlpha",
         "class": "/Game/Mod/AltUI/SG_AltUI",
         "in": {
          "self": "@gs226.Settings",
-         "BgImgAlpha": "@g226.BgImgAlpha"
+         "BgAlpha": "@g226.BgAlpha"
+        }
+       },
+       {
+        "id": "gs227",
+        "kind": "get",
+        "var": "Settings"
+       },
+       {
+        "id": "g227",
+        "kind": "get",
+        "var": "TileAlpha"
+       },
+       {
+        "id": "w227",
+        "kind": "set",
+        "var": "TileAlpha",
+        "class": "/Game/Mod/AltUI/SG_AltUI",
+        "in": {
+         "self": "@gs227.Settings",
+         "TileAlpha": "@g227.TileAlpha"
+        }
+       },
+       {
+        "id": "gs228",
+        "kind": "get",
+        "var": "Settings"
+       },
+       {
+        "id": "g228",
+        "kind": "get",
+        "var": "BgImgAlpha"
+       },
+       {
+        "id": "w228",
+        "kind": "set",
+        "var": "BgImgAlpha",
+        "class": "/Game/Mod/AltUI/SG_AltUI",
+        "in": {
+         "self": "@gs228.Settings",
+         "BgImgAlpha": "@g228.BgImgAlpha"
         }
        },
        {
@@ -62560,6 +62820,8 @@
         "w224",
         "w225",
         "w226",
+        "w227",
+        "w228",
         "s_LastSlot",
         "s_ThemeSet",
         "s_SaveVersion",
@@ -70127,6 +70389,24 @@
      ]
     },
     {
+     "name": "Mark Owned",
+     "inputs": [
+      {
+       "name": "name",
+       "type": "name"
+      }
+     ]
+    },
+    {
+     "name": "Hair Mark Owned",
+     "inputs": [
+      {
+       "name": "name",
+       "type": "name"
+      }
+     ]
+    },
+    {
      "name": "Is Damaged",
      "inputs": [
       {
@@ -70891,6 +71171,22 @@
        "type": "name"
       }
      ]
+    },
+    {
+     "name": "Mod WSkin Chips",
+     "inputs": [
+      {
+       "name": "widget",
+       "type": "object:/Script/UMG.UserWidget"
+      },
+      {
+       "name": "field",
+       "type": "struct:/Game/Mod/AltUI/S_AltUIModField"
+      }
+     ]
+    },
+    {
+     "name": "Poll WSkin Fields"
     },
     {
      "name": "Mod Pic Redo",
@@ -72308,6 +72604,28 @@
      ]
     },
     {
+     "name": "Set Weapon Skin",
+     "inputs": [
+      {
+       "name": "weapon",
+       "type": "name"
+      },
+      {
+       "name": "row",
+       "type": "name"
+      }
+     ]
+    },
+    {
+     "name": "Apply Weapon Look Followers",
+     "inputs": [
+      {
+       "name": "weapon",
+       "type": "name"
+      }
+     ]
+    },
+    {
      "name": "Focus Name Row",
      "inputs": [
       {
@@ -72612,6 +72930,9 @@
     },
     {
      "name": "Apply Office Jump"
+    },
+    {
+     "name": "Apply Fol Run"
     },
     {
      "name": "Apply Foot IK"

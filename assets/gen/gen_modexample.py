@@ -212,6 +212,8 @@ def build():
         "LightKey": {"Entry": "Lamp", "Key": "LightKey", "Type": "Key", "Label": "Key for on/off", "Order": 23},
         "Note": {"Entry": "Lamp", "Key": "Note", "Type": "Text", "Label": "Note", "Order": 24},
         "Reset": {"Entry": "Lamp", "Key": "Reset", "Type": "Button", "Label": "Back to the defaults", "Order": 25},
+        # 2026-12-23 a weapon's skins (WeaponSkin): AltUI shows the chips and keeps the choice itself, nothing in the actor
+        "Skin": {"Entry": "Lamp", "Key": "UMP45", "Type": "WeaponSkin", "Label": "UMP45 skin", "Order": 26},
     }
     fields = {"Lamp_" + k: v for k, v in fields.items()}   # row names unique across mods (MOD_UI.md, "Row names"); values go by Key
     variables = [var(v, t, default=d or None) for v, t, d in STATE]

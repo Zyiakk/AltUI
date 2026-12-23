@@ -110,7 +110,8 @@ A la izquierda las ranuras, a la derecha las prendas de la ranura elegida.
 - La descripción emergente indica de qué mod viene una prenda.
 
 ### Menú contextual
-- Clic derecho en una prenda: favorito, mantener puesto, ocultar, color con la paleta del juego, restablecer color, meter en la mochila, renombrar, solo este grupo, ver contenido del mod, mostrar en la pestaña.
+- Clic derecho en una prenda: favorito, mantener puesto, ocultar, color con la paleta del juego, restablecer color, meter en la mochila, marcar como poseído, renombrar, solo este grupo, ver contenido del mod, mostrar en la pestaña.
+- «Marcar como poseído» (solo en prendas y peinados que Jodi aún no tiene) los pone para siempre en el armario o los peinados del juego, también en el espejo; el juego no puede deshacerlo.
 - Daño: de 0 a 100 %, al instante en una prenda puesta; en cualquier otra se guarda hasta que se la ponga. Las prendas puestas sin texturas de daño no tienen control.
 
 ### Mantener puesto
@@ -259,7 +260,7 @@ Todos los peinados del juego y de los mods.
 - «Colores de pelo naturales» ofrece 14 colores listos.
 
 ### Menú contextual
-- Clic derecho: añadir a / quitar de favoritos, restablecer color de pelo, renombrar, ver contenido del mod.
+- Clic derecho: añadir a / quitar de favoritos, restablecer color de pelo, marcar como poseído, renombrar, ver contenido del mod.
 - En un peinado de un mod, además: «Renombrar mod…».
 
 ## Poses {#poses}

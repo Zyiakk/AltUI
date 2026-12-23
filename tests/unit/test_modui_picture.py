@@ -67,7 +67,18 @@ class Contract(unittest.TestCase):
         self.assertEqual(mu.pic_files({"D_%d.png" % n for n in range(1, 200)}, "D_", 500)[-1], "D_%d.png" % mu.PIC_MAX)
 
     def test_thumb_name(self):
-        self.assertEqual(mu.pic_thumb_name("DeadSk8/Decks", "Deck_3.jpg"), "DeadSk8_Decks_Deck_3_jpg.png")
+        self.assertEqual(mu.pic_thumb_name("DeadSk8/Decks", "Deck_3.jpg", (168, 672)), "DeadSk8_Decks_Deck_3_jpg_168x672.png")
+
+    def test_thumb_units(self):
+        """2026-12-19: previews in the default picture's aspect, short side PIC_THUMB_SHORT (wider than the theme's 45), long side capped."""
+        S, R = mu.PIC_THUMB_SHORT, mu.PIC_THUMB_RATIO
+        self.assertGreater(S, 45)
+        self.assertEqual(mu.pic_thumb_units(512, 2048), (S, 4 * S))           # DeadSk8's deck: 1 : 4
+        w, h = mu.pic_thumb_units(1920, 1080); self.assertAlmostEqual(w, S * 1920 / 1080); self.assertEqual(h, S)
+        self.assertEqual(mu.pic_thumb_units(100, 1000), (S, R * S))           # capped
+        self.assertEqual(mu.pic_thumb_units(0, 0), (S, S))                    # no default picture: square
+        self.assertEqual(mu.pic_thumb_units(32, 32), (S, S))
+        self.assertEqual(mu.pic_thumb_px(mu.pic_thumb_units(512, 2048)), (168, 672))
 
     def test_figure_rows(self):
         r = lambda i, m=1, a=True, f=False: {"Id": i, "Name": i.upper(), "Mode": m, "Active": a, "Fallen": f}
@@ -107,8 +118,34 @@ class Graphs(unittest.TestCase):
         g = fn_graph("Mod Pic Thumb")
         self.assertEqual(len(nodes(g, function="ImportFileAsTexture2D")), 2)
         self.assertTrue(chained(g, "btx:else", "fi", "bvf", "wt", "sw", "return"))
-        self.assertEqual(nodes(g, function="Write Thumb To")[0]["in"]["kind"], "1")   # square
+        wt = nodes(g, function="Write Thumb To")[0]["in"]
+        self.assertEqual((wt["w"], wt["h"]), ("@pxrX.ReturnValue", "@pxrY.ReturnValue"))   # the field's size, not square
+        self.assertEqual(nodes(g, id="pxbu")[0]["in"]["InVec"], "@entry.units")
         self.assertIn(mu.PIC_THUMB_DIR, json.dumps(g))
+        self.assertEqual([n["in"]["B"] for n in nodes(g, function="Concat_StrStr") if n["id"] in ("tpn1", "tpn3", "tptn")], ["_", "x", ".png"])
+
+    def test_units_from_the_default_picture(self):
+        g = fn_graph("Mod Pic Chips")
+        self.assertTrue(chained(g, "bw:else", "bp", "apd", "dl", "ptu", "aps"))
+        self.assertEqual(nodes(g, id="ptu")[0]["in"]["tex"], "@dt.AsTexture2D")
+        self.assertEqual(nodes(g, id="th")[0]["in"]["units"], "@ptu.units")
+        for p in ("d", "f"): self.assertEqual(nodes(g, id=p + "bu")[0]["in"]["InVec"], "@ptu.units")
+        self.assertEqual(nodes(g, id="frt")[0]["in"]["TargetArray"], "@grt.PicRTs")
+        u = fn_graph("Pic Thumb Units")
+        self.assertTrue(chained(u, "entry", "b", "return")); self.assertTrue(chained(u, "b:else", "rq"))
+        self.assertEqual(nodes(u, id="r")[0]["in"]["B"], str(mu.PIC_THUMB_RATIO))
+        r = fn_graph("Mod Pic Redo"); self.assertEqual(nodes(r, id="pxbu")[0]["in"]["InVec"], "@fs.Value")
+        # the chosen chip's name to the mod again, so it reloads the replaced file (owner, 2026-12-19: the board kept the old deck)
+        self.assertTrue(chained(r, "frt", "bva", "mt", "beq", "m", "rmf"))
+        self.assertEqual([(n["function"], n["in"]["Text"]) for n in r["nodes"] if n.get("kind") == "message" and n["function"] == mu.ON_TEXT], [(mu.ON_TEXT, "@pcsp.RightS")])
+
+    def test_pic_render_targets_follow_the_size(self):
+        g = fn_graph("Write Thumb To"); self.assertTrue(chained(g, "entry", "rts"))
+        self.assertEqual(nodes(g, id="rts")[0]["function"], "Pic RTs")
+        self.assertEqual({n["in"]["TargetArray"] for n in nodes(g, function="Array_Get")}, {"@ga%d.PicRTs" % i for i in range(4)})
+        r = fn_graph("Pic RTs"); self.assertEqual(len(nodes(r, function="CreateRenderTarget2D")), 4)
+        self.assertEqual(sorted(n["in"]["B"] for n in nodes(r, function="Multiply_IntInt")), sorted(["1", "2", "4", "8"] * 2))
+        t = fn_graph("Write User Thumb"); self.assertEqual(nodes(t, id="rts")[0]["function"], "Thumb RTs")   # the theme as before
 
     def test_write_thumb_shares_the_core(self):
         a, b = fn_graph("Write User Thumb"), fn_graph("Write Thumb To")
