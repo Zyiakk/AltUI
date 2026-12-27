@@ -12,7 +12,7 @@ def fgraph(name): return next(f for f in prop()["functions"] if f["name"] == nam
 class Actor(unittest.TestCase):
     def test_components(self):
         c = {x["name"]: x for x in prop()["components"]}
-        self.assertEqual(list(c), ["Box", "SMesh", "KMesh"])
+        self.assertEqual(list(c), ["Box", "SMesh", "KMesh", "PLight", "SLight"])
         self.assertNotIn("parent", c["Box"]); self.assertEqual(c["SMesh"]["parent"], "Box"); self.assertEqual(c["KMesh"]["parent"], "Box")
 
     def test_functions_and_vars(self):

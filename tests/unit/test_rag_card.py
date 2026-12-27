@@ -23,6 +23,14 @@ class RagCard(unittest.TestCase):
         a = next(x for x in json.load(open(os.path.join(H, "..", "..", "assets", "40_widgets.json")))["assets"] if x["path"].endswith("/W_LinkRow"))
         self.assertIn("ColArea", json.dumps(a))
 
+    def test_link_row_links_wrap(self):
+        # ui-test-253 (2026-12-25): a long object name pushed "Positions" out of the Objects list; the links wrap onto a second line
+        a = next(x for x in json.load(open(os.path.join(H, "..", "..", "assets", "40_widgets.json")))["assets"] if x["path"].endswith("/W_LinkRow"))
+        s = json.dumps(a["widget_tree"]); i = s.index('"name": "Links"'); head = s[s.rindex('{"class"', 0, i):i]
+        self.assertIn("WrapBox", head); self.assertIn("SizeRule=Fill", s[i:i + 400])
+        add = next(f for f in a["functions"] if f["name"] == "Add Link")["graph"]
+        self.assertIn("AddChildToWrapBox", [n.get("function") for n in add["nodes"]])
+
     def test_remove_is_the_last_link(self):
         g = graph("50_manager_ui.json", "Rebuild Ragdolls"); pairs = {(a, b) for c in g["exec"] for a, b in zip(c, c[1:])}
         self.assertIn(("bpn:else", "krw_cr"), pairs); self.assertIn(("krad", "cd_cr"), pairs)

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.6.0 – 2026-12-27
+
+* **Body Shape: head and neck.** Head size, neck length and neck thickness under a new "Head & neck" heading below Scale, on
+  converted bodies; the head keeps its size when the neck changes.
+* **Objects: light.** A placed object can carry a point light or a spot - lamps from the game or from mods can now light the
+  room. "Light" in the "Selected" block: colour, brightness, range, cone (slider or typed number), offset, shadows; kept in
+  copies, scenes and positions.
+* **Camera distance with the wheel pauses while aiming.** While Jodi aims, the wheel no longer moves the camera, so a mod
+  weapon's scope can zoom with the wheel on its own.
+
 ## 3.5.0 – 2026-12-23
 
 * **Followers run outside the play area too.** The game lets a follower run only on its navigation mesh, which ends at a map's

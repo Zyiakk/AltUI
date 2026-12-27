@@ -245,7 +245,7 @@ class Move(unittest.TestCase):
             if a.get("widget_tree"):
                 for n in walk(a["widget_tree"]):
                     if n.get("name", "").startswith("ObjF") and n.get("class", "").endswith("EditableTextBox"): found[n["name"]] = n.get("props", {})
-        self.assertEqual(len(found), 7, found.keys())
+        self.assertEqual(len(found), 10, found.keys())
         for k, p in found.items(): self.assertIs(p.get("ClearKeyboardFocusOnCommit"), False, k)
 
     def test_ctrl_reaches_the_wheel(self):

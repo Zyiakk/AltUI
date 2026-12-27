@@ -31,9 +31,9 @@ class BodyRows(unittest.TestCase):
         names = set(widget_names(asset("40_widgets.json", "/W_AltUI")["widget_tree"]))
         for k in ("BreastAngle", "BreastJiggle", "Nipple", "Pelvis", "LegSpacing", "GlutesAngle", "GlutesJiggle"):
             self.assertIn("SldSc" + k, names); self.assertIn("Lbl_Sc" + k, STRINGS)
-        self.assertTrue({"LblScGrpBreast", "LblScGrpGlutes"} <= names); self.assertIn("Lbl_ScGrpBreast", STRINGS)
+        self.assertTrue({"LblScGrpBreast", "LblScGrpGlutes", "LblScGrpHead", "LblScGrpBody", "SldScHead", "SldScNeckLength", "SldScNeckThick"} <= names); self.assertIn("Lbl_ScGrpBreast", STRINGS)
         fns = {f["name"]: f for f in asset("40_widgets.json", "/W_AltUI")["functions"]}
-        self.assertEqual(len(fns["Get Body Scales"]["outputs"]), 16)   # 18 factors, two retired (softness)
+        self.assertEqual(len(fns["Get Body Scales"]["outputs"]), 19)   # 21 factors, two retired (softness)
         self.assertFalse({"SldScBreastSoft", "SldScGlutesSoft"} & names)
 
     def test_follower_factors_are_padded(self):
@@ -43,7 +43,7 @@ class BodyRows(unittest.TestCase):
         self.assertIn("PadFloats", text); self.assertIn("Array_Add", text); self.assertNotIn("EqualEqual_IntInt", text)
         ex = fns["Apply Body Scales On"]["graph"]["exec"]   # entry -> length check -> pad -> height ...: the padded array is what gets read
         self.assertIn(["entry", "fac"], ex); self.assertIn(["fac", "spf", "pb8"], ex)
-        self.assertIn(["pb17", "pa17", "srs"], ex); self.assertIn(["pb17:else", "srs"], ex)
+        self.assertIn(["pb20", "pa20", "srs"], ex); self.assertIn(["pb20:else", "srs"], ex)
 
     def test_rows_alternate(self):
         """Every second slider row on the light surface; the first one tinted again below the hint and below each group heading."""

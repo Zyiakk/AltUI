@@ -213,7 +213,7 @@ def chains_with(gr, nid): return [c for c in gr["exec"] if nid in c or nid + ":e
 
 
 class ReviewFixes(unittest.TestCase):
-    """Final review 2026-12-01 (notes items 1-7)."""
+    """Final review 2026-12-01 (items 1-7)."""
 
     def test_mode_change_is_looked_at_one_tick_later(self):   # 1: vehicles set MOVE_None before attaching Jodi
         eg = event_graph(); ev = [c for c in eg["exec"] if c[0] == "vb_bind_ev"]

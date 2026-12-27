@@ -293,7 +293,9 @@ assets = [
         fn("Has This Item", [param("item name", "name")], [param("yes", "bool")], pure=True),
         fn("Get Weapon In Hand", outputs=[param("weapon", "object:" + P_WEAPON)], pure=True)], variables=[var("Breast Morph Weight", "float"), var("Body Material", "object:/Script/Engine.MaterialInstanceDynamic"), var("Clothes Colors", "name", "map", value_type=S_LINCOLOR)]),   # walk / run speed (BP_AltUIMove)   # component "Bag" (Bag_Comp) exists in the kit
     # breast / hip jiggle bodies: the game switches them on here; AltUI calls it again after re-instantiating the physics state (height slider)
-    blueprint(P_CB, mode="augment", remove_functions=["Is Alive ?"],   # a stub of 2026-10-09 that collided with the kit's Jodi.Is Alive ?
+    # "Play Montage": every mod stubs and calls it on Character_Player_Base (below); a Character_Base copy left in the shared kit by another
+    # mod's augment (2026-12-27) made Character_Player_Base fail ("function name already used") - taken out here, before Character_Player_Base
+    blueprint(P_CB, mode="augment", remove_functions=["Is Alive ?", "Play Montage"],   # Is Alive ?: a stub of 2026-10-09 that collided with the kit's Jodi.Is Alive ?
               functions=[fn("Enable Boobs Physics", [param("hip", "bool")]),
                          fn("Play Voice With Name", [param("voice name", "name")]),   # Voice Set Choice: a sample line in the new voice (VoiceTable row = Get Character Name)
                          fn("Get Ai Mode", outputs=[param("mode", "enum:" + P_ZOMBIE_AIMODE)], pure=True),   # ALTUI_ENEMYLOG
@@ -350,7 +352,7 @@ assets = [
                                                 var("Save Player Clothes", "name", "array"),   # On Begun Play puts these on (Wear These Clothes), then clears them
                                                 var("Save Clothes Damaged", "name", "map", value_type="float"),   # damage per piece (Store / Get Clothes Damage)
                                                 var("Hair Comps", "object:" + P_HAIRC, "array"), var("clothes component list", "object:" + P_CC, "array"),
-                                                var("Zombie in front of me", "object:" + P_CB), var("is paralleled animation playing", "bool"),   # ALTUI_FOLLOG (Fol Debug)
+                                                var("Zombie in front of me", "object:" + P_CB), var("is paralleled animation playing", "bool"), var("is Aim View", "bool"),   # ALTUI_FOLLOG (Fol Debug)
                                                 var("Action Out Montage", "object:/Script/Engine.AnimMontage"),   # figure in a pose: its stand-up montage (Fol Pose End)
                                                 var("Align Rotating Mode", "name"), var("moving focus", "struct:/Script/CoreUObject.Vector"), var("Will Move", "bool"),   # Jodi's Flight driver (flight_bp.py)
                                                 var("Player Action State", "name"), var("Capsule Half Height Stand", "float"), var("Start Jump Location", "struct:/Script/CoreUObject.Vector"),

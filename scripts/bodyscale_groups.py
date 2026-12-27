@@ -31,19 +31,27 @@ GROUPS = [
     ("Pelvis", ["pelvis"], "Additive"),          # hip width: sideways only (AXES), children compensated (PARENT_GROUP)
     ("PelvisSpine", ["spine_01"], "Additive"),   # no factor of its own: net (1,1,1) / net(Pelvis) keeps the upper body as it was
 ]
+# 2026-12-25 (spec kopfgroesse): head and neck - NOT in GROUPS: GROUPS is S_BodyScale (a converted body's defaults, internal member names
+# carry the position, GAZE_MEMBERS follow them), so these groups have no body default (always 1) and the converter does not read them
+HEAD_GROUPS = [("Neck", ["neck_01"], "Additive"), ("Head", ["head"], "Additive")]
+ALL_GROUPS = GROUPS + HEAD_GROUPS   # ABP_BodyScale variables / nodes, Apply Body Scales
+NO_DEFAULT = {v for v, _, _ in HEAD_GROUPS}
 # per-axis weight of a slider factor (x = along the bone): axis = 1 + w * (f - 1), so 1 = the full factor, 0 = untouched. Limbs get
 # thicker only, hands grow in every direction, feet longer + wider (foot: y = length, z = width); the waist follows the direction of the
 # game's Female_Morph_Waist (Morph_Waist scale (-0.1, -0.4, 0) per unit -> x:y = 1:4, z untouched)
 AXES = {v: (0, 1, 1) for v, _, _ in GROUPS}; AXES["Hands"] = (1, 1, 1); AXES["Waist"] = (0.25, 1, 0)
 AXES["Breasts"] = (0.571, 1, 1); AXES["GlutesHips"] = (1, 1, 1)
+AXES["Head"] = (1, 1, 1); AXES["Neck"] = (1, 1, 1)   # neck: every axis has its own slider (AXIS_SLIDERS), x = along the bone
+# groups whose axes are driven by different sliders (x, y, z); every other group: its one slider on all three (axis_sliders)
+AXIS_SLIDERS = {"Neck": ("NeckLength", "NeckThick", "NeckThick")}   # neck_01 local X = along the bone: head sits at (7.48, 0, 0) (measured 2026-12-25)
 AXES["Pelvis"] = (0, 0, 1); AXES["PelvisSpine"] = (0, 0, 0)   # pelvis local Z = sideways (measured 2026-10-09, REFSKELT)
 BONE_GROUP = {b: v for v, bs, _ in GROUPS for b in bs}
 # nearest scaled ancestor of each group's bones (skeleton: foot < calf < thigh, calf_twist < calf, thigh_twist < thigh, hand < lowerarm < upperarm)
 PARENT_GROUP = {"LowerThighs": "Thighs", "UpperCalfs": "Thighs", "LowerCalfs": "UpperCalfs", "Feet": "UpperCalfs", "Lowerarms": "Upperarms", "Hands": "Lowerarms",
-                "Thighs": "Pelvis", "GlutesHips": "Pelvis", "PelvisSpine": "Pelvis"}   # UE inherits scale per component index (FTransform::Multiply), so net / parent compensates even with other bone axes
+                "Thighs": "Pelvis", "GlutesHips": "Pelvis", "PelvisSpine": "Pelvis", "Head": "Neck"}   # UE inherits scale per component index (FTransform::Multiply), so net / parent compensates even with other bone axes
 BONE_PARENT = {}
 for g, pg in PARENT_GROUP.items():
-    for b, pb in zip(dict((v, bs) for v, bs, _ in GROUPS)[g], dict((v, bs) for v, bs, _ in GROUPS)[pg]):
+    for b, pb in zip(dict((v, bs) for v, bs, _ in ALL_GROUPS)[g], dict((v, bs) for v, bs, _ in ALL_GROUPS)[pg]):
         BONE_PARENT[b] = pb
 
 
@@ -86,10 +94,19 @@ SLIDERS = [("Breast", ["Breasts"]), ("Glutes", ["GlutesHips"]), ("Thighs", ["Thi
            ("BreastAngle", []), ("GlutesAngle", []),          # ABP rotation (ROTATIONS), degrees
            ("BreastJiggle", []), ("BreastSoft", []), ("GlutesJiggle", []), ("GlutesSoft", []),   # the game's physics (Apply Body Physics); *Soft: RETIRED
            ("Nipple", []),                                     # morph "Nipple", only while the chest is uncovered
-           ("LegSpacing", [])]                                 # 2026-11-07: ABP translation (LATE_SHIFTS), cm per side, right = wider
+           ("LegSpacing", []),                                 # 2026-11-07: ABP translation (LATE_SHIFTS), cm per side, right = wider
+           ("Head", ["Head"]), ("NeckLength", ["Neck"]), ("NeckThick", ["Neck"])]   # 2026-12-25: head + neck (HEAD_GROUPS); the neck takes two (AXIS_SLIDERS)
 N_SLIDERS = len(SLIDERS); HEIGHT_INDEX = 7
 OLDEST_PADDED = 8   # shortest saved array that is padded with NEUTRAL (from before the waist slider); shorter = another layout, ignored
-NEUTRAL = [1.0] * 10 + [0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0]   # factor that changes nothing, per SLIDERS entry
+NEUTRAL = [1.0] * 10 + [0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0] + [1.0, 1.0, 1.0]   # factor that changes nothing, per SLIDERS entry
+
+
+def axis_sliders(v):
+    """Slider key per axis (x, y, z) of group v: AXIS_SLIDERS where a group has more than one slider, else its one slider three times."""
+    if v in AXIS_SLIDERS: return AXIS_SLIDERS[v]
+    k = next(k for k, gs in SLIDERS if v in gs); return (k, k, k)
+
+
 ROTATIONS = [("BreastAngle", ["Breast_L", "Breast_R"]), ("GlutesAngle", ["Hip_L", "Hip_R"])]   # ABP Rotator variables: Roll = degrees about component X (sideways)
 PHYS_BONES = {"Breast": ["Breast_L", "Breast_R"], "Glutes": ["Hip_L", "Hip_R"]}   # the game's simulated bodies (Character_Base.Enable Boobs Physics)
 # Options "Clothes follow the body shape" (2026-11-15): NvCloth scales the position of a garment's collision capsules with the bone,
@@ -102,7 +119,7 @@ RETIRED = {"BreastSoft", "GlutesSoft"}   # 2026-10-10: mass scale changes nothin
                                         # bIsAccelerationDrive = true), mass-independent. Kept as array slots (neutral) so saved arrays keep their indices; no row.
 ALL_BODIES = {"Height", "BreastJiggle", "GlutesJiggle", "Nipple"}   # work without ABP_BodyScale (component / physics / morph)
 DISPLAY = {"BreastAngle": "deg", "GlutesAngle": "deg", "BreastJiggle": "pct", "GlutesJiggle": "pct", "Nipple": "num", "LegSpacing": "num"}   # default "x" (x1.00)
-GROUP_HEADS = {"BreastAngle": "Lbl_ScGrpBreast", "Pelvis": "Lbl_ScGrpGlutes"}   # a heading line above these rows
+GROUP_HEADS = {"Head": "Lbl_ScGrpHead", "Breast": "Lbl_ScGrpBody", "BreastAngle": "Lbl_ScGrpBreast", "Pelvis": "Lbl_ScGrpGlutes"}   # a heading line above these rows
 
 
 def content_rows():
@@ -146,9 +163,11 @@ FACTOR_MIN, FACTOR_MAX = 0.5, 2.0
 RANGES = {"Height": (0.9, 1.2), "Feet": (0.8, 1.1), "Hands": (0.8, 1.3), "Arms": (0.7, 2.0), "Calves": (0.8, 1.8), "Thighs": (0.8, 1.8), "Breast": (0.7, 1.7),
           "Waist": (1.5, 0.6)}   # waist: reversed (left = wider) like the game's own waist slider; 0.6 on y = one more full vanilla morph
 RANGES.update({"Pelvis": (0.8, 1.3), "BreastAngle": (-15.0, 15.0), "GlutesAngle": (-15.0, 15.0), "BreastJiggle": (0.0, 1.0), "GlutesJiggle": (0.0, 1.0),
-               "Nipple": (-1.0, 1.0), "LegSpacing": (-3.0, 3.0)})   # start values, tuned in the game test
-SLIDER_ORDER = ["Height", "Breast", "Waist", "Glutes", "Thighs", "Calves", "Arms", "Hands", "Feet",
+               "Nipple": (-1.0, 1.0), "LegSpacing": (-3.0, 3.0),
+               "Head": (0.8, 1.25), "NeckLength": (0.8, 1.4), "NeckThick": (0.8, 1.4)})   # start values, tuned in the game test
+SLIDER_ORDER = ["Height", "Head", "NeckLength", "NeckThick", "Breast", "Waist", "Glutes", "Thighs", "Calves", "Arms", "Hands", "Feet",
                 "BreastAngle", "BreastJiggle", "Nipple", "Pelvis", "LegSpacing", "GlutesAngle", "GlutesJiggle"]   # rows on the Body Shape page (the factor array keeps SLIDERS' order)
+FIRST_ROWS = ["Height", "Breast", "Waist", "Glutes", "Thighs", "Calves", "Arms", "Hands", "Feet"]   # rows whose panel texts are listed by hand (gen_widgets PANEL_TEXTS); the others follow from SLIDER_ORDER
 # The game's breast / waist values are the Alpha of an "Apply Additive" node in Jodi_Anim (Female_Morph_Breasts = scale of Breast_L/R,
 # Female_Morph_Waist = scale of Morph_Waist); FInputScaleBias::ApplyTo clamps that Alpha to 0..1 in the engine (InputScaleBias.cpp), so
 # values outside 0..1 change nothing (checked 2026-09-21, an extended -0.5..1.5 range had no visible effect). Beyond 100 % the bone

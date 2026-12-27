@@ -377,7 +377,7 @@ Os controles de seios e cintura do jogo, e mais em mods de corpo convertidos.
 
 ### Controles
 - Controles de seios e cintura do jogo.
-- Corpos convertidos também ganham controles de escala de ossos: escala, busto, cintura, glúteos e quadril, coxas, panturrilhas, braços, mãos, pés.
+- Corpos convertidos também ganham controles de escala de ossos: escala, tamanho da cabeça, comprimento do pescoço, espessura do pescoço, busto, cintura, glúteos e quadril, coxas, panturrilhas, braços, mãos, pés.
 - Eles são guardados por corpo; "Resetar forma" os restaura.
 - O controle de mamilos só funciona enquanto o peito está descoberto.
 
@@ -390,6 +390,12 @@ Os controles de seios e cintura do jogo, e mais em mods de corpo convertidos.
 - Largura do quadril e abertura das pernas só existem em corpos convertidos.
 - A abertura das pernas move a perna inteira para o lado, em cm por lado.
 - A largura do quadril também afasta as pernas (em 1,3× cerca de -2 cm as traz de volta), mas custa um pouco de largura do quadril.
+
+### Cabeça e pescoço
+- Tamanho da cabeça, comprimento do pescoço e espessura do pescoço têm um título próprio «Cabeça e pescoço», logo abaixo de Escala.
+- Existem só em corpos convertidos.
+- A cabeça mantém o tamanho quando o pescoço fica mais longo ou mais grosso.
+- 1,0 é neutro.
 
 ### Predefinições
 - Acima dos controles, "+" salva todos os controles da página – os do corpo e os de seios e cintura do jogo – com uma foto como predefinição do grupo de corpo selecionado.
@@ -743,6 +749,7 @@ Coloque no mundo modelos do jogo, armas e modelos de mods (ex.: objetos de mods 
 - Embaixo, o bloco "Selecionado": imagem, nome, fixo ou com física, desmarcar, física ligada/desligada, para o chão, copiar, remover.
 - Campos para posição, giro (guinada, arfagem, rolagem) e tamanho – Enter aplica.
 - O objeto selecionado tem uma borda amarela.
+- Luz: «Luz» no bloco «Selecionado» abre as linhas de luz do objeto: «Luz acesa», «Pontual» ou «Spot» (o spot ilumina para baixo e gira com o objeto), «Cor», «Brilho», «Alcance» e «Cone» (controle deslizante ou número digitado), «Deslocamento» (a luz começa no alto do modelo, onde fica a lâmpada de um abajur; «Redefinir deslocamento» a traz de volta) e «Sombras» (o próprio objeto então não projeta nenhuma, para que a cúpula não esconda a própria luz). Cópias, cenas e posições mantêm a luz.
 
 ### No mundo
 - MUNDO › No mundo: uma linha por objeto com selecionar (no selecionado: desmarcar), física ligada/desligada, copiar, remover.

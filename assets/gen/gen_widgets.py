@@ -791,15 +791,16 @@ def w_link_row():
         w(U_HBOX, "HB", children=[
             w(U_SIZE, "Indent", props={"bOverride_WidthOverride": True, "WidthOverride": 0}),
             w(U_SIZE, "LabelBox", props={"bOverride_MinDesiredWidth": True, "MinDesiredWidth": sz(220)}, slot={"VerticalAlignment": "VAlign_Center"}, children=[text("Label", "", 13, WHITE)]),
-            w(U_HBOX, "Links", slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(12)})])])
+            # the links wrap onto a second line when the row is too narrow (a long object name pushed "Positions" out of the Objects list, ui-test-253)
+            w(U_WRAP, "Links", props={"InnerSlotPadding": "(X=0,Y=%d)" % (sz(2) + 1)}, slot={"Size": "(SizeRule=Fill,Value=1)", "VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(12)})])])
     g = G(); g.set("sh", "Header", inp={"Header": "@entry.header"})
     g.get("gl", "Label"); g.call("sl", E_TEXT, "SetText", inp={"self": "@gl.Label", "InText": "@entry.caption"})
     g.call("iw", K_MATH, "Conv_IntToFloat", inp={"InInt": "@entry.indent"}); g.call("iws", K_MATH, "Multiply_FloatFloat", inp={"A": "@iw.ReturnValue", "B": str(float(sz(1)))})
     g.get("gi", "Indent"); g.call("si", U_SIZE, "SetWidthOverride", inp={"self": "@gi.Indent", "InWidthOverride": "@iws.ReturnValue"})
     g.get("gk", "Links"); g.call("ck", U_PANELW, "ClearChildren", inp={"self": "@gk.Links"})
     g.n("cc", "call_self", function="Compute Colors"); g.chain("entry", "sh", "sl", "si", "ck", "cc")
-    al = G(); al.get("gk", "Links"); al.call("a", U_HBOX, "AddChildToHorizontalBox", inp={"self": "@gk.Links", "Content": "@entry.widget"})
-    al.call("pd", "/Script/UMG.HorizontalBoxSlot", "SetPadding", inp={"self": "@a.ReturnValue", "InPadding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(10)}); al.chain("entry", "a", "pd")
+    al = G(); al.get("gk", "Links"); al.call("a", U_WRAP, "AddChildToWrapBox", inp={"self": "@gk.Links", "Content": "@entry.widget"})
+    al.call("pd", "/Script/UMG.WrapBoxSlot", "SetPadding", inp={"self": "@a.ReturnValue", "InPadding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(10)}); al.chain("entry", "a", "pd")
     s = G(); s.set("ss", "Stripe", inp={"Stripe": "@entry.on"}); s.n("cc", "call_self", function="Compute Colors"); s.chain("entry", "ss", "cc")
     # Set Gap: air above / below (a heading over a table: more above, little below - it belongs to what follows)
     gp = G(); gp.call("t", K_MATH, "Conv_IntToFloat", inp={"InInt": "@entry.top"}); gp.call("b", K_MATH, "Conv_IntToFloat", inp={"InInt": "@entry.bottom"})
@@ -3192,7 +3193,7 @@ PANEL_TEXTS = [("search", "Search"), ("chipsearch", "ChipSearch"), ("onlyowned",
                ("scroll", "LblScroll"), ("scale", "LblScale"), ("quickalpha", "LblQuickAlpha"), ("outfitscale", "LblOutfitScale"), ("lookscale", "LblLookScale"), ("ragscale", "LblRagScale"), ("invscale", "LblInvScale"), ("outfitcols", "LblOutfitCols"), ("outfitrows", "LblOutfitRows"), ("fov", "LblFov"), ("dist", "LblDist"), ("height", "LblHeight"), ("grouplen", "LblGroupLen"), ("chiph", "LblChipH"), ("unlimited", "LblUnlimited"), ("layout", "LblLayout"),
                ("language", "LblLanguage"), ("placeholder", "PlaceholderText"), ("pan", "LblPan"), ("camright", "LblCamRight"), ("nude", "LblNude"), ("merge", "LblMerge"), ("mergemods", "LblMergeMods"), ("chipsearchopt", "LblChipSearch"), ("tipnoprefix", "LblTipNoPrefix"), ("tipnoids", "LblTipNoIds"), ("kodexall", "LblKodexAll"), ("moveon", "LblMoveOn"), ("walkspeed", "LblWalkSpeed"), ("runspeed", "LblRunSpeed"), ("walkstyle", "LblWalkStyle"), ("runstyle", "LblRunStyle"), ("idlestyle", "LblIdleStyle"), ("conflicts", "LblConflicts"), ("conflictshint", "LblConflictsHint"), ("multislots", "LblMultiSlots"), ("multislotshint", "LblMultiSlotsHint"), ("unowned", "LblUnowned"), ("scalehint", "LblScaleHint"),
                ("theme", "LblTheme"), ("bgalpha", "LblBgAlpha"), ("bgimgalpha", "LblBgImgAlpha"), ("tilealpha", "LblTileAlpha"), ("key", "LblKey"), ("onlymods", "LblOnlyMods"), ("casesens", "LblCaseSens"), ("managesearch", "ManageSearch"), ("looksearch", "LookSearch"), ("lookchipsearch", "LookChipSearch"), ("hdrname", "HdrName"), ("hdrdisplay", "HdrDisplay"), ("hdrorigin", "HdrOrigin"), ("hdrcontent", "HdrContent"), ("posesearch", "PoseSearch"), ("invsearch", "InvSearch"), ("posefavorites", "PoseFavHeader"), ("poseall", "PoseAllHeader"), ("weaponsearch", "WeaponSearch"), ("weaponfavorites", "WeaponFavHeader"), ("weaponall", "WeaponAllHeader"), ("weaponmodels", "WeaponModelHeader"), ("weaponsounds", "WeaponSoundHeader"), ("tabshint", "LblTabsHint"), ("quickkey", "LblQuickKey"), ("quickinwheel", "LblQuickInWheel"), ("tabstyle", "LblTabStyle"), ("tabiconpos", "LblTabIconPos"), ("tabrow", "LblTabRow"), ("taborder", "LblTabOrder"), ("bgimage", "LblBgImage"), ("bgfit", "LblBgFit"), ("bghalign", "LblBgHAlign"), ("bgvalign", "LblBgVAlign"), ("btnimage", "LblBtnImage"), ("bghue", "LblBgHue"), ("bgsepia", "LblBgSepia"), ("bginv", "LblBgInv"), ("imgthumbs", "LblImgThumbs"), ("btnhue", "LblBtnHue"), ("btnsepia", "LblBtnSepia"), ("btninv", "LblBtnInv"), ("themesave", "LblThemeSave"), ("themename", "ThemeNameEdit"), ("themepresets", "LblThemePresets"), ("themepresetshint", "ThemePresetsHint"), ("managechipsearch", "ManageChipSearch"), ("quickcontrol", "LblQuickControl"), ("quickkeywidth", "QuickKeyWidth"), ("invbag", "InvBagTitle"), ("folbag", "FolBagTitle"), ("folbox", "FolBoxTitle"), ("invbox", "InvBoxTitle"), ("invcat", "InvCatTitle"), ("invcatalog", "LblInvCatalog"), ("invautoequip", "LblInvAutoEquip"), ("weaponattach", "WeaponAttachHeader")]   # parameter of Set Strings -> widget name (order = gen_manager_ui.PANEL_STRINGS)
-PANEL_TEXTS += [("sc" + k.lower(), "LblSc" + k) for k in bg.SLIDER_ORDER[9:]] + [("scgrp" + h[len("Lbl_ScGrp"):].lower(), "LblScGrp" + h[len("Lbl_ScGrp"):]) for h in bg.GROUP_HEADS.values()]   # 2026-10-09 body-physics rows + group headings
+PANEL_TEXTS += [("sc" + k.lower(), "LblSc" + k) for k in [k for k in bg.SLIDER_ORDER if k not in bg.FIRST_ROWS]] + [("scgrp" + h[len("Lbl_ScGrp"):].lower(), "LblScGrp" + h[len("Lbl_ScGrp"):]) for h in bg.GROUP_HEADS.values()]   # 2026-10-09 body-physics rows + group headings
 PANEL_TEXTS += [("ragwheel", "LblRagWheel"), ("slowmo", "LblSlowMo")]   # 2026-10-11 sliders
 PANEL_TEXTS += [("hdr" + k.lower(), "Hdr" + k) for k in ("ThemeColors", "BgPic", "BtnPic", "ThemeSchemes")]   # 2026-10-16 Options > Theme sections
 PANEL_TEXTS += [("slowmoon", "LblSlowMoOn")]
@@ -3219,6 +3220,8 @@ PANEL_TEXTS += [("keybinds", "LblKeyBinds")]   # 2026-10-15 own keys (Options �
 PANEL_TEXTS += [("hairsearch", "HairSearch")]   # 2026-10-20 search on the Coiffure tab
 PANEL_TEXTS += [("objsearch", "ObjSearch")]   # 2026-10-23 search on the Objects tab
 PANEL_TEXTS += [("objload", "LblObjLoad")]   # 2026-11-13 Objects: "Load" (tile pictures)
+OBJ_LIGHT_NUMS = ("Bright", "Range", "Cone")   # Objects › Selected › Light: the number fields ValObjLight<k> (Set Obj Light Texts, Get Obj Light "<pin> typed")
+PANEL_TEXTS += [("objlighton", "LblObjLightOn"), ("objlightbright", "LblObjLightBright"), ("objlightrange", "LblObjLightRange"), ("objlightcone", "LblObjLightCone"), ("objlightoffset", "LblObjLightOffset"), ("objlightshadows", "LblObjLightShadows")]   # Objects › Selected › Light
 PANEL_TEXTS += [("actsearch", "ActSearch")]   # 2026-10-26 search on the Actions tab
 PANEL_TEXTS += [("runmodhint", "HintRunMod"), ("idlemodhint", "HintIdleMod")]   # 2026-10-28 walk / run mods: paused sides
 PANEL_TEXTS += [("drawersopt", "LblDrawers"), ("chipsopt", "LblChips"), ("lookdamage", "LblLookDamage"), ("damagepersist", "LblDamagePersist")]   # 2026-11-22 Options > Groups: drawers / group chips on and off
@@ -3237,6 +3240,8 @@ PANEL_TEXT_COLORS["ColText"] += ["LblFolRun", "LblFolDirect", "LblFavTop", "Shar
                                  "LblImgThumbs", "LblBgImage", "LblBgFit", "LblBgHAlign", "LblBgVAlign", "LblBgInv", "LblBtnImage", "LblBtnInv", "LblTabRow", "LblTabOrder",
                                  "LblFlyLook", "LblFlyDoubleTap", "LblFlyMouseSteer", "LblFlyHairFloat", "LblFlyClothFloat", "LblMapOn", "LblMapLegend", "LblMiniOn", "LblMiniHideFree", "LblMiniHidePhoto", "LblMiniHideRag", "LblMiniCorner", "LblMiniShape"] + ["Lbl" + k for k, _ in MAP_SLIDERS + FLY_SLIDERS]
 PANEL_TEXT_COLORS["ColTextDim"] += ["HintFlyDoubleTap"] + ["Val" + k for k, _ in FLY_SLIDERS]
+PANEL_TEXT_COLORS["ColText"] += ["LblObjLightOn", "LblObjLightBright", "LblObjLightRange", "LblObjLightCone", "LblObjLightShadows"]
+PANEL_TEXT_COLORS["ColTextDim"] += ["LblObjLightOffset"] + ["UnitObjLight" + k for k in OBJ_LIGHT_NUMS]
 PANEL_TEXT_COLORS["ColTextDim"] += ["HintMapOn", "HintMapOneStyle", "HintMapEnable"] + ["Val" + k for k, _ in MAP_SLIDERS]
 PANEL_TEXT_COLORS["ColTextDim"] += ["HintFolRun", "HintFolDirect", "HintFootIK", "HintClothFit", "ShareHint", "ModPresetLabel", "BodyPresetLabel", "TvHint", "NavHint", "ValFlySpeed", "EnemyHint", "EnemyLive", "ValEnemyCount", "ValEnemyDist", "LblImgHint", "WeaponAttachHeader", "WeaponSoundHeader"]
 
@@ -3380,18 +3385,26 @@ def slider_box(key, fill):
 VAL_W = {"HandRange": 140, "HandBatch": 140}   # value boxes wider than 70: "10× (≈ 36 × 36 m)"; both hand rows alike so their sliders end in line
 
 
-def body_row(key, caption, lbl_w=120, fill=False):
+def body_row(key, caption, lbl_w=120, fill=False, num_unit=None):
     """fill (Options pages): the label wraps onto a second line instead of running into the slider (long ones in it / es / pt / fr / pl /
-    ru / ja, ui-test-228 4, 2026-12-15); the box is at least one row high and grows with the text."""
+    ru / ja, ui-test-228 4, 2026-12-15); the box is at least one row high and grows with the text.
+    num_unit (Objects › Selected › Light, 2026-12-25): the value is a number field (EditableText "Val<key>") with the unit beside it
+    ("Unit<key>"); the manager reads what was typed once the field loses focus (Enter or a click elsewhere), like a mod page's number field."""
     if fill: lbl = w(U_SIZE, "Lbl%sBox" % key, props=MOD_TEXT_BOX(lbl_w), slot={"VerticalAlignment": "VAlign_Center"},
                      children=[text("Lbl" + key, caption, 13, wrap=True, slot={"VerticalAlignment": "VAlign_Center"})])
     else: lbl = sizebox("Lbl%sBox" % key, lbl_w, 24, [text("Lbl" + key, caption, 13, slot={"VerticalAlignment": "VAlign_Center"})], slot={"VerticalAlignment": "VAlign_Center"})
+    vslot = {"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(10)}
+    if num_unit is None: val = sizebox("Val%sBox" % key, VAL_W.get(key, 70), 24, [text("Val" + key, "50 %", 12, GREY, slot={"VerticalAlignment": "VAlign_Center"})], slot=vslot)
+    else: val = sizebox("Val%sBox" % key, 84, 26, [w(U_HBOX, "Val%sHB" % key, children=[
+        roundbox("Val%sFr" % key, COL_CHIP_FRAME, 1, slot=dict(FILL, VerticalAlignment="VAlign_Center"), children=[
+            w(E_EDIT, "Val" + key, props={"WidgetStyle": FIELD_STYLE, "SelectAllTextWhenFocused": True, "Justification": "Right"})]),   # empty at start: the manager's first text is "shown"
+        text("Unit" + key, num_unit, 12, GREY, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(3)})])], slot=vslot)
     return w(U_HBOX, "Row" + key, slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(6), sz(6))}, children=[
         lbl,
         slider_box(key, fill)([w(E_SLIDER, "Sld" + key, props={"Value": 0.5, "StepSize": 0.01, "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)", "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
                                               "WidgetStyle": "(BarThickness=5.0)"})],   # the engine default of 2 px drops below 1 px at panel scale ~0.4 and is not rasterised on some rows
                 slot={"VerticalAlignment": "VAlign_Center"}),
-        sizebox("Val%sBox" % key, VAL_W.get(key, 70), 24, [text("Val" + key, "50 %", 12, GREY, slot={"VerticalAlignment": "VAlign_Center"})], slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(10)}),
+        val,
     ])
 
 
@@ -3426,7 +3439,7 @@ def light_menu():
 
 
 FIELD_STYLE = "(Font=(Size=%d),Padding=(Left=%d,Top=%d,Right=%d,Bottom=%d),BackgroundColor=(SpecifiedColor=(R=0,G=0,B=0,A=0)),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))" % (sz(11), sz(5), sz(3), sz(5), sz(3))   # small number fields (the search style was too high for them, ui-test-153)
-OBJ_FIELDS = ["ObjFX", "ObjFY", "ObjFZ", "ObjFYaw", "ObjFPitch", "ObjFRoll", "ObjFScale"]   # Objects › Selected: X Y Z, yaw pitch roll, size (order of Set / Get Obj Fields)
+OBJ_FIELDS = ["ObjFX", "ObjFY", "ObjFZ", "ObjFYaw", "ObjFPitch", "ObjFRoll", "ObjFScale", "ObjFLightX", "ObjFLightY", "ObjFLightZ"]   # Objects › Selected: X Y Z, yaw pitch roll, size (order of Set / Get Obj Fields); 7-9: offset of the light (Objekt-Licht, proplight.py)
 SEARCH_STYLE = "(Font=(Size=%d),Padding=(Left=%d,Top=%d,Right=%d,Bottom=%d),BackgroundColor=(SpecifiedColor=(R=0,G=0,B=0,A=0)),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))" % (sz(SEARCH_FONT), sz(10), sz(SEARCH_PAD), sz(10), sz(SEARCH_PAD))
 
 
@@ -3964,7 +3977,28 @@ def w_panel():
                                     sizebox("ObjF%sBox" % f, 78, 26, [roundbox("ObjF%sFr" % f, COL_CHIP_FRAME, 1, children=[
                                         # Enter must leave the focus in the field: the panel's key-up applies only while a field has it (ui-test-153)
                                         w(E_EDIT, "ObjF" + f, props={"WidgetStyle": FIELD_STYLE, "ClearKeyboardFocusOnCommit": False, "SelectAllTextWhenFocused": True})])],
-                                        slot={"Row": r, "Column": 2 + 2 * i, "VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=%d)" % (sz(8), sz(3))})]]])])])])])])])]),
+                                        slot={"Row": r, "Column": 2 + 2 * i, "VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=%d)" % (sz(8), sz(3))})]]]),
+                                # light of the selected object (spec 2026-12-24-objekt-licht-design): a fold link, then the rows; off: all but "Light on" greyed
+                                w(U_HBOX, "ObjLightHead", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=%d)" % (sz(8), sz(4))}),
+                                w(U_VBOX, "ObjLightBox", props={"Visibility": "Collapsed"}, children=[
+                                    w(U_HBOX, "RowObjLightOn", slot={"Padding": "(Left=0,Top=0,Right=0,Bottom=%d)" % sz(4)}, children=[
+                                        w(E_CHECK, "OptObjLightOn", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                                        text("LblObjLightOn", "Light on", 12, slot={"VerticalAlignment": "VAlign_Center"})]),
+                                    w(U_VBOX, "ObjLightDetail", children=[
+                                        w(U_HBOX, "ObjLightTop", children=[
+                                            w(U_WRAP, "ObjLightLinks", props={"InnerSlotPadding": "(X=%d,Y=%d)" % (sz(4) + 1, sz(2) + 1)}, slot=FILL),
+                                            sizebox("ObjLightSwatchBox", 22, 22, [w(E_IMAGE, "ObjLightSwatch")], slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=%d,Top=0,Right=0,Bottom=0)" % sz(6)})]),
+                                        body_row("ObjLightBright", "Brightness", 90, fill=True, num_unit="%"), body_row("ObjLightRange", "Range", 90, fill=True, num_unit="m"), body_row("ObjLightCone", "Cone", 90, fill=True, num_unit="°"),   # fill: a fixed 420 slider pushed the number fields out of the block (ui-test-253 4)
+                                        w(U_GRID, "ObjLightOffGrid", children=[
+                                            text("LblObjLightOffset", "Offset", 12, GREY, slot={"Row": 0, "Column": 0, "VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=%d)" % (sz(10), sz(3))})] + [c for i, f in enumerate(("X", "Y", "Z")) for c in [
+                                            text("ObjFLight%sL" % f, f, 11, GREY, slot={"Row": 0, "Column": 1 + 2 * i, "HorizontalAlignment": "HAlign_Right", "VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=%d)" % (sz(3), sz(3))}),
+                                            sizebox("ObjFLight%sBox" % f, 78, 26, [roundbox("ObjFLight%sFr" % f, COL_CHIP_FRAME, 1, children=[
+                                                w(E_EDIT, "ObjFLight" + f, props={"WidgetStyle": FIELD_STYLE, "ClearKeyboardFocusOnCommit": False, "SelectAllTextWhenFocused": True})])],
+                                                slot={"Row": 0, "Column": 2 + 2 * i, "VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=%d)" % (sz(8), sz(3))})]]),
+                                        w(U_HBOX, "RowObjLightShadows", slot={"Padding": "(Left=0,Top=%d,Right=0,Bottom=0)" % sz(4)}, children=[
+                                            w(E_CHECK, "OptObjLightShadows", props={"WidgetStyle": check_style(CHECK_SIZE)}, slot={"VerticalAlignment": "VAlign_Center", "Padding": "(Left=0,Top=0,Right=%d,Bottom=0)" % sz(8)}),
+                                            text("LblObjLightShadows", "Shadows", 12, slot={"VerticalAlignment": "VAlign_Center"})])])]),
+                                ])])])])])])]),
             # on the left "All videos" and the video playlists (playlists.py, Tv Add Cats), scrolling like the Poses sidebar
             w(U_HBOX, "TvBox", props={"Visibility": "Collapsed"}, slot=FILL, children=[
                 sizebox("TvLeftSize", 300, 100, [w(U_SCROLL, "TvCatScroll", props={"WheelScrollMultiplier": 2.0}, children=[w(U_VBOX, "TvCats")])],
@@ -4673,7 +4707,14 @@ def w_panel():
     ku.get("gs15", "ActSearch"); ku.call("hfas", E_WIDGET, "HasKeyboardFocus", inp={"self": "@gs15.ActSearch"}); ku.call("hfe7", K_MATH, "BooleanOR", inp={"A": "@hfe6.ReturnValue", "B": "@hfas.ReturnValue"})
     ku.get("gs16", "ShareEdit"); ku.call("hfsh", E_WIDGET, "HasKeyboardFocus", inp={"self": "@gs16.ShareEdit"}); ku.call("hfe8", K_MATH, "BooleanOR", inp={"A": "@hfe7.ReturnValue", "B": "@hfsh.ReturnValue"})   # share window
     ku.get("gs17", "ModSearch"); ku.call("hfmo", E_WIDGET, "HasKeyboardFocus", inp={"self": "@gs17.ModSearch"}); ku.call("hfe9", K_MATH, "BooleanOR", inp={"A": "@hfe8.ReturnValue", "B": "@hfmo.ReturnValue"})   # search of a mod page
-    ku.call("hfe", K_MATH, "BooleanOR", inp={"A": "@hfe9.ReturnValue", "B": prev_of})   # the Selected fields
+    ku.call("hfe10", K_MATH, "BooleanOR", inp={"A": "@hfe9.ReturnValue", "B": prev_of})   # the Selected fields
+    # the light's number fields (Objects › Selected › Light): typing the panel key into them does not close it; their Enter is not
+    # Obj Fields Commit (not in prev_of) - the field loses focus and Poll Obj Light reads it
+    prev_lf = "@hfe10.ReturnValue"
+    for k in OBJ_LIGHT_NUMS:
+        ku.get("glf" + k, "ValObjLight" + k); ku.call("hlf" + k, E_WIDGET, "HasKeyboardFocus", inp={"self": "@glf%s.ValObjLight%s" % (k, k)})
+        nid = "hfe" if k == OBJ_LIGHT_NUMS[-1] else "olf" + k
+        ku.call(nid, K_MATH, "BooleanOR", inp={"A": prev_lf, "B": "@hlf%s.ReturnValue" % k}); prev_lf = "@%s.ReturnValue" % nid
     ku.call("nf", K_MATH, "Not_PreBool", inp={"A": "@hfe.ReturnValue"})
     ku.call("kx", K_MATH, "BooleanAND", inp={"A": "@kk.ReturnValue", "B": "@nf.ReturnValue"})
     ku.get("gmk2", "Manager"); ku.call("mfk", MGR, "Map Full Key", inp={"self": "@gmk2.Manager", "key": "@kds.ReturnValue"})   # the fullscreen map's own quick key closes it
@@ -5293,6 +5334,39 @@ def w_panel():
     for i, f in enumerate(OBJ_FIELDS):
         ogf.get("w%d" % i, f); ogf.call("t%d" % i, E_EDIT, "GetText", inp={"self": "@w%d.%s" % (i, f)}); ogf.call("c%d" % i, K_TXT, "Conv_TextToString", inp={"InText": "@t%d.ReturnValue" % i})
     ogf.link("mk.Array", "return.values")
+    sol = G()   # Objects › Selected › Light: fold, checks, sliders + texts, swatch, greyed rows
+    sol.get("gbx", "ObjLightBox"); sol.branch("bop", "@entry.open")
+    sol.call("vo", E_WIDGET, "SetVisibility", inp={"self": "@gbx.ObjLightBox", "InVisibility": "Visible"}); sol.call("vc", E_WIDGET, "SetVisibility", inp={"self": "@gbx.ObjLightBox", "InVisibility": "Collapsed"})
+    sol.chain("entry", "bop", "vo"); sol.chain("bop:else", "vc"); tl = []
+    for k, pin in (("ObjLightOn", "on"), ("ObjLightShadows", "shadows")):
+        sol.get("g" + k, "Opt" + k); sol.call("c" + k, E_CHECK, "SetIsChecked", inp={"self": "@g%s.Opt%s" % (k, k), "InIsChecked": "@entry." + pin}); tl.append("c" + k)
+    for k, pin in (("ObjLightBright", "bright"), ("ObjLightRange", "range"), ("ObjLightCone", "cone")):
+        sol.get("gs" + k, "Sld" + k); sol.call("s" + k, E_SLIDER, "SetValue", inp={"self": "@gs%s.Sld%s" % (k, k), "InValue": "@entry." + pin}); tl.append("s" + k)
+    sol.n("tx", "call_self", function="Set Obj Light Texts", inp={"bright text": "@entry.bright text", "range text": "@entry.range text", "cone text": "@entry.cone text"}); tl.append("tx")
+    sol.get("gsw", "ObjLightSwatch"); sol.get("gsh", "OptObjLightShadows"); sol.call("stp", E_WIDGET, "SetToolTipText", inp={"self": "@gsh.OptObjLightShadows", "InToolTipText": "@entry.shadows tip"}); tl.append("stp")
+    sol.call("sw", E_IMAGE, "SetColorAndOpacity", inp={"self": "@gsw.ObjLightSwatch", "InColorAndOpacity": "@entry.color"}); tl.append("sw")
+    sol.get("gdt", "ObjLightDetail"); sol.call("en", E_WIDGET, "SetIsEnabled", inp={"self": "@gdt.ObjLightDetail", "bInIsEnabled": "@entry.on"}); tl.append("en")
+    sol.get("grc", "RowObjLightCone"); sol.call("enc", E_WIDGET, "SetIsEnabled", inp={"self": "@grc.RowObjLightCone", "bInIsEnabled": "@entry.spot"}); tl.append("enc")
+    sol.chain("vo", *tl); sol.chain("vc", tl[0])
+    gol = G()
+    for k, pin in (("ObjLightOn", "on"), ("ObjLightShadows", "shadows")):
+        gol.get("g" + k, "Opt" + k); gol.call("c" + k, E_CHECK, "IsChecked", inp={"self": "@g%s.Opt%s" % (k, k)}); gol.link("c%s.ReturnValue" % k, "return." + pin)
+    for k, pin in (("ObjLightBright", "bright"), ("ObjLightRange", "range"), ("ObjLightCone", "cone")):
+        gol.get("gs" + k, "Sld" + k); gol.call("v" + k, E_SLIDER, "GetValue", inp={"self": "@gs%s.Sld%s" % (k, k)}); gol.link("v%s.ReturnValue" % k, "return." + pin)
+        # the number field: "typed" once it lost focus (Enter, a click elsewhere) with a text other than the one shown; "entry" is that text
+        gol.get("ge" + k, "Val" + k); gol.call("hf" + k, E_WIDGET, "HasKeyboardFocus", inp={"self": "@ge%s.Val%s" % (k, k)}); gol.call("nf" + k, K_MATH, "Not_PreBool", inp={"A": "@hf%s.ReturnValue" % k})
+        gol.get("gt" + k, "Val" + k); gol.call("tt" + k, E_EDIT, "GetText", inp={"self": "@gt%s.Val%s" % (k, k)}); gol.call("ts" + k, K_TXT, "Conv_TextToString", inp={"InText": "@tt%s.ReturnValue" % k})
+        gol.get("gw" + k, "Shown" + k); gol.call("df" + k, K_STR, "NotEqual_StrStr", inp={"A": "@ts%s.ReturnValue" % k, "B": "@gw%s.Shown%s" % (k, k)})
+        gol.call("ty" + k, K_MATH, "BooleanAND", inp={"A": "@df%s.ReturnValue" % k, "B": "@nf%s.ReturnValue" % k})
+        gol.link("ty%s.ReturnValue" % k, "return.%s typed" % pin); gol.link("ts%s.ReturnValue" % k, "return.%s entry" % pin)
+    # Set Obj Light Texts: the number fields (and what they show), each only while it is not being typed into
+    solt = G(); ends = ["entry"]   # the next field follows both ends of a field's branch
+    for k, pin in (("ObjLightBright", "bright"), ("ObjLightRange", "range"), ("ObjLightCone", "cone")):
+        solt.get("ge" + k, "Val" + k); solt.call("hf" + k, E_WIDGET, "HasKeyboardFocus", inp={"self": "@ge%s.Val%s" % (k, k)}); solt.branch("b" + k, "@hf%s.ReturnValue" % k)
+        solt.get("gv" + k, "Val" + k); solt.call("t" + k, E_EDIT, "SetText", inp={"self": "@gv%s.Val%s" % (k, k), "InText": "@entry.%s text" % pin})
+        solt.call("c" + k, K_TXT, "Conv_TextToString", inp={"InText": "@entry.%s text" % pin}); solt.set("w" + k, "Shown" + k, inp={"Shown" + k: "@c%s.ReturnValue" % k})
+        for e in ends: solt.chain(e, "b" + k)
+        solt.chain("b%s:else" % k, "t" + k, "w" + k); ends = ["b" + k, "w" + k]
     cas = G(); cas.get("g", "ActSearch"); cas.call("st", E_EDIT, "SetText", inp={"self": "@g.ActSearch", "InText": ""}); cas.chain("entry", "st")
     cos = G(); cos.get("g", "ObjSearch"); cos.call("st", E_EDIT, "SetText", inp={"self": "@g.ObjSearch", "InText": ""}); cos.chain("entry", "st")
     wfv = G(); wfv.branch("b", "@entry.visible")
@@ -5411,6 +5485,14 @@ def w_panel():
              clear("Clear Obj More", "ObjMore"), add("Add Obj More", "ObjMore", U_HBOX, "AddChildToHorizontalBox"),
              clear("Clear Obj Search Links", "ObjSearchLinks"), add("Add Obj Search Link", "ObjSearchLinks", U_HBOX, "AddChildToHorizontalBox"),
              fn("Clear Obj Search", graph=cos), fn("Obj Scroll Top", graph=ost),
+             fn("Set Obj Light", [param("open", "bool"), param("on", "bool"), param("spot", "bool"), param("shadows", "bool"), param("shadows tip", "text"), param("bright", "float"), param("bright text", "text"),
+                                  param("range", "float"), param("range text", "text"), param("cone", "float"), param("cone text", "text"), param("color", "struct:/Script/CoreUObject.LinearColor")], graph=sol),
+             fn("Get Obj Light", outputs=[param("on", "bool"), param("shadows", "bool"), param("bright", "float"), param("range", "float"), param("cone", "float"),
+                                          param("bright typed", "bool"), param("bright entry", "string"), param("range typed", "bool"), param("range entry", "string"),
+                                          param("cone typed", "bool"), param("cone entry", "string")], graph=gol, pure=True),
+             fn("Set Obj Light Texts", [param("bright text", "text"), param("range text", "text"), param("cone text", "text")], graph=solt),
+             clear("Clear Obj Light Links", "ObjLightLinks"), add("Add Obj Light Link", "ObjLightLinks", U_WRAP, "AddChildToWrapBox"),
+             clear("Clear Obj Light Head", "ObjLightHead"), add("Add Obj Light Head", "ObjLightHead", U_HBOX, "AddChildToHorizontalBox"),
              clear("Clear Obj Sel Links", "ObjSelLinks"), add("Add Obj Sel Link", "ObjSelLinks", U_WRAP, "AddChildToWrapBox"),
              fn("Set Obj Sel", [param("shown", "bool"), param("name", "text"), param("state", "text"), param("tex", "object:" + E_TEX2D), param("hint", "text"),
                                 param("head", "text"), param("rows", "text", "array")], graph=oss),
@@ -5543,7 +5625,8 @@ def w_panel():
              fn("OnPreviewMouseButtonDown", override=True, graph=pvm), fn("OnMouseButtonDoubleClick", override=True, graph=pdc)] + share_fns(clear, add)
     tree["children"].append(map_full_layer())   # the fullscreen map: over the panel (ZOrder 45), under the share window
     tree["children"].append(share_layer())   # last child: over everything of the panel
-    return blueprint(W_PANEL, E_USERWIDGET, variables=[var("Manager", "object:" + MGR), var("ScrollMem", "float", "array"), var("ShownOptCat", "name"), var("ShownActCat", "name"), var("TmpKnown", "bool"), var("CheckSize", "float"), var("FitDone", "bool"), var("FitSum", "float"),
+    return blueprint(W_PANEL, E_USERWIDGET, variables=[var("Manager", "object:" + MGR)] + [var("ShownObjLight" + k, "string") for k in OBJ_LIGHT_NUMS] + [   # text each light number field shows
+                                                       var("ScrollMem", "float", "array"), var("ShownOptCat", "name"), var("ShownActCat", "name"), var("TmpKnown", "bool"), var("CheckSize", "float"), var("FitDone", "bool"), var("FitSum", "float"),
                                                        var("FitKids", "object:" + E_WIDGET, "array"), var("BgImgOn", "bool"), var("TileBrush", "struct:/Script/SlateCore.SlateBrush"), var("FullOn", "bool")], functions=funcs, widget_tree=tree,
                      defaults={"bIsFocusable": "true"})
 

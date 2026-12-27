@@ -8,6 +8,10 @@ import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from bpdsl import *
 
 from objects import PROP, CACHE_SG, SG_PROPS, S_PROPOBJ, S_PROPSCENE, S_PROPPLACE
+import proplight as pl
+E_PLC = "/Script/Engine.PointLightComponent"; E_SLC = "/Script/Engine.SpotLightComponent"
+E_LLC = "/Script/Engine.LocalLightComponent"; E_LC = "/Script/Engine.LightComponent"
+S_LC = "struct:/Script/CoreUObject.LinearColor"
 E_BOX = "/Script/Engine.BoxComponent"; E_SHAPE = "/Script/Engine.ShapeComponent"
 E_STM = "/Script/Engine.StaticMeshComponent"; E_SKM = "/Script/Engine.SkeletalMeshComponent"; E_SKIN = "/Script/Engine.SkinnedMeshComponent"
 E_PRIMC = "/Script/Engine.PrimitiveComponent"; E_SCENEC = "/Script/Engine.SceneComponent"
@@ -186,17 +190,88 @@ def f_set_physics():
     return fn("Set Physics", [param("on", "bool")], graph=g)
 
 
+def light_get(g, p):
+    """Light (S_PropLight) of this object, broken into its members: @<p>.On, @<p>.Spot, ..."""
+    g.get(p + "g", "Light"); g.brk(p, pl.S_PROPLIGHT, "@%sg.Light" % p); return p
+
+
+def f_light_offset():
+    """Where the light sits in mesh space: the saved offset, else the start (proplight.start_offset: middle of the bounds, 80 % height)."""
+    g = G(); b = light_get(g, "l"); g.get("gc", "Center"); g.get("ge", "Extent")
+    g.call("bc", K_MATH, "BreakVector", inp={"InVec": "@gc.Center"}); g.call("be", K_MATH, "BreakVector", inp={"InVec": "@ge.Extent"})
+    g.call("hz", K_MATH, "Multiply_FloatFloat", inp={"A": "@be.Z", "B": str(2.0 * pl.START_Z - 1.0)}); g.call("sz", K_MATH, "Add_FloatFloat", inp={"A": "@bc.Z", "B": "@hz.ReturnValue"})
+    g.call("st", K_MATH, "MakeVector", inp={"X": "@bc.X", "Y": "@bc.Y", "Z": "@sz.ReturnValue"})
+    g.call("sel", K_MATH, "SelectVector", inp={"A": "@%s.Offset" % b, "B": "@st.ReturnValue", "bPickA": "@%s.HasOffset" % b}); g.link("sel.ReturnValue", "return.offset")
+    return fn("Light Offset", [], [param("offset", S_VEC)], graph=g, pure=True)
+
+
+def f_apply_prop_light():
+    """The one place that sets the light (spec "Technik"): both lights onto the model's component (KMesh for weapons), movable; the one of
+    the kind visible while On; colour, lumens, range, cone (spot), offset; the spot looks down the object's -Z; shadows on the light, the
+    model casts none while its light does (a shade would hide its own light)."""
+    g = G(); b = light_get(g, "l"); m = mesh_pin(g, "m"); tail = ["entry"]
+    for c in ("PLight", "SLight"):
+        k = c.lower(); g.get("g" + k, c)
+        g.call(k + "at", E_SCENEC, "K2_AttachToComponent", inp={"self": "@g%s.%s" % (k, c), "Parent": m, "SocketName": "None", "LocationRule": "KeepRelative",
+                                                             "RotationRule": "KeepRelative", "ScaleRule": "KeepRelative", "bWeldSimulatedBodies": "false"})
+        g.call(k + "mo", E_SCENEC, "SetMobility", inp={"self": "@g%s.%s" % (k, c), "NewMobility": "Movable"})
+        g.call(k + "un", E_LLC, "SetIntensityUnits", inp={"self": "@g%s.%s" % (k, c), "NewIntensityUnits": "Lumens"})
+        g.call(k + "co", E_LC, "SetLightColor", inp={"self": "@g%s.%s" % (k, c), "NewLightColor": "@%s.Color" % b, "bSRGB": "true"})
+        g.call(k + "lm", K_MATH, "Multiply_FloatFloat", inp={"A": "@%s.Brightness" % b, "B": str(pl.MAX_LM)})
+        g.call(k + "in", E_LC, "SetIntensity", inp={"self": "@g%s.%s" % (k, c), "NewIntensity": "@%slm.ReturnValue" % k})
+        g.call(k + "ra", E_LLC, "SetAttenuationRadius", inp={"self": "@g%s.%s" % (k, c), "NewRadius": "@%s.Range" % b})
+        g.n(k + "of", "call_self", function="Light Offset")
+        g.call(k + "lo", E_SCENEC, "K2_SetRelativeLocation", inp={"self": "@g%s.%s" % (k, c), "NewLocation": "@%sof.offset" % k, "bSweep": "false", "bTeleport": "true"})
+        g.call(k + "sh", E_LC, "SetCastShadows", inp={"self": "@g%s.%s" % (k, c), "bNewValue": "@%s.Shadows" % b})
+        tail += [k + x for x in ("mo", "at", "un", "co", "in", "ra", "lo", "sh")]
+    # which one shows
+    g.call("nsp", K_MATH, "Not_PreBool", inp={"A": "@%s.Spot" % b})
+    g.call("vp", K_MATH, "BooleanAND", inp={"A": "@%s.On" % b, "B": "@nsp.ReturnValue"}); g.call("vs", K_MATH, "BooleanAND", inp={"A": "@%s.On" % b, "B": "@%s.Spot" % b})
+    g.get("gvp", "PLight"); g.call("svp", E_SCENEC, "SetVisibility", inp={"self": "@gvp.PLight", "bNewVisibility": "@vp.ReturnValue", "bPropagateToChildren": "false"})
+    g.get("gvs", "SLight"); g.call("svs", E_SCENEC, "SetVisibility", inp={"self": "@gvs.SLight", "bNewVisibility": "@vs.ReturnValue", "bPropagateToChildren": "false"})
+    # spot: cone, looks down (-Z of the object); MakeRotator, a rotator literal would be dropped (bpgen-rotator-literal)
+    g.get("gsc", "SLight"); g.call("oc", "/Script/Engine.SpotLightComponent", "SetOuterConeAngle", inp={"self": "@gsc.SLight", "NewOuterConeAngle": "@%s.Cone" % b})
+    g.call("icv", K_MATH, "Multiply_FloatFloat", inp={"A": "@%s.Cone" % b, "B": str(pl.INNER)})
+    g.call("ic", E_SLC, "SetInnerConeAngle", inp={"self": "@gsc.SLight", "NewInnerConeAngle": "@icv.ReturnValue"})
+    g.call("dn", K_MATH, "MakeRotator", inp={"Roll": "0.0", "Pitch": "-90.0", "Yaw": "0.0"})
+    g.call("rr", E_SCENEC, "K2_SetRelativeRotation", inp={"self": "@gsc.SLight", "NewRotation": "@dn.ReturnValue", "bSweep": "false", "bTeleport": "true"})
+    # the model's own shadow: off only while its light is on and casts shadows
+    g.call("both", K_MATH, "BooleanAND", inp={"A": "@%s.On" % b, "B": "@%s.Shadows" % b}); g.call("nb", K_MATH, "Not_PreBool", inp={"A": "@both.ReturnValue"})
+    m2 = mesh_pin(g, "m2"); g.call("mshadow", E_PRIMC, "SetCastShadow", inp={"self": m2, "NewCastShadow": "@nb.ReturnValue"})
+    g.chain(*tail, "svp", "svs", "oc", "ic", "rr", "mshadow")
+    return fn("Apply Prop Light", graph=g)
+
+
+def f_reset_light():
+    """Defaults of the spec (off, point, warm white, 30 %, 8 m, 45 deg, start offset, no shadows), then shown."""
+    g = G(); g.make("mk", pl.S_PROPLIGHT, On="false", Spot="false", Color=pl.COLOR_DEFAULT, Brightness=str(pl.BRIGHT_DEFAULT), Range=str(pl.RANGE_DEFAULT),
+                    Cone=str(pl.CONE_DEFAULT), Offset="(X=0,Y=0,Z=0)", HasOffset="false", Shadows="false")
+    g.set("s", "Light", inp={"Light": "@mk.S_PropLight"}); g.n("ap", "call_self", function="Apply Prop Light")
+    g.chain("entry", "s", "ap"); return fn("Reset Light", graph=g)
+
+
+def f_take_light():
+    """A light from a scene, a position or a copy: never filled (proplight.is_empty: Range 0, an object saved before lights) -> defaults."""
+    g = G(); g.brk("b", pl.S_PROPLIGHT, "@entry.light"); g.call("emp", K_MATH, "LessEqual_FloatFloat", inp={"A": "@b.Range", "B": "0.0"}); g.branch("be", "@emp.ReturnValue")
+    g.n("rs", "call_self", function="Reset Light"); g.set("s", "Light", inp={"Light": "@entry.light"}); g.n("ap", "call_self", function="Apply Prop Light")
+    g.chain("entry", "be", "rs"); g.chain("be:else", "s", "ap")
+    return fn("Take Light", [param("light", "struct:" + pl.S_PROPLIGHT)], graph=g)
+
+
 def build():
-    return [blueprint(PROP, E_ACTOR, components=[component("Box", E_BOX), component("SMesh", E_STM, parent="Box"), component("KMesh", E_SKM, parent="Box")],
+    return [struct(pl.S_PROPLIGHT, [param("On", "bool"), param("Spot", "bool"), param("Color", S_LC), param("Brightness", "float"), param("Range", "float"), param("Cone", "float"), param("Offset", S_VEC), param("HasOffset", "bool"), param("Shadows", "bool")]),
+            blueprint(PROP, E_ACTOR, components=[component("Box", E_BOX), component("SMesh", E_STM, parent="Box"), component("KMesh", E_SKM, parent="Box"),
+                                                                  component("PLight", E_PLC, parent="SMesh", bVisible="false"), component("SLight", E_SLC, parent="SMesh", bVisible="false")],
                       variables=[var("Path", "string"), var("Label", "string"), var("Physics", "bool"), var("BoxBody", "bool"), var("Skeletal", "bool"), var("Center", S_VEC), var("Extent", S_VEC),
-                                 var("Frame", "object:" + E_STM, "array")],
-                      functions=[f_mesh(), f_body(), f_set_model(), f_fit_box(), f_set_physics(), f_show_frame(), f_fit_frame(), f_where()]),
+                                 var("Frame", "object:" + E_STM, "array"), var("Light", "struct:" + pl.S_PROPLIGHT)],
+                      functions=[f_mesh(), f_body(), f_set_model(), f_fit_box(), f_set_physics(), f_show_frame(), f_fit_frame(), f_where(),
+                                 f_light_offset(), f_apply_prop_light(), f_reset_light(), f_take_light()]),
             # mod models found by the scan (objects.CACHE_SLOT): the mod folders already scanned, the object paths of their static meshes,
             # Extra = folders only the full scan found (named unlike any pak; loaded at start while their directory exists)
             # scenes and positions (spec "Speichern"): an object = model path, its name, where it is (scale included), physics
-            struct(S_PROPOBJ, [param("Path", "string"), param("Name", "string"), param("Where", S_TF), param("Physics", "bool")]),
+            struct(S_PROPOBJ, [param("Path", "string"), param("Name", "string"), param("Where", S_TF), param("Physics", "bool"), param("Light", "struct:" + pl.S_PROPLIGHT)]),
             struct(S_PROPSCENE, [param("Name", "string"), param("Level", "string"), param("Objects", "struct:" + S_PROPOBJ, "array")]),
-            struct(S_PROPPLACE, [param("Name", "string"), param("Level", "string"), param("Path", "string"), param("Where", S_TF), param("Physics", "bool")]),
+            struct(S_PROPPLACE, [param("Name", "string"), param("Level", "string"), param("Path", "string"), param("Where", S_TF), param("Physics", "bool"), param("Light", "struct:" + pl.S_PROPLIGHT)]),
             blueprint(SG_PROPS, "/Script/Engine.SaveGame", variables=[var("Scenes", "struct:" + S_PROPSCENE, "array"), var("Places", "struct:" + S_PROPPLACE, "array")]),
             blueprint(CACHE_SG, "/Script/Engine.SaveGame", variables=[var("Folders", "string", "array"), var("Paths", "string", "array"), var("Extra", "string", "array")])]
 

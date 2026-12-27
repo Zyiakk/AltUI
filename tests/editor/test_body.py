@@ -7,19 +7,22 @@ M = "/Game/Mod/AltUI"
 def main():
     mgr = cdo(M + "/BP_AltUIManager.BP_AltUIManager_C")
     mgr.call_method("Test Body Mods")   # stub DLC_MainTable: Body_TestBody + SomeMod
-    expect("body mods filtered by prefix", [str(n) for n in mgr.get_editor_property("BodyMods")], ["Body_TestBody"])
+    expect("body mods filtered by prefix", [str(n) for n in mgr.get_editor_property("BodyMods")], ["Body_TestBody", "AltUISurvivor"])   # + the built-in Survivor chip (2026-12-18)
     mgr.call_method("Test Body Caption", args=("Body_TestBody",))
     expect("caption from mod table", str(mgr.get_editor_property("TmpText")), "Test Body")
     mgr.call_method("Test Body Mods")
-    expect("rescan does not duplicate", len(mgr.get_editor_property("BodyMods")), 1)
+    expect("rescan does not duplicate", len(mgr.get_editor_property("BodyMods")), 2)
     # bone-scale factors per body (Settings.BodyScales) and the generated post-process ABP
     N = list(bg.NEUTRAL)
     mgr.call_method("Test Body Scales", args=("Body_Nope",))
     expect("missing body -> neutral", [round(x, 3) for x in mgr.get_editor_property("TmpFloats")], N)
-    full = [1.2, 1.0, 0.8, 1.0, 1.0, 1.5, 0.7, 1.1, 0.9, 1.1, 5.0, -5.0, 0.5, 2.0, 0.0, 3.0, -0.5, -2.0]
+    full = [1.2, 1.0, 0.8, 1.0, 1.0, 1.5, 0.7, 1.1, 0.9, 1.1, 5.0, -5.0, 0.5, 2.0, 0.0, 3.0, -0.5, -2.0, 1.1, 0.9, 1.3]
     mgr.call_method("Test Set Body Scales", args=("Body_X", full))
     mgr.call_method("Test Body Scales", args=("Body_X",))
     expect("saved factors returned", [round(x, 3) for x in mgr.get_editor_property("TmpFloats")], full)
+    mgr.call_method("Test Set Body Scales", args=("Body_18", full[:18]))   # saved before head / neck (2026-12-25)
+    mgr.call_method("Test Body Scales", args=("Body_18",))
+    expect("18 entries -> neutral head / neck", [round(x, 3) for x in mgr.get_editor_property("TmpFloats")], full[:18] + N[18:])
     mgr.call_method("Test Set Body Scales", args=("Body_17", full[:17]))   # saved before the leg spacing slider
     mgr.call_method("Test Body Scales", args=("Body_17",))
     expect("17 entries -> neutral leg spacing", [round(x, 3) for x in mgr.get_editor_property("TmpFloats")], full[:17] + N[17:])

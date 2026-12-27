@@ -241,8 +241,8 @@ The panel has one tab per topic. Tabs you do not use can be switched off under *
 
 * The game's breast and waist sliders.
 * Switch between installed body mods – see [Body mods](#body-mods).
-* For converted bodies, bone-scale sliders saved per body: scale, bust, waist extra, glutes / hips, thighs, calves, arms,
-  hands and feet.
+* For converted bodies, bone-scale sliders saved per body: scale, head size, neck length, neck thickness, bust, waist extra,
+  glutes / hips, thighs, calves, arms, hands and feet.
 * For breast and for glutes & hips:
   * jiggle – the game's physics, works on every body;
   * angle, hip width and leg spacing – converted bodies;
@@ -499,6 +499,10 @@ it then runs on that key with the panel closed, also in the free camera and the 
   drag turns it (Shift: freely), the wheel lifts it, Ctrl + wheel scales it.
 * The selected object has a frame; the "Selected" block shows it with fields for position, turn and size and links for
   physics, to the floor, copy, remove and deselect.
+* Light: every object can carry a light - "Light" in the "Selected" block opens its rows: on / off, point or spot (the spot shines
+  down the object and turns with it), colour, brightness, range, cone (slider or typed number), an offset (it starts high up in
+  the model, where a lamp's bulb is) and shadows (then the object itself casts none, so a shade does not hide its own light).
+  Copies, scenes and positions keep it.
 * WORLD › In the world lists the objects in the level and keeps positions per model; WORLD › Scenes saves all objects of
   a level under a name and loads them back (replacing them). The search box filters these lists too.
 * Mod models are found by searching the installed mods once in the background; the result is kept, so later starts only
@@ -519,7 +523,7 @@ it then runs on that key with the panel closed, also in the free camera and the 
 * Left click selects, wears or applies; right click opens the context menu; the mouse wheel scrolls.
 * While you play (panel closed), the mouse wheel moves the camera closer to Jodi or further away; after the quick
   menu entry "Camera height (wheel)" it moves the camera up or down instead until a left click or Esc. Aiming keeps the
-  game's view; distance and height are kept.
+  game's view and leaves the wheel to the weapon (a mod weapon's scope can zoom with it); distance and height are kept.
 * While the panel is open, Jodi cannot walk:
   * drag on the background to turn the camera;
   * click on Jodi and drag to turn her – she turns back when the panel closes;

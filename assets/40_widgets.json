@@ -46801,8 +46801,8 @@
        {
         "id": "a",
         "kind": "call",
-        "class": "/Script/UMG.HorizontalBox",
-        "function": "AddChildToHorizontalBox",
+        "class": "/Script/UMG.WrapBox",
+        "function": "AddChildToWrapBox",
         "in": {
          "self": "@gk.Links",
          "Content": "@entry.widget"
@@ -46811,7 +46811,7 @@
        {
         "id": "pd",
         "kind": "call",
-        "class": "/Script/UMG.HorizontalBoxSlot",
+        "class": "/Script/UMG.WrapBoxSlot",
         "function": "SetPadding",
         "in": {
          "self": "@a.ReturnValue",
@@ -47126,9 +47126,13 @@
         ]
        },
        {
-        "class": "/Script/UMG.HorizontalBox",
+        "class": "/Script/UMG.WrapBox",
         "name": "Links",
+        "props": {
+         "InnerSlotPadding": "(X=0,Y=5)"
+        },
         "slot": {
+         "Size": "(SizeRule=Fill,Value=1)",
          "VerticalAlignment": "VAlign_Center",
          "Padding": "(Left=23,Top=0,Right=0,Bottom=0)"
         }
@@ -81402,6 +81406,18 @@
      "type": "object:/Game/Mod/AltUI/BP_AltUIManager"
     },
     {
+     "name": "ShownObjLightBright",
+     "type": "string"
+    },
+    {
+     "name": "ShownObjLightRange",
+     "type": "string"
+    },
+    {
+     "name": "ShownObjLightCone",
+     "type": "string"
+    },
+    {
      "name": "ScrollMem",
      "type": "float",
      "container": "array"
@@ -84522,6 +84538,75 @@
         }
        },
        {
+        "id": "t_ValScHead_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_ValScHead_w",
+        "kind": "get",
+        "var": "ValScHead"
+       },
+       {
+        "id": "t_ValScHead",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_ValScHead_w.ValScHead",
+         "InColorAndOpacity": "@t_ValScHead_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_ValScNeckLength_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_ValScNeckLength_w",
+        "kind": "get",
+        "var": "ValScNeckLength"
+       },
+       {
+        "id": "t_ValScNeckLength",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_ValScNeckLength_w.ValScNeckLength",
+         "InColorAndOpacity": "@t_ValScNeckLength_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_ValScNeckThick_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_ValScNeckThick_w",
+        "kind": "get",
+        "var": "ValScNeckThick"
+       },
+       {
+        "id": "t_ValScNeckThick",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_ValScNeckThick_w.ValScNeckThick",
+         "InColorAndOpacity": "@t_ValScNeckThick_sc.SlateColor"
+        }
+       },
+       {
         "id": "t_ValScBreast_sc",
         "kind": "make",
         "struct": "/Script/SlateCore.SlateColor",
@@ -84933,6 +85018,98 @@
         "in": {
          "self": "@t_ValFlyLean_w.ValFlyLean",
          "InColorAndOpacity": "@t_ValFlyLean_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblObjLightOffset_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_LblObjLightOffset_w",
+        "kind": "get",
+        "var": "LblObjLightOffset"
+       },
+       {
+        "id": "t_LblObjLightOffset",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblObjLightOffset_w.LblObjLightOffset",
+         "InColorAndOpacity": "@t_LblObjLightOffset_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_UnitObjLightBright_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_UnitObjLightBright_w",
+        "kind": "get",
+        "var": "UnitObjLightBright"
+       },
+       {
+        "id": "t_UnitObjLightBright",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_UnitObjLightBright_w.UnitObjLightBright",
+         "InColorAndOpacity": "@t_UnitObjLightBright_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_UnitObjLightRange_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_UnitObjLightRange_w",
+        "kind": "get",
+        "var": "UnitObjLightRange"
+       },
+       {
+        "id": "t_UnitObjLightRange",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_UnitObjLightRange_w.UnitObjLightRange",
+         "InColorAndOpacity": "@t_UnitObjLightRange_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_UnitObjLightCone_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColTextDim.ColTextDim"
+        }
+       },
+       {
+        "id": "t_UnitObjLightCone_w",
+        "kind": "get",
+        "var": "UnitObjLightCone"
+       },
+       {
+        "id": "t_UnitObjLightCone",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_UnitObjLightCone_w.UnitObjLightCone",
+         "InColorAndOpacity": "@t_UnitObjLightCone_sc.SlateColor"
         }
        },
        {
@@ -86994,6 +87171,75 @@
         }
        },
        {
+        "id": "t_LblScHead_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblScHead_w",
+        "kind": "get",
+        "var": "LblScHead"
+       },
+       {
+        "id": "t_LblScHead",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblScHead_w.LblScHead",
+         "InColorAndOpacity": "@t_LblScHead_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblScNeckLength_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblScNeckLength_w",
+        "kind": "get",
+        "var": "LblScNeckLength"
+       },
+       {
+        "id": "t_LblScNeckLength",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblScNeckLength_w.LblScNeckLength",
+         "InColorAndOpacity": "@t_LblScNeckLength_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblScNeckThick_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblScNeckThick_w",
+        "kind": "get",
+        "var": "LblScNeckThick"
+       },
+       {
+        "id": "t_LblScNeckThick",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblScNeckThick_w.LblScNeckThick",
+         "InColorAndOpacity": "@t_LblScNeckThick_sc.SlateColor"
+        }
+       },
+       {
         "id": "t_LblScBreast_sc",
         "kind": "make",
         "struct": "/Script/SlateCore.SlateColor",
@@ -87336,6 +87582,52 @@
         "in": {
          "self": "@t_LblScGlutesJiggle_w.LblScGlutesJiggle",
          "InColorAndOpacity": "@t_LblScGlutesJiggle_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblScGrpHead_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblScGrpHead_w",
+        "kind": "get",
+        "var": "LblScGrpHead"
+       },
+       {
+        "id": "t_LblScGrpHead",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblScGrpHead_w.LblScGrpHead",
+         "InColorAndOpacity": "@t_LblScGrpHead_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblScGrpBody_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblScGrpBody_w",
+        "kind": "get",
+        "var": "LblScGrpBody"
+       },
+       {
+        "id": "t_LblScGrpBody",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblScGrpBody_w.LblScGrpBody",
+         "InColorAndOpacity": "@t_LblScGrpBody_sc.SlateColor"
         }
        },
        {
@@ -88696,6 +88988,121 @@
         }
        },
        {
+        "id": "t_LblObjLightOn_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblObjLightOn_w",
+        "kind": "get",
+        "var": "LblObjLightOn"
+       },
+       {
+        "id": "t_LblObjLightOn",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblObjLightOn_w.LblObjLightOn",
+         "InColorAndOpacity": "@t_LblObjLightOn_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblObjLightBright_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblObjLightBright_w",
+        "kind": "get",
+        "var": "LblObjLightBright"
+       },
+       {
+        "id": "t_LblObjLightBright",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblObjLightBright_w.LblObjLightBright",
+         "InColorAndOpacity": "@t_LblObjLightBright_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblObjLightRange_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblObjLightRange_w",
+        "kind": "get",
+        "var": "LblObjLightRange"
+       },
+       {
+        "id": "t_LblObjLightRange",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblObjLightRange_w.LblObjLightRange",
+         "InColorAndOpacity": "@t_LblObjLightRange_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblObjLightCone_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblObjLightCone_w",
+        "kind": "get",
+        "var": "LblObjLightCone"
+       },
+       {
+        "id": "t_LblObjLightCone",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblObjLightCone_w.LblObjLightCone",
+         "InColorAndOpacity": "@t_LblObjLightCone_sc.SlateColor"
+        }
+       },
+       {
+        "id": "t_LblObjLightShadows_sc",
+        "kind": "make",
+        "struct": "/Script/SlateCore.SlateColor",
+        "in": {
+         "SpecifiedColor": "@c_ColText.ColText"
+        }
+       },
+       {
+        "id": "t_LblObjLightShadows_w",
+        "kind": "get",
+        "var": "LblObjLightShadows"
+       },
+       {
+        "id": "t_LblObjLightShadows",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@t_LblObjLightShadows_w.LblObjLightShadows",
+         "InColorAndOpacity": "@t_LblObjLightShadows_sc.SlateColor"
+        }
+       },
+       {
         "id": "c_slider_m",
         "kind": "get",
         "var": "Manager"
@@ -89183,6 +89590,51 @@
         "function": "SetSliderBarColor",
         "in": {
          "self": "@gs_ScHeight.SldScHeight",
+         "InValue": "@c_slider.ColSlider"
+        }
+       },
+       {
+        "id": "gs_ScHead",
+        "kind": "get",
+        "var": "SldScHead"
+       },
+       {
+        "id": "ss_ScHead",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetSliderBarColor",
+        "in": {
+         "self": "@gs_ScHead.SldScHead",
+         "InValue": "@c_slider.ColSlider"
+        }
+       },
+       {
+        "id": "gs_ScNeckLength",
+        "kind": "get",
+        "var": "SldScNeckLength"
+       },
+       {
+        "id": "ss_ScNeckLength",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetSliderBarColor",
+        "in": {
+         "self": "@gs_ScNeckLength.SldScNeckLength",
+         "InValue": "@c_slider.ColSlider"
+        }
+       },
+       {
+        "id": "gs_ScNeckThick",
+        "kind": "get",
+        "var": "SldScNeckThick"
+       },
+       {
+        "id": "ss_ScNeckThick",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetSliderBarColor",
+        "in": {
+         "self": "@gs_ScNeckThick.SldScNeckThick",
          "InValue": "@c_slider.ColSlider"
         }
        },
@@ -89844,6 +90296,150 @@
         "in": {
          "self": "@pckObjLoadIconsm.Manager",
          "box": "@pckObjLoadIconsw.ObjLoadIcons"
+        }
+       },
+       {
+        "id": "pckOptObjLightOnUnderw",
+        "kind": "get",
+        "var": "OptObjLightOnUnder"
+       },
+       {
+        "id": "pckOptObjLightOnUnderc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptObjLightOnUnderc",
+        "kind": "get",
+        "var": "ColChipFrame",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptObjLightOnUnder",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptObjLightOnUnderw.OptObjLightOnUnder",
+         "InColorAndOpacity": "@pckOptObjLightOnUnderc.ColChipFrame"
+        }
+       },
+       {
+        "id": "pckOptObjLightOnFillw",
+        "kind": "get",
+        "var": "OptObjLightOnFill"
+       },
+       {
+        "id": "pckOptObjLightOnFillc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptObjLightOnFillc",
+        "kind": "get",
+        "var": "ColChip",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptObjLightOnFill",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptObjLightOnFillw.OptObjLightOnFill",
+         "InColorAndOpacity": "@pckOptObjLightOnFillc.ColChip"
+        }
+       },
+       {
+        "id": "pckOptObjLightOnw",
+        "kind": "get",
+        "var": "OptObjLightOn"
+       },
+       {
+        "id": "pckOptObjLightOnm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptObjLightOn",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Check Box",
+        "in": {
+         "self": "@pckOptObjLightOnm.Manager",
+         "box": "@pckOptObjLightOnw.OptObjLightOn"
+        }
+       },
+       {
+        "id": "pckOptObjLightShadowsUnderw",
+        "kind": "get",
+        "var": "OptObjLightShadowsUnder"
+       },
+       {
+        "id": "pckOptObjLightShadowsUnderc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptObjLightShadowsUnderc",
+        "kind": "get",
+        "var": "ColChipFrame",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptObjLightShadowsUnder",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptObjLightShadowsUnderw.OptObjLightShadowsUnder",
+         "InColorAndOpacity": "@pckOptObjLightShadowsUnderc.ColChipFrame"
+        }
+       },
+       {
+        "id": "pckOptObjLightShadowsFillw",
+        "kind": "get",
+        "var": "OptObjLightShadowsFill"
+       },
+       {
+        "id": "pckOptObjLightShadowsFillc_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptObjLightShadowsFillc",
+        "kind": "get",
+        "var": "ColChip",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "pckOptObjLightShadowsFill",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@pckOptObjLightShadowsFillw.OptObjLightShadowsFill",
+         "InColorAndOpacity": "@pckOptObjLightShadowsFillc.ColChip"
+        }
+       },
+       {
+        "id": "pckOptObjLightShadowsw",
+        "kind": "get",
+        "var": "OptObjLightShadows"
+       },
+       {
+        "id": "pckOptObjLightShadowsm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pckOptObjLightShadows",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Check Box",
+        "in": {
+         "self": "@pckOptObjLightShadowsm.Manager",
+         "box": "@pckOptObjLightShadowsw.OptObjLightShadows"
         }
        },
        {
@@ -93836,6 +94432,132 @@
         }
        },
        {
+        "id": "pteValObjLightBrightw",
+        "kind": "get",
+        "var": "ValObjLightBright"
+       },
+       {
+        "id": "pteValObjLightBrightm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pteValObjLightBright",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Edit Box",
+        "in": {
+         "self": "@pteValObjLightBrightm.Manager",
+         "box": "@pteValObjLightBrightw.ValObjLightBright",
+         "bg": "(R=0,G=0,B=0,A=0)"
+        }
+       },
+       {
+        "id": "pteValObjLightRangew",
+        "kind": "get",
+        "var": "ValObjLightRange"
+       },
+       {
+        "id": "pteValObjLightRangem",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pteValObjLightRange",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Edit Box",
+        "in": {
+         "self": "@pteValObjLightRangem.Manager",
+         "box": "@pteValObjLightRangew.ValObjLightRange",
+         "bg": "(R=0,G=0,B=0,A=0)"
+        }
+       },
+       {
+        "id": "pteValObjLightConew",
+        "kind": "get",
+        "var": "ValObjLightCone"
+       },
+       {
+        "id": "pteValObjLightConem",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pteValObjLightCone",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Edit Box",
+        "in": {
+         "self": "@pteValObjLightConem.Manager",
+         "box": "@pteValObjLightConew.ValObjLightCone",
+         "bg": "(R=0,G=0,B=0,A=0)"
+        }
+       },
+       {
+        "id": "pteObjFLightXw",
+        "kind": "get",
+        "var": "ObjFLightX"
+       },
+       {
+        "id": "pteObjFLightXm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pteObjFLightX",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Edit Box",
+        "in": {
+         "self": "@pteObjFLightXm.Manager",
+         "box": "@pteObjFLightXw.ObjFLightX",
+         "bg": "(R=0,G=0,B=0,A=0)"
+        }
+       },
+       {
+        "id": "pteObjFLightYw",
+        "kind": "get",
+        "var": "ObjFLightY"
+       },
+       {
+        "id": "pteObjFLightYm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pteObjFLightY",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Edit Box",
+        "in": {
+         "self": "@pteObjFLightYm.Manager",
+         "box": "@pteObjFLightYw.ObjFLightY",
+         "bg": "(R=0,G=0,B=0,A=0)"
+        }
+       },
+       {
+        "id": "pteObjFLightZw",
+        "kind": "get",
+        "var": "ObjFLightZ"
+       },
+       {
+        "id": "pteObjFLightZm",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "pteObjFLightZ",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "Theme Edit Box",
+        "in": {
+         "self": "@pteObjFLightZm.Manager",
+         "box": "@pteObjFLightZw.ObjFLightZ",
+         "bg": "(R=0,G=0,B=0,A=0)"
+        }
+       },
+       {
         "id": "pteThemeNameEditw",
         "kind": "get",
         "var": "ThemeNameEdit"
@@ -95324,6 +96046,58 @@
         "in": {
          "self": "@zbRowBgScHeight_w.RowBgScHeight",
          "InBrushColor": "@czbRowBgScHeight.ColArea"
+        }
+       },
+       {
+        "id": "czbRowBgScHead_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "czbRowBgScHead",
+        "kind": "get",
+        "var": "ColArea",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "zbRowBgScHead_w",
+        "kind": "get",
+        "var": "RowBgScHead"
+       },
+       {
+        "id": "zbRowBgScHead",
+        "kind": "call",
+        "class": "/Script/UMG.Border",
+        "function": "SetBrushColor",
+        "in": {
+         "self": "@zbRowBgScHead_w.RowBgScHead",
+         "InBrushColor": "@czbRowBgScHead.ColArea"
+        }
+       },
+       {
+        "id": "czbRowBgScNeckThick_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "czbRowBgScNeckThick",
+        "kind": "get",
+        "var": "ColArea",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager"
+       },
+       {
+        "id": "zbRowBgScNeckThick_w",
+        "kind": "get",
+        "var": "RowBgScNeckThick"
+       },
+       {
+        "id": "zbRowBgScNeckThick",
+        "kind": "call",
+        "class": "/Script/UMG.Border",
+        "function": "SetBrushColor",
+        "in": {
+         "self": "@zbRowBgScNeckThick_w.RowBgScNeckThick",
+         "InBrushColor": "@czbRowBgScNeckThick.ColArea"
         }
        },
        {
@@ -98023,6 +98797,22 @@
         "pckObjLoadIconsFillc.self"
        ],
        [
+        "pckOptObjLightOnUnderc_m.Manager",
+        "pckOptObjLightOnUnderc.self"
+       ],
+       [
+        "pckOptObjLightOnFillc_m.Manager",
+        "pckOptObjLightOnFillc.self"
+       ],
+       [
+        "pckOptObjLightShadowsUnderc_m.Manager",
+        "pckOptObjLightShadowsUnderc.self"
+       ],
+       [
+        "pckOptObjLightShadowsFillc_m.Manager",
+        "pckOptObjLightShadowsFillc.self"
+       ],
+       [
         "pckOptNudeUnderc_m.Manager",
         "pckOptNudeUnderc.self"
        ],
@@ -98495,6 +99285,14 @@
         "czbRowBgScHeight.self"
        ],
        [
+        "czbRowBgScHead_m.Manager",
+        "czbRowBgScHead.self"
+       ],
+       [
+        "czbRowBgScNeckThick_m.Manager",
+        "czbRowBgScNeckThick.self"
+       ],
+       [
         "czbRowBgScBreast_m.Manager",
         "czbRowBgScBreast.self"
        ],
@@ -98644,6 +99442,9 @@
         "t_ValBreast",
         "t_ValWaist",
         "t_ValScHeight",
+        "t_ValScHead",
+        "t_ValScNeckLength",
+        "t_ValScNeckThick",
         "t_ValScBreast",
         "t_ValScWaist",
         "t_ValScGlutes",
@@ -98662,6 +99463,10 @@
         "t_HintFlyDoubleTap",
         "t_ValFlyLooseness",
         "t_ValFlyLean",
+        "t_LblObjLightOffset",
+        "t_UnitObjLightBright",
+        "t_UnitObjLightRange",
+        "t_UnitObjLightCone",
         "t_HintMapOn",
         "t_HintMapOneStyle",
         "t_HintMapEnable",
@@ -98751,6 +99556,9 @@
         "t_LblBreast",
         "t_LblWaist",
         "t_LblScHeight",
+        "t_LblScHead",
+        "t_LblScNeckLength",
+        "t_LblScNeckThick",
         "t_LblScBreast",
         "t_LblScWaist",
         "t_LblScGlutes",
@@ -98766,6 +99574,8 @@
         "t_LblScLegSpacing",
         "t_LblScGlutesAngle",
         "t_LblScGlutesJiggle",
+        "t_LblScGrpHead",
+        "t_LblScGrpBody",
         "t_LblScGrpBreast",
         "t_LblScGrpGlutes",
         "t_LblFolRun",
@@ -98825,6 +99635,11 @@
         "t_LblMiniZoom",
         "t_LblFlyLooseness",
         "t_LblFlyLean",
+        "t_LblObjLightOn",
+        "t_LblObjLightBright",
+        "t_LblObjLightRange",
+        "t_LblObjLightCone",
+        "t_LblObjLightShadows",
         "ss_light",
         "ss_fly",
         "ss_Scroll",
@@ -98857,6 +99672,9 @@
         "ss_Breast",
         "ss_Waist",
         "ss_ScHeight",
+        "ss_ScHead",
+        "ss_ScNeckLength",
+        "ss_ScNeckThick",
         "ss_ScBreast",
         "ss_ScWaist",
         "ss_ScGlutes",
@@ -98892,6 +99710,12 @@
         "pckObjLoadIconsUnder",
         "pckObjLoadIconsFill",
         "pckObjLoadIcons",
+        "pckOptObjLightOnUnder",
+        "pckOptObjLightOnFill",
+        "pckOptObjLightOn",
+        "pckOptObjLightShadowsUnder",
+        "pckOptObjLightShadowsFill",
+        "pckOptObjLightShadows",
         "pckOptNudeUnder",
         "pckOptNudeFill",
         "pckOptNude",
@@ -99060,6 +99884,12 @@
         "pteObjFPitch",
         "pteObjFRoll",
         "pteObjFScale",
+        "pteValObjLightBright",
+        "pteValObjLightRange",
+        "pteValObjLightCone",
+        "pteObjFLightX",
+        "pteObjFLightY",
+        "pteObjFLightZ",
         "pteThemeNameEdit",
         "pteInvSearch",
         "pteChipSearch",
@@ -99129,6 +99959,8 @@
         "slFolSep",
         "zbRowBgBreast",
         "zbRowBgScHeight",
+        "zbRowBgScHead",
+        "zbRowBgScNeckThick",
         "zbRowBgScBreast",
         "zbRowBgScGlutes",
         "zbRowBgScCalves",
@@ -110522,6 +111354,997 @@
      }
     },
     {
+     "name": "Set Obj Light",
+     "inputs": [
+      {
+       "name": "open",
+       "type": "bool"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      },
+      {
+       "name": "spot",
+       "type": "bool"
+      },
+      {
+       "name": "shadows",
+       "type": "bool"
+      },
+      {
+       "name": "shadows tip",
+       "type": "text"
+      },
+      {
+       "name": "bright",
+       "type": "float"
+      },
+      {
+       "name": "bright text",
+       "type": "text"
+      },
+      {
+       "name": "range",
+       "type": "float"
+      },
+      {
+       "name": "range text",
+       "type": "text"
+      },
+      {
+       "name": "cone",
+       "type": "float"
+      },
+      {
+       "name": "cone text",
+       "type": "text"
+      },
+      {
+       "name": "color",
+       "type": "struct:/Script/CoreUObject.LinearColor"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "gbx",
+        "kind": "get",
+        "var": "ObjLightBox"
+       },
+       {
+        "id": "bop",
+        "kind": "branch",
+        "in": {
+         "Condition": "@entry.open"
+        }
+       },
+       {
+        "id": "vo",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gbx.ObjLightBox",
+         "InVisibility": "Visible"
+        }
+       },
+       {
+        "id": "vc",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gbx.ObjLightBox",
+         "InVisibility": "Collapsed"
+        }
+       },
+       {
+        "id": "gObjLightOn",
+        "kind": "get",
+        "var": "OptObjLightOn"
+       },
+       {
+        "id": "cObjLightOn",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "SetIsChecked",
+        "in": {
+         "self": "@gObjLightOn.OptObjLightOn",
+         "InIsChecked": "@entry.on"
+        }
+       },
+       {
+        "id": "gObjLightShadows",
+        "kind": "get",
+        "var": "OptObjLightShadows"
+       },
+       {
+        "id": "cObjLightShadows",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "SetIsChecked",
+        "in": {
+         "self": "@gObjLightShadows.OptObjLightShadows",
+         "InIsChecked": "@entry.shadows"
+        }
+       },
+       {
+        "id": "gsObjLightBright",
+        "kind": "get",
+        "var": "SldObjLightBright"
+       },
+       {
+        "id": "sObjLightBright",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetValue",
+        "in": {
+         "self": "@gsObjLightBright.SldObjLightBright",
+         "InValue": "@entry.bright"
+        }
+       },
+       {
+        "id": "gsObjLightRange",
+        "kind": "get",
+        "var": "SldObjLightRange"
+       },
+       {
+        "id": "sObjLightRange",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetValue",
+        "in": {
+         "self": "@gsObjLightRange.SldObjLightRange",
+         "InValue": "@entry.range"
+        }
+       },
+       {
+        "id": "gsObjLightCone",
+        "kind": "get",
+        "var": "SldObjLightCone"
+       },
+       {
+        "id": "sObjLightCone",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetValue",
+        "in": {
+         "self": "@gsObjLightCone.SldObjLightCone",
+         "InValue": "@entry.cone"
+        }
+       },
+       {
+        "id": "tx",
+        "kind": "call_self",
+        "function": "Set Obj Light Texts",
+        "in": {
+         "bright text": "@entry.bright text",
+         "range text": "@entry.range text",
+         "cone text": "@entry.cone text"
+        }
+       },
+       {
+        "id": "gsw",
+        "kind": "get",
+        "var": "ObjLightSwatch"
+       },
+       {
+        "id": "gsh",
+        "kind": "get",
+        "var": "OptObjLightShadows"
+       },
+       {
+        "id": "stp",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetToolTipText",
+        "in": {
+         "self": "@gsh.OptObjLightShadows",
+         "InToolTipText": "@entry.shadows tip"
+        }
+       },
+       {
+        "id": "sw",
+        "kind": "call",
+        "class": "/Script/UMG.Image",
+        "function": "SetColorAndOpacity",
+        "in": {
+         "self": "@gsw.ObjLightSwatch",
+         "InColorAndOpacity": "@entry.color"
+        }
+       },
+       {
+        "id": "gdt",
+        "kind": "get",
+        "var": "ObjLightDetail"
+       },
+       {
+        "id": "en",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetIsEnabled",
+        "in": {
+         "self": "@gdt.ObjLightDetail",
+         "bInIsEnabled": "@entry.on"
+        }
+       },
+       {
+        "id": "grc",
+        "kind": "get",
+        "var": "RowObjLightCone"
+       },
+       {
+        "id": "enc",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetIsEnabled",
+        "in": {
+         "self": "@grc.RowObjLightCone",
+         "bInIsEnabled": "@entry.spot"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "bop",
+        "vo"
+       ],
+       [
+        "bop:else",
+        "vc"
+       ],
+       [
+        "vo",
+        "cObjLightOn",
+        "cObjLightShadows",
+        "sObjLightBright",
+        "sObjLightRange",
+        "sObjLightCone",
+        "tx",
+        "stp",
+        "sw",
+        "en",
+        "enc"
+       ],
+       [
+        "vc",
+        "cObjLightOn"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Get Obj Light",
+     "outputs": [
+      {
+       "name": "on",
+       "type": "bool"
+      },
+      {
+       "name": "shadows",
+       "type": "bool"
+      },
+      {
+       "name": "bright",
+       "type": "float"
+      },
+      {
+       "name": "range",
+       "type": "float"
+      },
+      {
+       "name": "cone",
+       "type": "float"
+      },
+      {
+       "name": "bright typed",
+       "type": "bool"
+      },
+      {
+       "name": "bright entry",
+       "type": "string"
+      },
+      {
+       "name": "range typed",
+       "type": "bool"
+      },
+      {
+       "name": "range entry",
+       "type": "string"
+      },
+      {
+       "name": "cone typed",
+       "type": "bool"
+      },
+      {
+       "name": "cone entry",
+       "type": "string"
+      }
+     ],
+     "pure": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "gObjLightOn",
+        "kind": "get",
+        "var": "OptObjLightOn"
+       },
+       {
+        "id": "cObjLightOn",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "IsChecked",
+        "in": {
+         "self": "@gObjLightOn.OptObjLightOn"
+        }
+       },
+       {
+        "id": "gObjLightShadows",
+        "kind": "get",
+        "var": "OptObjLightShadows"
+       },
+       {
+        "id": "cObjLightShadows",
+        "kind": "call",
+        "class": "/Script/UMG.CheckBox",
+        "function": "IsChecked",
+        "in": {
+         "self": "@gObjLightShadows.OptObjLightShadows"
+        }
+       },
+       {
+        "id": "gsObjLightBright",
+        "kind": "get",
+        "var": "SldObjLightBright"
+       },
+       {
+        "id": "vObjLightBright",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "GetValue",
+        "in": {
+         "self": "@gsObjLightBright.SldObjLightBright"
+        }
+       },
+       {
+        "id": "geObjLightBright",
+        "kind": "get",
+        "var": "ValObjLightBright"
+       },
+       {
+        "id": "hfObjLightBright",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@geObjLightBright.ValObjLightBright"
+        }
+       },
+       {
+        "id": "nfObjLightBright",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@hfObjLightBright.ReturnValue"
+        }
+       },
+       {
+        "id": "gtObjLightBright",
+        "kind": "get",
+        "var": "ValObjLightBright"
+       },
+       {
+        "id": "ttObjLightBright",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "GetText",
+        "in": {
+         "self": "@gtObjLightBright.ValObjLightBright"
+        }
+       },
+       {
+        "id": "tsObjLightBright",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@ttObjLightBright.ReturnValue"
+        }
+       },
+       {
+        "id": "gwObjLightBright",
+        "kind": "get",
+        "var": "ShownObjLightBright"
+       },
+       {
+        "id": "dfObjLightBright",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "NotEqual_StrStr",
+        "in": {
+         "A": "@tsObjLightBright.ReturnValue",
+         "B": "@gwObjLightBright.ShownObjLightBright"
+        }
+       },
+       {
+        "id": "tyObjLightBright",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@dfObjLightBright.ReturnValue",
+         "B": "@nfObjLightBright.ReturnValue"
+        }
+       },
+       {
+        "id": "gsObjLightRange",
+        "kind": "get",
+        "var": "SldObjLightRange"
+       },
+       {
+        "id": "vObjLightRange",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "GetValue",
+        "in": {
+         "self": "@gsObjLightRange.SldObjLightRange"
+        }
+       },
+       {
+        "id": "geObjLightRange",
+        "kind": "get",
+        "var": "ValObjLightRange"
+       },
+       {
+        "id": "hfObjLightRange",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@geObjLightRange.ValObjLightRange"
+        }
+       },
+       {
+        "id": "nfObjLightRange",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@hfObjLightRange.ReturnValue"
+        }
+       },
+       {
+        "id": "gtObjLightRange",
+        "kind": "get",
+        "var": "ValObjLightRange"
+       },
+       {
+        "id": "ttObjLightRange",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "GetText",
+        "in": {
+         "self": "@gtObjLightRange.ValObjLightRange"
+        }
+       },
+       {
+        "id": "tsObjLightRange",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@ttObjLightRange.ReturnValue"
+        }
+       },
+       {
+        "id": "gwObjLightRange",
+        "kind": "get",
+        "var": "ShownObjLightRange"
+       },
+       {
+        "id": "dfObjLightRange",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "NotEqual_StrStr",
+        "in": {
+         "A": "@tsObjLightRange.ReturnValue",
+         "B": "@gwObjLightRange.ShownObjLightRange"
+        }
+       },
+       {
+        "id": "tyObjLightRange",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@dfObjLightRange.ReturnValue",
+         "B": "@nfObjLightRange.ReturnValue"
+        }
+       },
+       {
+        "id": "gsObjLightCone",
+        "kind": "get",
+        "var": "SldObjLightCone"
+       },
+       {
+        "id": "vObjLightCone",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "GetValue",
+        "in": {
+         "self": "@gsObjLightCone.SldObjLightCone"
+        }
+       },
+       {
+        "id": "geObjLightCone",
+        "kind": "get",
+        "var": "ValObjLightCone"
+       },
+       {
+        "id": "hfObjLightCone",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@geObjLightCone.ValObjLightCone"
+        }
+       },
+       {
+        "id": "nfObjLightCone",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@hfObjLightCone.ReturnValue"
+        }
+       },
+       {
+        "id": "gtObjLightCone",
+        "kind": "get",
+        "var": "ValObjLightCone"
+       },
+       {
+        "id": "ttObjLightCone",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "GetText",
+        "in": {
+         "self": "@gtObjLightCone.ValObjLightCone"
+        }
+       },
+       {
+        "id": "tsObjLightCone",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@ttObjLightCone.ReturnValue"
+        }
+       },
+       {
+        "id": "gwObjLightCone",
+        "kind": "get",
+        "var": "ShownObjLightCone"
+       },
+       {
+        "id": "dfObjLightCone",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "NotEqual_StrStr",
+        "in": {
+         "A": "@tsObjLightCone.ReturnValue",
+         "B": "@gwObjLightCone.ShownObjLightCone"
+        }
+       },
+       {
+        "id": "tyObjLightCone",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@dfObjLightCone.ReturnValue",
+         "B": "@nfObjLightCone.ReturnValue"
+        }
+       }
+      ],
+      "links": [
+       [
+        "cObjLightOn.ReturnValue",
+        "return.on"
+       ],
+       [
+        "cObjLightShadows.ReturnValue",
+        "return.shadows"
+       ],
+       [
+        "vObjLightBright.ReturnValue",
+        "return.bright"
+       ],
+       [
+        "tyObjLightBright.ReturnValue",
+        "return.bright typed"
+       ],
+       [
+        "tsObjLightBright.ReturnValue",
+        "return.bright entry"
+       ],
+       [
+        "vObjLightRange.ReturnValue",
+        "return.range"
+       ],
+       [
+        "tyObjLightRange.ReturnValue",
+        "return.range typed"
+       ],
+       [
+        "tsObjLightRange.ReturnValue",
+        "return.range entry"
+       ],
+       [
+        "vObjLightCone.ReturnValue",
+        "return.cone"
+       ],
+       [
+        "tyObjLightCone.ReturnValue",
+        "return.cone typed"
+       ],
+       [
+        "tsObjLightCone.ReturnValue",
+        "return.cone entry"
+       ]
+      ],
+      "exec": []
+     }
+    },
+    {
+     "name": "Set Obj Light Texts",
+     "inputs": [
+      {
+       "name": "bright text",
+       "type": "text"
+      },
+      {
+       "name": "range text",
+       "type": "text"
+      },
+      {
+       "name": "cone text",
+       "type": "text"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "geObjLightBright",
+        "kind": "get",
+        "var": "ValObjLightBright"
+       },
+       {
+        "id": "hfObjLightBright",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@geObjLightBright.ValObjLightBright"
+        }
+       },
+       {
+        "id": "bObjLightBright",
+        "kind": "branch",
+        "in": {
+         "Condition": "@hfObjLightBright.ReturnValue"
+        }
+       },
+       {
+        "id": "gvObjLightBright",
+        "kind": "get",
+        "var": "ValObjLightBright"
+       },
+       {
+        "id": "tObjLightBright",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "SetText",
+        "in": {
+         "self": "@gvObjLightBright.ValObjLightBright",
+         "InText": "@entry.bright text"
+        }
+       },
+       {
+        "id": "cObjLightBright",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@entry.bright text"
+        }
+       },
+       {
+        "id": "wObjLightBright",
+        "kind": "set",
+        "var": "ShownObjLightBright",
+        "in": {
+         "ShownObjLightBright": "@cObjLightBright.ReturnValue"
+        }
+       },
+       {
+        "id": "geObjLightRange",
+        "kind": "get",
+        "var": "ValObjLightRange"
+       },
+       {
+        "id": "hfObjLightRange",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@geObjLightRange.ValObjLightRange"
+        }
+       },
+       {
+        "id": "bObjLightRange",
+        "kind": "branch",
+        "in": {
+         "Condition": "@hfObjLightRange.ReturnValue"
+        }
+       },
+       {
+        "id": "gvObjLightRange",
+        "kind": "get",
+        "var": "ValObjLightRange"
+       },
+       {
+        "id": "tObjLightRange",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "SetText",
+        "in": {
+         "self": "@gvObjLightRange.ValObjLightRange",
+         "InText": "@entry.range text"
+        }
+       },
+       {
+        "id": "cObjLightRange",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@entry.range text"
+        }
+       },
+       {
+        "id": "wObjLightRange",
+        "kind": "set",
+        "var": "ShownObjLightRange",
+        "in": {
+         "ShownObjLightRange": "@cObjLightRange.ReturnValue"
+        }
+       },
+       {
+        "id": "geObjLightCone",
+        "kind": "get",
+        "var": "ValObjLightCone"
+       },
+       {
+        "id": "hfObjLightCone",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@geObjLightCone.ValObjLightCone"
+        }
+       },
+       {
+        "id": "bObjLightCone",
+        "kind": "branch",
+        "in": {
+         "Condition": "@hfObjLightCone.ReturnValue"
+        }
+       },
+       {
+        "id": "gvObjLightCone",
+        "kind": "get",
+        "var": "ValObjLightCone"
+       },
+       {
+        "id": "tObjLightCone",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "SetText",
+        "in": {
+         "self": "@gvObjLightCone.ValObjLightCone",
+         "InText": "@entry.cone text"
+        }
+       },
+       {
+        "id": "cObjLightCone",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@entry.cone text"
+        }
+       },
+       {
+        "id": "wObjLightCone",
+        "kind": "set",
+        "var": "ShownObjLightCone",
+        "in": {
+         "ShownObjLightCone": "@cObjLightCone.ReturnValue"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "bObjLightBright"
+       ],
+       [
+        "bObjLightBright:else",
+        "tObjLightBright",
+        "wObjLightBright"
+       ],
+       [
+        "bObjLightBright",
+        "bObjLightRange"
+       ],
+       [
+        "wObjLightBright",
+        "bObjLightRange"
+       ],
+       [
+        "bObjLightRange:else",
+        "tObjLightRange",
+        "wObjLightRange"
+       ],
+       [
+        "bObjLightRange",
+        "bObjLightCone"
+       ],
+       [
+        "wObjLightRange",
+        "bObjLightCone"
+       ],
+       [
+        "bObjLightCone:else",
+        "tObjLightCone",
+        "wObjLightCone"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Clear Obj Light Links",
+     "graph": {
+      "nodes": [
+       {
+        "id": "g",
+        "kind": "get",
+        "var": "ObjLightLinks"
+       },
+       {
+        "id": "c",
+        "kind": "call",
+        "class": "/Script/UMG.PanelWidget",
+        "function": "ClearChildren",
+        "in": {
+         "self": "@g.ObjLightLinks"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "c"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Add Obj Light Link",
+     "inputs": [
+      {
+       "name": "widget",
+       "type": "object:/Script/UMG.Widget"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "g",
+        "kind": "get",
+        "var": "ObjLightLinks"
+       },
+       {
+        "id": "a",
+        "kind": "call",
+        "class": "/Script/UMG.WrapBox",
+        "function": "AddChildToWrapBox",
+        "in": {
+         "self": "@g.ObjLightLinks",
+         "Content": "@entry.widget"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "a"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Clear Obj Light Head",
+     "graph": {
+      "nodes": [
+       {
+        "id": "g",
+        "kind": "get",
+        "var": "ObjLightHead"
+       },
+       {
+        "id": "c",
+        "kind": "call",
+        "class": "/Script/UMG.PanelWidget",
+        "function": "ClearChildren",
+        "in": {
+         "self": "@g.ObjLightHead"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "c"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Add Obj Light Head",
+     "inputs": [
+      {
+       "name": "widget",
+       "type": "object:/Script/UMG.Widget"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "g",
+        "kind": "get",
+        "var": "ObjLightHead"
+       },
+       {
+        "id": "a",
+        "kind": "call",
+        "class": "/Script/UMG.HorizontalBox",
+        "function": "AddChildToHorizontalBox",
+        "in": {
+         "self": "@g.ObjLightHead",
+         "Content": "@entry.widget"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "a"
+       ]
+      ]
+     }
+    },
+    {
      "name": "Clear Obj Sel Links",
      "graph": {
       "nodes": [
@@ -111241,6 +113064,108 @@
          "self": "@w6.ObjFScale",
          "InText": "@t6.ReturnValue"
         }
+       },
+       {
+        "id": "g7",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Get",
+        "in": {
+         "TargetArray": "@entry.values",
+         "Index": "7"
+        }
+       },
+       {
+        "id": "t7",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@g7.Item"
+        }
+       },
+       {
+        "id": "w7",
+        "kind": "get",
+        "var": "ObjFLightX"
+       },
+       {
+        "id": "s7",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "SetText",
+        "in": {
+         "self": "@w7.ObjFLightX",
+         "InText": "@t7.ReturnValue"
+        }
+       },
+       {
+        "id": "g8",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Get",
+        "in": {
+         "TargetArray": "@entry.values",
+         "Index": "8"
+        }
+       },
+       {
+        "id": "t8",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@g8.Item"
+        }
+       },
+       {
+        "id": "w8",
+        "kind": "get",
+        "var": "ObjFLightY"
+       },
+       {
+        "id": "s8",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "SetText",
+        "in": {
+         "self": "@w8.ObjFLightY",
+         "InText": "@t8.ReturnValue"
+        }
+       },
+       {
+        "id": "g9",
+        "kind": "call",
+        "class": "/Script/Engine.KismetArrayLibrary",
+        "function": "Array_Get",
+        "in": {
+         "TargetArray": "@entry.values",
+         "Index": "9"
+        }
+       },
+       {
+        "id": "t9",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@g9.Item"
+        }
+       },
+       {
+        "id": "w9",
+        "kind": "get",
+        "var": "ObjFLightZ"
+       },
+       {
+        "id": "s9",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "SetText",
+        "in": {
+         "self": "@w9.ObjFLightZ",
+         "InText": "@t9.ReturnValue"
+        }
        }
       ],
       "links": [],
@@ -111253,7 +113178,10 @@
         "s3",
         "s4",
         "s5",
-        "s6"
+        "s6",
+        "s7",
+        "s8",
+        "s9"
        ]
       ]
      }
@@ -111273,7 +113201,7 @@
        {
         "id": "mk",
         "kind": "make_array",
-        "count": 7,
+        "count": 10,
         "type": "string",
         "in": {
          "[0]": "@c0.ReturnValue",
@@ -111282,7 +113210,10 @@
          "[3]": "@c3.ReturnValue",
          "[4]": "@c4.ReturnValue",
          "[5]": "@c5.ReturnValue",
-         "[6]": "@c6.ReturnValue"
+         "[6]": "@c6.ReturnValue",
+         "[7]": "@c7.ReturnValue",
+         "[8]": "@c8.ReturnValue",
+         "[9]": "@c9.ReturnValue"
         }
        },
        {
@@ -111444,6 +113375,75 @@
         "function": "Conv_TextToString",
         "in": {
          "InText": "@t6.ReturnValue"
+        }
+       },
+       {
+        "id": "w7",
+        "kind": "get",
+        "var": "ObjFLightX"
+       },
+       {
+        "id": "t7",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "GetText",
+        "in": {
+         "self": "@w7.ObjFLightX"
+        }
+       },
+       {
+        "id": "c7",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@t7.ReturnValue"
+        }
+       },
+       {
+        "id": "w8",
+        "kind": "get",
+        "var": "ObjFLightY"
+       },
+       {
+        "id": "t8",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "GetText",
+        "in": {
+         "self": "@w8.ObjFLightY"
+        }
+       },
+       {
+        "id": "c8",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@t8.ReturnValue"
+        }
+       },
+       {
+        "id": "w9",
+        "kind": "get",
+        "var": "ObjFLightZ"
+       },
+       {
+        "id": "t9",
+        "kind": "call",
+        "class": "/Script/UMG.EditableTextBox",
+        "function": "GetText",
+        "in": {
+         "self": "@w9.ObjFLightZ"
+        }
+       },
+       {
+        "id": "c9",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@t9.ReturnValue"
         }
        }
       ],
@@ -126098,6 +128098,18 @@
        "type": "text"
       },
       {
+       "name": "schead",
+       "type": "text"
+      },
+      {
+       "name": "scnecklength",
+       "type": "text"
+      },
+      {
+       "name": "scneckthick",
+       "type": "text"
+      },
+      {
        "name": "scbreastangle",
        "type": "text"
       },
@@ -126123,6 +128135,14 @@
       },
       {
        "name": "scglutesjiggle",
+       "type": "text"
+      },
+      {
+       "name": "scgrphead",
+       "type": "text"
+      },
+      {
+       "name": "scgrpbody",
        "type": "text"
       },
       {
@@ -126359,6 +128379,30 @@
       },
       {
        "name": "objload",
+       "type": "text"
+      },
+      {
+       "name": "objlighton",
+       "type": "text"
+      },
+      {
+       "name": "objlightbright",
+       "type": "text"
+      },
+      {
+       "name": "objlightrange",
+       "type": "text"
+      },
+      {
+       "name": "objlightcone",
+       "type": "text"
+      },
+      {
+       "name": "objlightoffset",
+       "type": "text"
+      },
+      {
+       "name": "objlightshadows",
        "type": "text"
       },
       {
@@ -128253,6 +130297,51 @@
         }
        },
        {
+        "id": "gschead",
+        "kind": "get",
+        "var": "LblScHead"
+       },
+       {
+        "id": "sschead",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gschead.LblScHead",
+         "InText": "@entry.schead"
+        }
+       },
+       {
+        "id": "gscnecklength",
+        "kind": "get",
+        "var": "LblScNeckLength"
+       },
+       {
+        "id": "sscnecklength",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gscnecklength.LblScNeckLength",
+         "InText": "@entry.scnecklength"
+        }
+       },
+       {
+        "id": "gscneckthick",
+        "kind": "get",
+        "var": "LblScNeckThick"
+       },
+       {
+        "id": "sscneckthick",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gscneckthick.LblScNeckThick",
+         "InText": "@entry.scneckthick"
+        }
+       },
+       {
         "id": "gscbreastangle",
         "kind": "get",
         "var": "LblScBreastAngle"
@@ -128355,6 +130444,36 @@
         "in": {
          "self": "@gscglutesjiggle.LblScGlutesJiggle",
          "InText": "@entry.scglutesjiggle"
+        }
+       },
+       {
+        "id": "gscgrphead",
+        "kind": "get",
+        "var": "LblScGrpHead"
+       },
+       {
+        "id": "sscgrphead",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gscgrphead.LblScGrpHead",
+         "InText": "@entry.scgrphead"
+        }
+       },
+       {
+        "id": "gscgrpbody",
+        "kind": "get",
+        "var": "LblScGrpBody"
+       },
+       {
+        "id": "sscgrpbody",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gscgrpbody.LblScGrpBody",
+         "InText": "@entry.scgrpbody"
         }
        },
        {
@@ -129243,6 +131362,96 @@
         }
        },
        {
+        "id": "gobjlighton",
+        "kind": "get",
+        "var": "LblObjLightOn"
+       },
+       {
+        "id": "sobjlighton",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gobjlighton.LblObjLightOn",
+         "InText": "@entry.objlighton"
+        }
+       },
+       {
+        "id": "gobjlightbright",
+        "kind": "get",
+        "var": "LblObjLightBright"
+       },
+       {
+        "id": "sobjlightbright",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gobjlightbright.LblObjLightBright",
+         "InText": "@entry.objlightbright"
+        }
+       },
+       {
+        "id": "gobjlightrange",
+        "kind": "get",
+        "var": "LblObjLightRange"
+       },
+       {
+        "id": "sobjlightrange",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gobjlightrange.LblObjLightRange",
+         "InText": "@entry.objlightrange"
+        }
+       },
+       {
+        "id": "gobjlightcone",
+        "kind": "get",
+        "var": "LblObjLightCone"
+       },
+       {
+        "id": "sobjlightcone",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gobjlightcone.LblObjLightCone",
+         "InText": "@entry.objlightcone"
+        }
+       },
+       {
+        "id": "gobjlightoffset",
+        "kind": "get",
+        "var": "LblObjLightOffset"
+       },
+       {
+        "id": "sobjlightoffset",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gobjlightoffset.LblObjLightOffset",
+         "InText": "@entry.objlightoffset"
+        }
+       },
+       {
+        "id": "gobjlightshadows",
+        "kind": "get",
+        "var": "LblObjLightShadows"
+       },
+       {
+        "id": "sobjlightshadows",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gobjlightshadows.LblObjLightShadows",
+         "InText": "@entry.objlightshadows"
+        }
+       },
+       {
         "id": "gactsearch",
         "kind": "get",
         "var": "ActSearch"
@@ -129476,6 +131685,9 @@
         "sinvcatalog",
         "sinvautoequip",
         "sweaponattach",
+        "sschead",
+        "sscnecklength",
+        "sscneckthick",
         "sscbreastangle",
         "sscbreastjiggle",
         "sscnipple",
@@ -129483,6 +131695,8 @@
         "ssclegspacing",
         "sscglutesangle",
         "sscglutesjiggle",
+        "sscgrphead",
+        "sscgrpbody",
         "sscgrpbreast",
         "sscgrpglutes",
         "sragwheel",
@@ -129542,6 +131756,12 @@
         "shairsearch",
         "sobjsearch",
         "sobjload",
+        "sobjlighton",
+        "sobjlightbright",
+        "sobjlightrange",
+        "sobjlightcone",
+        "sobjlightoffset",
+        "sobjlightshadows",
         "sactsearch",
         "srunmodhint",
         "sidlemodhint",
@@ -135508,6 +137728,18 @@
        "type": "float"
       },
       {
+       "name": "head",
+       "type": "float"
+      },
+      {
+       "name": "necklength",
+       "type": "float"
+      },
+      {
+       "name": "neckthick",
+       "type": "float"
+      },
+      {
        "name": "breast",
        "type": "float"
       },
@@ -135582,6 +137814,48 @@
         "function": "GetValue",
         "in": {
          "self": "@gScHeight.SldScHeight"
+        }
+       },
+       {
+        "id": "gScHead",
+        "kind": "get",
+        "var": "SldScHead"
+       },
+       {
+        "id": "vScHead",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "GetValue",
+        "in": {
+         "self": "@gScHead.SldScHead"
+        }
+       },
+       {
+        "id": "gScNeckLength",
+        "kind": "get",
+        "var": "SldScNeckLength"
+       },
+       {
+        "id": "vScNeckLength",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "GetValue",
+        "in": {
+         "self": "@gScNeckLength.SldScNeckLength"
+        }
+       },
+       {
+        "id": "gScNeckThick",
+        "kind": "get",
+        "var": "SldScNeckThick"
+       },
+       {
+        "id": "vScNeckThick",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "GetValue",
+        "in": {
+         "self": "@gScNeckThick.SldScNeckThick"
         }
        },
        {
@@ -135801,6 +138075,18 @@
         "return.height"
        ],
        [
+        "vScHead.ReturnValue",
+        "return.head"
+       ],
+       [
+        "vScNeckLength.ReturnValue",
+        "return.necklength"
+       ],
+       [
+        "vScNeckThick.ReturnValue",
+        "return.neckthick"
+       ],
+       [
         "vScBreast.ReturnValue",
         "return.breast"
        ],
@@ -135874,6 +138160,18 @@
      "inputs": [
       {
        "name": "height",
+       "type": "float"
+      },
+      {
+       "name": "head",
+       "type": "float"
+      },
+      {
+       "name": "necklength",
+       "type": "float"
+      },
+      {
+       "name": "neckthick",
        "type": "float"
       },
       {
@@ -136026,6 +138324,273 @@
         "in": {
          "self": "@gvScHeight.ValScHeight",
          "InText": "@tScHeight.ReturnValue"
+        }
+       },
+       {
+        "id": "gScHead",
+        "kind": "get",
+        "var": "SldScHead"
+       },
+       {
+        "id": "sScHead",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetValue",
+        "in": {
+         "self": "@gScHead.SldScHead",
+         "InValue": "@entry.head"
+        }
+       },
+       {
+        "id": "mScHead",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@entry.head",
+         "B": "0.44999999999999996"
+        }
+       },
+       {
+        "id": "aScHead",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Add_FloatFloat",
+        "in": {
+         "A": "@mScHead.ReturnValue",
+         "B": "0.8"
+        }
+       },
+       {
+        "id": "tScHead_f",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_FloatToText",
+        "in": {
+         "Value": "@aScHead.ReturnValue",
+         "MinimumFractionalDigits": "2",
+         "MaximumFractionalDigits": "2"
+        }
+       },
+       {
+        "id": "tScHead_s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@tScHead_f.ReturnValue"
+        }
+       },
+       {
+        "id": "tScHead_c",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "×",
+         "B": "@tScHead_s.ReturnValue"
+        }
+       },
+       {
+        "id": "tScHead",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@tScHead_c.ReturnValue"
+        }
+       },
+       {
+        "id": "gvScHead",
+        "kind": "get",
+        "var": "ValScHead"
+       },
+       {
+        "id": "stScHead",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gvScHead.ValScHead",
+         "InText": "@tScHead.ReturnValue"
+        }
+       },
+       {
+        "id": "gScNeckLength",
+        "kind": "get",
+        "var": "SldScNeckLength"
+       },
+       {
+        "id": "sScNeckLength",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetValue",
+        "in": {
+         "self": "@gScNeckLength.SldScNeckLength",
+         "InValue": "@entry.necklength"
+        }
+       },
+       {
+        "id": "mScNeckLength",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@entry.necklength",
+         "B": "0.5999999999999999"
+        }
+       },
+       {
+        "id": "aScNeckLength",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Add_FloatFloat",
+        "in": {
+         "A": "@mScNeckLength.ReturnValue",
+         "B": "0.8"
+        }
+       },
+       {
+        "id": "tScNeckLength_f",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_FloatToText",
+        "in": {
+         "Value": "@aScNeckLength.ReturnValue",
+         "MinimumFractionalDigits": "2",
+         "MaximumFractionalDigits": "2"
+        }
+       },
+       {
+        "id": "tScNeckLength_s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@tScNeckLength_f.ReturnValue"
+        }
+       },
+       {
+        "id": "tScNeckLength_c",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "×",
+         "B": "@tScNeckLength_s.ReturnValue"
+        }
+       },
+       {
+        "id": "tScNeckLength",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@tScNeckLength_c.ReturnValue"
+        }
+       },
+       {
+        "id": "gvScNeckLength",
+        "kind": "get",
+        "var": "ValScNeckLength"
+       },
+       {
+        "id": "stScNeckLength",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gvScNeckLength.ValScNeckLength",
+         "InText": "@tScNeckLength.ReturnValue"
+        }
+       },
+       {
+        "id": "gScNeckThick",
+        "kind": "get",
+        "var": "SldScNeckThick"
+       },
+       {
+        "id": "sScNeckThick",
+        "kind": "call",
+        "class": "/Script/UMG.Slider",
+        "function": "SetValue",
+        "in": {
+         "self": "@gScNeckThick.SldScNeckThick",
+         "InValue": "@entry.neckthick"
+        }
+       },
+       {
+        "id": "mScNeckThick",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@entry.neckthick",
+         "B": "0.5999999999999999"
+        }
+       },
+       {
+        "id": "aScNeckThick",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Add_FloatFloat",
+        "in": {
+         "A": "@mScNeckThick.ReturnValue",
+         "B": "0.8"
+        }
+       },
+       {
+        "id": "tScNeckThick_f",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_FloatToText",
+        "in": {
+         "Value": "@aScNeckThick.ReturnValue",
+         "MinimumFractionalDigits": "2",
+         "MaximumFractionalDigits": "2"
+        }
+       },
+       {
+        "id": "tScNeckThick_s",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_TextToString",
+        "in": {
+         "InText": "@tScNeckThick_f.ReturnValue"
+        }
+       },
+       {
+        "id": "tScNeckThick_c",
+        "kind": "call",
+        "class": "/Script/Engine.KismetStringLibrary",
+        "function": "Concat_StrStr",
+        "in": {
+         "A": "×",
+         "B": "@tScNeckThick_s.ReturnValue"
+        }
+       },
+       {
+        "id": "tScNeckThick",
+        "kind": "call",
+        "class": "/Script/Engine.KismetTextLibrary",
+        "function": "Conv_StringToText",
+        "in": {
+         "InString": "@tScNeckThick_c.ReturnValue"
+        }
+       },
+       {
+        "id": "gvScNeckThick",
+        "kind": "get",
+        "var": "ValScNeckThick"
+       },
+       {
+        "id": "stScNeckThick",
+        "kind": "call",
+        "class": "/Script/UMG.TextBlock",
+        "function": "SetText",
+        "in": {
+         "self": "@gvScNeckThick.ValScNeckThick",
+         "InText": "@tScNeckThick.ReturnValue"
         }
        },
        {
@@ -137382,6 +139947,12 @@
         "entry",
         "sScHeight",
         "stScHeight",
+        "sScHead",
+        "stScHead",
+        "sScNeckLength",
+        "stScNeckLength",
+        "sScNeckThick",
+        "stScNeckThick",
         "sScBreast",
         "stScBreast",
         "sScWaist",
@@ -137426,6 +139997,435 @@
      ],
      "graph": {
       "nodes": [
+       {
+        "id": "cScHead_gw",
+        "kind": "get",
+        "var": "RowScHead"
+       },
+       {
+        "id": "cScHead_en",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetIsEnabled",
+        "in": {
+         "self": "@cScHead_gw.RowScHead",
+         "bInIsEnabled": "@entry.enabled"
+        }
+       },
+       {
+        "id": "cScHead_op",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectFloat",
+        "in": {
+         "A": "1.0",
+         "B": "0.4",
+         "bPickA": "@entry.enabled"
+        }
+       },
+       {
+        "id": "cScHead_gw2",
+        "kind": "get",
+        "var": "RowScHead"
+       },
+       {
+        "id": "cScHead_ro",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetRenderOpacity",
+        "in": {
+         "self": "@cScHead_gw2.RowScHead",
+         "InOpacity": "@cScHead_op.ReturnValue"
+        }
+       },
+       {
+        "id": "cScHead_b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@entry.enabled"
+        }
+       },
+       {
+        "id": "cScHead_gt",
+        "kind": "get",
+        "var": "RowBgScHead"
+       },
+       {
+        "id": "cScHead_nt",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetToolTip",
+        "in": {
+         "self": "@cScHead_gt.RowBgScHead",
+         "Widget": "None"
+        }
+       },
+       {
+        "id": "cScHead_gop",
+        "kind": "call",
+        "class": "/Script/UMG.UserWidget",
+        "function": "GetOwningPlayer"
+       },
+       {
+        "id": "cScHead_ctt",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_Tooltip",
+         "OwningPlayer": "@cScHead_gop.ReturnValue"
+        }
+       },
+       {
+        "id": "cScHead_ctc",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "pure": true,
+        "in": {
+         "Object": "@cScHead_ctt.ReturnValue"
+        }
+       },
+       {
+        "id": "cScHead_gmt",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "cScHead_stm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "in": {
+         "self": "@cScHead_ctc.AsW_Tooltip",
+         "Manager": "@cScHead_gmt.Manager"
+        }
+       },
+       {
+        "id": "cScHead_tx_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "cScHead_tx",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "T",
+        "in": {
+         "self": "@cScHead_tx_m.Manager",
+         "key": "Tip_ConvertedOnly"
+        }
+       },
+       {
+        "id": "cScHead_tti",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "function": "Init",
+        "in": {
+         "self": "@cScHead_ctc.AsW_Tooltip",
+         "text": "@cScHead_tx.text"
+        }
+       },
+       {
+        "id": "cScHead_gt2",
+        "kind": "get",
+        "var": "RowBgScHead"
+       },
+       {
+        "id": "cScHead_st",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetToolTip",
+        "in": {
+         "self": "@cScHead_gt2.RowBgScHead",
+         "Widget": "@cScHead_ctc.AsW_Tooltip"
+        }
+       },
+       {
+        "id": "cScNeckLength_gw",
+        "kind": "get",
+        "var": "RowScNeckLength"
+       },
+       {
+        "id": "cScNeckLength_en",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetIsEnabled",
+        "in": {
+         "self": "@cScNeckLength_gw.RowScNeckLength",
+         "bInIsEnabled": "@entry.enabled"
+        }
+       },
+       {
+        "id": "cScNeckLength_op",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectFloat",
+        "in": {
+         "A": "1.0",
+         "B": "0.4",
+         "bPickA": "@entry.enabled"
+        }
+       },
+       {
+        "id": "cScNeckLength_gw2",
+        "kind": "get",
+        "var": "RowScNeckLength"
+       },
+       {
+        "id": "cScNeckLength_ro",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetRenderOpacity",
+        "in": {
+         "self": "@cScNeckLength_gw2.RowScNeckLength",
+         "InOpacity": "@cScNeckLength_op.ReturnValue"
+        }
+       },
+       {
+        "id": "cScNeckLength_b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@entry.enabled"
+        }
+       },
+       {
+        "id": "cScNeckLength_gt",
+        "kind": "get",
+        "var": "RowBgScNeckLength"
+       },
+       {
+        "id": "cScNeckLength_nt",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetToolTip",
+        "in": {
+         "self": "@cScNeckLength_gt.RowBgScNeckLength",
+         "Widget": "None"
+        }
+       },
+       {
+        "id": "cScNeckLength_gop",
+        "kind": "call",
+        "class": "/Script/UMG.UserWidget",
+        "function": "GetOwningPlayer"
+       },
+       {
+        "id": "cScNeckLength_ctt",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_Tooltip",
+         "OwningPlayer": "@cScNeckLength_gop.ReturnValue"
+        }
+       },
+       {
+        "id": "cScNeckLength_ctc",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "pure": true,
+        "in": {
+         "Object": "@cScNeckLength_ctt.ReturnValue"
+        }
+       },
+       {
+        "id": "cScNeckLength_gmt",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "cScNeckLength_stm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "in": {
+         "self": "@cScNeckLength_ctc.AsW_Tooltip",
+         "Manager": "@cScNeckLength_gmt.Manager"
+        }
+       },
+       {
+        "id": "cScNeckLength_tx_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "cScNeckLength_tx",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "T",
+        "in": {
+         "self": "@cScNeckLength_tx_m.Manager",
+         "key": "Tip_ConvertedOnly"
+        }
+       },
+       {
+        "id": "cScNeckLength_tti",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "function": "Init",
+        "in": {
+         "self": "@cScNeckLength_ctc.AsW_Tooltip",
+         "text": "@cScNeckLength_tx.text"
+        }
+       },
+       {
+        "id": "cScNeckLength_gt2",
+        "kind": "get",
+        "var": "RowBgScNeckLength"
+       },
+       {
+        "id": "cScNeckLength_st",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetToolTip",
+        "in": {
+         "self": "@cScNeckLength_gt2.RowBgScNeckLength",
+         "Widget": "@cScNeckLength_ctc.AsW_Tooltip"
+        }
+       },
+       {
+        "id": "cScNeckThick_gw",
+        "kind": "get",
+        "var": "RowScNeckThick"
+       },
+       {
+        "id": "cScNeckThick_en",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetIsEnabled",
+        "in": {
+         "self": "@cScNeckThick_gw.RowScNeckThick",
+         "bInIsEnabled": "@entry.enabled"
+        }
+       },
+       {
+        "id": "cScNeckThick_op",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectFloat",
+        "in": {
+         "A": "1.0",
+         "B": "0.4",
+         "bPickA": "@entry.enabled"
+        }
+       },
+       {
+        "id": "cScNeckThick_gw2",
+        "kind": "get",
+        "var": "RowScNeckThick"
+       },
+       {
+        "id": "cScNeckThick_ro",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetRenderOpacity",
+        "in": {
+         "self": "@cScNeckThick_gw2.RowScNeckThick",
+         "InOpacity": "@cScNeckThick_op.ReturnValue"
+        }
+       },
+       {
+        "id": "cScNeckThick_b",
+        "kind": "branch",
+        "in": {
+         "Condition": "@entry.enabled"
+        }
+       },
+       {
+        "id": "cScNeckThick_gt",
+        "kind": "get",
+        "var": "RowBgScNeckThick"
+       },
+       {
+        "id": "cScNeckThick_nt",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetToolTip",
+        "in": {
+         "self": "@cScNeckThick_gt.RowBgScNeckThick",
+         "Widget": "None"
+        }
+       },
+       {
+        "id": "cScNeckThick_gop",
+        "kind": "call",
+        "class": "/Script/UMG.UserWidget",
+        "function": "GetOwningPlayer"
+       },
+       {
+        "id": "cScNeckThick_ctt",
+        "kind": "call",
+        "class": "/Script/UMG.WidgetBlueprintLibrary",
+        "function": "Create",
+        "in": {
+         "WidgetType": "/Game/Mod/AltUI/W_Tooltip",
+         "OwningPlayer": "@cScNeckThick_gop.ReturnValue"
+        }
+       },
+       {
+        "id": "cScNeckThick_ctc",
+        "kind": "cast",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "pure": true,
+        "in": {
+         "Object": "@cScNeckThick_ctt.ReturnValue"
+        }
+       },
+       {
+        "id": "cScNeckThick_gmt",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "cScNeckThick_stm",
+        "kind": "set",
+        "var": "Manager",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "in": {
+         "self": "@cScNeckThick_ctc.AsW_Tooltip",
+         "Manager": "@cScNeckThick_gmt.Manager"
+        }
+       },
+       {
+        "id": "cScNeckThick_tx_m",
+        "kind": "get",
+        "var": "Manager"
+       },
+       {
+        "id": "cScNeckThick_tx",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/BP_AltUIManager",
+        "function": "T",
+        "in": {
+         "self": "@cScNeckThick_tx_m.Manager",
+         "key": "Tip_ConvertedOnly"
+        }
+       },
+       {
+        "id": "cScNeckThick_tti",
+        "kind": "call",
+        "class": "/Game/Mod/AltUI/W_Tooltip",
+        "function": "Init",
+        "in": {
+         "self": "@cScNeckThick_ctc.AsW_Tooltip",
+         "text": "@cScNeckThick_tx.text"
+        }
+       },
+       {
+        "id": "cScNeckThick_gt2",
+        "kind": "get",
+        "var": "RowBgScNeckThick"
+       },
+       {
+        "id": "cScNeckThick_st",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "SetToolTip",
+        "in": {
+         "self": "@cScNeckThick_gt2.RowBgScNeckThick",
+         "Widget": "@cScNeckThick_ctc.AsW_Tooltip"
+        }
+       },
        {
         "id": "cScBreast_gw",
         "kind": "get",
@@ -139146,6 +142146,54 @@
       "links": [],
       "exec": [
        [
+        "cScHead_en",
+        "cScHead_ro",
+        "cScHead_b"
+       ],
+       [
+        "cScHead_b:else",
+        "cScHead_ctt",
+        "cScHead_stm",
+        "cScHead_tti",
+        "cScHead_st"
+       ],
+       [
+        "cScHead_b",
+        "cScHead_nt"
+       ],
+       [
+        "cScNeckLength_en",
+        "cScNeckLength_ro",
+        "cScNeckLength_b"
+       ],
+       [
+        "cScNeckLength_b:else",
+        "cScNeckLength_ctt",
+        "cScNeckLength_stm",
+        "cScNeckLength_tti",
+        "cScNeckLength_st"
+       ],
+       [
+        "cScNeckLength_b",
+        "cScNeckLength_nt"
+       ],
+       [
+        "cScNeckThick_en",
+        "cScNeckThick_ro",
+        "cScNeckThick_b"
+       ],
+       [
+        "cScNeckThick_b:else",
+        "cScNeckThick_ctt",
+        "cScNeckThick_stm",
+        "cScNeckThick_tti",
+        "cScNeckThick_st"
+       ],
+       [
+        "cScNeckThick_b",
+        "cScNeckThick_nt"
+       ],
+       [
         "cScBreast_en",
         "cScBreast_ro",
         "cScBreast_b"
@@ -139339,6 +142387,30 @@
        ],
        [
         "entry",
+        "cScHead_en"
+       ],
+       [
+        "cScHead_nt",
+        "cScNeckLength_en"
+       ],
+       [
+        "cScHead_st",
+        "cScNeckLength_en"
+       ],
+       [
+        "cScNeckLength_nt",
+        "cScNeckThick_en"
+       ],
+       [
+        "cScNeckLength_st",
+        "cScNeckThick_en"
+       ],
+       [
+        "cScNeckThick_nt",
+        "cScBreast_en"
+       ],
+       [
+        "cScNeckThick_st",
         "cScBreast_en"
        ],
        [
@@ -144251,6 +147323,78 @@
         }
        },
        {
+        "id": "gof7",
+        "kind": "get",
+        "var": "ObjFLightX"
+       },
+       {
+        "id": "hof7",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@gof7.ObjFLightX"
+        }
+       },
+       {
+        "id": "oof7",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@oof6.ReturnValue",
+         "B": "@hof7.ReturnValue"
+        }
+       },
+       {
+        "id": "gof8",
+        "kind": "get",
+        "var": "ObjFLightY"
+       },
+       {
+        "id": "hof8",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@gof8.ObjFLightY"
+        }
+       },
+       {
+        "id": "oof8",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@oof7.ReturnValue",
+         "B": "@hof8.ReturnValue"
+        }
+       },
+       {
+        "id": "gof9",
+        "kind": "get",
+        "var": "ObjFLightZ"
+       },
+       {
+        "id": "hof9",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@gof9.ObjFLightZ"
+        }
+       },
+       {
+        "id": "oof9",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@oof8.ReturnValue",
+         "B": "@hof9.ReturnValue"
+        }
+       },
+       {
         "id": "oent",
         "kind": "call",
         "class": "/Script/Engine.KismetInputLibrary",
@@ -144267,7 +147411,7 @@
         "function": "BooleanAND",
         "in": {
          "A": "@oent.ReturnValue",
-         "B": "@oof6.ReturnValue"
+         "B": "@oof9.ReturnValue"
         }
        },
        {
@@ -144762,13 +147906,85 @@
         }
        },
        {
-        "id": "hfe",
+        "id": "hfe10",
         "kind": "call",
         "class": "/Script/Engine.KismetMathLibrary",
         "function": "BooleanOR",
         "in": {
          "A": "@hfe9.ReturnValue",
-         "B": "@oof6.ReturnValue"
+         "B": "@oof9.ReturnValue"
+        }
+       },
+       {
+        "id": "glfBright",
+        "kind": "get",
+        "var": "ValObjLightBright"
+       },
+       {
+        "id": "hlfBright",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@glfBright.ValObjLightBright"
+        }
+       },
+       {
+        "id": "olfBright",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@hfe10.ReturnValue",
+         "B": "@hlfBright.ReturnValue"
+        }
+       },
+       {
+        "id": "glfRange",
+        "kind": "get",
+        "var": "ValObjLightRange"
+       },
+       {
+        "id": "hlfRange",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@glfRange.ValObjLightRange"
+        }
+       },
+       {
+        "id": "olfRange",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@olfBright.ReturnValue",
+         "B": "@hlfRange.ReturnValue"
+        }
+       },
+       {
+        "id": "glfCone",
+        "kind": "get",
+        "var": "ValObjLightCone"
+       },
+       {
+        "id": "hlfCone",
+        "kind": "call",
+        "class": "/Script/UMG.Widget",
+        "function": "HasKeyboardFocus",
+        "in": {
+         "self": "@glfCone.ValObjLightCone"
+        }
+       },
+       {
+        "id": "hfe",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanOR",
+        "in": {
+         "A": "@olfRange.ReturnValue",
+         "B": "@hlfCone.ReturnValue"
         }
        },
        {
@@ -149725,6 +152941,752 @@
                           ]
                          }
                         ]
+                       },
+                       {
+                        "class": "/Script/UMG.HorizontalBox",
+                        "name": "ObjLightHead",
+                        "slot": {
+                         "Padding": "(Left=0,Top=15,Right=0,Bottom=8)"
+                        }
+                       },
+                       {
+                        "class": "/Script/UMG.VerticalBox",
+                        "name": "ObjLightBox",
+                        "props": {
+                         "Visibility": "Collapsed"
+                        },
+                        "children": [
+                         {
+                          "class": "/Script/UMG.HorizontalBox",
+                          "name": "RowObjLightOn",
+                          "slot": {
+                           "Padding": "(Left=0,Top=0,Right=0,Bottom=8)"
+                          },
+                          "children": [
+                           {
+                            "class": "/Script/UMG.Overlay",
+                            "name": "OptObjLightOnOv",
+                            "slot": {
+                             "VerticalAlignment": "VAlign_Center",
+                             "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                            },
+                            "children": [
+                             {
+                              "class": "/Script/UMG.Image",
+                              "name": "OptObjLightOnUnder",
+                              "props": {
+                               "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                               "ColorAndOpacity": "(R=1,G=1,B=1,A=0.25)",
+                               "Visibility": "HitTestInvisible"
+                              },
+                              "slot": {
+                               "HorizontalAlignment": "HAlign_Fill",
+                               "VerticalAlignment": "VAlign_Fill"
+                              }
+                             },
+                             {
+                              "class": "/Script/UMG.Image",
+                              "name": "OptObjLightOnFill",
+                              "props": {
+                               "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckInner.T_CheckInner',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                               "ColorAndOpacity": "(R=0,G=0,B=0,A=0.55)",
+                               "Visibility": "HitTestInvisible"
+                              },
+                              "slot": {
+                               "HorizontalAlignment": "HAlign_Fill",
+                               "VerticalAlignment": "VAlign_Fill"
+                              }
+                             },
+                             {
+                              "class": "/Script/UMG.CheckBox",
+                              "name": "OptObjLightOn",
+                              "props": {
+                               "WidgetStyle": "(UncheckedImage=(ImageSize=(X=66,Y=66),DrawAs=NoDrawType),UncheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),UncheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),CheckedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOn.T_CheckOn',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),Padding=(Left=0,Top=0,Right=0,Bottom=0),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))"
+                              },
+                              "slot": {
+                               "HorizontalAlignment": "HAlign_Fill",
+                               "VerticalAlignment": "VAlign_Fill"
+                              }
+                             }
+                            ]
+                           },
+                           {
+                            "class": "/Script/UMG.TextBlock",
+                            "name": "LblObjLightOn",
+                            "props": {
+                             "Text": "Light on",
+                             "Font": "(Size=23)",
+                             "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                            },
+                            "slot": {
+                             "VerticalAlignment": "VAlign_Center"
+                            }
+                           }
+                          ]
+                         },
+                         {
+                          "class": "/Script/UMG.VerticalBox",
+                          "name": "ObjLightDetail",
+                          "children": [
+                           {
+                            "class": "/Script/UMG.HorizontalBox",
+                            "name": "ObjLightTop",
+                            "children": [
+                             {
+                              "class": "/Script/UMG.WrapBox",
+                              "name": "ObjLightLinks",
+                              "props": {
+                               "InnerSlotPadding": "(X=9,Y=5)"
+                              },
+                              "slot": {
+                               "Size": "(SizeRule=Fill,Value=1)"
+                              }
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "ObjLightSwatchBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 42,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 42
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=11,Top=0,Right=0,Bottom=0)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.Image",
+                                "name": "ObjLightSwatch"
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           {
+                            "class": "/Script/UMG.HorizontalBox",
+                            "name": "RowObjLightBright",
+                            "slot": {
+                             "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                            },
+                            "children": [
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "LblObjLightBrightBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 171,
+                               "bOverride_MinDesiredHeight": true,
+                               "MinDesiredHeight": 46
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.TextBlock",
+                                "name": "LblObjLightBright",
+                                "props": {
+                                 "Text": "Brightness",
+                                 "Font": "(Size=25)",
+                                 "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                                 "AutoWrapText": true
+                                },
+                                "slot": {
+                                 "VerticalAlignment": "VAlign_Center"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "SldObjLightBrightBox",
+                              "props": {
+                               "bOverride_MinDesiredWidth": true,
+                               "MinDesiredWidth": 228,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 46
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center",
+                               "Size": "(SizeRule=Fill,Value=1)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.Slider",
+                                "name": "SldObjLightBright",
+                                "props": {
+                                 "Value": 0.5,
+                                 "StepSize": 0.01,
+                                 "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
+                                 "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
+                                 "WidgetStyle": "(BarThickness=5.0)"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "ValObjLightBrightBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 160,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 49
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=19,Top=0,Right=0,Bottom=0)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.HorizontalBox",
+                                "name": "ValObjLightBrightHB",
+                                "children": [
+                                 {
+                                  "class": "/Script/UMG.Border",
+                                  "name": "ValObjLightBrightFr",
+                                  "props": {
+                                   "Background": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_RoundBox.T_RoundBox',ImageSize=(X=48,Y=48),DrawAs=Box,Margin=(Left=0.33,Top=0.33,Right=0.33,Bottom=0.33))",
+                                   "BrushColor": "(R=1,G=1,B=1,A=0.25)",
+                                   "Padding": "(Left=2,Top=2,Right=2,Bottom=2)"
+                                  },
+                                  "slot": {
+                                   "Size": "(SizeRule=Fill,Value=1)",
+                                   "VerticalAlignment": "VAlign_Center"
+                                  },
+                                  "children": [
+                                   {
+                                    "class": "/Script/UMG.EditableTextBox",
+                                    "name": "ValObjLightBright",
+                                    "props": {
+                                     "WidgetStyle": "(Font=(Size=21),Padding=(Left=10,Top=6,Right=10,Bottom=6),BackgroundColor=(SpecifiedColor=(R=0,G=0,B=0,A=0)),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))",
+                                     "SelectAllTextWhenFocused": true,
+                                     "Justification": "Right"
+                                    }
+                                   }
+                                  ]
+                                 },
+                                 {
+                                  "class": "/Script/UMG.TextBlock",
+                                  "name": "UnitObjLightBright",
+                                  "props": {
+                                   "Text": "%",
+                                   "Font": "(Size=23)",
+                                   "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                                  },
+                                  "slot": {
+                                   "VerticalAlignment": "VAlign_Center",
+                                   "Padding": "(Left=6,Top=0,Right=0,Bottom=0)"
+                                  }
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           {
+                            "class": "/Script/UMG.HorizontalBox",
+                            "name": "RowObjLightRange",
+                            "slot": {
+                             "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                            },
+                            "children": [
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "LblObjLightRangeBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 171,
+                               "bOverride_MinDesiredHeight": true,
+                               "MinDesiredHeight": 46
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.TextBlock",
+                                "name": "LblObjLightRange",
+                                "props": {
+                                 "Text": "Range",
+                                 "Font": "(Size=25)",
+                                 "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                                 "AutoWrapText": true
+                                },
+                                "slot": {
+                                 "VerticalAlignment": "VAlign_Center"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "SldObjLightRangeBox",
+                              "props": {
+                               "bOverride_MinDesiredWidth": true,
+                               "MinDesiredWidth": 228,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 46
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center",
+                               "Size": "(SizeRule=Fill,Value=1)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.Slider",
+                                "name": "SldObjLightRange",
+                                "props": {
+                                 "Value": 0.5,
+                                 "StepSize": 0.01,
+                                 "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
+                                 "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
+                                 "WidgetStyle": "(BarThickness=5.0)"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "ValObjLightRangeBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 160,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 49
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=19,Top=0,Right=0,Bottom=0)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.HorizontalBox",
+                                "name": "ValObjLightRangeHB",
+                                "children": [
+                                 {
+                                  "class": "/Script/UMG.Border",
+                                  "name": "ValObjLightRangeFr",
+                                  "props": {
+                                   "Background": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_RoundBox.T_RoundBox',ImageSize=(X=48,Y=48),DrawAs=Box,Margin=(Left=0.33,Top=0.33,Right=0.33,Bottom=0.33))",
+                                   "BrushColor": "(R=1,G=1,B=1,A=0.25)",
+                                   "Padding": "(Left=2,Top=2,Right=2,Bottom=2)"
+                                  },
+                                  "slot": {
+                                   "Size": "(SizeRule=Fill,Value=1)",
+                                   "VerticalAlignment": "VAlign_Center"
+                                  },
+                                  "children": [
+                                   {
+                                    "class": "/Script/UMG.EditableTextBox",
+                                    "name": "ValObjLightRange",
+                                    "props": {
+                                     "WidgetStyle": "(Font=(Size=21),Padding=(Left=10,Top=6,Right=10,Bottom=6),BackgroundColor=(SpecifiedColor=(R=0,G=0,B=0,A=0)),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))",
+                                     "SelectAllTextWhenFocused": true,
+                                     "Justification": "Right"
+                                    }
+                                   }
+                                  ]
+                                 },
+                                 {
+                                  "class": "/Script/UMG.TextBlock",
+                                  "name": "UnitObjLightRange",
+                                  "props": {
+                                   "Text": "m",
+                                   "Font": "(Size=23)",
+                                   "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                                  },
+                                  "slot": {
+                                   "VerticalAlignment": "VAlign_Center",
+                                   "Padding": "(Left=6,Top=0,Right=0,Bottom=0)"
+                                  }
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           {
+                            "class": "/Script/UMG.HorizontalBox",
+                            "name": "RowObjLightCone",
+                            "slot": {
+                             "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                            },
+                            "children": [
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "LblObjLightConeBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 171,
+                               "bOverride_MinDesiredHeight": true,
+                               "MinDesiredHeight": 46
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.TextBlock",
+                                "name": "LblObjLightCone",
+                                "props": {
+                                 "Text": "Cone",
+                                 "Font": "(Size=25)",
+                                 "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                                 "AutoWrapText": true
+                                },
+                                "slot": {
+                                 "VerticalAlignment": "VAlign_Center"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "SldObjLightConeBox",
+                              "props": {
+                               "bOverride_MinDesiredWidth": true,
+                               "MinDesiredWidth": 228,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 46
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center",
+                               "Size": "(SizeRule=Fill,Value=1)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.Slider",
+                                "name": "SldObjLightCone",
+                                "props": {
+                                 "Value": 0.5,
+                                 "StepSize": 0.01,
+                                 "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
+                                 "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
+                                 "WidgetStyle": "(BarThickness=5.0)"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "ValObjLightConeBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 160,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 49
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=19,Top=0,Right=0,Bottom=0)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.HorizontalBox",
+                                "name": "ValObjLightConeHB",
+                                "children": [
+                                 {
+                                  "class": "/Script/UMG.Border",
+                                  "name": "ValObjLightConeFr",
+                                  "props": {
+                                   "Background": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_RoundBox.T_RoundBox',ImageSize=(X=48,Y=48),DrawAs=Box,Margin=(Left=0.33,Top=0.33,Right=0.33,Bottom=0.33))",
+                                   "BrushColor": "(R=1,G=1,B=1,A=0.25)",
+                                   "Padding": "(Left=2,Top=2,Right=2,Bottom=2)"
+                                  },
+                                  "slot": {
+                                   "Size": "(SizeRule=Fill,Value=1)",
+                                   "VerticalAlignment": "VAlign_Center"
+                                  },
+                                  "children": [
+                                   {
+                                    "class": "/Script/UMG.EditableTextBox",
+                                    "name": "ValObjLightCone",
+                                    "props": {
+                                     "WidgetStyle": "(Font=(Size=21),Padding=(Left=10,Top=6,Right=10,Bottom=6),BackgroundColor=(SpecifiedColor=(R=0,G=0,B=0,A=0)),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))",
+                                     "SelectAllTextWhenFocused": true,
+                                     "Justification": "Right"
+                                    }
+                                   }
+                                  ]
+                                 },
+                                 {
+                                  "class": "/Script/UMG.TextBlock",
+                                  "name": "UnitObjLightCone",
+                                  "props": {
+                                   "Text": "°",
+                                   "Font": "(Size=23)",
+                                   "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                                  },
+                                  "slot": {
+                                   "VerticalAlignment": "VAlign_Center",
+                                   "Padding": "(Left=6,Top=0,Right=0,Bottom=0)"
+                                  }
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           {
+                            "class": "/Script/UMG.GridPanel",
+                            "name": "ObjLightOffGrid",
+                            "children": [
+                             {
+                              "class": "/Script/UMG.TextBlock",
+                              "name": "LblObjLightOffset",
+                              "props": {
+                               "Text": "Offset",
+                               "Font": "(Size=23)",
+                               "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                              },
+                              "slot": {
+                               "Row": 0,
+                               "Column": 0,
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=0,Top=0,Right=19,Bottom=6)"
+                              }
+                             },
+                             {
+                              "class": "/Script/UMG.TextBlock",
+                              "name": "ObjFLightXL",
+                              "props": {
+                               "Text": "X",
+                               "Font": "(Size=21)",
+                               "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                              },
+                              "slot": {
+                               "Row": 0,
+                               "Column": 1,
+                               "HorizontalAlignment": "HAlign_Right",
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=0,Top=0,Right=6,Bottom=6)"
+                              }
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "ObjFLightXBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 148,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 49
+                              },
+                              "slot": {
+                               "Row": 0,
+                               "Column": 2,
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=0,Top=0,Right=15,Bottom=6)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.Border",
+                                "name": "ObjFLightXFr",
+                                "props": {
+                                 "Background": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_RoundBox.T_RoundBox',ImageSize=(X=48,Y=48),DrawAs=Box,Margin=(Left=0.33,Top=0.33,Right=0.33,Bottom=0.33))",
+                                 "BrushColor": "(R=1,G=1,B=1,A=0.25)",
+                                 "Padding": "(Left=2,Top=2,Right=2,Bottom=2)"
+                                },
+                                "children": [
+                                 {
+                                  "class": "/Script/UMG.EditableTextBox",
+                                  "name": "ObjFLightX",
+                                  "props": {
+                                   "WidgetStyle": "(Font=(Size=21),Padding=(Left=10,Top=6,Right=10,Bottom=6),BackgroundColor=(SpecifiedColor=(R=0,G=0,B=0,A=0)),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))",
+                                   "ClearKeyboardFocusOnCommit": false,
+                                   "SelectAllTextWhenFocused": true
+                                  }
+                                 }
+                                ]
+                               }
+                              ]
+                             },
+                             {
+                              "class": "/Script/UMG.TextBlock",
+                              "name": "ObjFLightYL",
+                              "props": {
+                               "Text": "Y",
+                               "Font": "(Size=21)",
+                               "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                              },
+                              "slot": {
+                               "Row": 0,
+                               "Column": 3,
+                               "HorizontalAlignment": "HAlign_Right",
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=0,Top=0,Right=6,Bottom=6)"
+                              }
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "ObjFLightYBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 148,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 49
+                              },
+                              "slot": {
+                               "Row": 0,
+                               "Column": 4,
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=0,Top=0,Right=15,Bottom=6)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.Border",
+                                "name": "ObjFLightYFr",
+                                "props": {
+                                 "Background": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_RoundBox.T_RoundBox',ImageSize=(X=48,Y=48),DrawAs=Box,Margin=(Left=0.33,Top=0.33,Right=0.33,Bottom=0.33))",
+                                 "BrushColor": "(R=1,G=1,B=1,A=0.25)",
+                                 "Padding": "(Left=2,Top=2,Right=2,Bottom=2)"
+                                },
+                                "children": [
+                                 {
+                                  "class": "/Script/UMG.EditableTextBox",
+                                  "name": "ObjFLightY",
+                                  "props": {
+                                   "WidgetStyle": "(Font=(Size=21),Padding=(Left=10,Top=6,Right=10,Bottom=6),BackgroundColor=(SpecifiedColor=(R=0,G=0,B=0,A=0)),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))",
+                                   "ClearKeyboardFocusOnCommit": false,
+                                   "SelectAllTextWhenFocused": true
+                                  }
+                                 }
+                                ]
+                               }
+                              ]
+                             },
+                             {
+                              "class": "/Script/UMG.TextBlock",
+                              "name": "ObjFLightZL",
+                              "props": {
+                               "Text": "Z",
+                               "Font": "(Size=21)",
+                               "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                              },
+                              "slot": {
+                               "Row": 0,
+                               "Column": 5,
+                               "HorizontalAlignment": "HAlign_Right",
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=0,Top=0,Right=6,Bottom=6)"
+                              }
+                             },
+                             {
+                              "class": "/Script/UMG.SizeBox",
+                              "name": "ObjFLightZBox",
+                              "props": {
+                               "bOverride_WidthOverride": true,
+                               "WidthOverride": 148,
+                               "bOverride_HeightOverride": true,
+                               "HeightOverride": 49
+                              },
+                              "slot": {
+                               "Row": 0,
+                               "Column": 6,
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=0,Top=0,Right=15,Bottom=6)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.Border",
+                                "name": "ObjFLightZFr",
+                                "props": {
+                                 "Background": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_RoundBox.T_RoundBox',ImageSize=(X=48,Y=48),DrawAs=Box,Margin=(Left=0.33,Top=0.33,Right=0.33,Bottom=0.33))",
+                                 "BrushColor": "(R=1,G=1,B=1,A=0.25)",
+                                 "Padding": "(Left=2,Top=2,Right=2,Bottom=2)"
+                                },
+                                "children": [
+                                 {
+                                  "class": "/Script/UMG.EditableTextBox",
+                                  "name": "ObjFLightZ",
+                                  "props": {
+                                   "WidgetStyle": "(Font=(Size=21),Padding=(Left=10,Top=6,Right=10,Bottom=6),BackgroundColor=(SpecifiedColor=(R=0,G=0,B=0,A=0)),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))",
+                                   "ClearKeyboardFocusOnCommit": false,
+                                   "SelectAllTextWhenFocused": true
+                                  }
+                                 }
+                                ]
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           {
+                            "class": "/Script/UMG.HorizontalBox",
+                            "name": "RowObjLightShadows",
+                            "slot": {
+                             "Padding": "(Left=0,Top=8,Right=0,Bottom=0)"
+                            },
+                            "children": [
+                             {
+                              "class": "/Script/UMG.Overlay",
+                              "name": "OptObjLightShadowsOv",
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center",
+                               "Padding": "(Left=0,Top=0,Right=15,Bottom=0)"
+                              },
+                              "children": [
+                               {
+                                "class": "/Script/UMG.Image",
+                                "name": "OptObjLightShadowsUnder",
+                                "props": {
+                                 "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                                 "ColorAndOpacity": "(R=1,G=1,B=1,A=0.25)",
+                                 "Visibility": "HitTestInvisible"
+                                },
+                                "slot": {
+                                 "HorizontalAlignment": "HAlign_Fill",
+                                 "VerticalAlignment": "VAlign_Fill"
+                                }
+                               },
+                               {
+                                "class": "/Script/UMG.Image",
+                                "name": "OptObjLightShadowsFill",
+                                "props": {
+                                 "Brush": "(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckInner.T_CheckInner',ImageSize=(X=66,Y=66),DrawAs=Image)",
+                                 "ColorAndOpacity": "(R=0,G=0,B=0,A=0.55)",
+                                 "Visibility": "HitTestInvisible"
+                                },
+                                "slot": {
+                                 "HorizontalAlignment": "HAlign_Fill",
+                                 "VerticalAlignment": "VAlign_Fill"
+                                }
+                               },
+                               {
+                                "class": "/Script/UMG.CheckBox",
+                                "name": "OptObjLightShadows",
+                                "props": {
+                                 "WidgetStyle": "(UncheckedImage=(ImageSize=(X=66,Y=66),DrawAs=NoDrawType),UncheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),UncheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckFill.T_CheckFill',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=0.10))),CheckedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOn.T_CheckOn',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedHoveredImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),CheckedPressedImage=(ResourceObject=Texture2D'/Game/Mod/AltUI/T_CheckOnHover.T_CheckOnHover',ImageSize=(X=66,Y=66),DrawAs=Image,TintColor=(SpecifiedColor=(R=1,G=1,B=1,A=1))),Padding=(Left=0,Top=0,Right=0,Bottom=0),ForegroundColor=(SpecifiedColor=(R=1,G=1,B=1,A=1)))"
+                                },
+                                "slot": {
+                                 "HorizontalAlignment": "HAlign_Fill",
+                                 "VerticalAlignment": "VAlign_Fill"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "class": "/Script/UMG.TextBlock",
+                              "name": "LblObjLightShadows",
+                              "props": {
+                               "Text": "Shadows",
+                               "Font": "(Size=23)",
+                               "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                              },
+                              "slot": {
+                               "VerticalAlignment": "VAlign_Center"
+                              }
+                             }
+                            ]
+                           }
+                          ]
+                         }
+                        ]
                        }
                       ]
                      }
@@ -150671,6 +154633,336 @@
                 },
                 "slot": {
                  "Padding": "(Left=0,Top=19,Right=0,Bottom=8)"
+                }
+               },
+               {
+                "class": "/Script/UMG.TextBlock",
+                "name": "LblScGrpHead",
+                "props": {
+                 "Text": "",
+                 "Font": "(Size=27)",
+                 "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                },
+                "slot": {
+                 "Padding": "(Left=0,Top=27,Right=0,Bottom=4)"
+                }
+               },
+               {
+                "class": "/Script/UMG.Border",
+                "name": "RowBgScHead",
+                "props": {
+                 "BrushColor": "(R=1,G=1,B=1,A=0.05)",
+                 "Padding": "(Left=11,Top=0,Right=11,Bottom=0)"
+                },
+                "children": [
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowScHead",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "LblScHeadBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 504,
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "LblScHead",
+                      "props": {
+                       "Text": "Head",
+                       "Font": "(Size=25)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "SldScHeadBox",
+                    "props": {
+                     "bOverride_MinDesiredWidth": true,
+                     "MinDesiredWidth": 228,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Size": "(SizeRule=Fill,Value=1)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Slider",
+                      "name": "SldScHead",
+                      "props": {
+                       "Value": 0.5,
+                       "StepSize": 0.01,
+                       "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
+                       "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
+                       "WidgetStyle": "(BarThickness=5.0)"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "ValScHeadBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 133,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=19,Top=0,Right=0,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "ValScHead",
+                      "props": {
+                       "Text": "50 %",
+                       "Font": "(Size=23)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "class": "/Script/UMG.Border",
+                "name": "RowBgScNeckLength",
+                "props": {
+                 "BrushColor": "(R=0,G=0,B=0,A=0)",
+                 "Padding": "(Left=11,Top=0,Right=11,Bottom=0)"
+                },
+                "children": [
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowScNeckLength",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "LblScNeckLengthBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 504,
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "LblScNeckLength",
+                      "props": {
+                       "Text": "NeckLength",
+                       "Font": "(Size=25)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "SldScNeckLengthBox",
+                    "props": {
+                     "bOverride_MinDesiredWidth": true,
+                     "MinDesiredWidth": 228,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Size": "(SizeRule=Fill,Value=1)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Slider",
+                      "name": "SldScNeckLength",
+                      "props": {
+                       "Value": 0.5,
+                       "StepSize": 0.01,
+                       "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
+                       "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
+                       "WidgetStyle": "(BarThickness=5.0)"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "ValScNeckLengthBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 133,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=19,Top=0,Right=0,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "ValScNeckLength",
+                      "props": {
+                       "Text": "50 %",
+                       "Font": "(Size=23)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "class": "/Script/UMG.Border",
+                "name": "RowBgScNeckThick",
+                "props": {
+                 "BrushColor": "(R=1,G=1,B=1,A=0.05)",
+                 "Padding": "(Left=11,Top=0,Right=11,Bottom=0)"
+                },
+                "children": [
+                 {
+                  "class": "/Script/UMG.HorizontalBox",
+                  "name": "RowScNeckThick",
+                  "slot": {
+                   "Padding": "(Left=0,Top=11,Right=0,Bottom=11)"
+                  },
+                  "children": [
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "LblScNeckThickBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 504,
+                     "bOverride_MinDesiredHeight": true,
+                     "MinDesiredHeight": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "LblScNeckThick",
+                      "props": {
+                       "Text": "NeckThick",
+                       "Font": "(Size=25)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))",
+                       "AutoWrapText": true
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "SldScNeckThickBox",
+                    "props": {
+                     "bOverride_MinDesiredWidth": true,
+                     "MinDesiredWidth": 228,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Size": "(SizeRule=Fill,Value=1)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.Slider",
+                      "name": "SldScNeckThick",
+                      "props": {
+                       "Value": 0.5,
+                       "StepSize": 0.01,
+                       "SliderBarColor": "(R=0.35,G=0.42,B=0.55,A=1)",
+                       "SliderHandleColor": "(R=1,G=1,B=1,A=1)",
+                       "WidgetStyle": "(BarThickness=5.0)"
+                      }
+                     }
+                    ]
+                   },
+                   {
+                    "class": "/Script/UMG.SizeBox",
+                    "name": "ValScNeckThickBox",
+                    "props": {
+                     "bOverride_WidthOverride": true,
+                     "WidthOverride": 133,
+                     "bOverride_HeightOverride": true,
+                     "HeightOverride": 46
+                    },
+                    "slot": {
+                     "VerticalAlignment": "VAlign_Center",
+                     "Padding": "(Left=19,Top=0,Right=0,Bottom=0)"
+                    },
+                    "children": [
+                     {
+                      "class": "/Script/UMG.TextBlock",
+                      "name": "ValScNeckThick",
+                      "props": {
+                       "Text": "50 %",
+                       "Font": "(Size=23)",
+                       "ColorAndOpacity": "(SpecifiedColor=(R=0.6,G=0.6,B=0.6,A=1))"
+                      },
+                      "slot": {
+                       "VerticalAlignment": "VAlign_Center"
+                      }
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "class": "/Script/UMG.TextBlock",
+                "name": "LblScGrpBody",
+                "props": {
+                 "Text": "",
+                 "Font": "(Size=27)",
+                 "ColorAndOpacity": "(SpecifiedColor=(R=1,G=1,B=1,A=1))"
+                },
+                "slot": {
+                 "Padding": "(Left=0,Top=27,Right=0,Bottom=4)"
                 }
                },
                {

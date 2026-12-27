@@ -17,7 +17,7 @@ EYE_CLOSED = "/Game/Project/Character/Jodi/Animations/Female_EyeClosed"   # the 
 EYE_VARS = [("EyeClosedL", "Eye_L"), ("EyeClosedR", "Eye_R")]
 assets = [animsequence_stub(EYE_CLOSED, SKELETON, additive=True),
           animblueprint(bg.ABP_PATH, SKELETON,
-                        variables=[var(v, "struct:/Script/CoreUObject.Vector", default="(X=1,Y=1,Z=1)") for v, _, _ in bg.GROUPS]
+                        variables=[var(v, "struct:/Script/CoreUObject.Vector", default="(X=1,Y=1,Z=1)") for v, _, _ in bg.ALL_GROUPS]
                                   + [var(v, "struct:/Script/CoreUObject.Vector", default="(X=0,Y=0,Z=0)") for v, _ in bg.SHIFTS + bg.LATE_SHIFTS]
                                   + [var(v, "struct:/Script/CoreUObject.Rotator", default="(P=0,Y=0,R=0)") for v, _ in bg.ROTATIONS]
                                   + [var(v, "float", default="0.0") for v, _ in EYE_VARS]
@@ -40,7 +40,7 @@ assets = [animsequence_stub(EYE_CLOSED, SKELETON, additive=True),
                         # fed with the mod's own riding pose, so Ext and the look-at still act on top)
                         nodes=pb.abp_nodes() + hl.abp_nodes() + hl.upper_nodes() + eb.abp_nodes() + lookat.abp_nodes()
                               + [{"bone": b, "kind": "translate", "var": v} for v, bs in bg.SHIFTS for b in bs]
-                              + [{"bone": b, "mode": m, "var": v} for v, bs, m in bg.GROUPS for b in bs]
+                              + [{"bone": b, "mode": m, "var": v} for v, bs, m in bg.ALL_GROUPS for b in bs]
                               + [{"bone": b, "kind": "translate", "var": v} for v, bs in bg.LATE_SHIFTS for b in bs]
                               + [{"bone": b, "kind": "rotate", "var": v} for v, bs in bg.ROTATIONS for b in bs]
                               + fsh.abp_nodes()   # face shape: the lid bones follow the eye sliders (face_shape.py)

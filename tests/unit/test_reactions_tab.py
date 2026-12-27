@@ -4,7 +4,7 @@ the two pages comes back to its own entry (ModEntry / ReactEntry); AltUI's capti
 import unittest, os, sys, json, ast
 H = os.path.dirname(os.path.abspath(__file__)); GEN = os.path.join(H, "..", "..", "assets", "gen"); sys.path.insert(0, GEN)
 ASSETS = os.path.join(H, "..", "..", "assets")
-tester_GEN = os.path.join(H, "..", "..", "docs", "notes", "2026-12-12-lookatcam-tester", "source", "gen_lookat.py")
+SOURCE_GEN = os.environ.get("LOOKAT_SOURCE_GEN", "")   # the look-at test chip's gen_lookat.py, when it is at hand (config.sh)
 import reactions as rx
 import lookat
 import modui as mu
@@ -100,8 +100,8 @@ class Tables(unittest.TestCase):
 
     def test_types_ranges_defaults(self):
         his = None
-        if os.path.exists(tester_GEN):
-            with open(tester_GEN, encoding="utf-8") as fh: tree = ast.parse(fh.read())
+        if os.path.exists(SOURCE_GEN):
+            with open(SOURCE_GEN, encoding="utf-8") as fh: tree = ast.parse(fh.read())
             for st in tree.body:
                 if isinstance(st, ast.Assign) and getattr(st.targets[0], "id", "") == "RANGES": his = ast.literal_eval(st.value)
         for r in rx.fields().values():

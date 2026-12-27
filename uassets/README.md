@@ -98,8 +98,10 @@ back. Use the file as it is.
 
 The post-process animation blueprint that does the scaling: one `ModifyBone` node per bone above, plus three that
 translate the root and the feet to keep the soles on the floor when the height and feet sliders move, and four that
-tilt the breasts and glutes (the angle sliders). Its variables are set by AltUI
-at runtime – the defaults in the asset scale nothing. It targets the skeleton
+tilt the breasts and glutes (the angle sliders). Two more scale `neck_01` and `head` (the head and neck sliders); they
+have no member in `S_BodyScale`, so a body has no default of its own for them. Further nodes carry AltUI's custom poses,
+the gaze, the face shape lids and foot IK. Its variables are set by AltUI at runtime – the defaults in the asset change
+nothing. It targets the skeleton
 `/Game/Project/Character/Jodi/Body/Female_Skeleton`, so it needs the modding kit's project.
 
 **Where the file goes:** `Content/Mod/AltUI/ABP_BodyScale.uasset`, again that exact path – it is the path the game

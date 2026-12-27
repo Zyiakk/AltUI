@@ -377,7 +377,7 @@ The game's breast and waist sliders, and more on converted body mods.
 
 ### Sliders
 - Breast and waist sliders of the game.
-- Converted bodies also get bone-scale sliders: scale, bust, waist, glutes and hips, thighs, calves, arms, hands, feet.
+- Converted bodies also get bone-scale sliders: scale, head size, neck length, neck thickness, bust, waist, glutes and hips, thighs, calves, arms, hands, feet.
 - They are kept per body; "Reset shape" sets them back.
 - The nipple slider only works while the chest is uncovered.
 
@@ -390,6 +390,12 @@ The game's breast and waist sliders, and more on converted body mods.
 - Hip width and leg spacing exist only on converted bodies.
 - Leg spacing moves the whole leg sideways, in cm per side.
 - Hip width pushes the legs apart too (at 1.3× about -2 cm brings them back), but it costs a little hip width.
+
+### Head and neck
+- Head size, neck length and neck thickness have their own heading "Head & neck" directly below Scale.
+- They exist only on converted bodies.
+- The head keeps its size when the neck gets longer or thicker.
+- 1.0 is neutral.
 
 ### Presets
 - Above the sliders, "+" saves every slider of the page – the body's own and the game's breast and waist – with a photo as a preset of the selected body chip.
@@ -744,6 +750,7 @@ Put models from the game, weapons and models from mods (e.g. props from pose mod
 - At the bottom the "Selected" block: picture, name, fixed or with physics, deselect, physics on/off, to the floor, copy, remove.
 - Fields for position, turn (yaw, pitch, roll) and size – Enter applies.
 - The selected object has a yellow frame.
+- Light: "Light" in the "Selected" block opens the object's light rows: "Light on", "Point" or "Spot" (the spot shines down the object and turns with it), "Colour", "Brightness", "Range" and "Cone" (slider or typed number), "Offset" (the light starts high up in the model, where a lamp's bulb is; "Reset offset" brings it back) and "Shadows" (the object itself then casts none, so a lamp shade does not hide its own light). Copies, scenes and positions keep the light.
 
 ### In the world
 - WORLD › In the world: a row per object with select (on the selected one: deselect), physics on/off, copy, remove.

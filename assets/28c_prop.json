@@ -1,6 +1,57 @@
 {
  "assets": [
   {
+   "type": "struct",
+   "path": "/Game/Mod/AltUI/S_PropLight",
+   "members": [
+    {
+     "name": "On",
+     "type": "bool",
+     "internal_name": "On_2_2BBC32BAFBBD0CABF1FA4AF955B2C90E"
+    },
+    {
+     "name": "Spot",
+     "type": "bool",
+     "internal_name": "Spot_4_6F5C03C501DECBCD5F1696C290206781"
+    },
+    {
+     "name": "Color",
+     "type": "struct:/Script/CoreUObject.LinearColor",
+     "internal_name": "Color_6_AEA496885C58F05376DEDC962904E0A4"
+    },
+    {
+     "name": "Brightness",
+     "type": "float",
+     "internal_name": "Brightness_8_508DCA0CED177E7A276B55800355BF25"
+    },
+    {
+     "name": "Range",
+     "type": "float",
+     "internal_name": "Range_10_91918E7F5288C006DBC4F56D8B956156"
+    },
+    {
+     "name": "Cone",
+     "type": "float",
+     "internal_name": "Cone_12_2366A66349D7A9C13CE0D79C62502AFB"
+    },
+    {
+     "name": "Offset",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "internal_name": "Offset_14_6186ABA5CCD7E336DAAE53C4F7C44E3C"
+    },
+    {
+     "name": "HasOffset",
+     "type": "bool",
+     "internal_name": "HasOffset_16_CAFE8FB7ACBDACE0EF0C630EA67A728D"
+    },
+    {
+     "name": "Shadows",
+     "type": "bool",
+     "internal_name": "Shadows_18_C53A2A9CDC12B6B2E4D21021F4ED44D6"
+    }
+   ]
+  },
+  {
    "type": "blueprint",
    "path": "/Game/Mod/AltUI/BP_AltUIProp",
    "mode": "create",
@@ -19,6 +70,22 @@
      "name": "KMesh",
      "class": "/Script/Engine.SkeletalMeshComponent",
      "parent": "Box"
+    },
+    {
+     "name": "PLight",
+     "class": "/Script/Engine.PointLightComponent",
+     "parent": "SMesh",
+     "properties": {
+      "bVisible": "false"
+     }
+    },
+    {
+     "name": "SLight",
+     "class": "/Script/Engine.SpotLightComponent",
+     "parent": "SMesh",
+     "properties": {
+      "bVisible": "false"
+     }
     }
    ],
    "variables": [
@@ -54,6 +121,10 @@
      "name": "Frame",
      "type": "object:/Script/Engine.StaticMeshComponent",
      "container": "array"
+    },
+    {
+     "name": "Light",
+     "type": "struct:/Game/Mod/AltUI/S_PropLight"
     }
    ],
    "functions": [
@@ -5023,6 +5094,645 @@
       ],
       "exec": []
      }
+    },
+    {
+     "name": "Light Offset",
+     "outputs": [
+      {
+       "name": "offset",
+       "type": "struct:/Script/CoreUObject.Vector"
+      }
+     ],
+     "pure": true,
+     "graph": {
+      "nodes": [
+       {
+        "id": "lg",
+        "kind": "get",
+        "var": "Light"
+       },
+       {
+        "id": "l",
+        "kind": "break",
+        "struct": "/Game/Mod/AltUI/S_PropLight",
+        "in": {
+         "S_PropLight": "@lg.Light"
+        }
+       },
+       {
+        "id": "gc",
+        "kind": "get",
+        "var": "Center"
+       },
+       {
+        "id": "ge",
+        "kind": "get",
+        "var": "Extent"
+       },
+       {
+        "id": "bc",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BreakVector",
+        "in": {
+         "InVec": "@gc.Center"
+        }
+       },
+       {
+        "id": "be",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BreakVector",
+        "in": {
+         "InVec": "@ge.Extent"
+        }
+       },
+       {
+        "id": "hz",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@be.Z",
+         "B": "0.6000000000000001"
+        }
+       },
+       {
+        "id": "sz",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Add_FloatFloat",
+        "in": {
+         "A": "@bc.Z",
+         "B": "@hz.ReturnValue"
+        }
+       },
+       {
+        "id": "st",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "MakeVector",
+        "in": {
+         "X": "@bc.X",
+         "Y": "@bc.Y",
+         "Z": "@sz.ReturnValue"
+        }
+       },
+       {
+        "id": "sel",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "SelectVector",
+        "in": {
+         "A": "@l.Offset",
+         "B": "@st.ReturnValue",
+         "bPickA": "@l.HasOffset"
+        }
+       }
+      ],
+      "links": [
+       [
+        "sel.ReturnValue",
+        "return.offset"
+       ]
+      ],
+      "exec": []
+     }
+    },
+    {
+     "name": "Apply Prop Light",
+     "graph": {
+      "nodes": [
+       {
+        "id": "lg",
+        "kind": "get",
+        "var": "Light"
+       },
+       {
+        "id": "l",
+        "kind": "break",
+        "struct": "/Game/Mod/AltUI/S_PropLight",
+        "in": {
+         "S_PropLight": "@lg.Light"
+        }
+       },
+       {
+        "id": "m",
+        "kind": "call_self",
+        "function": "Mesh"
+       },
+       {
+        "id": "gplight",
+        "kind": "get",
+        "var": "PLight"
+       },
+       {
+        "id": "plightat",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "K2_AttachToComponent",
+        "in": {
+         "self": "@gplight.PLight",
+         "Parent": "@m.comp",
+         "SocketName": "None",
+         "LocationRule": "KeepRelative",
+         "RotationRule": "KeepRelative",
+         "ScaleRule": "KeepRelative",
+         "bWeldSimulatedBodies": "false"
+        }
+       },
+       {
+        "id": "plightmo",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "SetMobility",
+        "in": {
+         "self": "@gplight.PLight",
+         "NewMobility": "Movable"
+        }
+       },
+       {
+        "id": "plightun",
+        "kind": "call",
+        "class": "/Script/Engine.LocalLightComponent",
+        "function": "SetIntensityUnits",
+        "in": {
+         "self": "@gplight.PLight",
+         "NewIntensityUnits": "Lumens"
+        }
+       },
+       {
+        "id": "plightco",
+        "kind": "call",
+        "class": "/Script/Engine.LightComponent",
+        "function": "SetLightColor",
+        "in": {
+         "self": "@gplight.PLight",
+         "NewLightColor": "@l.Color",
+         "bSRGB": "true"
+        }
+       },
+       {
+        "id": "plightlm",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@l.Brightness",
+         "B": "5000.0"
+        }
+       },
+       {
+        "id": "plightin",
+        "kind": "call",
+        "class": "/Script/Engine.LightComponent",
+        "function": "SetIntensity",
+        "in": {
+         "self": "@gplight.PLight",
+         "NewIntensity": "@plightlm.ReturnValue"
+        }
+       },
+       {
+        "id": "plightra",
+        "kind": "call",
+        "class": "/Script/Engine.LocalLightComponent",
+        "function": "SetAttenuationRadius",
+        "in": {
+         "self": "@gplight.PLight",
+         "NewRadius": "@l.Range"
+        }
+       },
+       {
+        "id": "plightof",
+        "kind": "call_self",
+        "function": "Light Offset"
+       },
+       {
+        "id": "plightlo",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "K2_SetRelativeLocation",
+        "in": {
+         "self": "@gplight.PLight",
+         "NewLocation": "@plightof.offset",
+         "bSweep": "false",
+         "bTeleport": "true"
+        }
+       },
+       {
+        "id": "plightsh",
+        "kind": "call",
+        "class": "/Script/Engine.LightComponent",
+        "function": "SetCastShadows",
+        "in": {
+         "self": "@gplight.PLight",
+         "bNewValue": "@l.Shadows"
+        }
+       },
+       {
+        "id": "gslight",
+        "kind": "get",
+        "var": "SLight"
+       },
+       {
+        "id": "slightat",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "K2_AttachToComponent",
+        "in": {
+         "self": "@gslight.SLight",
+         "Parent": "@m.comp",
+         "SocketName": "None",
+         "LocationRule": "KeepRelative",
+         "RotationRule": "KeepRelative",
+         "ScaleRule": "KeepRelative",
+         "bWeldSimulatedBodies": "false"
+        }
+       },
+       {
+        "id": "slightmo",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "SetMobility",
+        "in": {
+         "self": "@gslight.SLight",
+         "NewMobility": "Movable"
+        }
+       },
+       {
+        "id": "slightun",
+        "kind": "call",
+        "class": "/Script/Engine.LocalLightComponent",
+        "function": "SetIntensityUnits",
+        "in": {
+         "self": "@gslight.SLight",
+         "NewIntensityUnits": "Lumens"
+        }
+       },
+       {
+        "id": "slightco",
+        "kind": "call",
+        "class": "/Script/Engine.LightComponent",
+        "function": "SetLightColor",
+        "in": {
+         "self": "@gslight.SLight",
+         "NewLightColor": "@l.Color",
+         "bSRGB": "true"
+        }
+       },
+       {
+        "id": "slightlm",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@l.Brightness",
+         "B": "5000.0"
+        }
+       },
+       {
+        "id": "slightin",
+        "kind": "call",
+        "class": "/Script/Engine.LightComponent",
+        "function": "SetIntensity",
+        "in": {
+         "self": "@gslight.SLight",
+         "NewIntensity": "@slightlm.ReturnValue"
+        }
+       },
+       {
+        "id": "slightra",
+        "kind": "call",
+        "class": "/Script/Engine.LocalLightComponent",
+        "function": "SetAttenuationRadius",
+        "in": {
+         "self": "@gslight.SLight",
+         "NewRadius": "@l.Range"
+        }
+       },
+       {
+        "id": "slightof",
+        "kind": "call_self",
+        "function": "Light Offset"
+       },
+       {
+        "id": "slightlo",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "K2_SetRelativeLocation",
+        "in": {
+         "self": "@gslight.SLight",
+         "NewLocation": "@slightof.offset",
+         "bSweep": "false",
+         "bTeleport": "true"
+        }
+       },
+       {
+        "id": "slightsh",
+        "kind": "call",
+        "class": "/Script/Engine.LightComponent",
+        "function": "SetCastShadows",
+        "in": {
+         "self": "@gslight.SLight",
+         "bNewValue": "@l.Shadows"
+        }
+       },
+       {
+        "id": "nsp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@l.Spot"
+        }
+       },
+       {
+        "id": "vp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@l.On",
+         "B": "@nsp.ReturnValue"
+        }
+       },
+       {
+        "id": "vs",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@l.On",
+         "B": "@l.Spot"
+        }
+       },
+       {
+        "id": "gvp",
+        "kind": "get",
+        "var": "PLight"
+       },
+       {
+        "id": "svp",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gvp.PLight",
+         "bNewVisibility": "@vp.ReturnValue",
+         "bPropagateToChildren": "false"
+        }
+       },
+       {
+        "id": "gvs",
+        "kind": "get",
+        "var": "SLight"
+       },
+       {
+        "id": "svs",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "SetVisibility",
+        "in": {
+         "self": "@gvs.SLight",
+         "bNewVisibility": "@vs.ReturnValue",
+         "bPropagateToChildren": "false"
+        }
+       },
+       {
+        "id": "gsc",
+        "kind": "get",
+        "var": "SLight"
+       },
+       {
+        "id": "oc",
+        "kind": "call",
+        "class": "/Script/Engine.SpotLightComponent",
+        "function": "SetOuterConeAngle",
+        "in": {
+         "self": "@gsc.SLight",
+         "NewOuterConeAngle": "@l.Cone"
+        }
+       },
+       {
+        "id": "icv",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Multiply_FloatFloat",
+        "in": {
+         "A": "@l.Cone",
+         "B": "0.8"
+        }
+       },
+       {
+        "id": "ic",
+        "kind": "call",
+        "class": "/Script/Engine.SpotLightComponent",
+        "function": "SetInnerConeAngle",
+        "in": {
+         "self": "@gsc.SLight",
+         "NewInnerConeAngle": "@icv.ReturnValue"
+        }
+       },
+       {
+        "id": "dn",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "MakeRotator",
+        "in": {
+         "Roll": "0.0",
+         "Pitch": "-90.0",
+         "Yaw": "0.0"
+        }
+       },
+       {
+        "id": "rr",
+        "kind": "call",
+        "class": "/Script/Engine.SceneComponent",
+        "function": "K2_SetRelativeRotation",
+        "in": {
+         "self": "@gsc.SLight",
+         "NewRotation": "@dn.ReturnValue",
+         "bSweep": "false",
+         "bTeleport": "true"
+        }
+       },
+       {
+        "id": "both",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "BooleanAND",
+        "in": {
+         "A": "@l.On",
+         "B": "@l.Shadows"
+        }
+       },
+       {
+        "id": "nb",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "Not_PreBool",
+        "in": {
+         "A": "@both.ReturnValue"
+        }
+       },
+       {
+        "id": "m2",
+        "kind": "call_self",
+        "function": "Mesh"
+       },
+       {
+        "id": "mshadow",
+        "kind": "call",
+        "class": "/Script/Engine.PrimitiveComponent",
+        "function": "SetCastShadow",
+        "in": {
+         "self": "@m2.comp",
+         "NewCastShadow": "@nb.ReturnValue"
+        }
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "plightmo",
+        "plightat",
+        "plightun",
+        "plightco",
+        "plightin",
+        "plightra",
+        "plightlo",
+        "plightsh",
+        "slightmo",
+        "slightat",
+        "slightun",
+        "slightco",
+        "slightin",
+        "slightra",
+        "slightlo",
+        "slightsh",
+        "svp",
+        "svs",
+        "oc",
+        "ic",
+        "rr",
+        "mshadow"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Reset Light",
+     "graph": {
+      "nodes": [
+       {
+        "id": "mk",
+        "kind": "make",
+        "struct": "/Game/Mod/AltUI/S_PropLight",
+        "in": {
+         "On": "false",
+         "Spot": "false",
+         "Color": "(R=1.0,G=0.693,B=0.392,A=1.0)",
+         "Brightness": "0.3",
+         "Range": "800.0",
+         "Cone": "45.0",
+         "Offset": "(X=0,Y=0,Z=0)",
+         "HasOffset": "false",
+         "Shadows": "false"
+        }
+       },
+       {
+        "id": "s",
+        "kind": "set",
+        "var": "Light",
+        "in": {
+         "Light": "@mk.S_PropLight"
+        }
+       },
+       {
+        "id": "ap",
+        "kind": "call_self",
+        "function": "Apply Prop Light"
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "s",
+        "ap"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Take Light",
+     "inputs": [
+      {
+       "name": "light",
+       "type": "struct:/Game/Mod/AltUI/S_PropLight"
+      }
+     ],
+     "graph": {
+      "nodes": [
+       {
+        "id": "b",
+        "kind": "break",
+        "struct": "/Game/Mod/AltUI/S_PropLight",
+        "in": {
+         "S_PropLight": "@entry.light"
+        }
+       },
+       {
+        "id": "emp",
+        "kind": "call",
+        "class": "/Script/Engine.KismetMathLibrary",
+        "function": "LessEqual_FloatFloat",
+        "in": {
+         "A": "@b.Range",
+         "B": "0.0"
+        }
+       },
+       {
+        "id": "be",
+        "kind": "branch",
+        "in": {
+         "Condition": "@emp.ReturnValue"
+        }
+       },
+       {
+        "id": "rs",
+        "kind": "call_self",
+        "function": "Reset Light"
+       },
+       {
+        "id": "s",
+        "kind": "set",
+        "var": "Light",
+        "in": {
+         "Light": "@entry.light"
+        }
+       },
+       {
+        "id": "ap",
+        "kind": "call_self",
+        "function": "Apply Prop Light"
+       }
+      ],
+      "links": [],
+      "exec": [
+       [
+        "entry",
+        "be",
+        "rs"
+       ],
+       [
+        "be:else",
+        "s",
+        "ap"
+       ]
+      ]
+     }
     }
    ]
   },
@@ -5049,6 +5759,11 @@
      "name": "Physics",
      "type": "bool",
      "internal_name": "Physics_8_5954F53A7517F61506C9D43C04CE569D"
+    },
+    {
+     "name": "Light",
+     "type": "struct:/Game/Mod/AltUI/S_PropLight",
+     "internal_name": "Light_10_33A6C1E72E64BF04B5AF78F5A05D6D11"
     }
    ]
   },
@@ -5102,6 +5817,11 @@
      "name": "Physics",
      "type": "bool",
      "internal_name": "Physics_10_8A9C94AA9689A67CEEED5BE7B55A76A6"
+    },
+    {
+     "name": "Light",
+     "type": "struct:/Game/Mod/AltUI/S_PropLight",
+     "internal_name": "Light_12_57A99FB8710B7B1786AA095713B5B801"
     }
    ]
   },

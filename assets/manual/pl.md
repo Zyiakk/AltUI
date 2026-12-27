@@ -377,7 +377,7 @@ Suwaki biustu i talii z gry, a przy przekonwertowanych modach ciała jeszcze wi�
 
 ### Suwaki
 - Suwaki biustu i talii z gry.
-- Przekonwertowane ciała mają dodatkowo suwaki kości: skala, biust, talia, pośladki i biodra, uda, łydki, ręce, dłonie, stopy.
+- Przekonwertowane ciała mają dodatkowo suwaki kości: skala, rozmiar głowy, długość szyi, grubość szyi, biust, talia, pośladki i biodra, uda, łydki, ręce, dłonie, stopy.
 - Są zapisywane dla każdego ciała; „Zresetuj kształt” je przywraca.
 - Suwak sutków działa tylko, gdy piersi są odsłonięte.
 
@@ -390,6 +390,12 @@ Suwaki biustu i talii z gry, a przy przekonwertowanych modach ciała jeszcze wi�
 - Szerokość bioder i rozstaw nóg są tylko przy przekonwertowanych ciałach.
 - Rozstaw nóg przesuwa całą nogę w bok, w cm na stronę.
 - Szerokość bioder też rozsuwa nogi (przy 1,3× około -2 cm je cofa), ale kosztuje to trochę szerokości bioder.
+
+### Głowa i szyja
+- Rozmiar głowy, długość szyi i grubość szyi mają własny nagłówek „Głowa i szyja” tuż pod Skalą.
+- Są tylko w przekonwertowanych ciałach.
+- Głowa zachowuje rozmiar, gdy szyja robi się dłuższa lub grubsza.
+- 1,0 jest neutralne.
 
 ### Presety
 - Nad suwakami „+” zapisuje wszystkie suwaki strony – suwaki ciała oraz biust i talię z gry – ze zdjęciem jako preset wybranego chipa ciała.
@@ -744,6 +750,7 @@ Umieszczanie w świecie modeli z gry, broni i modeli z modów (np. rekwizytów z
 - Na dole blok „Wybrany”: obrazek, nazwa, nieruchomy lub z fizyką, odznacz, fizyka wł./wył., na podłogę, kopiuj, usuń.
 - Pola pozycji, obrotu (odchylenie, pochylenie, przechył) i rozmiaru – Enter zatwierdza.
 - Wybrany obiekt ma żółtą ramkę.
+- Światło: „Światło” w bloku „Wybrany” otwiera wiersze światła obiektu: „Światło wł.”, „Punktowe” lub „Reflektor” (reflektor świeci w dół i obraca się z obiektem), „Kolor”, „Jasność”, „Zasięg” i „Stożek” (suwak lub wpisana liczba), „Przesunięcie” (światło zaczyna się wysoko w modelu, tam gdzie żarówka lampy; „Resetuj przesunięcie” je przywraca) i „Cienie” (sam obiekt wtedy ich nie rzuca, żeby abażur nie zasłaniał własnego światła). Kopie, sceny i pozycje zachowują światło.
 
 ### W świecie
 - ŚWIAT › W świecie: wiersz dla każdego obiektu z wyborem (przy wybranym: odznacz), fizyką wł./wył., kopiowaniem, usuwaniem.

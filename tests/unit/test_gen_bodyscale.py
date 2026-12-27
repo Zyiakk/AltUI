@@ -86,7 +86,7 @@ class GenBodyScale(unittest.TestCase):
         self.assertEqual(self.a["type"], "animblueprint"); self.assertEqual(self.a["path"], bg.ABP_PATH)
         self.assertEqual(self.a["skeleton"], "/Game/Project/Character/Jodi/Body/Female_Skeleton")
         variables = self.a["variables"][:-len(footik.ABP_VARS)]
-        self.assertEqual([v["name"] for v in variables], [v for v, _, _ in bg.GROUPS] + [v for v, _ in bg.SHIFTS] + [v for v, _ in bg.LATE_SHIFTS] + [v for v, _ in bg.ROTATIONS] + ["EyeClosedL", "EyeClosedR"] + [n for n, _, _ in fsh.ABP_VARS])
+        self.assertEqual([v["name"] for v in variables], [v for v, _, _ in bg.ALL_GROUPS] + [v for v, _ in bg.SHIFTS] + [v for v, _ in bg.LATE_SHIFTS] + [v for v, _ in bg.ROTATIONS] + ["EyeClosedL", "EyeClosedR"] + [n for n, _, _ in fsh.ABP_VARS])
         fv = {n: (t, d) for n, t, d in fsh.ABP_VARS}
         for v in variables:
             if v["name"] in fv:
@@ -123,12 +123,12 @@ class GenBodyScale(unittest.TestCase):
         self.assertEqual(late, [{"bone": "thigh_l", "kind": "translate", "var": "LegShiftL"}, {"bone": "thigh_r", "kind": "translate", "var": "LegShiftR"}])   # behind pelvis' scale, which would scale the shift
         nodes = [n for n in nodes if n not in late]; shifts = [n for n in nodes if n.get("kind") == "translate"]; rots = [n for n in nodes if n.get("kind") == "rotate"]
         scales = [n for n in nodes if n.get("kind") not in ("translate", "rotate")]
-        self.assertEqual(nodes[:len(shifts)], shifts); self.assertEqual(len(scales), 23); self.assertEqual(nodes[-len(rots):], rots)
+        self.assertEqual(nodes[:len(shifts)], shifts); self.assertEqual(len(scales), 25); self.assertEqual(nodes[-len(rots):], rots)
         self.assertEqual([(n["bone"], n["var"]) for n in shifts], [(b, v) for v, bs in bg.SHIFTS for b in bs])
-        self.assertEqual([n["bone"] for n in scales], [b for _, bs, _ in bg.GROUPS for b in bs])
+        self.assertEqual([n["bone"] for n in scales], [b for _, bs, _ in bg.ALL_GROUPS for b in bs])
         self.assertEqual([(n["bone"], n["var"]) for n in rots], [(b, v) for v, bs in bg.ROTATIONS for b in bs])
         for n in scales:
-            self.assertEqual(n["var"], bg.BONE_GROUP[n["bone"]]); self.assertEqual(n["mode"], dict((v, m) for v, _, m in bg.GROUPS)[n["var"]])
+            self.assertEqual(n["var"], {b: v for v, bs, _ in bg.ALL_GROUPS for b in bs}[n["bone"]]); self.assertEqual(n["mode"], dict((v, m) for v, _, m in bg.ALL_GROUPS)[n["var"]])
 
     def test_shift_formulas(self):
         # root: sole S below the mesh origin scaled by h -> component-space shift S(1 - 1/h) keeps it on the floor; feet: A(f - 1) keeps the heel down

@@ -377,7 +377,7 @@ Los controles de pecho y cintura del juego, y más en los mods de cuerpo convert
 
 ### Controles
 - Los controles de pecho y cintura del juego.
-- Los cuerpos convertidos tienen además controles de huesos: tamaño, busto, cintura, glúteos y caderas, muslos, pantorrillas, brazos, manos, pies.
+- Los cuerpos convertidos tienen además controles de huesos: tamaño, tamaño de la cabeza, longitud del cuello, grosor del cuello, busto, cintura, glúteos y caderas, muslos, pantorrillas, brazos, manos, pies.
 - Se guardan por cuerpo; «Restablecer forma» los devuelve a su valor.
 - El deslizador de pezones solo actúa mientras el pecho está descubierto.
 
@@ -390,6 +390,12 @@ Los controles de pecho y cintura del juego, y más en los mods de cuerpo convert
 - El ancho de cadera y la separación de piernas solo existen en cuerpos convertidos.
 - La separación de piernas mueve toda la pierna hacia un lado, en cm por lado.
 - El ancho de cadera también separa las piernas (a 1,3× unos -2 cm las devuelven), pero cuesta algo de ancho de cadera.
+
+### Cabeza y cuello
+- Tamaño de la cabeza, longitud del cuello y grosor del cuello tienen su propio título «Cabeza y cuello» justo debajo de Escala.
+- Solo existen en cuerpos convertidos.
+- La cabeza conserva su tamaño cuando el cuello se alarga o se engrosa.
+- 1,0 es neutro.
 
 ### Preajustes
 - Encima de los controles, «+» guarda todos los controles de la página – los del cuerpo y el pecho y la cintura del juego – con una foto como preajuste de la ficha de cuerpo elegida.
@@ -744,6 +750,7 @@ Colocar en el mundo modelos del juego, armas y modelos de mods (p. ej. accesorio
 - Abajo el bloque «Seleccionado»: imagen, nombre, fijo o con física, deseleccionar, activar/desactivar física, al suelo, copiar, quitar.
 - Campos para posición, giro (guiñada, cabeceo, alabeo) y tamaño – Intro aplica.
 - El objeto seleccionado tiene un marco amarillo.
+- Luz: «Luz» en el bloque «Seleccionado» abre las filas de luz del objeto: «Luz encendida», «Puntual» o «Foco» (el foco ilumina hacia abajo y gira con el objeto), «Color», «Brillo», «Alcance» y «Cono» (control deslizante o número escrito), «Desplazamiento» (la luz empieza en lo alto del modelo, donde está la bombilla de una lámpara; «Restablecer desplazamiento» la devuelve) y «Sombras» (el propio objeto entonces no proyecta ninguna, así la pantalla de una lámpara no tapa su luz). Las copias, escenas y posiciones conservan la luz.
 
 ### En el mundo
 - MUNDO › En el mundo: una fila por objeto con seleccionar (en el seleccionado: deseleccionar), física sí/no, copiar, quitar.

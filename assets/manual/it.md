@@ -377,7 +377,7 @@ I cursori del petto e della vita del gioco, e altri sulle mod di corpo convertit
 
 ### Cursori
 - I cursori del petto e della vita del gioco.
-- I corpi convertiti hanno anche cursori di scala delle ossa: scala, seno, vita, glutei e fianchi, cosce, polpacci, braccia, mani, piedi.
+- I corpi convertiti hanno anche cursori di scala delle ossa: scala, dimensione testa, lunghezza collo, spessore collo, seno, vita, glutei e fianchi, cosce, polpacci, braccia, mani, piedi.
 - Vengono conservati per corpo; "Reset forma" li riporta indietro.
 - Il cursore dei capezzoli funziona solo quando il petto è scoperto.
 
@@ -390,6 +390,12 @@ I cursori del petto e della vita del gioco, e altri sulle mod di corpo convertit
 - Larghezza fianchi e distanza gambe esistono solo sui corpi convertiti.
 - La distanza gambe sposta tutta la gamba di lato, in cm per lato.
 - Anche la larghezza fianchi allarga le gambe (a 1,3× circa -2 cm le riporta indietro), ma costa un po' di larghezza dei fianchi.
+
+### Testa e collo
+- Dimensione testa, lunghezza collo e spessore collo hanno un titolo proprio «Testa e collo», subito sotto Scala.
+- Esistono solo sui corpi convertiti.
+- La testa mantiene la sua dimensione quando il collo si allunga o si ispessisce.
+- 1,0 è neutro.
 
 ### Preset
 - Sopra i cursori, "+" salva ogni cursore della pagina (quelli del corpo e quelli del petto e della vita del gioco) con una foto come preset del corpo selezionato.
@@ -744,6 +750,7 @@ Metti nel mondo modelli del gioco, armi e modelli dalle mod (es. oggetti di scen
 - In basso il blocco "Selezionati": immagine, nome, fisso o con fisica, deseleziona, fisica sì/no, a terra, copia, rimuovi.
 - Campi per posizione, rotazione (imbardata, beccheggio, rollio) e dimensione: Invio applica.
 - L'oggetto selezionato ha una cornice gialla.
+- Luce: «Luce» nel blocco «Selezionato» apre le righe di luce dell'oggetto: «Luce accesa», «Puntiforme» o «Spot» (lo spot illumina verso il basso e ruota con l'oggetto), «Colore», «Luminosità», «Portata» e «Cono» (cursore o numero digitato), «Spostamento» (la luce parte in alto nel modello, dove si trova la lampadina di una lampada; «Azzera spostamento» la riporta) e «Ombre» (l'oggetto stesso allora non ne proietta, così il paralume non nasconde la sua luce). Copie, scene e posizioni mantengono la luce.
 
 ### Nel mondo
 - MONDO › Nel mondo: una riga per oggetto con seleziona (su quello selezionato: deseleziona), fisica sì/no, copia, rimuovi.

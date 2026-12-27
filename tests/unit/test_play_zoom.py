@@ -49,6 +49,19 @@ class PlayZoom(unittest.TestCase):
         self.assertEqual(self.nodes["dok"]["in"]["B"], "@gpwz.PlayWheelZoom")
         self.assertTrue(exec_has(self.g, "sdt", "beq"))
 
+    def test_wheel_does_nothing_while_aiming(self):
+        """Aiming weapons use the wheel themselves (an earlier weapon mod: scope zoom): Play Zoom reads Character_Player_Base.is Aim View and is not free then."""
+        n = self.nodes["gav"]
+        self.assertEqual(n["var"], "is Aim View")
+        self.assertEqual(n["class"], "/Game/Project/Classes/Character_Player_Base")
+        self.assertIn(["gpl.Player", "gav.self"], self.g["links"])
+        self.assertEqual(self.nodes["nav"]["function"], "Not_PreBool")
+        self.assertEqual(self.nodes["nav"]["in"]["A"], "@gav.is Aim View")
+        self.assertEqual(self.nodes["free"]["in"]["B"], "@nav2.ReturnValue")
+        self.assertEqual(self.nodes["nav2"]["in"]["A"], "@ie.yes")
+        self.assertEqual(self.nodes["nav2"]["in"]["B"], "@nav.ReturnValue")
+        self.assertTrue(exec_has(self.g, "bfree", "bnz"))   # the wheel branch still hangs on bfree: aiming skips it (-> else -> beq)
+
     def test_height_mode_ends_outside_play(self):
         self.assertTrue(exec_has(self.g, "bhend", "eph"))
         self.assertEqual(self.nodes["eph"]["function"], "End Play Wheel")
@@ -89,3 +102,10 @@ class PlayZoom(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AimStub(unittest.TestCase):
+    def test_stub_declares_is_aim_view(self):
+        stubs = load("10_stubs.json")
+        cpb = [o for o in walk(stubs) if str(o.get("path", "")).endswith("/Character_Player_Base") and "variables" in o]
+        self.assertTrue(any(v["name"] == "is Aim View" and v["type"] == "bool" for o in cpb for v in o["variables"]))

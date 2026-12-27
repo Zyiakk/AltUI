@@ -39,6 +39,7 @@ import flight_ui as flu
 import chipskins as cs
 import survivor as sv
 import playlists as pl
+import proplight as plt
 import cposes as cp
 import posepartner as ppt
 import slotmove as sm
@@ -5019,7 +5020,8 @@ OBJ_VARS = [var("ObjPaths", "string", "array"), var("ObjCats", "name", "array"),
             # scenes + positions (SG_Props)
             var("PropSave", "object:" + obj.SG_PROPS), var("ObjFound", "int"), var("ObjSceneTmp", "struct:" + obj.S_PROPOBJ, "array"), var("ObjLevel", "string"),
             var("ObjOpenIdx", "int", default="-1"), var("ObjPlaceBoxes", "int", "map", value_type="object:" + W_RAGPOSES), var("ObjSceneBox", "object:" + W_RAGPOSES),
-            var("ObjMissN", "int"), var("ObjLoadTmp", "struct:" + obj.S_PROPOBJ, "array")]   # installed mod folders the cache knows (Obj Scan Mods)   # shown tiles by path; those still without a picture
+            var("ObjMissN", "int"), var("ObjLoadTmp", "struct:" + obj.S_PROPOBJ, "array"),
+            var("ObjLightOpen", "bool"), var("OptObjLightBright", "float"), var("OptObjLightRange", "float"), var("OptObjLightCone", "float")]   # installed mod folders the cache knows (Obj Scan Mods)   # shown tiles by path; those still without a picture
 
 
 def obj_sorted_insert(g, p, s_pin, item_pin, out_var, k1_var, k2_var, item_type_note=None):
@@ -5390,6 +5392,7 @@ def f_obj_spawn():
     g.call("tf", K_MATH, "MakeTransform", inp={"Location": "@p0.ReturnValue", "Rotation": "@rot.ReturnValue", "Scale": "(X=1,Y=1,Z=1)"})
     g.n("sp", "spawn", cls=PROP, inp={"SpawnTransform": "@tf.ReturnValue", "CollisionHandlingOverride": "AlwaysSpawn"})
     g.call("sm", PROP, "Set Model", inp={"self": "@sp.ReturnValue", "path": "@entry.path"}); g.branch("bok", "@sm.ok")
+    g.call("rl", PROP, "Reset Light", inp={"self": "@sp.ReturnValue"})   # a fresh object keeps no engine defaults (copy / scene load: Take Light overrides)
     g.call("dst", E_ACTOR, "K2_DestroyActor", inp={"self": "@sp.ReturnValue"}); g.n("rnone", "return_new")
     # floor below (the new object and Jodi ignored): underside = floor
     g.call("up", K_MATH, "Add_VectorVector", inp={"A": "@p0.ReturnValue", "B": "(X=0,Y=0,Z=%s)" % obj.SPAWN_TRACE_UP})
@@ -5414,7 +5417,7 @@ def f_obj_spawn():
     g.n("slb", "set", var="Label", cls=PROP, inp={"self": "@sp.ReturnValue", "Label": "@l2.ReturnValue"})
     g.get("ga2", "ObjActors"); g.call("add", K_ARR, "Array_Add", inp={"TargetArray": "@ga2.ObjActors", "NewItem": "@sp.ReturnValue"})
     g.link("sp.ReturnValue", "return.actor")
-    g.chain("entry", "bpv", "sp", "sm", "bok", "lt", "bhit", "sl", "bph", "phy", "c0", "fa"); g.chain("bhit:else", "bph"); g.chain("bph:else", "c0")
+    g.chain("entry", "bpv", "sp", "sm", "bok", "rl", "lt", "bhit", "sl", "bph", "phy", "c0", "fa"); g.chain("bhit:else", "bph"); g.chain("bph:else", "c0")
     g.chain("fa", "bsame", "c1"); g.chain("fa:Completed", "dn2", "slb", "add", "return"); g.chain("bok:else", "dst", "rnone"); g.chain("bpv:else", "rnone")
     return fn("Obj Spawn", [param("path", "string"), param("physics", "bool"), param("side", "float")], [param("actor", "object:" + PROP)], graph=g)
 
@@ -5844,7 +5847,10 @@ def f_obj_sel_refresh():
     g.n("ra", "make_array", count=len(rows), type="text", inp={"[%d]" % i: r for i, r in enumerate(rows)})
     g.get("gpt", "Path", cls=PROP); g.link("gs.ObjSel", "gpt.self"); g.get("glb", "Label", cls=PROP); g.link("gs.ObjSel", "glb.self"); g.get("gph", "Physics", cls=PROP); g.link("gs.ObjSel", "gph.self")
     g.n("ic", "call_self", function="Obj Icon", inp={"path": "@gpt.Path"}); g.call("lt", K_TXT, "Conv_StringToText", inp={"InString": "@glb.Label"})
-    g.call("st", K_MATH, "SelectString", inp={"A": ts(g, "sp", "Obj_StatePhysics"), "B": ts(g, "sf", "Obj_StateFixed"), "bPickA": "@gph.Physics"}); g.call("stt", K_TXT, "Conv_StringToText", inp={"InString": "@st.ReturnValue"})
+    g.call("st", K_MATH, "SelectString", inp={"A": ts(g, "sp", "Obj_StatePhysics"), "B": ts(g, "sf", "Obj_StateFixed"), "bPickA": "@gph.Physics"})
+    sl0 = sel_light(g, "sl0"); g.call("slc", K_STR, "Concat_StrStr", inp={"A": " · ", "B": ts(g, "slt", "Obj_StateLight")})   # " · light" while its light is on
+    g.call("sfx", K_MATH, "SelectString", inp={"A": "@slc.ReturnValue", "B": "", "bPickA": "@%s.On" % sl0}); g.call("stl", K_STR, "Concat_StrStr", inp={"A": "@st.ReturnValue", "B": "@sfx.ReturnValue"})
+    g.call("stt", K_TXT, "Conv_StringToText", inp={"InString": "@stl.ReturnValue"})
     g.get("gp", "Panel"); g.call("ss", W_PANEL, "Set Obj Sel", inp={"self": "@gp.Panel", "shown": "@v.ReturnValue", "name": "@lt.ReturnValue", "state": "@stt.ReturnValue", "tex": "@ic.tex",
                                                                   "hint": tt(g, "hn", "Obj_Hint"), "head": tt(g, "hd", "Obj_HeadSel"), "rows": "@ra.Array"})
     g.branch("bv", "@v.ReturnValue")
@@ -5863,9 +5869,13 @@ def f_obj_sel_refresh():
     g.call("f6", K_TXT, "Conv_FloatToText", inp={"Value": "@bs.X", "RoundingMode": "HalfToEven", "bAlwaysSign": "false", "bUseGrouping": "false",
                                                   "MinimumIntegralDigits": "1", "MaximumIntegralDigits": "324", "MinimumFractionalDigits": "0", "MaximumFractionalDigits": "2"})
     g.call("f6s", K_TXT, "Conv_TextToString", inp={"InText": "@f6.ReturnValue"}); vals.append("@f6s.ReturnValue")
-    g.n("va", "make_array", count=7, type="string", inp={"[%d]" % i: v for i, v in enumerate(vals)})
+    # fields 7-9: the light's offset (mesh space; the start offset while none was set)
+    g.call("lof", PROP, "Light Offset", inp={"self": "@gs.ObjSel"}); g.call("blo", K_MATH, "BreakVector", inp={"InVec": "@lof.offset"})
+    vals += [obj_f(g, "f%d" % (7 + i), "@blo." + c) for i, c in enumerate("XYZ")]
+    g.n("va", "make_array", count=10, type="string", inp={"[%d]" % i: v for i, v in enumerate(vals)})
     g.get("gp2", "Panel"); g.call("sof", W_PANEL, "Set Obj Fields", inp={"self": "@gp2.Panel", "values": "@va.Array"})
-    g.chain("entry", "ic", "ss", "bv", "cl", *links, "sof")
+    g.n("lrf", "call_self", function="Obj Light Refresh")
+    g.chain("entry", "ic", "ss", "bv", "cl", *links, "sof", "lrf")
     return fn("Obj Sel Refresh", graph=g)
 
 
@@ -5874,7 +5884,7 @@ def f_obj_fields_commit():
     with physics is fixed for the move and simulates again after it."""
     g = G(); g.get("gs", "ObjSel"); g.call("v", K_SYS, "IsValid", inp={"Object": "@gs.ObjSel"}); g.branch("bv", "@v.ReturnValue")
     g.get("gp", "Panel"); g.call("gf", W_PANEL, "Get Obj Fields", inp={"self": "@gp.Panel"})
-    for i in range(7):
+    for i in range(10):
         g.call("a%d" % i, K_ARR, "Array_Get", inp={"TargetArray": "@gf.values", "Index": str(i)})
         g.call("r%d" % i, K_STR, "Replace", inp={"SourceString": "@a%d.Item" % i, "From": ",", "To": ".", "SearchCase": "CaseSensitive"})   # a German decimal comma
         g.call("n%d" % i, K_STR, "Conv_StringToFloat", inp={"InString": "@r%d.ReturnValue" % i})
@@ -5888,7 +5898,14 @@ def f_obj_fields_commit():
     g.call("ff", PROP, "Fit Frame", inp={"self": "@gs.ObjSel"})
     g.get("gre", "ObjReactivate"); g.branch("bre", "@gre.ObjReactivate"); g.call("pon", PROP, "Set Physics", inp={"self": "@gs.ObjSel", "on": "true"}); g.set("s0", "ObjReactivate", inp={"ObjReactivate": "false"})
     g.n("rf", "call_self", function="Obj Sel Refresh")
-    g.chain("entry", "bv", "sp", "bph", "pof", "st"); g.chain("bph:else", "st"); g.chain("st", "ff", "bre", "pon", "s0"); g.chain("bre:else", "s0"); g.chain("s0", "rf")
+    # light offset (fields 7-9): only a changed one is kept (HasOffset); an unchanged start offset stays the start and follows the model.
+    # Tolerance 0.06: the fields show one decimal, so an untouched value is off by up to 0.05 plus float error
+    g.call("lov", K_MATH, "MakeVector", inp={"X": "@n7.ReturnValue", "Y": "@n8.ReturnValue", "Z": "@n9.ReturnValue"})
+    g.call("lof", PROP, "Light Offset", inp={"self": "@gs.ObjSel"})
+    g.call("leq", K_MATH, "EqualEqual_VectorVector", inp={"A": "@lov.ReturnValue", "B": "@lof.offset", "ErrorTolerance": "0.06"}); g.branch("bleq", "@leq.ReturnValue")
+    lb = sel_light(g, "lb"); g.n("slo", "call_self", function="Obj Set Light", inp={"light": make_light(g, "nlo", lb, Offset="@lov.ReturnValue", HasOffset="true")})
+    g.chain("entry", "bv", "sp", "bph", "pof", "st"); g.chain("bph:else", "st"); g.chain("st", "ff", "bleq", "bre"); g.chain("bleq:else", "slo", "bre")
+    g.chain("bre", "pon", "s0"); g.chain("bre:else", "s0"); g.chain("s0", "rf")
     return fn("Obj Fields Commit", graph=g)
 
 
@@ -5933,8 +5950,10 @@ def f_obj_sel_copy():
     g.call("nt", K_MATH, "MakeTransform", inp={"Location": "@nl.ReturnValue", "Rotation": "@bt.Rotation", "Scale": "@bt.Scale"})
     g.call("st", E_ACTOR, "K2_SetActorTransform", inp={"self": "@sp.actor", "NewTransform": "@nt.ReturnValue", "bSweep": "false", "bTeleport": "true"})
     g.branch("bph", "@gph.Physics"); g.call("pon", PROP, "Set Physics", inp={"self": "@sp.actor", "on": "true"})
+    g.get("glt", "Light", cls=PROP); g.link("gs.ObjSel", "glt.self")
+    g.call("tl", PROP, "Take Light", inp={"self": "@sp.actor", "light": "@glt.Light"})
     g.n("sel", "call_self", function="Obj Select", inp={"actor": "@sp.actor"})
-    g.chain("entry", "bv", "so", "sp", "bnv", "st", "bph", "pon", "sel"); g.chain("bph:else", "sel")
+    g.chain("entry", "bv", "so", "sp", "bnv", "st", "tl", "bph", "pon", "sel"); g.chain("bph:else", "sel")
     return fn("Obj Sel Copy", graph=g)
 
 
@@ -5951,6 +5970,177 @@ def f_obj_sel_remove():
     g.get("ga", "ObjActors"); g.call("rm", K_ARR, "Array_RemoveItem", inp={"TargetArray": "@ga.ObjActors", "Item": "@gs.ObjSel"}); g.call("d", E_ACTOR, "K2_DestroyActor", inp={"self": "@gs.ObjSel"})
     g.set("sn", "ObjSel", inp={"ObjSel": "None"}); g.n("rf", "call_self", function="Obj Sel Refresh")
     g.chain("entry", "bv", "rm", "d", "sn", "rf"); return fn("Obj Sel Remove", graph=g)
+
+
+# ---------------- Objects tab: light of the selected object (spec internal design notes) ----------------
+def sel_light(g, p):
+    """ObjSel.Light broken into its members (@<p>.On ...)."""
+    g.get(p + "s", "ObjSel"); g.get(p + "g", "Light", cls=PROP); g.link(p + "s.ObjSel", p + "g.self"); g.brk(p, plt.S_PROPLIGHT, "@%sg.Light" % p); return p
+
+
+LIGHT_MEMBERS = ("On", "Spot", "Color", "Brightness", "Range", "Cone", "Offset", "HasOffset", "Shadows")
+
+
+def make_light(g, p, b, **over):
+    """S_PropLight from the members of broken light `b`, with `over` replaced (values are pins or literals)."""
+    m = {k: "@%s.%s" % (b, k) for k in LIGHT_MEMBERS}; m.update(over)
+    g.make(p, plt.S_PROPLIGHT, **m); return "@%s.S_PropLight" % p
+
+
+def f_obj_put_light():
+    """ObjSel.Light = light and the actor shows it (Apply Prop Light) - nothing in the panel; Obj Set Light and a dragged slider
+    (Poll Obj Light) end here."""
+    g = G(); g.get("gs", "ObjSel"); g.call("v", K_SYS, "IsValid", inp={"Object": "@gs.ObjSel"}); g.branch("bv", "@v.ReturnValue")
+    g.n("sl", "set", var="Light", cls=PROP, inp={"self": "@gs.ObjSel", "Light": "@entry.light"}); g.call("ap", PROP, "Apply Prop Light", inp={"self": "@gs.ObjSel"})
+    g.chain("entry", "bv", "sl", "ap"); return fn("Obj Put Light", [param("light", "struct:" + plt.S_PROPLIGHT)], graph=g)
+
+
+def f_obj_set_light():
+    """The way the manager changes a light: Obj Put Light, then the block follows. Switched on / off: the whole Selected block (its state
+    text " · light") and, on WORLD › In the world, the list (its rows' state); else only the light rows. The On compare runs before
+    the put (a pure read after it would see the new light)."""
+    g = G(); g.get("gs", "ObjSel"); g.call("v", K_SYS, "IsValid", inp={"Object": "@gs.ObjSel"}); g.branch("bv", "@v.ReturnValue"); b = sel_light(g, "l")
+    g.brk("nw", plt.S_PROPLIGHT, "@entry.light"); g.call("don", K_MATH, "NotEqual_BoolBool", inp={"A": "@nw.On", "B": "@%s.On" % b}); g.branch("bon", "@don.ReturnValue")
+    g.n("p1", "call_self", function="Obj Put Light", inp={"light": "@entry.light"}); g.n("srf", "call_self", function="Obj Sel Refresh")
+    obj_on_page(g, "lw"); g.get("gwc", "ObjCat"); g.call("iwc", K_MATH, "EqualEqual_NameName", inp={"A": "@gwc.ObjCat", "B": obj.CAT_WORLD}); g.branch("bwc", "@iwc.ReturnValue")
+    g.n("rww", "call_self", function="Rebuild Obj World")
+    g.n("p2", "call_self", function="Obj Put Light", inp={"light": "@entry.light"}); g.n("rf", "call_self", function="Obj Light Refresh")
+    g.chain("entry", "bv", "bon", "p1", "srf", "lwb", "bwc", "rww"); g.chain("bon:else", "p2", "rf")
+    return fn("Obj Set Light", [param("light", "struct:" + plt.S_PROPLIGHT)], graph=g)
+
+
+def light_text(g, p, pin, scale, digits):
+    """Number of a light row's field (the unit stands beside it): pin x scale, `digits` decimals (range: 0.5 m steps -> one)."""
+    g.call(p + "m", K_MATH, "Multiply_FloatFloat", inp={"A": pin, "B": str(scale)})
+    if digits == 0:
+        g.call(p + "r", K_MATH, "Round", inp={"A": "@%sm.ReturnValue" % p}); g.call(p + "s", K_STR, "Conv_IntToString", inp={"InInt": "@%sr.ReturnValue" % p})
+        g.call(p + "t", K_TXT, "Conv_StringToText", inp={"InString": "@%ss.ReturnValue" % p}); return "@%st.ReturnValue" % p
+    g.call(p + "t", K_TXT, "Conv_FloatToText", inp={"Value": "@%sm.ReturnValue" % p, "RoundingMode": "HalfToEven", "bAlwaysSign": "false", "bUseGrouping": "false",
+                                                    "MinimumIntegralDigits": "1", "MaximumIntegralDigits": "324", "MinimumFractionalDigits": str(digits), "MaximumFractionalDigits": str(digits)})
+    return "@%st.ReturnValue" % p
+
+
+LIGHT_SLIDERS = [("Bright", "Brightness", 0.0, 1.0, 0.01, 100.0, 0), ("Range", "Range", plt.RANGE_MIN, plt.RANGE_MAX, 50.0, 0.01, 1), ("Cone", "Cone", plt.CONE_MIN, plt.CONE_MAX, 1.0, 1.0, 0)]
+# (widget key part, S_PropLight member, lo, hi, slider step, field scale (member x scale = the number shown: %, m, deg), decimals)
+
+
+def light_pin(k): return "bright" if k == "Bright" else k.lower()
+
+
+def light_texts(g, b):
+    """The three field texts of broken light `b`, as inputs of the panel's Set Obj Light (Texts)."""
+    return {light_pin(k) + " text": light_text(g, "vt" + k, "@%s.%s" % (b, mem), sc, dg) for k, mem, _, _, _, sc, dg in LIGHT_SLIDERS}
+
+
+def f_obj_light_texts():
+    """Only the number fields from ObjSel.Light (a dragged slider: no links rebuilt, the slider keeps its raw position)."""
+    g = G(); g.get("gs", "ObjSel"); g.call("v", K_SYS, "IsValid", inp={"Object": "@gs.ObjSel"}); g.branch("bv", "@v.ReturnValue"); b = sel_light(g, "l")
+    g.get("gp", "Panel"); g.call("st", W_PANEL, "Set Obj Light Texts", inp=dict(self="@gp.Panel", **light_texts(g, b)))
+    g.chain("entry", "bv", "st"); return fn("Obj Light Texts", graph=g)
+
+
+def f_obj_light_refresh():
+    """Head link, the rows from ObjSel.Light, the kind / colour / offset links; slider positions kept in Opt* so Poll Obj Light sees a
+    move. The positions are clamped to 0..1: an old, empty light (Range 0, Cone 0) would put them below the slider's start, and the
+    slider's own clamped value would then read as a move every frame."""
+    g = G(); g.get("gs", "ObjSel"); g.call("v", K_SYS, "IsValid", inp={"Object": "@gs.ObjSel"}); g.branch("bv", "@v.ReturnValue"); b = sel_light(g, "l")
+    g.get("gp", "Panel"); g.call("ch", W_PANEL, "Clear Obj Light Head", inp={"self": "@gp.Panel"})
+    hw = create_widget(g, "hw", W_TXT); set_manager(g, "hsm", W_TXT, hw); g.call("hin", W_TXT, "Init", inp={"self": hw, "action": "ObjLightFold", "caption": tt(g, "hc", "Obj_Light")})
+    g.get("gp1", "Panel"); g.call("had", W_PANEL, "Add Obj Light Head", inp={"self": "@gp1.Panel", "widget": hw})
+    g.get("gp2", "Panel"); g.call("cl", W_PANEL, "Clear Obj Light Links", inp={"self": "@gp2.Panel"}); links = []
+    # kind links: the active one marked "> " (links have no marked state; the font has no symbol glyphs)
+    g.call("nsp", K_MATH, "Not_PreBool", inp={"A": "@%s.Spot" % b})
+    for i, (act, key, active) in enumerate([("ObjLightPoint", "Obj_LightPoint", "@nsp.ReturnValue"), ("ObjLightSpot", "Obj_LightSpot", "@%s.Spot" % b),
+                                            ("ObjLightColor", "Obj_LightColor", "false"), ("ObjLightOffReset", "Obj_LightOffsetReset", "false")]):
+        g.call("mk%d" % i, K_STR, "Concat_StrStr", inp={"A": "> ", "B": ts(g, "k%d" % i, key)})
+        g.call("cp%d" % i, K_MATH, "SelectString", inp={"A": "@mk%d.ReturnValue" % i, "B": ts(g, "kk%d" % i, key), "bPickA": active}); g.call("ct%d" % i, K_TXT, "Conv_StringToText", inp={"InString": "@cp%d.ReturnValue" % i})
+        lw = create_widget(g, "lw%d" % i, W_TXT); set_manager(g, "lsm%d" % i, W_TXT, lw); g.call("lin%d" % i, W_TXT, "Init", inp={"self": lw, "action": act, "caption": "@ct%d.ReturnValue" % i})
+        g.get("gpl%d" % i, "Panel"); g.call("lad%d" % i, W_PANEL, "Add Obj Light Link", inp={"self": "@gpl%d.Panel" % i, "widget": lw}); links += ["lw%d_cr" % i, "lsm%d" % i, "lin%d" % i, "lad%d" % i]
+    inp = light_texts(g, b); tail = []
+    for k, mem, lo, hi, _, _, _ in LIGHT_SLIDERS:
+        g.n("rs" + k, "call_self", function="Range Slider", inp={"value": "@%s.%s" % (b, mem), "lo": str(lo), "hi": str(hi)})
+        g.call("rc" + k, K_MATH, "FClamp", inp={"Value": "@rs%s.v" % k, "Min": "0.0", "Max": "1.0"})
+        g.set("o" + k, "OptObjLight" + k, inp={"OptObjLight" + k: "@rc%s.ReturnValue" % k}); tail.append("o" + k)
+        inp[light_pin(k)] = "@rc%s.ReturnValue" % k
+    g.get("gop", "ObjLightOpen"); g.get("gp3", "Panel")
+    g.call("sol", W_PANEL, "Set Obj Light", inp=dict(self="@gp3.Panel", open="@gop.ObjLightOpen", on="@%s.On" % b, spot="@%s.Spot" % b, shadows="@%s.Shadows" % b, **{"shadows tip": tt(g, "tps", "Tip_ObjLightShadows")}, color="@%s.Color" % b, **inp))
+    g.chain("entry", "bv", "ch", "hw_cr", "hsm", "hin", "had", "cl", *links, *tail, "sol")
+    return fn("Obj Light Refresh", graph=g)
+
+
+def f_poll_obj_light():
+    """Every frame on the Objects page with the light rows open. A check that changed or a number typed into a field (it lost focus with
+    another text: clamped to the row's range, % -> 0..1, m -> cm; a text that is no number only puts the shown one back) -> Obj Set Light.
+    Else a slider that moved -> Obj Put Light (snapped to its step), Opt* = the raw slider position and only the field texts follow
+    (Obj Light Texts): no links rebuilt and no SetValue on the slider being dragged, like Poll Fly Options. Turning on a light that was
+    never filled (proplight.is_empty, an object from an old scene) takes the defaults first (Reset Light)."""
+    g = G(); g.get("gop", "ObjLightOpen"); g.get("gs", "ObjSel"); g.call("v", K_SYS, "IsValid", inp={"Object": "@gs.ObjSel"})
+    g.call("go", K_MATH, "BooleanAND", inp={"A": "@gop.ObjLightOpen", "B": "@v.ReturnValue"}); g.branch("bgo", "@go.ReturnValue")
+    g.get("gp", "Panel"); g.call("gv", W_PANEL, "Get Obj Light", inp={"self": "@gp.Panel"}); b = sel_light(g, "l")
+    # an old, empty light switched on: defaults, then on
+    g.call("emp", K_MATH, "LessEqual_FloatFloat", inp={"A": "@%s.Range" % b, "B": "0.0"}); g.call("ton", K_MATH, "BooleanAND", inp={"A": "@emp.ReturnValue", "B": "@gv.on"}); g.branch("bem", "@ton.ReturnValue")
+    g.get("gs2", "ObjSel"); g.call("rl", PROP, "Reset Light", inp={"self": "@gs2.ObjSel"})
+    # changes: checks and typed numbers (full), slider moves (light)
+    g.call("dOn", K_MATH, "NotEqual_BoolBool", inp={"A": "@gv.on", "B": "@%s.On" % b}); g.call("dSh", K_MATH, "NotEqual_BoolBool", inp={"A": "@gv.shadows", "B": "@%s.Shadows" % b})
+    g.call("c0", K_MATH, "BooleanOR", inp={"A": "@dOn.ReturnValue", "B": "@dSh.ReturnValue"}); full = "@c0.ReturnValue"; moved = None; over = {"On": "@gv.on", "Shadows": "@gv.shadows"}
+    b2 = sel_light(g, "l2")   # read again after Reset Light: an old, empty light keeps the defaults it just got
+    opt = []
+    for i, (k, mem, lo, hi, step, sc, _) in enumerate(LIGHT_SLIDERS):
+        pk = light_pin(k); pin = "@gv.%s" % pk; g.get("go" + k, "OptObjLight" + k)
+        g.call("ne" + k, K_MATH, "NearlyEqual_FloatFloat", inp={"A": pin, "B": "@go%s.OptObjLight%s" % (k, k), "ErrorTolerance": "0.001"}); g.call("nn" + k, K_MATH, "Not_PreBool", inp={"A": "@ne%s.ReturnValue" % k})
+        if moved: g.call("m%d" % i, K_MATH, "BooleanOR", inp={"A": moved, "B": "@nn%s.ReturnValue" % k}); moved = "@m%d.ReturnValue" % i
+        else: moved = "@nn%s.ReturnValue" % k
+        g.call("f%d" % i, K_MATH, "BooleanOR", inp={"A": full, "B": "@gv.%s typed" % pk}); full = "@f%d.ReturnValue" % i
+        g.n("rv" + k, "call_self", function="Range Value", inp={"v": pin, "lo": str(lo), "hi": str(hi), "step": str(step)})
+        g.call("sel" + k, K_MATH, "SelectFloat", inp={"A": "@rv%s.value" % k, "B": "@%s.%s" % (b2, mem), "bPickA": "@nn%s.ReturnValue" % k})
+        # the typed number: comma or point, blanks around it; a number -> member (/ field scale) clamped to lo..hi
+        g.call("tr" + k, K_STR, "Replace", inp={"SourceString": "@gv.%s entry" % pk, "From": ",", "To": ".", "SearchCase": "CaseSensitive"})
+        g.call("tm" + k, K_STR, "Trim", inp={"SourceString": "@tr%s.ReturnValue" % k}); g.call("tt" + k, K_STR, "TrimTrailing", inp={"SourceString": "@tm%s.ReturnValue" % k})
+        g.call("tn" + k, K_STR, "IsNumeric", inp={"SourceString": "@tt%s.ReturnValue" % k}); g.call("tf" + k, K_STR, "Conv_StringToFloat", inp={"InString": "@tt%s.ReturnValue" % k})
+        g.call("tu" + k, K_MATH, "Multiply_FloatFloat", inp={"A": "@tf%s.ReturnValue" % k, "B": repr(1.0 / sc)})
+        g.call("tc" + k, K_MATH, "FClamp", inp={"Value": "@tu%s.ReturnValue" % k, "Min": str(lo), "Max": str(hi)})
+        g.call("to" + k, K_MATH, "BooleanAND", inp={"A": "@gv.%s typed" % pk, "B": "@tn%s.ReturnValue" % k})
+        g.call("val" + k, K_MATH, "SelectFloat", inp={"A": "@tc%s.ReturnValue" % k, "B": "@sel%s.ReturnValue" % k, "bPickA": "@to%s.ReturnValue" % k}); over[mem] = "@val%s.ReturnValue" % k
+        g.set("o" + k, "OptObjLight" + k, inp={"OptObjLight" + k: pin}); opt.append("o" + k)
+    nl = make_light(g, "nl", b2, **over)
+    g.branch("bfu", full); g.n("set", "call_self", function="Obj Set Light", inp={"light": nl})
+    g.branch("bmv", moved); g.n("put", "call_self", function="Obj Put Light", inp={"light": nl}); g.n("txt", "call_self", function="Obj Light Texts")
+    g.chain("entry", "bgo", "bem", "rl", "bfu"); g.chain("bem:else", "bfu"); g.chain("bfu", "set"); g.chain("bfu:else", "bmv", "put", *opt, "txt")
+    return fn("Poll Obj Light", graph=g)
+
+
+def light_action(name, doc, **over_fn):
+    """A link of the light rows: ObjSel.Light with members replaced -> Obj Set Light."""
+    def build():
+        g = G(); g.get("gs", "ObjSel"); g.call("v", K_SYS, "IsValid", inp={"Object": "@gs.ObjSel"}); g.branch("bv", "@v.ReturnValue"); b = sel_light(g, "l")
+        g.n("set", "call_self", function="Obj Set Light", inp={"light": make_light(g, "nl", b, **over_fn)})
+        g.chain("entry", "bv", "set"); return fn(name, graph=g)
+    build.__doc__ = doc; return build
+
+
+f_obj_light_point = light_action("Obj Light Point", "Kind: point (round about).", Spot="false")
+f_obj_light_spot = light_action("Obj Light Spot", "Kind: spot (a cone down the object's -Z).", Spot="true")
+f_obj_light_offset_reset = light_action("Obj Light Offset Reset", "Offset back to the start (middle of the bounds, 80 % height).", HasOffset="false")
+
+
+def f_obj_light_fold():
+    """The head link: the light rows open / closed."""
+    g = G(); g.get("go", "ObjLightOpen"); g.call("n", K_MATH, "Not_PreBool", inp={"A": "@go.ObjLightOpen"}); g.set("s", "ObjLightOpen", inp={"ObjLightOpen": "@n.ReturnValue"})
+    g.n("rf", "call_self", function="Obj Light Refresh"); g.chain("entry", "s", "rf"); return fn("Obj Light Fold", graph=g)
+
+
+def f_obj_light_color():
+    """The game's palette (flag 2, like the camera light) for the selected object's light, placed at the colour swatch beside the link;
+    Apply Preview (ColorMode PropLight) applies it live."""
+    g = G(); g.get("gs", "ObjSel"); g.call("v", K_SYS, "IsValid", inp={"Object": "@gs.ObjSel"}); g.branch("bv", "@v.ReturnValue")
+    g.set("scm", "ColorMode", inp={"ColorMode": plt.COLOR_MODE})
+    g.get("glp", "Panel"); g.get("gsw", "ObjLightSwatch", cls=W_PANEL); g.link("glp.Panel", "gsw.self"); g.set("slb", "LastButton", inp={"LastButton": "@gsw.ObjLightSwatch"})
+    b = sel_light(g, "l"); tail = palette_show(g, "@%s.Color" % b, flag="2")
+    g.chain("entry", "bv", "scm", "slb", *tail); return fn("Obj Light Color", graph=g)
+
+
+def obj_light_functions():
+    return [f_obj_put_light(), f_obj_set_light(), f_obj_light_texts(), f_obj_light_refresh(), f_poll_obj_light(), f_obj_light_fold(), f_obj_light_point(), f_obj_light_spot(), f_obj_light_color(), f_obj_light_offset_reset()]
 
 
 def f_obj_grab_wheel():
@@ -6006,9 +6196,9 @@ def f_save_obj_scene():
     g.call("emp", K_STR, "IsEmpty", inp={"InString": "@tr2.ReturnValue"}); g.branch("bemp", "@emp.ReturnValue")
     g.n("ls", "call_self", function="Load Props Save"); g.get("gt", "ObjSceneTmp"); g.call("ct", K_ARR, "Array_Clear", inp={"TargetArray": "@gt.ObjSceneTmp"})
     g.get("ga", "ObjActors"); g.foreach("fe", "@ga.ObjActors"); g.call("v", K_SYS, "IsValid", inp={"Object": "@fe.Array Element"}); g.branch("bv", "@v.ReturnValue")
-    for k in ("Path", "Label", "Physics"): g.get("g" + k, k, cls=PROP); g.link("fe.Array Element", "g%s.self" % k)
+    for k in ("Path", "Label", "Physics", "Light"): g.get("g" + k, k, cls=PROP); g.link("fe.Array Element", "g%s.self" % k)
     g.call("wh", PROP, "Where", inp={"self": "@fe.Array Element"})
-    g.make("mo", obj.S_PROPOBJ, Path="@gPath.Path", Name="@gLabel.Label", Where="@wh.where", Physics="@gPhysics.Physics")
+    g.make("mo", obj.S_PROPOBJ, Path="@gPath.Path", Name="@gLabel.Label", Where="@wh.where", Physics="@gPhysics.Physics", Light="@gLight.Light")
     g.get("gt2", "ObjSceneTmp"); g.call("at", K_ARR, "Array_Add", inp={"TargetArray": "@gt2.ObjSceneTmp", "NewItem": "@mo.S_PropObj"})
     g.get("glv", "ObjLevel"); g.get("gt3", "ObjSceneTmp"); g.make("ms", obj.S_PROPSCENE, Name="@tr2.ReturnValue", Level="@glv.ObjLevel", Objects="@gt3.ObjSceneTmp")
     g.set("f0", "ObjFound", inp={"ObjFound": "-1"}); sc = props_arr(g, "gsc", "Scenes"); g.foreach("fs", sc); g.brk("bs", obj.S_PROPSCENE, "@fs.Array Element")
@@ -6040,12 +6230,12 @@ def f_load_obj_scene():
     g.n("ra", "call_self", function="Obj Remove All"); g.set("zm", "ObjMissN", inp={"ObjMissN": "0"})
     g.get("glt", "ObjLoadTmp"); g.foreach("fe", "@glt.ObjLoadTmp"); g.brk("bo", obj.S_PROPOBJ, "@fe.Array Element")
     g.n("sp", "call_self", function="Obj Spawn", inp={"path": "@bo.Path", "physics": "false", "side": "0.0"}); g.call("v", K_SYS, "IsValid", inp={"Object": "@sp.actor"}); g.branch("bv", "@v.ReturnValue")
-    pl, pon = obj_place_actor(g, "pl", "@sp.actor", "@bo.Where", "@bo.Physics")
+    pl, pon = obj_place_actor(g, "pl", "@sp.actor", "@bo.Where", "@bo.Physics"); g.call("tl", PROP, "Take Light", inp={"self": "@sp.actor", "light": "@bo.Light"})
     g.get("gm", "ObjMissN"); g.call("mi", K_MATH, "Add_IntInt", inp={"A": "@gm.ObjMissN", "B": "1"}); g.set("sm", "ObjMissN", inp={"ObjMissN": "@mi.ReturnValue"})
     g.get("gm2", "ObjMissN"); g.call("any", K_MATH, "Greater_IntInt", inp={"A": "@gm2.ObjMissN", "B": "0"}); g.branch("bany", "@any.ReturnValue")
     g.call("ms", K_STR, "Conv_IntToString", inp={"InInt": "@gm2.ObjMissN"}); g.call("mr", K_STR, "Replace", inp={"SourceString": ts(g, "mt", "Obj_Missing"), "From": "%s", "To": "@ms.ReturnValue", "SearchCase": "CaseSensitive"})
     pop(g, "pop", text_from_str(g, "mx", "@mr.ReturnValue")); g.n("rb", "call_self", function="Rebuild Objects")
-    g.chain("entry", "ls", "bvi", "slt", "ra", "zm", "fe"); g.chain("fe", "sp", "bv", *pl, pon); g.chain("bv:else", "sm")
+    g.chain("entry", "ls", "bvi", "slt", "ra", "zm", "fe"); g.chain("fe", "sp", "bv", *pl, pon, "tl"); g.chain("plbp:else", "tl"); g.chain("bv:else", "sm")
     g.chain("fe:Completed", "bany", "pop", "rb"); g.chain("bany:else", "rb")
     return fn("Load Obj Scene", [param("index", "int")], graph=g)
 
@@ -6063,7 +6253,8 @@ def f_save_obj_place():
     g.call("ne", K_MATH, "Not_PreBool", inp={"A": "@emp.ReturnValue"}); g.call("ok", K_MATH, "BooleanAND", inp={"A": "@ne.ReturnValue", "B": "@vi.ReturnValue"}); g.branch("bok", "@ok.ReturnValue")
     g.call("ag", K_ARR, "Array_Get", inp={"TargetArray": "@ga.ObjActors", "Index": "@entry.obj"}); g.n("ls", "call_self", function="Load Props Save")
     g.get("gpt", "Path", cls=PROP); g.link("ag.Item", "gpt.self"); g.get("gph", "Physics", cls=PROP); g.link("ag.Item", "gph.self"); g.call("wh", PROP, "Where", inp={"self": "@ag.Item"})
-    g.get("glv", "ObjLevel"); g.make("mp", obj.S_PROPPLACE, Name="@tr2.ReturnValue", Level="@glv.ObjLevel", Path="@gpt.Path", Where="@wh.where", Physics="@gph.Physics")
+    g.get("glt", "Light", cls=PROP); g.link("ag.Item", "glt.self")
+    g.get("glv", "ObjLevel"); g.make("mp", obj.S_PROPPLACE, Name="@tr2.ReturnValue", Level="@glv.ObjLevel", Path="@gpt.Path", Where="@wh.where", Physics="@gph.Physics", Light="@glt.Light")
     g.set("f0", "ObjFound", inp={"ObjFound": "-1"}); pl = props_arr(g, "gpl", "Places"); g.foreach("fp", pl); g.brk("bp", obj.S_PROPPLACE, "@fp.Array Element")
     g.call("sn", K_STR, "EqualEqual_StriStri", inp={"A": "@bp.Name", "B": "@tr2.ReturnValue"}); g.get("glv2", "ObjLevel"); g.call("sl", K_STR, "EqualEqual_StrStr", inp={"A": "@bp.Level", "B": "@glv2.ObjLevel"})
     g.call("spa", K_STR, "EqualEqual_StrStr", inp={"A": "@bp.Path", "B": "@gpt.Path"}); g.call("a1", K_MATH, "BooleanAND", inp={"A": "@sn.ReturnValue", "B": "@sl.ReturnValue"})
@@ -6084,8 +6275,8 @@ def f_apply_obj_place():
     g.call("both", K_MATH, "BooleanAND", inp={"A": "@vi.ReturnValue", "B": "@vp.ReturnValue"}); g.branch("bok", "@both.ReturnValue")
     g.call("ag", K_ARR, "Array_Get", inp={"TargetArray": "@ga.ObjActors", "Index": "@entry.obj"}); g.call("pg", K_ARR, "Array_Get", inp={"TargetArray": pl, "Index": "@entry.place"}); g.brk("bp", obj.S_PROPPLACE, "@pg.Item")
     g.get("gpt", "Path", cls=PROP); g.link("ag.Item", "gpt.self"); g.call("sm", K_STR, "EqualEqual_StrStr", inp={"A": "@bp.Path", "B": "@gpt.Path"}); g.branch("bsm", "@sm.ReturnValue")
-    pa, pon = obj_place_actor(g, "pa", "@ag.Item", "@bp.Where", "@bp.Physics"); g.n("sel", "call_self", function="Obj Select", inp={"actor": "@ag.Item"}); g.n("rb", "call_self", function="Rebuild Objects")
-    g.chain("entry", "ls", "bok", "bsm", *pa, pon, "sel"); g.chain("pabp:else", "sel"); g.chain("sel", "rb")
+    pa, pon = obj_place_actor(g, "pa", "@ag.Item", "@bp.Where", "@bp.Physics"); g.call("tl", PROP, "Take Light", inp={"self": "@ag.Item", "light": "@bp.Light"}); g.n("sel", "call_self", function="Obj Select", inp={"actor": "@ag.Item"}); g.n("rb", "call_self", function="Rebuild Objects")
+    g.chain("entry", "ls", "bok", "bsm", *pa, pon, "tl", "sel"); g.chain("pabp:else", "tl"); g.chain("sel", "rb")
     return fn("Apply Obj Place", [param("obj", "int"), param("place", "int")], graph=g)
 
 
@@ -6131,7 +6322,10 @@ def f_rebuild_obj_world():
     g.call("pre", K_MATH, "SelectString", inp={"A": "› ", "B": "", "bPickA": "@iss.ReturnValue"}); g.call("c0", K_STR, "Concat_StrStr", inp={"A": "@pre.ReturnValue", "B": "@gLabel.Label"})
     g.call("sts", K_MATH, "SelectString", inp={"A": ts(g, "s1", "Obj_StatePhysics"), "B": ts(g, "s2", "Obj_StateFixed"), "bPickA": "@gPhysics.Physics"})
     g.call("c1", K_STR, "Concat_StrStr", inp={"A": "@c0.ReturnValue", "B": " · "}); g.call("c2", K_STR, "Concat_StrStr", inp={"A": "@c1.ReturnValue", "B": "@sts.ReturnValue"})
-    g.call("cap", K_TXT, "Conv_StringToText", inp={"InString": "@c2.ReturnValue"})
+    g.get("gLight", "Light", cls=PROP); g.link("fe.Array Element", "gLight.self"); g.brk("bLight", plt.S_PROPLIGHT, "@gLight.Light")   # " · light" while its light is on
+    g.call("slc", K_STR, "Concat_StrStr", inp={"A": " · ", "B": ts(g, "slt", "Obj_StateLight")}); g.call("sfx", K_MATH, "SelectString", inp={"A": "@slc.ReturnValue", "B": "", "bPickA": "@bLight.On"})
+    g.call("c3", K_STR, "Concat_StrStr", inp={"A": "@c2.ReturnValue", "B": "@sfx.ReturnValue"})
+    g.call("cap", K_TXT, "Conv_StringToText", inp={"InString": "@c3.ReturnValue"})
     rw = create_widget(g, "rw", W_LINKROW); set_manager(g, "rsm", W_LINKROW, rw); g.call("ri", W_LINKROW, "Init", inp={"self": rw, "caption": "@cap.ReturnValue", "indent": "0", "header": "true"})
     body = ["rw_cr", "rsm", "ri"]
     g.call("phc", K_MATH, "SelectString", inp={"A": ts(g, "pf", "Obj_PhysOff"), "B": ts(g, "pn", "Obj_PhysOn"), "bPickA": "@gPhysics.Physics"}); g.call("pht", K_TXT, "Conv_StringToText", inp={"InString": "@phc.ReturnValue"})
@@ -6286,7 +6480,7 @@ def obj_functions():
             f_obj_pick(), f_obj_begin_drag(), f_obj_drag_update(), f_obj_drag_end(), f_obj_wheel(),
             f_rebuild_obj_right(), f_load_props_save(), f_obj_scenes_here(), f_save_obj_scene(), f_load_obj_scene(), f_delete_obj_scene(), f_save_obj_place(), f_apply_obj_place(),
             f_delete_obj_place(), f_rebuild_obj_world(), f_rebuild_obj_scenes(), f_obj_scene_save_click(), f_obj_world_action(),
-            f_obj_grab_wheel(), f_obj_select(), f_obj_sel_refresh(), f_obj_fields_commit(), f_obj_sel_phys(), f_obj_sel_floor(), f_obj_sel_copy(), f_obj_sel_none(), f_obj_sel_remove()]
+            f_obj_grab_wheel(), f_obj_select(), f_obj_sel_refresh(), f_obj_fields_commit(), f_obj_sel_phys(), f_obj_sel_floor(), f_obj_sel_copy(), f_obj_sel_none(), f_obj_sel_remove(), *obj_light_functions()]
 
 
 def f_kodex_toggle_code():
@@ -8125,7 +8319,8 @@ def f_wheel_dist():
 def f_play_zoom():
     """Camera in play (panel closed, no cursor, Jodi takes input, no camera mode): the mouse wheel sets PlayDist by PLAY_DIST_STEP
     per notch (up = closer) when the option PlayWheelZoom is on or in the distance mode, PlayHeight by PLAY_HEIGHT_STEP cm (up = higher)
-    in the height mode, PlayTilt by TILT_STEP degrees (up = clockwise) in the tilt mode (wheel modes: quick menu, PlayWheelMode). Distance and height go
+    in the height mode, PlayTilt by TILT_STEP degrees (up = clockwise) in the tilt mode (wheel modes: quick menu, PlayWheelMode).
+    Not while Jodi aims (is Aim View): aiming weapons use the wheel themselves (scope zoom of an earlier weapon mod). Distance and height go
     into the game's own unarmed view (Jodi.View Data Unarmed : armlength x PlayDist, socketoffset + PlayHeight up; base = what a
     new Jodi has from her BeginPlay) with "need update camera view data": the game eases its spring arm there itself, with its
     own wall collision, and aiming keeps the weapon's view. With the panel open the game's values come back, so the Jodi view
@@ -8147,7 +8342,10 @@ def f_play_zoom():
     g.call("npl", K_MATH, "Not_PreBool", inp={"A": "@play.ReturnValue"}); g.call("hend", K_MATH, "BooleanAND", inp={"A": "@hm0.ReturnValue", "B": "@npl.ReturnValue"})
     g.branch("bhend", "@hend.ReturnValue"); g.n("eph", "call_self", function="End Play Wheel")
     # the wheel only while Jodi takes input (no cutscene / dialog); the quick menu shows the cursor, so it is excluded by play
-    g.call("ie", P_JODI, "Is Input Enabled ?", inp={"self": "@gpl.Player"}); g.call("free", K_MATH, "BooleanAND", inp={"A": "@play.ReturnValue", "B": "@ie.yes"}); g.branch("bfree", "@free.ReturnValue")
+    # not while aiming: aiming weapons use the wheel themselves (an earlier weapon mod zooms its scope), Character_Player_Base.is Aim View
+    g.call("ie", P_JODI, "Is Input Enabled ?", inp={"self": "@gpl.Player"}); g.get("gav", "is Aim View", cls=P_CPB); g.link("gpl.Player", "gav.self")
+    g.call("nav", K_MATH, "Not_PreBool", inp={"A": "@gav.is Aim View"}); g.call("nav2", K_MATH, "BooleanAND", inp={"A": "@ie.yes", "B": "@nav.ReturnValue"})
+    g.call("free", K_MATH, "BooleanAND", inp={"A": "@play.ReturnValue", "B": "@nav2.ReturnValue"}); g.branch("bfree", "@free.ReturnValue")
     g.call("wa", E_PC, "GetInputAnalogKeyState", inp={"self": "@gpc.PC", "Key": "MouseWheelAxis"})   # sum of this frame's notches, up positive
     g.call("nz", K_MATH, "NotEqual_FloatFloat", inp={"A": "@wa.ReturnValue", "B": "0.0"}); g.branch("bnz", "@nz.ReturnValue")
     g.get("gwm", "PlayWheelMode")
@@ -9450,7 +9648,7 @@ MENU_ACTIONS = [
     ("HairNatural", "Toggle Hair Swatches", None), ("FaceAllFixed", "Face All Fixed", None), ("FaceAllGame", "Face All Game", None), ("FaceAddToggle", "Toggle Face Add", None), ("MutReset", "Mutation Reset", None),
     ("FaceApply", "Apply Saved Face", "ContextFace"), ("FaceRename", "Start Face Rename", "ContextFace"), ("FaceUpdate", "Update Face Front", "ContextFace"), ("FaceUpdateView", "Update Face View", "ContextFace"), ("FaceUpdateKeep", "Update Face Keep", "ContextFace"), ("FaceDelete", "Delete Face", "ContextFace"), ("FaceView", "Open Face Content", "ContextFace"),
     ("FreeCam", "Start Free Cam", None), ("PhotoMode", "Start Photo Mode", None), ("ModeRagdoll", "Start Ragdoll Mode", None), ("LightMenu", "Toggle Light Menu", None), ("LightPower", "Toggle Light", None), ("LightColor", "Open Light Color", None), ("LightKeep", "Toggle Light Keep", None), ("SpeedReset", "Reset Move Speeds", None), ("HandReset", "Reset Hand", None),   # not "Rag...": that prefix goes to Ragdoll Action
-    ("Undo", "Undo", None), ("Redo", "Redo", None), ("KodexBack", "Kodex Back", None), ("KodexRefresh", "Rebuild Kodex", None), ("TvOn", "Tv On", None), ("TvOff", "Tv Off", None), ("NavFly", "Fly Toggle", None), ("ObjRemoveAll", "Obj Remove All", None), ("ObjMore", "Obj More", None), ("ObjFav", "Toggle Obj Favorite", "ContextItem"), ("ObjSpawnPhys", "Obj Spawn Phys", "ContextItem"), ("ObjSelPhys", "Obj Sel Phys", None), ("ObjSceneSave", "Obj Scene Save Click", None), ("ObjSelFloor", "Obj Sel Floor", None), ("ObjSelCopy", "Obj Sel Copy", None), ("ObjSelRemove", "Obj Sel Remove", None), ("ObjSelNone", "Obj Sel None", None), ("ObjRescan", "Obj Rescan", None), ("ModRescan", "Mod Rescan", None), ("ObjScanAll", "Obj Scan All", None), ("LookRagdoll", "Spawn Look Ragdoll", "ContextLook"),
+    ("Undo", "Undo", None), ("Redo", "Redo", None), ("KodexBack", "Kodex Back", None), ("KodexRefresh", "Rebuild Kodex", None), ("TvOn", "Tv On", None), ("TvOff", "Tv Off", None), ("NavFly", "Fly Toggle", None), ("ObjRemoveAll", "Obj Remove All", None), ("ObjMore", "Obj More", None), ("ObjFav", "Toggle Obj Favorite", "ContextItem"), ("ObjSpawnPhys", "Obj Spawn Phys", "ContextItem"), ("ObjSelPhys", "Obj Sel Phys", None), ("ObjSceneSave", "Obj Scene Save Click", None), ("ObjSelFloor", "Obj Sel Floor", None), ("ObjSelCopy", "Obj Sel Copy", None), ("ObjSelRemove", "Obj Sel Remove", None), ("ObjSelNone", "Obj Sel None", None), ("ObjLightFold", "Obj Light Fold", None), ("ObjLightPoint", "Obj Light Point", None), ("ObjLightSpot", "Obj Light Spot", None), ("ObjLightColor", "Obj Light Color", None), ("ObjLightOffReset", "Obj Light Offset Reset", None), ("ObjRescan", "Obj Rescan", None), ("ModRescan", "Mod Rescan", None), ("ObjScanAll", "Obj Scan All", None), ("LookRagdoll", "Spawn Look Ragdoll", "ContextLook"),
     ("LookFollower", "Spawn Look As Follower", "ContextLook"), ("LookNpc", "Spawn Look As Npc", "ContextLook"), ("LookEnemy", "Spawn Look As Enemy", "ContextLook"), ("LookClean", "Look Clean Copy", "ContextLook"),
     ("ModPresetApply", "Apply Mod Preset", "ContextModPreset"), ("ModPresetRename", "Start Mod Preset Rename", "ContextModPreset"),
     ("ModPresetUpdate", "Update Mod Preset Front", "ContextModPreset"), ("ModPresetUpdateView", "Update Mod Preset View", "ContextModPreset"), ("ModPresetUpdateKeep", "Update Mod Preset Keep", "ContextModPreset"), ("ModPresetDelete", "Delete Mod Preset", "ContextModPreset"),
@@ -24038,7 +24236,9 @@ def f_commit_color():
     g.get("gcmo", "ColorMode"); g.call("imo", K_MATH, "EqualEqual_NameName", inp={"A": "@gcmo.ColorMode", "B": "Mod"}); g.branch("bmo", "@imo.ReturnValue")   # the mod's colour: nothing here
     g.get("gcml", "ColorMode"); g.call("ili", K_MATH, "EqualEqual_NameName", inp={"A": "@gcml.ColorMode", "B": "Light"}); g.branch("bli", "@ili.ReturnValue")
     g.n("lsv", "call_self", function="Save Settings")   # camera light: already applied, the settings file is missing
-    g.chain("bm:else", "be", "eadd", "esv"); g.chain("be:else", "bmo"); g.chain("bmo:else", "bli", "lsv"); g.chain("bli:else", "sv")
+    g.chain("bm:else", "be", "eadd", "esv"); g.chain("be:else", "bmo"); g.chain("bmo:else", "bli", "lsv")
+    g.get("gcm8", "ColorMode"); g.call("ipl2", K_MATH, "EqualEqual_NameName", inp={"A": "@gcm8.ColorMode", "B": plt.COLOR_MODE}); g.branch("bpl2", "@ipl2.ReturnValue")   # object light: already set, saved with the scene
+    g.chain("bli:else", "bpl2"); g.chain("bpl2:else", "sv")
     return fn("Commit Color", graph=g)
 
 
@@ -24186,7 +24386,10 @@ def f_apply_preview():
     g.get("gclo", "ColorItem"); g.n("mcc", "call_self", function="Mod Color Changed", inp={"key": "@gclo.ColorItem", "color": "@colr.ColorAndOpacity"})
     g.get("gcm6", "ColorMode"); g.call("ili2", K_MATH, "EqualEqual_NameName", inp={"A": "@gcm6.ColorMode", "B": "Light"}); g.branch("bli2", "@ili2.ReturnValue")   # camera light
     g.set("sli", "LightColor", inp={"LightColor": "@colr.ColorAndOpacity"}); g.n("lap", "call_self", function="Light Apply"); g.n("lrf", "call_self", function="Refresh Light Menu")
-    g.chain("be2:else", "bm2", "smc"); g.chain("bm2:else", "bmo2", "mcc"); g.chain("bmo2:else", "bli2", "sli", "lap", "lrf"); g.chain("bli2:else", "chg")
+    g.chain("be2:else", "bm2", "smc"); g.chain("bm2:else", "bmo2", "mcc"); g.chain("bmo2:else", "bli2", "sli", "lap", "lrf")
+    g.get("gcm7", "ColorMode"); g.call("ipl", K_MATH, "EqualEqual_NameName", inp={"A": "@gcm7.ColorMode", "B": plt.COLOR_MODE}); g.branch("bpl", "@ipl.ReturnValue")   # light of the selected object
+    pb = sel_light(g, "pl7"); g.n("psl", "call_self", function="Obj Set Light", inp={"light": make_light(g, "pnl", pb, Color="@colr.ColorAndOpacity")})
+    g.chain("bli2:else", "bpl", "psl"); g.chain("bpl:else", "chg")
     g.chain("bo:else", "cc")
     return fn("Apply Preview", graph=g)
 
@@ -25192,7 +25395,7 @@ PANEL_STRINGS = [("search", "Lbl_Search"), ("chipsearch", "Lbl_Search"), ("onlyo
                  ("scroll", "Lbl_Scroll"), ("scale", "Lbl_Scale"), ("quickalpha", "Lbl_QuickAlpha"), ("outfitscale", "Lbl_OutfitScale"), ("lookscale", "Lbl_LookScale"), ("ragscale", "Lbl_RagScale"), ("invscale", "Lbl_InvScale"), ("outfitcols", "Lbl_OutfitCols"), ("outfitrows", "Lbl_OutfitRows"), ("fov", "Lbl_Fov"), ("dist", "Lbl_Dist"), ("height", "Lbl_Height"), ("grouplen", "Lbl_GroupLen"), ("chiph", "Lbl_ChipH"), ("unlimited", "Lbl_Unlimited"), ("layout", "Lbl_Layout"),
                  ("language", "Lbl_Language"), ("placeholder", "Lbl_Placeholder"), ("pan", "Lbl_Pan"), ("camright", "Lbl_CamRight"), ("nude", "Lbl_Nude"), ("merge", "Lbl_Merge"), ("mergemods", "Lbl_MergeMods"), ("chipsearchopt", "Lbl_ChipSearch"), ("tipnoprefix", "Lbl_TipNoPrefix"), ("tipnoids", "Lbl_TipNoIds"), ("kodexall", "Opt_KodexAll"), ("moveon", "Lbl_MoveOn"), ("walkspeed", "Lbl_WalkSpeed"), ("runspeed", "Lbl_RunSpeed"), ("walkstyle", "Lbl_WalkStyle"), ("runstyle", "Lbl_RunStyle"), ("idlestyle", "Lbl_IdleStyle"), ("conflicts", "Lbl_Conflicts"), ("conflictshint", "Lbl_ConflictsHint"), ("multislots", "Lbl_MultiSlots"), ("multislotshint", "Lbl_MultiSlotsHint"), ("unowned", "Lbl_Unowned"), ("scalehint", "Lbl_ScaleHint"),
                  ("theme", "Lbl_Theme"), ("bgalpha", "Lbl_BgAlpha"), ("bgimgalpha", "Lbl_BgImgAlpha"), ("tilealpha", "Lbl_TileAlpha"), ("key", "Lbl_ToggleKey"), ("onlymods", "Lbl_OnlyMods"), ("casesens", "Lbl_CaseSens"), ("managesearch", "Lbl_Search"), ("looksearch", "Lbl_Search"), ("lookchipsearch", "Lbl_Search"), ("hdrname", "Lbl_HdrName"), ("hdrdisplay", "Lbl_HdrDisplay"), ("hdrorigin", "Lbl_HdrIds"), ("hdrcontent", "Btn_ModContent"), ("posesearch", "Lbl_Search"), ("invsearch", "Lbl_Search"), ("posefavorites", "Lbl_Favorites"), ("poseall", "Lbl_All"), ("weaponsearch", "Lbl_Search"), ("weaponfavorites", "Lbl_Favorites"), ("weaponall", "Hdr_WeaponSkins"), ("weaponmodels", "Hdr_WeaponModels"), ("weaponsounds", "Hdr_WeaponSounds"), ("tabshint", "Lbl_TabsHint"), ("quickkey", "Lbl_QuickKey"), ("quickinwheel", "Lbl_QuickInWheel"), ("tabstyle", "Lbl_TabStyle"), ("tabiconpos", "Lbl_TabIconPos"), ("tabrow", "Lbl_TabRow"), ("taborder", "Lbl_TabOrder"), ("bgimage", "Lbl_BgImage"), ("bgfit", "Lbl_BgFit"), ("bghalign", "Lbl_BgHAlign"), ("bgvalign", "Lbl_BgVAlign"), ("btnimage", "Lbl_BtnImage"), ("bghue", "Lbl_Hue"), ("bgsepia", "Lbl_Sepia"), ("bginv", "Lbl_Invert"), ("imgthumbs", "Lbl_ImgThumbs"), ("btnhue", "Lbl_Hue"), ("btnsepia", "Lbl_Sepia"), ("btninv", "Lbl_Invert"), ("themesave", "Lbl_ThemeSave"), ("themename", "Hint_ThemeName"), ("themepresets", "Lbl_ThemePresets"), ("themepresetshint", "Lbl_ThemePresetsHint"), ("managechipsearch", "Lbl_Search"), ("quickcontrol", "Lbl_QuickControl"), ("quickkeywidth", "Lbl_KeyPress"), ("invbag", "Inv_BagTitle"), ("folbag", "Fol_BagTitle"), ("folbox", "Inv_BoxTitle"), ("invbox", "Inv_BoxTitle"), ("invcat", "Inv_CatTitle"), ("invcatalog", "Opt_InvCatalog"), ("invautoequip", "Opt_InvAutoEquip"), ("weaponattach", "Lbl_WeaponAttach")]
-PANEL_STRINGS += [("sc" + k.lower(), "Lbl_Sc" + k) for k in bg.SLIDER_ORDER[9:]] + [("scgrp" + h[len("Lbl_ScGrp"):].lower(), h) for h in bg.GROUP_HEADS.values()]   # 2026-10-09 body-physics rows + group headings
+PANEL_STRINGS += [("sc" + k.lower(), "Lbl_Sc" + k) for k in [k for k in bg.SLIDER_ORDER if k not in bg.FIRST_ROWS]] + [("scgrp" + h[len("Lbl_ScGrp"):].lower(), h) for h in bg.GROUP_HEADS.values()]   # 2026-10-09 body-physics rows + group headings
 PANEL_STRINGS += [("ragwheel", "Lbl_RagWheel"), ("slowmo", "Lbl_SlowMo")]
 PANEL_STRINGS += [("hdr" + k.lower(), "Hdr_" + k) for k in ("ThemeColors", "BgPic", "BtnPic", "ThemeSchemes")]   # 2026-10-11 sliders (after the body rows, like PANEL_TEXTS)
 PANEL_STRINGS += [("slowmoon", "Lbl_SlowMoOn")]
@@ -25213,6 +25416,8 @@ PANEL_STRINGS += [("keybinds", "Lbl_KeyBinds")]   # 2026-10-15 own keys (like PA
 PANEL_STRINGS += [("hairsearch", "Lbl_Search")]   # 2026-10-20 Coiffure search (like PANEL_TEXTS)
 PANEL_STRINGS += [("objsearch", "Lbl_Search")]   # 2026-10-23 Objects search
 PANEL_STRINGS += [("objload", "Lbl_ObjLoad")]   # 2026-11-13 Objects "Load" (like PANEL_TEXTS)
+PANEL_STRINGS += [("objlighton", "Lbl_ObjLightOn"), ("objlightbright", "Lbl_ObjLightBright"), ("objlightrange", "Lbl_ObjLightRange"), ("objlightcone", "Lbl_ObjLightCone"),
+                  ("objlightoffset", "Lbl_ObjLightOffset"), ("objlightshadows", "Lbl_ObjLightShadows")]   # 2026-12-24 Objects › Selected › Light (like PANEL_TEXTS; texts in strings.py)
 PANEL_STRINGS += [("actsearch", "Lbl_Search")]   # 2026-10-26 Actions search
 PANEL_STRINGS += [("runmodhint", "Hint_RunModPaused"), ("idlemodhint", "Hint_IdleModPaused")]   # 2026-10-28 walk / run mods (like PANEL_TEXTS)
 from gen_widgets import PANEL_TEXTS, THEME_COLS, OUTFIT_MAX
@@ -25623,6 +25828,7 @@ def f_apply_body_scales(on=False):
     w = bodyscale_groups.AXES (1 = full factor, 0 = untouched, else a Lerp); Default via Vector Or One (older Body_Scale rows); a modified bone's
     children inherit the change, so each node gets net(group) / net(parent group) (bodyscale_groups.PARENT_GROUP) - "Calves x1.00" then
     really leaves the calves alone whatever the thighs do. Cast failed -> ScaleActive false (no sliders).
+    Head / neck (bodyscale_groups.HEAD_GROUPS): no body default; the neck takes one slider per axis (AXIS_SLIDERS).
 
     on=True: "Apply Body Scales On"(char, factors, defaults) - a look's slider values on another figure (a follower): height, physics re-init,
     the ABP variables; no LastHeight / ScaleActive / Apply Body Physics (Jodi's state). Fewer factors than OLDEST_PADDED (a record from before
@@ -25638,9 +25844,8 @@ def f_apply_body_scales(on=False):
         g.get("gpl", "Wearer"); g.get("gmc", "Mesh", cls=E_CHARACTER); g.link("gpl.Wearer", "gmc.self")
         g.get("gcb", "CurrentBody"); g.n("fac", "call_self", function="Body Scale Factors", inp={"name": "@gcb.CurrentBody"})
     FAC = "@gpf.PadFloats" if on else "@fac.factors"
-    slider_of = {v: si for si, (_, vars_) in enumerate(bg.SLIDERS) for v in vars_}
     keys = [k for k, _ in bg.SLIDERS]
-    used = set(slider_of.values()) | {bg.HEIGHT_INDEX, keys.index("Feet"), keys.index("LegSpacing")} | {keys.index(v) for v, _ in bg.ROTATIONS}   # physics / nipple: Apply Body Physics
+    used = {keys.index(k) for v, _, _ in bg.ALL_GROUPS for k in bg.axis_sliders(v)} | {bg.HEIGHT_INDEX, keys.index("Feet"), keys.index("LegSpacing")} | {keys.index(v) for v, _ in bg.ROTATIONS}   # physics / nipple: Apply Body Physics
     for si in sorted(used):
         g.call("fg%d" % si, K_ARR, "Array_Get", inp={"TargetArray": FAC, "Index": str(si)})
     # height: the whole mesh component (origin at the feet) - also for the standard body, no ABP involved
@@ -25670,15 +25875,17 @@ def f_apply_body_scales(on=False):
         g.set("sa0", "ScaleActive", inp={"ScaleActive": "false"}); g.set("sa1", "ScaleActive", inp={"ScaleActive": "true"})
         g.get("gd", "BodyDefaults"); g.brk("bd", S_BODYSCALE, "@gd.BodyDefaults")
     net = {}
-    for v, _, _ in bg.GROUPS:
-        si = slider_of[v]
-        f = "@fg%d.Item" % si; comps = []
+    for v, _, _ in bg.ALL_GROUPS:
+        ks = bg.axis_sliders(v); comps = []   # one slider per axis (the neck: length on x, thickness on y / z), else the group's slider on all three
         for ai, w in enumerate(bg.AXES[v]):
+            f = "@fg%d.Item" % keys.index(ks[ai])
             if w == 1: comps.append(f)
             elif w == 0: comps.append("1.0")
             else:
                 g.call("lp_%s_%d" % (v, ai), K_MATH, "Lerp", inp={"A": "1.0", "B": f, "Alpha": str(float(w))}); comps.append("@lp_%s_%d.ReturnValue" % (v, ai))
         g.call("mv_" + v, K_MATH, "MakeVector", inp={"X": comps[0], "Y": comps[1], "Z": comps[2]})
+        if v in bg.NO_DEFAULT:   # head / neck: S_BodyScale has no member for them (bodyscale_groups.HEAD_GROUPS) - the body's default is 1
+            net[v] = "@mv_%s.ReturnValue" % v; continue
         g.n("vo_" + v, "call_self", function="Vector Or One", inp={"v": "@bd." + v})
         g.call("net_" + v, K_MATH, "Multiply_VectorVector", inp={"A": "@vo_%s.out" % v, "B": "@mv_%s.ReturnValue" % v}); net[v] = "@net_%s.ReturnValue" % v
     if on:
@@ -25687,7 +25894,7 @@ def f_apply_body_scales(on=False):
         # the instance written to: a new one (cutscene end re-inits the anim instances) -> Body Scale Watch applies again
         g.set("slpp", "LastPostProcess", inp={"LastPostProcess": "@ppi.ReturnValue"})
         chain = ["fac", "srs", "bh", "slpp", "ck", "sa1"]; g.chain("bh:else", "slh", "spa", "ebp", "cbc", "slpp")
-    for v, _, _ in bg.GROUPS:
+    for v, _, _ in bg.ALL_GROUPS:
         pin = net[v]
         if v in bg.PARENT_GROUP:
             g.call("rel_" + v, K_MATH, "Divide_VectorVector", inp={"A": net[v], "B": net[bg.PARENT_GROUP[v]]}); pin = "@rel_%s.ReturnValue" % v
@@ -27475,6 +27682,7 @@ def event_graph():
     g.get("tpg6", "Page"); g.call("tinv", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg6.Page", "B": "Navigation"}); g.branch("tbnv", "@tinv.ReturnValue"); g.n("tpnv", "call_self", function="Poll Fly Speed"); g.n("tpmp", "call_self", function="Map Poll")
     g.get("tpg7", "Page"); g.call("tien", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg7.Page", "B": "Enemies"}); g.branch("tben", "@tien.ReturnValue"); g.n("tpen", "call_self", function="Poll Enemies")
     g.get("tpg8", "Page"); g.call("titv", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg8.Page", "B": "TV"}); g.branch("tbtv", "@titv.ReturnValue"); g.n("tptv", "call_self", function="Poll Tv")
+    g.get("tpg9", "Page"); g.call("tiob", K_MATH, "EqualEqual_NameName", inp={"A": "@tpg9.Page", "B": "Objects"}); g.branch("tbob", "@tiob.ReturnValue"); g.n("tpol", "call_self", function="Poll Obj Light")   # light of the selected object
     g.get("tsw", "IconSpawnWait"); g.call("tswg", K_MATH, "Greater_IntInt", inp={"A": "@tsw.IconSpawnWait", "B": "0"}); g.branch("tbsw", "@tswg.ReturnValue")
     g.get("tsw2", "IconSpawnWait"); g.call("tswd", K_MATH, "Subtract_IntInt", inp={"A": "@tsw2.IconSpawnWait", "B": "1"}); g.set("tsws", "IconSpawnWait", inp={"IconSpawnWait": "@tswd.ReturnValue"})
     g.get("tsw3", "IconSpawnWait"); g.call("tswz", K_MATH, "EqualEqual_IntInt", inp={"A": "@tsw3.IconSpawnWait", "B": "0"}); g.branch("tbswz", "@tswz.ReturnValue"); g.n("tcws", "call_self", function="Capture Weapon Icon Step")
@@ -27521,7 +27729,7 @@ def event_graph():
     g.chain("tbi", "tis", "tbz", "tfi", "tb0"); g.chain("tbz:else", "tb0"); g.chain("tbi:else", "tb0")
     g.get("tpx", "Panel"); g.call("tsc", W_PANEL, "Sync Check Size", inp={"self": "@tpx.Panel"})
     g.n("tplg", "call_self", function="Poll Light")
-    g.chain("tb0", "tsc", "tplg", "tbb"); g.chain("tbb", "tpb", "tpbs", "tb1"); g.chain("tbb:else", "tbo", "tpo2", "tpmo", "tpfo", "tpft", "tb1"); g.chain("tbo:else", "tbqa", "tpqa", "tb1"); g.chain("tbqa:else", "tbmg", "tpm", "tb1"); g.chain("tbmg:else", "tbmd", "tpmd", "tb1"); g.chain("tbmd:else", "tbnv", "tpnv", "tpmp", "tb1"); g.chain("tbnv:else", "tben", "tpen", "tb1"); g.chain("tben:else", "tbtv", "tptv", "tb1"); g.chain("tbtv:else", "tb1"); g.chain("tb1", "trlf", "trl", "tsv"); g.chain("tb0:else", "tbc", "tap"); g.chain("tb1:else", "tlqb", "tlqs", "tlqv", "tlqc", "tlqk", "tlwb"); g.chain("tlqb:else", "tlwb")
+    g.chain("tb0", "tsc", "tplg", "tbb"); g.chain("tbb", "tpb", "tpbs", "tb1"); g.chain("tbb:else", "tbo", "tpo2", "tpmo", "tpfo", "tpft", "tb1"); g.chain("tbo:else", "tbqa", "tpqa", "tb1"); g.chain("tbqa:else", "tbmg", "tpm", "tb1"); g.chain("tbmg:else", "tbmd", "tpmd", "tb1"); g.chain("tbmd:else", "tbnv", "tpnv", "tpmp", "tb1"); g.chain("tbnv:else", "tben", "tpen", "tb1"); g.chain("tben:else", "tbtv", "tptv", "tb1"); g.chain("tbtv:else", "tbob", "tpol", "tb1"); g.chain("tbob:else", "tb1"); g.chain("tb1", "trlf", "trl", "tsv"); g.chain("tb0:else", "tbc", "tap"); g.chain("tb1:else", "tlqb", "tlqs", "tlqv", "tlqc", "tlqk", "tlwb"); g.chain("tlqb:else", "tlwb")
     g.chain("tlwb", "tlws", "tlwv", "tlwc", "tlwk", "tolb"); g.chain("tlwb:else", "tolb"); g.chain("tolb", "tols", "tbc"); g.chain("tolb:else", "tbc")
     # test entry points (editor Python)
     # Test Build: always a fresh scan (an AltUI_ModScan.sav of an earlier run may come from other stub tables)
@@ -28090,6 +28298,31 @@ def event_graph():
     g.call("trp_ok", K_MATH, "BooleanAND", inp={"A": "@trp_dy.ReturnValue", "B": "@trp_nm.ReturnValue"}); g.set("trp_s6", "TmpBool", inp={"TmpBool": "@trp_ok.ReturnValue"})
     g.call("trp_dl", K_GS, "DeleteGameInSlot", inp={"SlotName": "AltUI_Ragdolls_EdTest", "UserIndex": "0"})
     g.chain("trp", "trp_cs", "trp_sp", "trp_sv2", "trp_ld", "trp_s1", "trp_s2", "trp_s3", "trp_s4", "trp_s5", "trp_s6", "trp_dl")
+    # light on objects through a save slot of its own (tests/editor/test_prop_light.py): an object with a light, one without the field
+    SLT = "/Game/Mod/AltUI/S_PropLight"
+    g.custom("tplx", "Test Prop Light Round Trip")
+    g.make("tplx_l", SLT, On="true", Spot="true", Color="(R=0.1,G=0.2,B=0.3,A=1.0)", Brightness="0.5", Range="1234.0", Cone="33.0", Offset="(X=1,Y=2,Z=3)", HasOffset="true", Shadows="true")
+    g.call("tplx_tf", K_MATH, "MakeTransform", inp={"Location": "(X=0,Y=0,Z=0)", "Rotation": "(Pitch=0,Yaw=0,Roll=0)", "Scale": "(X=1,Y=1,Z=1)"})
+    g.make("tplx_o1", obj.S_PROPOBJ, Path="/Game/X/SM_Lamp.SM_Lamp", Name="Lamp 1", Where="@tplx_tf.ReturnValue", Physics="false", Light="@tplx_l.S_PropLight")
+    g.make("tplx_o2", obj.S_PROPOBJ, Path="/Game/X/SM_Chair.SM_Chair", Name="Chair 1", Where="@tplx_tf.ReturnValue", Physics="false")
+    g.n("tplx_oa", "make_array", count=2, type="struct:" + obj.S_PROPOBJ, inp={"[0]": "@tplx_o1.S_PropObj", "[1]": "@tplx_o2.S_PropObj"})
+    g.make("tplx_sc", obj.S_PROPSCENE, Name="T", Level="L", Objects="@tplx_oa.Array"); g.n("tplx_sa", "make_array", count=1, type="struct:" + obj.S_PROPSCENE, inp={"[0]": "@tplx_sc.S_PropScene"})
+    g.call("tplx_cs", K_GS, "CreateSaveGameObject", inp={"SaveGameClass": obj.SG_PROPS + ".SG_Props_C"}); g.cast("tplx_cc", obj.SG_PROPS, "@tplx_cs.ReturnValue")
+    g.n("tplx_ss", "set", var="Scenes", cls=obj.SG_PROPS, inp={"self": "@tplx_cc.AsSG_Props", "Scenes": "@tplx_sa.Array"})
+    g.call("tplx_sv", K_GS, "SaveGameToSlot", inp={"SaveGameObject": "@tplx_cc.AsSG_Props", "SlotName": "AltUI_Props_EdTest", "UserIndex": "0"})
+    g.call("tplx_ld", K_GS, "LoadGameFromSlot", inp={"SlotName": "AltUI_Props_EdTest", "UserIndex": "0"}); g.cast("tplx_lc", obj.SG_PROPS, "@tplx_ld.ReturnValue")
+    g.get("tplx_gs", "Scenes", cls=obj.SG_PROPS); g.link("tplx_lc.AsSG_Props", "tplx_gs.self"); g.call("tplx_g0", K_ARR, "Array_Get", inp={"TargetArray": "@tplx_gs.Scenes", "Index": "0"}); g.brk("tplx_b0", obj.S_PROPSCENE, "@tplx_g0.Item")
+    g.call("tplx_g1", K_ARR, "Array_Get", inp={"TargetArray": "@tplx_b0.Objects", "Index": "0"}); g.brk("tplx_b1", obj.S_PROPOBJ, "@tplx_g1.Item"); g.brk("tplx_l1", SLT, "@tplx_b1.Light")
+    g.call("tplx_g2", K_ARR, "Array_Get", inp={"TargetArray": "@tplx_b0.Objects", "Index": "1"}); g.brk("tplx_b2", obj.S_PROPOBJ, "@tplx_g2.Item"); g.brk("tplx_l2", SLT, "@tplx_b2.Light")
+    g.call("tplx_bo", K_MATH, "BreakVector", inp={"InVec": "@tplx_l1.Offset"})
+    g.call("tplx_f1", K_MATH, "Add_FloatFloat", inp={"A": "@tplx_l1.Range", "B": "@tplx_l1.Cone"}); g.call("tplx_f2", K_MATH, "Add_FloatFloat", inp={"A": "@tplx_f1.ReturnValue", "B": "@tplx_bo.Z"})
+    g.set("tplx_s1", "TmpFloat", inp={"TmpFloat": "@tplx_f2.ReturnValue"})   # 1234 + 33 + 3
+    g.call("tplx_a1", K_MATH, "BooleanAND", inp={"A": "@tplx_l1.On", "B": "@tplx_l1.Spot"}); g.call("tplx_a2", K_MATH, "BooleanAND", inp={"A": "@tplx_l1.HasOffset", "B": "@tplx_l1.Shadows"})
+    g.call("tplx_a3", K_MATH, "BooleanAND", inp={"A": "@tplx_a1.ReturnValue", "B": "@tplx_a2.ReturnValue"}); g.set("tplx_s2", "TmpBool", inp={"TmpBool": "@tplx_a3.ReturnValue"})
+    g.call("tplx_r2", K_STR, "Conv_FloatToString", inp={"InFloat": "@tplx_l2.Range"}); g.call("tplx_o2s", K_STR, "Conv_BoolToString", inp={"InBool": "@tplx_l2.On"})
+    g.call("tplx_c", K_STR, "Concat_StrStr", inp={"A": "@tplx_o2s.ReturnValue", "B": "@tplx_r2.ReturnValue"}); g.set("tplx_s3", "TmpStr", inp={"TmpStr": "@tplx_c.ReturnValue"})
+    g.call("tplx_dl", K_GS, "DeleteGameInSlot", inp={"SlotName": "AltUI_Props_EdTest", "UserIndex": "0"})
+    g.chain("tplx", "tplx_cs", "tplx_ss", "tplx_sv", "tplx_ld", "tplx_s1", "tplx_s2", "tplx_s3", "tplx_dl")
     # followers: a record through AltUI_Followers.sav and back (Python cannot make BP structs)
     g.custom("tfrt", "Test Fol Round Trip", [param("name", "string")]); g.n("tfrt_l", "call_self", function="Load Fol Save")
     g.get("tfrt_gw", "TmpNames"); g.call("tfrt_w", K_ARR, "Array_Clear", inp={"TargetArray": "@tfrt_gw.TmpNames"})

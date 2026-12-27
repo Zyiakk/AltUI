@@ -29,9 +29,9 @@ class ShippedUassets(unittest.TestCase):
 
     def test_abp_variables_and_bones(self):
         b = read("ABP_BodyScale.uasset")
-        for v in [v for v, _, _ in bg.GROUPS] + [v for v, _ in bg.SHIFTS]:
+        for v in [v for v, _, _ in bg.ALL_GROUPS] + [v for v, _ in bg.SHIFTS]:
             self.assertIn(v.encode(), b, v)
-        for bone in set(sum([bs for _, bs, _ in bg.GROUPS], []) + sum([bs for _, bs in bg.SHIFTS], [])):
+        for bone in set(sum([bs for _, bs, _ in bg.ALL_GROUPS], []) + sum([bs for _, bs in bg.SHIFTS], [])):
             self.assertIn(bone.encode(), b, bone)
 
     def test_abp_references_only_the_skeleton(self):

@@ -377,7 +377,7 @@ Les curseurs de poitrine et de taille du jeu, et davantage sur les mods de corps
 
 ### Curseurs
 - Les curseurs de poitrine et de taille du jeu.
-- Les corps convertis ont en plus des curseurs d'os : échelle, buste, taille, fessiers et hanches, cuisses, mollets, bras, mains, pieds.
+- Les corps convertis ont en plus des curseurs d'os : échelle, taille de la tête, longueur du cou, épaisseur du cou, buste, taille, fessiers et hanches, cuisses, mollets, bras, mains, pieds.
 - Ils sont conservés par corps ; « Réinitialiser la forme » les remet à zéro.
 - Le curseur des tétons n'agit que si la poitrine est découverte.
 
@@ -390,6 +390,12 @@ Les curseurs de poitrine et de taille du jeu, et davantage sur les mods de corps
 - La largeur des hanches et l'écart des jambes n'existent que pour les corps convertis.
 - L'écart des jambes déplace toute la jambe sur le côté, en cm par côté.
 - La largeur des hanches écarte aussi les jambes (à 1,3×, environ -2 cm les ramènent), mais cela réduit un peu la largeur des hanches.
+
+### Tête et cou
+- Taille de la tête, longueur du cou et épaisseur du cou ont leur propre titre « Tête et cou », juste sous Échelle.
+- Ils n'existent que sur les corps convertis.
+- La tête garde sa taille quand le cou s'allonge ou s'épaissit.
+- 1,0 est neutre.
 
 ### Préréglages
 - Au-dessus des curseurs, « + » enregistre tous les curseurs de la page – ceux du corps ainsi que la poitrine et la taille du jeu – avec une photo comme préréglage de la puce de corps choisie.
@@ -744,6 +750,7 @@ Placer dans le monde des modèles du jeu, des armes et des modèles de mods (p. 
 - En bas le bloc « Sélectionné » : image, nom, fixe ou avec physique, désélectionner, physique on/off, au sol, copier, retirer.
 - Champs pour la position, la rotation (lacet, tangage, roulis) et la taille – Entrée applique.
 - L'objet sélectionné a un cadre jaune.
+- Lumière : « Lumière » dans le bloc « Sélectionné » ouvre les lignes de lumière de l'objet : « Lumière allumée », « Ponctuelle » ou « Spot » (le spot éclaire vers le bas et tourne avec l'objet), « Couleur », « Luminosité », « Portée » et « Cône » (curseur ou nombre saisi), « Décalage » (la lumière part du haut du modèle, là où se trouve l'ampoule d'une lampe ; « Réinitialiser le décalage » la ramène) et « Ombres » (l'objet lui-même n'en projette alors aucune, pour qu'un abat-jour ne cache pas sa propre lumière). Les copies, scènes et positions gardent la lumière.
 
 ### Dans le monde
 - MONDE › Dans le monde : une ligne par objet avec sélectionner (sur l'objet sélectionné : désélectionner), physique on/off, copier, retirer.

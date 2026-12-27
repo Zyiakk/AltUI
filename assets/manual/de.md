@@ -377,7 +377,7 @@ Die Brust- und Taillenregler des Spiels, bei umgewandelten Body-Mods noch mehr.
 
 ### Regler
 - Brust- und Taillenregler des Spiels.
-- Umgewandelte Bodys haben zusätzlich Knochen-Regler: Größe, Brust, Taille, Gesäß und Hüfte, Oberschenkel, Waden, Arme, Hände, Füße.
+- Umgewandelte Bodys haben zusätzlich Knochen-Regler: Größe, Kopfgröße, Halslänge, Halsdicke, Brust, Taille, Gesäß und Hüfte, Oberschenkel, Waden, Arme, Hände, Füße.
 - Sie gelten je Body; „Form zurücksetzen“ stellt sie zurück.
 - Der Nippel-Regler wirkt nur, solange die Brust frei ist.
 
@@ -390,6 +390,12 @@ Die Brust- und Taillenregler des Spiels, bei umgewandelten Body-Mods noch mehr.
 - Hüftbreite und Beinabstand gibt es nur bei umgewandelten Bodys.
 - Der Beinabstand schiebt das ganze Bein seitlich, in cm je Seite.
 - Auch die Hüftbreite drückt die Beine auseinander (bei 1,3× holen etwa -2 cm sie zurück), das kostet aber etwas Hüftbreite.
+
+### Kopf und Hals
+- Kopfgröße, Halslänge und Halsdicke stehen unter der eigenen Überschrift „Kopf & Hals“ direkt unter „Skalierung“.
+- Es gibt sie nur bei umgewandelten Bodys.
+- Der Kopf behält seine Größe, wenn der Hals länger oder dicker wird.
+- 1,0 ist neutral.
 
 ### Presets
 - Über den Reglern speichert „+“ alle Regler der Seite – die des Bodys und Brust und Taille des Spiels – mit Foto als Preset des gewählten Body-Chips.
@@ -744,6 +750,7 @@ Modelle aus dem Spiel, Waffen und Modelle aus Mods (z. B. Requisiten aus Posen-M
 - Unten der Block „Gewählt“: Bild, Name, fest oder mit Physik, abwählen, Physik an/aus, auf den Boden, kopieren, entfernen.
 - Zahlenfelder für Position, Drehung (Gier, Nick, Roll) und Größe – Enter übernimmt.
 - Das gewählte Objekt hat einen gelben Kantenrahmen.
+- Licht: „Licht“ im Block „Gewählt“ öffnet die Lichtzeilen des Objekts: „Licht an“, „Punkt“ oder „Spot“ (der Spot leuchtet nach unten und dreht sich mit dem Objekt), „Farbe“, „Helligkeit“, „Reichweite“ und „Kegel“ (Regler oder getippte Zahl), „Versatz“ (das Licht beginnt hoch im Modell, wo die Birne einer Lampe sitzt; „Versatz zurücksetzen“ holt es zurück) und „Schatten“ (das Objekt selbst wirft dann keinen, damit ein Lampenschirm sein eigenes Licht nicht verdeckt). Kopien, Szenen und Positionen behalten das Licht.
 
 ### In der Welt
 - WELT › In der Welt: eine Zeile je Objekt mit Wählen (beim gewählten: Abwählen), Physik an/aus, Kopieren, Entfernen.

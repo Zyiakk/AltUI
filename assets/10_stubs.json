@@ -2553,7 +2553,8 @@
    "path": "/Game/Project/Classes/Character_Base",
    "mode": "augment",
    "remove_functions": [
-    "Is Alive ?"
+    "Is Alive ?",
+    "Play Montage"
    ],
    "variables": [
     {
@@ -3195,6 +3196,10 @@
     },
     {
      "name": "is paralleled animation playing",
+     "type": "bool"
+    },
+    {
+     "name": "is Aim View",
      "type": "bool"
     },
     {

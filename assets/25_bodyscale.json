@@ -77,6 +77,16 @@
      "default": "(X=1,Y=1,Z=1)"
     },
     {
+     "name": "Neck",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "default": "(X=1,Y=1,Z=1)"
+    },
+    {
+     "name": "Head",
+     "type": "struct:/Script/CoreUObject.Vector",
+     "default": "(X=1,Y=1,Z=1)"
+    },
+    {
      "name": "RootShift",
      "type": "struct:/Script/CoreUObject.Vector",
      "default": "(X=0,Y=0,Z=0)"
@@ -1855,6 +1865,16 @@
      "bone": "spine_01",
      "mode": "Additive",
      "var": "PelvisSpine"
+    },
+    {
+     "bone": "neck_01",
+     "mode": "Additive",
+     "var": "Neck"
+    },
+    {
+     "bone": "head",
+     "mode": "Additive",
+     "var": "Head"
     },
     {
      "bone": "thigh_l",
